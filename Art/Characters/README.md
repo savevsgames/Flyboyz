@@ -116,6 +116,7 @@ Checked in Unity 6000.7.1f1 on January 1, 2027. `Kid.prefab` stands under `Playe
 
 - `Kid.controller` has one state per clip and no transitions. Start a clip by its name, such as `animator.CrossFadeInFixedTime("StrikeFlyingKick", 0.07f)`.
 - `WingBlur` is off in the prefab.
+- His soles are `floor` (0.504) below PlayerRoot in every clip listed in `on_floor`. Every clip sets the height of the hips, so no clip inherits it from the one before.
 - The FBX round trip also matched in Blender on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB.
 
 The scarf tails still cross the wings in most clips and need runtime motion. Close up, thin light edges show between some eye facets.

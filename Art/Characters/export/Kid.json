@@ -1609,6 +1609,16 @@
    ]
   ]
  },
+ "floor": 0.5042,
+ "on_floor": [
+  "Walk",
+  "Stand",
+  "GroundGuard",
+  "GroundForward",
+  "GroundBack",
+  "GroundLeft",
+  "GroundRight"
+ ],
  "wing_contact_share": {
   "Hover": {
    "ScarfTails": 0.93
@@ -1789,6 +1799,7 @@
   "all_weights_have_bones": true,
   "fbx_bones": true,
   "fbx_clips": true,
+  "fbx_hips_height": true,
   "fbx_motion": true,
   "fbx_size": true
  }

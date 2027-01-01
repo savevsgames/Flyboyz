@@ -1,0 +1,9 @@
+{
+  "name": "Commander",
+  "body_length": 1.0,
+  "torso_width": 1.18,
+  "limb_girth": 1.15,
+  "limb_length": 1.06,
+  "hand_size": 1.05,
+  "wing_length": 1.08
+}

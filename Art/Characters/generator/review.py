@@ -1,0 +1,100 @@
+"""Render the review sheets in ../review. Pass sheet names to render only those."""
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import bpy  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+
+import flygen  # noqa: E402
+import poses  # noqa: E402
+import studio  # noqa: E402
+
+OUT = Path(__file__).resolve().parent.parent / "review"
+TMP = Path(tempfile.mkdtemp()) / "shot.png"
+FLIGHT = ["hover", "climb", "forward", "boost", "bank_L", "dive", "brake", "land"]
+FIGHT = ["guard", "punch_wind", "punch_hit", "upkick_hit", "sidekick_hit", "counter_block", "counter_hit", "hurt"]
+STRIKES = ["dashpunch_hit", "flykick_hit", "spinkick_hit", "hammer_hit", "stomp_hit", "uppercut_hit",
+           "flipkick_hit", "backkick_hit", "left_hit", "vault_plant"]
+
+
+def scene(name="kid", samples=24, **kw):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    p, rig, obs, _ = flygen.generate(name)
+    obs["WingBlur"].hide_render = True
+    return p, rig, obs, studio.setup(samples, **kw)
+
+
+def hold(rig, name, beat=0.1):
+    q = poses.solve(rig, poses.P[name], 1.0)
+    q.update(poses.wing_turns(rig, poses.P[name], beat))
+    poses.apply(rig, q)
+
+
+def snap(cam, yaw, **kw):
+    studio.shoot(cam, TMP, yaw, **kw)
+    return Image.open(TMP).convert("RGB")
+
+
+def sheet(cells, cols, labels, path):
+    w, h = cells[0].size
+    im = Image.new("RGB", (w * cols, h * -(-len(cells) // cols)))
+    d, font = ImageDraw.Draw(im), ImageFont.load_default(22)
+    for i, c in enumerate(cells):
+        x, y = i % cols * w, i // cols * h
+        im.paste(c, (x, y))
+        if i < len(labels):
+            d.text((x + 12, y + 8), labels[i], fill=(20, 24, 28) if sum(c.getpixel((3, 3))) > 300 else (230, 232, 235), font=font)
+    OUT.mkdir(exist_ok=True)
+    im.save(OUT / path, quality=90)
+
+
+def turnaround():
+    _, rig, _, cam = scene(samples=48)
+    hold(rig, "stand")
+    views = (("Front", 0), ("Three-quarter", 40), ("Side", 90), ("Back", 180))
+    sheet([snap(cam, y, width=1.25, target=(0, 0, .06), size=(560, 620)) for _, y in views], 4, [n for n, _ in views], "turnaround.jpg")
+
+
+def pose_sheet(names, path):
+    _, rig, _, cam = scene()
+    cells = []
+    for yaw in (55, 205):
+        for n in names:
+            hold(rig, n)
+            cells.append(snap(cam, yaw, width=1.75, pitch=10, size=(300, 300)))
+    sheet(cells, len(names), names, path)
+
+
+def readability():
+    """Chase view at 5 units and 60 degrees, a 1080p frame cropped to 360x270, on light and dark."""
+    cells, labels = [], []
+    for label, bg in (("light", (.55, .62, .66)), ("dark", (.022, .026, .032))):
+        _, rig, _, cam = scene(background=bg)
+        for n in ("hover", "forward", "bank_L", "upkick_hit"):
+            hold(rig, n)
+            im = snap(cam, 180, pitch=14, ortho=False, distance=5, width=91.5, size=(1920, 1080))
+            cells.append(im.crop((780, 405, 1140, 675)))
+            labels.append(f"{n} / {label}")
+    sheet(cells, 4, labels, "chase_camera_actual_size.png")
+
+
+def shared_rig():
+    cells = []
+    for name in ("kid", "commander", "veteran_heavy"):
+        _, rig, _, cam = scene(name)
+        for n, yaw in (("stand", 30), ("punch_hit", 65), ("stand", 180)):
+            hold(rig, n)
+            cells.append(snap(cam, yaw, width=2.0, size=(420, 420)))
+    sheet(cells, 9, ["Kid", "", "", "Commander proportions", "", "", "Heavy veteran proportions"], "shared_rig.jpg")
+
+
+SHEETS = {"turnaround": turnaround, "flight": lambda: pose_sheet(FLIGHT, "flight_poses.jpg"),
+          "fight": lambda: pose_sheet(FIGHT, "fly_kwan_do_poses.jpg"), 
+          "strikes": lambda: pose_sheet(STRIKES, "travelling_strikes.jpg"), "readability": readability, "shared_rig": shared_rig}
+
+if __name__ == "__main__":
+    for s in sys.argv[1:] or SHEETS:
+        SHEETS[s]()

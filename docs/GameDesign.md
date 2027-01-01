@@ -2,7 +2,7 @@
 
 *A world hidden within our own.*
 
-Game design · v0.1 · January 1, 2027 · [Production roadmap](Roadmap.md)
+Game design · v0.2 · January 1, 2027 · [Production roadmap](Roadmap.md)
 
 A young housefly takes his father's place in a supersoldier chamber. Now he has to fly with four veterans who expected their commander to come out. Stop Evil Mantis before the first harvest shipment carries his fruit fly army out of Quarryton.
 
@@ -41,6 +41,8 @@ Third-person single-player action. The player controls Dad for the introduction 
 
 **Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Avoid invisible walls and arbitrary fuel limits. Let the player fly around a challenge when the route genuinely permits it.
 
+See [architecture](Architecture.md) for the procedural blockout and [asset register](Assets.md) for provenance.
+
 ## Opening mission — The fall of S.H.I.T.E.R.
 
 Secret Headquarters of Information Technology and Experimental Research. Build one underground level with an intact state and a damaged state. Use the same landmarks, collision boundaries and room identities in both.
@@ -57,7 +59,7 @@ Secret Headquarters of Information Technology and Experimental Research. Build o
 
 ### Geometry for the first greybox
 
-Keep the outhouse large enough to plausibly contain the reservoir footprint under it. Preserve the generous underground scale. The reservoir sits above the bunker. Its failure pours through the atrium roof. The fly pipe runs high and dry along its edge.
+Use one open central flight hall. Enlarge the outhouse enough to plausibly contain the reservoir footprint under it. Preserve the generous underground scale. The reservoir sits above the bunker. Its failure pours through the atrium roof. The fly pipe runs high and dry along its edge.
 
 Build a tall open atrium with staggered platforms and **separate, enclosed** chambers behind short bent passages. Vary heights and depths. From the hub, show the next entrance without exposing every interior.
 

@@ -1,17 +1,19 @@
 # Flyboyz production roadmap
 
-January 1, 2027 · v0.1 · [Game design](GameDesign.md)
+January 1, 2027 · v0.2 · [Game design](GameDesign.md)
 
 **First playable goal:** fly into S.H.I.T.E.R., chain three airborne targets at different heights and brake inside a marked landing ring. A player should want another lap before we add finished art.
 
-This is a proposed schedule. No gameplay milestone has passed yet. Greg directs the game and merges. Suggested split: Astra owns movement and combat rules, encounter state and automated tests. Fable owns Unity scenes, camera, animation, builds and art integration. Greg playtests at the checkpoints below. Keep a single shared playable build.
+This is a proposed schedule. No gameplay milestone has passed yet. Greg directs the game and controls release. Astra integrates routine work on dev. Fable reviews major changes and accepts candidates for main. Astra owns movement and combat rules, encounter state and automated tests. Fable owns Unity scenes, camera, animation, builds and art integration. Invite Greg to playtest without holding up independent development. Keep a single shared playable build.
+
+[Current work](DevelopmentStatus.md) · [Packages](WorkPackages.md) · [Acceptance](Acceptance.md) · [Asset register](Assets.md)
 
 ## Milestones
 
 | Target in January | Deliverable | Advance when |
 | --- | --- | --- |
 | M0 · 1–2 | Fresh Unity project, Windows build, primitive flight room, documented editor version and input actions | A clean checkout opens, builds and starts at the same spawn |
-| M1 · 2–4 | Father flight, follow camera, entrance pipe, scan gate, vertical atrium | Greg can fly in, stop, reverse, climb and land without losing orientation |
+| M1 · 2–4 | Father flight, follow camera, entrance pipe, scan gate, vertical atrium | A tester can fly in, stop, reverse, climb and land without losing orientation |
 | M2 · 4–6 | Training targets, aerial chains, counter, Fly Time, first squad order | An uninterrupted 30-second capture shows a deliberate target switch, dodge and recovery |
 | M3 · 6–9 | All six base branches, son following, short conversations, training and five pods | A new player reaches chamber 05 without developer directions |
 | M4 · 9–12 | Attack, control transfer, flooding, blocked route, kid bypass and surface reunion | Finish intact and damaged routes in one session. Retry from each checkpoint without a softlock |
@@ -26,11 +28,11 @@ Art runs throughout. Compare one gameplay screenshot with its concept at each mi
 
 | ID | Proposed owner | Work and evidence |
 | --- | --- | --- |
-| M0-01 | Greg + Fable | Select and record the installed Unity editor and render pipeline. Commit project settings, package lock, Unity ignore rules and required asset metadata. Record how to open and build. |
-| M0-02 | Astra + Fable | Agree on world up, forward axis, one reference fly length, time step, input sampling and ownership of movement. Express tube clearance and braking distance in fly lengths. One component advances movement. |
+| M0-01 | Fable | Select and record the installed Unity editor and render pipeline. Commit project settings, package lock, Unity ignore rules and required asset metadata. Record how to open and build. |
+| M0-02 | Astra + Fable | Use the [first integration contract](Architecture.md) and flag deviations. Express tube clearance and braking distance in fly lengths. One component advances movement. |
 | M1-01 | Astra | Implement configurable acceleration, braking, hover, boost and speed limit. Test diagonal inputs, release from boost, reversal and the same timed input at several render rates. |
-| M1-02 | Fable | Build the fence, seat opening, high pipe, scan gate and atrium with a ring above and behind spawn. Mark the blue waterline. Test wall and ceiling camera clearance. |
-| M1-03 | Both + Greg | Fly the same course with two tuning presets. Record overshoots, collisions, camera obstructions and which felt better. Keep the winning values in a shared profile. |
+| M1-02 | Astra + Fable | Astra generates the fence, seat opening, high pipe, scan gate, atrium and landing ring. Fable tests wall and ceiling camera clearance. |
+| M1-03 | Astra + Fable | Fly the same course with two tuning presets. Record overshoots, collisions, camera obstructions and which felt better. Keep the winning values in a shared profile. |
 | M2-01 | Astra | Score reachable targets by aim and distance. Exclude occluded targets. Test stacked enemies, a disappearing target and a wall between strikes. |
 | M2-02 | Fable | Add facing markers, attack anticipation, hit feedback, Fly Time cues and a visible next-target indicator. Capture a real-time pass and a slowed review pass. |
 

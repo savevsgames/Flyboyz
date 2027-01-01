@@ -41,8 +41,8 @@ namespace Flyboyz.Runtime
             var capsule = GetComponent<CharacterController>();
             capsule.radius = 0.35f;
             capsule.height = 0.9f;
-            capsule.center = Vector3.down * (FlightGround.Sole - capsule.height * .5f);
             capsule.skinWidth = 0.04f;
+            capsule.center = Vector3.up * FlightGround.CenterY(capsule.height, capsule.skinWidth);
             capsule.stepOffset = 0;
             capsule.slopeLimit = 90;
             capsule.minMoveDistance = 0;
@@ -59,7 +59,7 @@ namespace Flyboyz.Runtime
             }
             // Also migrate capsules serialized by the flight-only preview before walking.
             var center = body.center;
-            center.y = body.height * .5f - FlightGround.Sole;
+            center.y = FlightGround.CenterY(body.height, body.skinWidth);
             if (body.center != center) body.center = center;
             previous = current = transform.position;
             presentationRoot.localPosition = Vector3.zero;
@@ -82,7 +82,7 @@ namespace Flyboyz.Runtime
             GroundDistance = Mathf.Max(0, hit.distance - FlightGround.Sole);
             if (hit.normal.y < .707107f) return FlightGround.Range;
             floorNormal = hit.normal;
-            return Mathf.Max(0, GroundDistance - body.radius * (1f / floorNormal.y - 1f));
+            return FlightGround.Clearance(GroundDistance, floorNormal.y, body.radius, body.skinWidth);
         }
 
         public void SetIntent(Vector2 planar, float climb, bool boosting)
@@ -124,8 +124,13 @@ namespace Flyboyz.Runtime
             ground.Observe(gap, ToCore(Velocity), lowHover);
             var step = ground.Step(ToCore(Velocity), wish, boost, lowHover, tuning, Time.fixedDeltaTime);
             Vector3 travel = ToUnity(step.Displacement);
-            if (IsGrounded && !boost && wish.Y <= 0)
-                travel.y = -gap - Vector3.Dot(travel, floorNormal) / floorNormal.y;
+            bool walking = IsGrounded && !boost && wish.Y <= 0;
+            if (walking)
+            {
+                // Follow the tangent at the requested planar speed. Never aim through
+                // the skin, which would force a competing downhill correction.
+                travel.y = -(travel.x * floorNormal.x + travel.z * floorNormal.z) / floorNormal.y - gap;
+            }
             var flags = body.Move(travel);
             if ((flags & CollisionFlags.Above) != 0) ground.CancelLift();
             // A side sweep across a triangle seam can move the capsule vertically
@@ -136,8 +141,12 @@ namespace Flyboyz.Runtime
                 if (Mathf.Abs(drift) > 1e-6f) body.Move(Vector3.down * drift);
             }
             current = transform.position;
-            Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
-                FlightMotor.AfterContact(step, ToCore(current - previous), Time.fixedDeltaTime));
+            var actual = ToCore(current - previous);
+            if (walking)
+                Velocity = ToUnity(FlightGround.WalkVelocity(step, actual));
+            else
+                Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
+                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime));
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
         }

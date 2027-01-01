@@ -40,6 +40,7 @@ internal static class Program
         foreach (var tuning in new[] { FlightTuning.Precise, FlightTuning.Swift })
         {
             CheckGround(tuning);
+            CheckSupport(tuning);
             foreach (bool boost in new[] { false, true })
             foreach (int degrees in new[] { 15, 45, 75, 90 })
             {
@@ -82,6 +83,34 @@ internal static class Program
             Console.WriteLine($"Boost {tuning.Boost}, braking distance {stop.position.Z:F2} body lengths");
         }
         Console.WriteLine($"{checks} checks passed");
+    }
+
+    static void CheckSupport(FlightTuning tuning)
+    {
+        var ground = new FlightGround();
+        var walk = new FlightTuning(FlightGround.WalkSpeed, FlightGround.WalkSpeed,
+            tuning.Acceleration, tuning.Brake);
+        var step = FlightMotor.Step(Forward * walk.Cruise, Forward, false, walk, Dt);
+        Near(FlightGround.WalkVelocity(step, Vector3.Zero), Vector3.Zero, "blocked walk");
+        Near(FlightGround.WalkVelocity(step, step.Displacement * .5f), step.Velocity * .5f, "partial stride");
+        foreach (float skin in new[] { .04f, .06f })
+        foreach (int angle in new[] { 0, 5, 10, 20, 30, -30 })
+        {
+            const float radius = .35f, height = .9f;
+            float normalY = MathF.Cos(angle * MathF.PI / 180);
+            float center = FlightGround.CenterY(height, skin);
+            // Resting height from the distance between the lower sphere centre and plane.
+            float rest = (radius + skin) / normalY + height / 2 - radius - center;
+            float gap = FlightGround.Clearance(rest - FlightGround.Sole, normalY, radius, skin);
+            ground.Reset(FlightGround.Range);
+            ground.Observe(gap, default, false);
+            Check(ground.IsGrounded && gap < .00001f, "land at skin contact");
+            if (angle == 0) Check(Math.Abs(rest - .504f) < .00001f, "boot alignment");
+            // A 0.3 mm shortfall used to erase all forward momentum.
+            var actual = step.Displacement - Forward * .0003f;
+            actual.Y = actual.Z * MathF.Tan(angle * MathF.PI / 180);
+            Near(FlightGround.WalkVelocity(step, actual), step.Velocity, "slope contact");
+        }
     }
 
     static void CheckGround(FlightTuning tuning)

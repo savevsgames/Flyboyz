@@ -60,7 +60,7 @@ namespace Flyboyz.Tests.PlayMode
         {
             MakePlayer(FlightController.Profile.Precise, Vector3.zero);
             var body = root.GetComponent<CharacterController>();
-            Assert.That(body.height * .5f - body.center.y, Is.EqualTo(FlightGround.Sole).Within(.0001f));
+            Assert.That(body.height * .5f + body.skinWidth - body.center.y, Is.EqualTo(FlightGround.Sole).Within(.0001f));
             Assert.That(body.height, Is.EqualTo(0.9f));
             Assert.That(body.radius, Is.EqualTo(0.35f));
             Assert.That(body.stepOffset, Is.Zero);
@@ -110,6 +110,39 @@ namespace Flyboyz.Tests.PlayMode
             yield return Ticks(18);
             Assert.That(flight.IsGrounded, Is.True);
             Assert.That(flight.Velocity.x, Is.EqualTo(1.056f).Within(.02f));
+        }
+
+        [UnityTest]
+        public IEnumerator LandsAndWalksOnGrade(
+            [Values] FlightController.Profile profile,
+            [Values(5f, 10f, 20f, 30f, -30f)] float degrees)
+        {
+            Time.captureFramerate = 50;
+            // Rotate around the top-face centre so the surface passes through the origin.
+            Quaternion tilt = Quaternion.AngleAxis(degrees, Vector3.forward);
+            var ramp = Box(tilt * (Vector3.down * .5f), new Vector3(24, 1, 12));
+            ramp.transform.rotation = tilt;
+            Physics.SyncTransforms();
+            MakePlayer(profile, Vector3.up * 2f);
+            Fly(Vector2.zero, -1, false);
+            yield return Ticks(70);
+            Assert.That(flight.IsGrounded, Is.True, "Land from above on the slope");
+            float start = root.position.x;
+            Fly(Vector2.right, 0, false);
+            float slowest = float.MaxValue;
+            for (int i = 0; i < 150; ++i)
+            {
+                yield return new WaitForFixedUpdate();
+                Assert.That(flight.IsGrounded, Is.True, "Lost support at tick " + i);
+                if (i >= 3) slowest = Mathf.Min(slowest, flight.Velocity.x);
+            }
+            float distance = root.position.x - start;
+            Debug.Log($"FLIGHT grade {profile} {degrees} deg: {distance:F3} planar, minimum speed {slowest:F3}");
+            Assert.That(distance, Is.InRange(3f, 3.22f), "Three seconds at walk speed");
+            Assert.That(slowest, Is.GreaterThan(.9f), "Walk stalled");
+            float soleGap = root.position.y - root.position.x * Mathf.Tan(degrees * Mathf.Deg2Rad) - FlightGround.Sole;
+            float expected = (BodyRadius + .04f) * (1f / Mathf.Cos(degrees * Mathf.Deg2Rad) - 1f);
+            Assert.That(soleGap, Is.EqualTo(expected).Within(.02f));
         }
 
         [UnityTest]
@@ -289,7 +322,8 @@ namespace Flyboyz.Tests.PlayMode
             MakePlayer(profile, Vector3.zero);
             Fly(Vector2.zero, 1f, boost);
             yield return Ticks(110);
-            float gap = ceiling - (2f * BodyHalfHeight - FlightGround.Sole) - root.position.y;
+            var body = root.GetComponent<CharacterController>();
+            float gap = ceiling - (BodyHalfHeight + body.center.y + body.skinWidth) - root.position.y;
             float upward = flight.Velocity.y;
             Vector3 start = root.position;
 
@@ -483,7 +517,7 @@ namespace Flyboyz.Tests.PlayMode
             return item.AddComponent<T>();
         }
 
-        private void Box(Vector3 center, Vector3 size)
+        private GameObject Box(Vector3 center, Vector3 size)
         {
             GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             spawned.Add(box);
@@ -491,6 +525,7 @@ namespace Flyboyz.Tests.PlayMode
             box.transform.position = center;
             box.transform.localScale = size;
             Physics.SyncTransforms();
+            return box;
         }
 
         /// <summary>Four walls in short pieces, so seams get crossed.</summary>

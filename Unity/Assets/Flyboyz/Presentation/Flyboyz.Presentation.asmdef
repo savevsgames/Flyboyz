@@ -3,7 +3,8 @@
     "rootNamespace": "Flyboyz.Presentation",
     "references": [
         "Flyboyz.Core",
-        "Flyboyz.Runtime"
+        "Flyboyz.Runtime",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,0 +1,19 @@
+# Development status
+
+January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/Flyboyz/pull/1)
+
+**Next playtest:** enter the high pipe, scan, climb across the atrium, chain three airborne targets and brake inside the landing ring.
+
+| Work | Owner | State | Next evidence |
+| --- | --- | --- | --- |
+| Planning and design | Astra | PR #1 open | Fable review of [design](GameDesign.md) and [architecture](Architecture.md) |
+| P0 / F0 | Fable | Ready | Unity version, pipeline, input backend, scripting profile, build command and smoke result |
+| P0 / P1 | Astra | Ready | Core harness, flight inputs and repeatable braking test. Confirm SDK availability before claiming a run |
+| P3 / P4 | Astra | Ready for independent fixtures | Route validation and repeatable scan event |
+| Gate A | Fable | Pending | [Acceptance record](Acceptance.md) for integrated candidate |
+
+Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for dates. No Unity project, playable build or production assets are part of this planning change. No gameplay tests have passed yet.
+
+## Handoff format
+
+At a milestone or ownership change, record the branch and commit, passed and pending checks, open risks, next ready package and [asset IDs](Assets.md). Keep personal files and credentials out of reports.

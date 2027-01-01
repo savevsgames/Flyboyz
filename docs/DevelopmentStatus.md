@@ -9,6 +9,7 @@ January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/F
 | Planning and design | Astra | PR #1 open | Fable review of [design](GameDesign.md) and [architecture](Architecture.md) |
 | P0 / F0 | Fable | Ready | Unity version, pipeline, input backend, scripting profile, build command and smoke result |
 | P0 / P1 | Astra | Ready | Core harness, flight inputs and repeatable braking test. Confirm SDK availability before claiming a run |
+| F1 | Fable | Kid prototype generated and checked in Blender, Unity import pending | [Character notes](../Art/Characters/README.md), then import into the F0 project |
 | P3 / P4 | Astra | Ready for independent fixtures | Route validation and repeatable scan event |
 | Gate A | Fable | Pending | [Acceptance record](Acceptance.md) for integrated candidate |
 

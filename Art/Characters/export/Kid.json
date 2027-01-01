@@ -1,0 +1,146 @@
+{
+ "preset": "kid",
+ "blender": "5.3.1",
+ "geometry": "9b485943d774ad16",
+ "body_length": 0.72,
+ "hover_body_size_w_d_h": [
+  0.484,
+  0.521,
+  1.046
+ ],
+ "feet_below_origin_standing": 0.439,
+ "wingspan": 0.468,
+ "triangles": {
+  "Body": 7296,
+  "Eyes": 6072,
+  "Gear": 1536,
+  "Helmet": 1392,
+  "Scarf": 1068,
+  "Wings": 2824,
+  "WingBlur": 80
+ },
+ "triangles_total": 20268,
+ "bones": [
+  "Root",
+  "Hips",
+  "Chest",
+  "Neck",
+  "Head",
+  "Socket_Helmet",
+  "Eye_L",
+  "Lid_L",
+  "Antenna_L",
+  "Eye_R",
+  "Lid_R",
+  "Antenna_R",
+  "Socket_Back",
+  "ArmUpper_L",
+  "ArmLower_L",
+  "Hand_L",
+  "Socket_Hand_L",
+  "MidArmUpper_L",
+  "MidArmLower_L",
+  "MidHand_L",
+  "Wing_L",
+  "Scarf1_L",
+  "Scarf2_L",
+  "Scarf3_L",
+  "Scarf4_L",
+  "ArmUpper_R",
+  "ArmLower_R",
+  "Hand_R",
+  "Socket_Hand_R",
+  "MidArmUpper_R",
+  "MidArmLower_R",
+  "MidHand_R",
+  "Wing_R",
+  "Scarf1_R",
+  "Scarf2_R",
+  "Scarf3_R",
+  "Scarf4_R",
+  "Abdomen1",
+  "Abdomen2",
+  "LegUpper_L",
+  "LegLower_L",
+  "Foot_L",
+  "LegUpper_R",
+  "LegLower_R",
+  "Foot_R"
+ ],
+ "clips": {
+  "Hover": 2,
+  "Stand": 2,
+  "Guard": 1,
+  "FlyForward": 1,
+  "Boost": 1,
+  "Climb": 1,
+  "Dive": 1,
+  "BankLeft": 1,
+  "BankRight": 1,
+  "BrakeToHover": 0.75,
+  "Land": 0.85,
+  "StrikePunch": 0.55,
+  "StrikeUp": 0.65,
+  "StrikeSide": 0.62,
+  "Counter": 0.75,
+  "EvadeRoll": 0.6,
+  "Hurt": 0.7
+ },
+ "wing_contact_share": {
+  "Hover": {
+   "ScarfTails": 0.13
+  },
+  "Guard": {
+   "ScarfTails": 0.06
+  },
+  "FlyForward": {
+   "ScarfTails": 0.55
+  },
+  "Climb": {
+   "ScarfTails": 0.19
+  },
+  "Dive": {
+   "ScarfTails": 0.26
+  },
+  "BankLeft": {
+   "ScarfTails": 0.42
+  },
+  "BankRight": {
+   "ScarfTails": 0.48
+  },
+  "BrakeToHover": {
+   "ScarfTails": 0.04
+  },
+  "Land": {
+   "ScarfTails": 0.23
+  },
+  "StrikePunch": {
+   "ScarfTails": 0.41
+  },
+  "StrikeUp": {
+   "ScarfTails": 0.45
+  },
+  "StrikeSide": {
+   "ScarfTails": 0.37,
+   "Helmet": 0.11
+  },
+  "Counter": {
+   "ScarfTails": 0.48
+  },
+  "EvadeRoll": {
+   "ScarfTails": 0.68
+  },
+  "Hurt": {
+   "ScarfTails": 0.05
+  }
+ },
+ "checks": {
+  "rigid_pieces": true,
+  "loops_close": true,
+  "wing_clearance": true,
+  "all_weights_have_bones": true,
+  "fbx_bones": true,
+  "fbx_clips": true,
+  "fbx_size": true
+ }
+}

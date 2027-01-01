@@ -26,6 +26,9 @@
 | REF-02 | Greg's outhouse cutaway sketch and design direction | Layout reference only. Private sketch excluded from Git. |
 | REF-03 | Greg and Astra, OpenAI image generation, January 1 concept series listed below | Art direction only. No source images or textures in the build or repo. Check inputs and permissions again before any direct use. |
 | DOC-01 | Astra with Greg's direction, ChatGPT/Codex, PR #1 Markdown files | Original project planning and writing. Record AI assistance in jam disclosure. |
+| CHR-01 | Procedural fly character generator and presets, `Art/Characters/generator/` and `presets/`. Written January 1, 2027 by Claude (Fable) for F1 under Greg's direction. Original Python, no external mesh, texture, rig or motion input. | Original project code. AI-written, disclose. Working default. |
+| CHR-02 | Kid prototype model, rig and 17 clips, `Art/Characters/export/Kid.fbx`, and review images in `Art/Characters/review/`. Output of CHR-01 with preset `kid`, no random seed. Geometry fingerprint and contents in `export/Kid.json`. Inputs: written brief and game design text only. No concept image was viewed or used. | Original project asset. AI-assisted, disclose. Prototype, pending Greg's art direction review. Commander and heavy veteran appear only as proportion tests in a review image. |
+| TOOL-01 | Blender 5.3.1 as the `bpy` Python module (GPL), and Pillow for contact sheets (MIT-CMU) | Build tools only. Not redistributed in the repo or game. |
 
 REF-03 covers the greybox/moth encounter, military kid revision, sugar bowl squad, Mantis and Longlegs club scene, serum hangar, concealed entrance, six-room bunker and atrium/cistern revision. These are working descriptions of the concepts. No production assets have been imported by this PR.
 

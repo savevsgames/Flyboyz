@@ -276,6 +276,32 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator BootstrapTubeKeepsTheKidInView()
+        {
+            yield return SceneManager.LoadSceneAsync("Bootstrap", LoadSceneMode.Single);
+            FlightCameraRig rig = Camera.main.GetComponent<FlightCameraRig>();
+            FlightController flight = GameObject.Find("/PlayerRoot").GetComponent<FlightController>();
+            Transform pivot = flight.transform.Find("PresentationRoot/CameraTarget");
+            yield return null;
+
+            // The tube's axis is at the spawn height, and its bore is 4 units.
+            foreach (var (name, height, look) in new[] { ("Tube-ceiling-level", 3.4f, 0f), ("Tube-down", 2f, -80f) })
+            {
+                flight.RequestSpawn(new Vector3(0f, height, 30f));
+                yield return Wait(0.3f);
+                rig.AddLook(new Vector2(0f, look));
+                yield return Wait(0.7f);
+                Capture(Camera.main, name);
+                float back = Vector3.Distance(rig.transform.position, pivot.position);
+                float pitch = -Mathf.DeltaAngle(0f, rig.transform.eulerAngles.x);
+                Debug.Log($"{name}: kid at {flight.transform.position}, camera {back:0.00} back, view {pitch:0}");
+                AssertInView(pivot.position);
+                Assert.That(back, Is.GreaterThan(3f));
+                Assert.That(rig.SubjectVisibility, Is.EqualTo(1f));
+            }
+        }
+
         private static IEnumerator Wait(float seconds)
         {
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)

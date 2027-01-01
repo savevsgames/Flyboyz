@@ -17,6 +17,11 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
         [SerializeField, Tooltip("Repeat one station instead of playing all eight.")]
         private bool repeatStation;
 
+        public int Station => station;
+        public float StationTime => time;
+        public Transform Pivot => pivot;
+        public FlightCameraRig Rig => rig;
+
         private GameObject world;
         private Transform level;
         private Transform root;
@@ -112,6 +117,7 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
             {
                 GameObject shape = Shape(PrimitiveType.Cube, "Wall", level, box.Center, box.Size);
                 shape.transform.rotation = Quaternion.Euler(0f, box.Yaw, 0f);
+                shape.layer = LayerMask.NameToLayer("World");
             }
 
             Move(current.Sample(0f));

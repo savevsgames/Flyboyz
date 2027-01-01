@@ -89,6 +89,7 @@ namespace Flyboyz.Presentation.FlightCamera
         {
             yaw = WrapAngle(newYaw);
             basePitch = Clamp(newPitch, -tuning.MaxPitch, tuning.MaxPitch);
+            assistPitch = 0f;
             Settle(newPivot);
             Place(obstruction, 0f);
             return pose;

@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "Flyboyz.Core",
         "Flyboyz.Runtime",
-        "Flyboyz.Presentation"
+        "Flyboyz.Presentation",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

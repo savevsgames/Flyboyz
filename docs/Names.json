@@ -1,5 +1,5 @@
 {
-  "actor": ["actor.dad", "actor.kid", "actor.general_fliesenhover", "actor.evil_mantis", "actor.dr_longlegs", "actor.smitty", "actor.stiltz"],
+  "actor": ["actor.dad", "actor.kid", "actor.veteran_01", "actor.veteran_02", "actor.veteran_03", "actor.veteran_04", "actor.general_fliesenhover", "actor.evil_mantis", "actor.dr_longlegs", "actor.smitty", "actor.stiltz"],
   "species": ["species.housefly", "species.fruit_fly"],
   "room": ["room.shiter.atrium", "room.shiter.hangar", "room.shiter.training", "room.shiter.barracks", "room.shiter.engineering", "room.shiter.i8_command", "room.shiter.serum_lab"],
   "anchor": ["anchor.shiter.pod_01", "anchor.shiter.pod_02", "anchor.shiter.pod_03", "anchor.shiter.pod_04", "anchor.shiter.pod_05"],

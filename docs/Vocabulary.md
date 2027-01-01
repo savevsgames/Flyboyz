@@ -36,6 +36,9 @@ The action path includes the map. Clip names are case-sensitive within a rig. Re
 
 ## Space and ownership
 
+- Each controllable actor has a separate PlayerRoot. Handoff redirects input and camera follow to the new actor. It never teleports one root onto the other.
+- CameraTarget is the follow pivot. TrackTarget is an optional subject to keep in frame. Combat chooses its own target independently.
+- AddLook takes degrees this frame. Multiply stick input by degrees per second and elapsed seconds. Scale mouse delta by sensitivity only.
 - **PlayerRoot** owns simulation and collision. Runtime interpolates its child **PresentationRoot**. Under that sit **Visual** for art and **CameraTarget** for the camera. The skeleton's **Root** bone belongs under Visual. Hips can lean without shifting collision.
 - **Body length** means crown to abdomen tip. One world unit equals one reference adult body length. **Hover height**, **spread wingspan** and **capsule height** are separate measurements. Report the axis and unit. Rates use seconds. Use +Y up and +Z forward.
 - F1's kid measures 0.72 body lengths with a suggested capsule radius 0.27 and height 1.05. P1's preview capsule is radius 0.35 and height 0.90. Keep them separate until a joint clearance test. Neither profile changes world scale.
@@ -46,6 +49,8 @@ The action path includes the map. Clip names are case-sensitive within a rig. Re
 Use PascalCase for shared C# types and members, camelCase for parameters and locals. Keep established Blender socket names, file casing, serialized names and action GUIDs. Use lowercase dotted IDs for new authored gameplay records. Group names in the registry are namespaces. In shared data use the entire ID, for example `actor.kid`, `species.housefly`, `room.shiter.serum_lab` or `anchor.shiter.pod_05`. These identifiers are proposed reservations, not a claim that scenes exist.
 
 For example, the serum handoff changes the controlled actor from `actor.dad` to `actor.kid`. Both use `species.housefly`. The spawn anchor remains `anchor.shiter.pod_05`. No character, input or location must be renamed when control changes.
+
+Reserve `actor.veteran_01` through `actor.veteran_04` for the four professionals, in original pod order. Their IDs remain fixed even if callsigns or squad positions change.
 
 ## Adding a name
 

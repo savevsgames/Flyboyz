@@ -38,7 +38,11 @@ def compare(category, expected, actual):
 
 
 def validate(registry, actions=None, rig=None):
-    for group in ("actor", "species", "room", "anchor"):
+    id_groups = ("actor", "species", "room", "anchor")
+    compare("registry groups", (*id_groups, "Gameplay", "clips", "sockets"), registry)
+    if "actor.player" in registry["actor"]:
+        raise ValueError("actor.player is reserved: player is a role, not an actor")
+    for group in id_groups:
         unique(registry[group], group)
         for name in registry[group]:
             if not re.fullmatch(group + r"(?:\.[a-z][a-z0-9_]*)+", name):

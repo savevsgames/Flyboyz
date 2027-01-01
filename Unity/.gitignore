@@ -8,6 +8,9 @@
 /[Rr]ecordings/
 /.utmp/
 
+# Recreated by the Package Manager on each machine
+/ProjectSettings/PackageManager.policy
+
 # Build and test outputs
 /[Bb]uild/
 /[Bb]uilds/

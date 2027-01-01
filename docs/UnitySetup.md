@@ -36,7 +36,7 @@ On the reference PC the editor is not in the default folder, so these were run w
 $env:UNITY_EDITOR = 'D:\UnityDev\6000.7.1f1\Editor\Unity.exe'
 ```
 
-Unity also writes `Unity/ProjectSettings/PackageManager.policy`. The fresh clone passed without it. Leave it out of commits.
+Unity also writes `Unity/ProjectSettings/PackageManager.policy`. The fresh clone passed without it, and Git ignores it.
 
 ## Adding files without the editor
 

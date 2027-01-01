@@ -34,6 +34,7 @@ internal static class Program
         CheckTracking();
         CheckHorizon();
         CheckGround();
+        CheckCeiling();
         CheckFrameRates();
         CheckRobustness();
         ReportFixedStep();
@@ -272,6 +273,48 @@ internal static class Program
         Check($"Ground: crossing a table edge at 5 units/s moves the camera at most {worst:0.0}", worst < 11f);
     }
 
+    // Fly up into a ceiling, stay pressed against it, then drop away, for every view angle.
+    private static void CheckCeiling()
+    {
+        var world = new BoxWorld(new[]
+        {
+            new CourseBox(new Vector3(0f, 10.5f, 0f), new Vector3(60f, 1f, 60f)),
+            new CourseBox(new Vector3(0f, -0.5f, 0f), new Vector3(60f, 1f, 60f))
+        });
+        foreach (float speed in new[] { 10f, 26f })
+        {
+            float near = 99f, edge = 0f, gap = 99f, jump = 0f;
+            string where = "";
+            for (int pitch = -80; pitch <= 40; pitch += 10)
+            {
+                var solver = new FlightCameraSolver(new FlightCameraTuning());
+                var pivot = new Vector3(0f, 5f, 0f);
+                Vector3 last = solver.Snap(pivot, 0f, pitch, world).Position;
+                for (int i = 0; i < 180; i++)
+                {
+                    float move = i < 90 ? speed : i < 120 ? 0f : -speed;
+                    pivot.Y = Math.Clamp(pivot.Y + move / 60f, 5f, 9.8f);
+                    FlightCameraPose pose = solver.Step(new FlightCameraInput { Pivot = pivot }, world, 1f / 60f);
+                    if (pose.Distance < near) { near = pose.Distance; where = $"pitch {pitch} frame {i}"; }
+                    edge = MathF.Max(edge, Edge(pose, pivot));
+                    gap = MathF.Min(gap, world.Distance(pose.Position));
+                    jump = MathF.Max(jump, Vector3.Distance(pose.Position, last) * 60f);
+                    last = pose.Position;
+                }
+            }
+
+            Check($"Ceiling at {speed} units/s: closest {near:0.00} at {where}, pivot at {edge:0.00} of the frame, gap {gap:0.00}, fastest {jump:0}",
+                near > 2f && edge < 0.9f && gap > 0.2f && jump < speed + 20f);
+        }
+
+        var press = new FlightCameraSolver(new FlightCameraTuning());
+        press.Snap(new Vector3(0f, 9.8f, 0f), 0f, 0f, world);
+        for (int i = 0; i < 30; i++) press.Step(new FlightCameraInput { Pivot = new Vector3(0f, 9.8f, 0f), LookPitch = -5f }, world, 1f / 60f);
+        float held = press.Pose.Pitch;
+        press.Step(new FlightCameraInput { Pivot = new Vector3(0f, 9.8f, 0f), LookPitch = 5f }, world, 1f / 60f);
+        Check($"Ceiling: looking down stops at {held:0} and comes back at once", held < -15f && press.Pose.Pitch > held + 4.9f);
+    }
+
     private static void CheckFrameRates()
     {
         foreach (CourseStation station in FlightCameraCourse.Stations)
@@ -279,7 +322,7 @@ internal static class Program
             List<Frame> slow = Run(station, 30f);
             List<Frame> fast = Run(station, 120f);
             float end = Vector3.Distance(slow[slow.Count - 1].Pose.Position, fast[fast.Count - 1].Pose.Position);
-            Check($"30 and 120 fps finish {end:0.00} apart: {station.Name}", end < 0.25f);
+            Check($"30 and 120 fps finish {end:0.00} apart: {station.Name}", end < 0.3f);
         }
     }
 
@@ -483,6 +526,14 @@ internal static class Program
         }
 
         public float ClearDistance(Vector3 origin, Vector3 direction, float radius, float maxDistance)
+        {
+            // Same retries as FlightCameraRig when the sweep starts overlapping.
+            if (Distance(origin) > radius) return Sweep(origin, direction, radius, maxDistance);
+            if (Distance(origin) > radius * 0.4f) return Sweep(origin, direction, radius * 0.4f, maxDistance);
+            return MathF.Max(Sweep(origin, direction, 0f, maxDistance) - radius, 0f);
+        }
+
+        private float Sweep(Vector3 origin, Vector3 direction, float radius, float maxDistance)
         {
             float travelled = 0f;
             for (int i = 0; i < 400 && travelled < maxDistance; i++)

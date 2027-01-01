@@ -245,6 +245,63 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(shape.forceRenderingOff, Is.False, "A disabled camera must not leave him hidden");
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator PressedAgainstCeilingKeepsTheActorInView()
+        {
+            FlightCameraRig rig = Rig(out Transform root);
+            Renderer shape = GameObject.CreatePrimitive(PrimitiveType.Cube).GetComponent<Renderer>();
+            Object.DestroyImmediate(shape.GetComponent<Collider>());
+            shape.transform.SetParent(root, false);
+            shape.transform.localScale = Vector3.one * 0.3f;
+            Box(new Vector3(0f, 10.5f, 0f), new Vector3(60f, 1f, 60f));
+
+            foreach (int pitch in new[] { -60, -20, 0, 20 })
+            {
+                // Fly up from open air at cruise speed, stay pressed, then drop away.
+                root.position = new Vector3(0f, 4f, 0f);
+                rig.Follow(root, root, 0f, pitch);
+                float closest = float.MaxValue;
+                for (float t = 0f; t < 1.6f; t += Time.unscaledDeltaTime)
+                {
+                    float y = t < 1f ? Mathf.Min(4f + 10f * t, 9.8f) : 9.8f - 10f * (t - 1f);
+                    root.position = new Vector3(0f, y, 0f);
+                    yield return null;
+                    closest = Mathf.Min(closest, Vector3.Distance(rig.transform.position, root.position));
+                    Assert.That(shape.forceRenderingOff, Is.False, $"Hidden at pitch {pitch}, {t:0.00} s");
+                    Assert.That(rig.transform.position.y, Is.LessThan(9.8f), "Camera stays clear of the ceiling");
+                }
+
+                Debug.Log($"Ceiling, view {pitch}: closest {closest:0.00}");
+                Assert.That(closest, Is.GreaterThan(3.5f));
+            }
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator BootstrapTubeKeepsTheKidInView()
+        {
+            yield return SceneManager.LoadSceneAsync("Bootstrap", LoadSceneMode.Single);
+            FlightCameraRig rig = Camera.main.GetComponent<FlightCameraRig>();
+            FlightController flight = GameObject.Find("/PlayerRoot").GetComponent<FlightController>();
+            Transform pivot = flight.transform.Find("PresentationRoot/CameraTarget");
+            yield return null;
+
+            // The tube's axis is at the spawn height, and its bore is 4 units.
+            foreach (var (name, height, look) in new[] { ("Tube-ceiling-level", 3.4f, 0f), ("Tube-down", 2f, -80f) })
+            {
+                flight.RequestSpawn(new Vector3(0f, height, 30f));
+                yield return Wait(0.3f);
+                rig.AddLook(new Vector2(0f, look));
+                yield return Wait(0.7f);
+                Capture(Camera.main, name);
+                float back = Vector3.Distance(rig.transform.position, pivot.position);
+                float pitch = -Mathf.DeltaAngle(0f, rig.transform.eulerAngles.x);
+                Debug.Log($"{name}: kid at {flight.transform.position}, camera {back:0.00} back, view {pitch:0}");
+                AssertInView(pivot.position);
+                Assert.That(back, Is.GreaterThan(3f));
+                Assert.That(rig.SubjectVisibility, Is.EqualTo(1f));
+            }
+        }
+
         private static IEnumerator Wait(float seconds)
         {
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)

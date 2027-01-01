@@ -6,7 +6,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | --- | --- |
 | `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
-| `generator/poses.py` | Poses as limb directions, 51 clips, travel, launch and foot data, wing and scarf motion |
+| `generator/poses.py` | Poses as limb directions, 54 clips, travel, launch and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
 | `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
@@ -36,7 +36,7 @@ python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow
 | Hover, antennae to boots, no wings or scarf (W x D x H) | 0.51 x 0.47 x 1.15 |
 | Boots below origin when standing | 0.52 |
 | Wingspan, spread | 1.13 |
-| Triangles, all modules | 36,972 |
+| Triangles, all modules | 37,852 |
 
 Suggested first clearance profile for P1: an upright capsule of radius 0.27 and height 1.15, or about 1.05 if the antennae may poke out. The 4-unit bore leaves plenty of room.
 
@@ -76,9 +76,24 @@ He flies to a surface, lands boots first, coils and springs off. `PerchAhead` is
 - **`LaunchTurn` needs a heading change.** The clip does not turn him. Movement code rotates PlayerRoot by `turn`, which is `[start, end, degrees]`, easing between the two times. `away` is measured from his heading before that turn.
 - **Assist.** Play `AssistLaunch` on the ally. Bring him in with `PerchBelow`, then start `LaunchUp` at `assist.hold`. Both release at `assist.release`. His anchor point is midway between the ally's `Hand_L` and `Hand_R` bones.
 
+## Walking, and walking into flight
+
+He can walk, and flying is faster. Walking has folded wings. Sheet: [walking](review/walking.jpg).
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `Walk` | Loops. Two steps in 0.5 s. | Left boot lands at 0, right at 0.25 |
+| `WalkTakeOff` | Two quickening steps, a push off, then `FlyForward` | Boots leave at 0.44 of 0.70 s |
+| `WalkLanding` | From `FlyForward`, touches down running and slows into `Walk` | Boots touch at 0.16 of 0.70 s |
+
+- **Match the speed.** `walk.speed` in `Kid.json` is the PlayerRoot speed at which the boots do not slide, 1.06 units per second for the kid. For any other speed, play `Walk` at speed / `walk.speed`. It holds up from about 0.6 to 1.6 times. Play it backwards to walk backwards.
+- **Keep the speed through the changes.** In `WalkTakeOff`, go from `walk.speed` to `walk.run_up_speed` (1.73) by 0.25 s, and to flight speed after the boots leave. `WalkLanding` is the reverse.
+- Start `WalkTakeOff` as `Walk` loops, or cross-fade over 0.07 s. `WalkLanding` ends on the first frame of `Walk`.
+- `grounded` covers all three. From a standstill, `TakeOff` still goes straight up into `Hover`.
+
 ## Fighting near the ground
 
-Near the floor he glides with boots just touching and wings still going, so leaving the floor needs no change of mode. Sheet: [ground and reactions](review/ground_and_reactions.jpg).
+When he fights near the floor he glides with boots just touching and wings still going, so leaving the floor needs no change of mode. Sheet: [ground and reactions](review/ground_and_reactions.jpg).
 
 - Move with `GroundForward`, `GroundBack`, `GroundLeft`, `GroundRight`, and idle in `GroundGuard`. All loop.
 - `TakeOff` goes from `GroundGuard` to `Hover`. `Land` comes back. `grounded` lists `[time, weight]` per clip: 1 means hold PlayerRoot at floor height, 0 means free. Blend between.
@@ -93,20 +108,16 @@ Stun length, push strength, what is heavy enough to hold still and when he count
 - **Readability.** Helmet stripe and scarf read from behind at 5 units with a 60 degree lens, on light and dark ([actual size](review/chase_camera_actual_size.png)). In fast forward flight the wings cover part of the helmet from directly behind.
 - **Wings.** A plain up-and-down flap cut through the helmet. Leaning the stroke back with body pitch fixed it. Worst remaining contact with helmet, head, arms or legs is 14% of a clip's frames. Wings cross the scarf tails in most clips, which needs runtime scarf motion.
 - **Martial arts.** Every strike lands within 13 degrees of its travel direction for the kid, and the check fails above 25 for any preset.
-- **Shared rig.** The commander and a heavy veteran pass the same checks on all 51 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
+- **Shared rig.** The commander and a heavy veteran pass the same checks on all 54 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
 
 ## Unity
 
-Checked in Unity 6000.7.1f1 on January 1, 2027. `Kid.prefab` stands under `PlayerRoot > PresentationRoot > Visual` in Bootstrap. In Hover he measures 0.505 x 0.471 x 1.149, faces +Z and his left is -X. All 51 clips import, and no collider is on him.
+Checked in Unity 6000.7.1f1 on January 1, 2027. `Kid.prefab` stands under `PlayerRoot > PresentationRoot > Visual` in Bootstrap. In Hover he measures 0.505 x 0.471 x 1.149, faces +Z and his left is -X. All 54 clips import, and no collider is on him.
 
 - `Kid.controller` has one state per clip and no transitions. Start a clip by its name, such as `animator.CrossFadeInFixedTime("StrikeFlyingKick", 0.07f)`.
 - `WingBlur` is off in the prefab.
 - The FBX round trip also matched in Blender on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB.
 
-Known flaws, to fix together in the next export:
-
-- Scarf tails sink into his back in `PerchBelowHold` and cross the wings in most clips.
-- The front of the boot shafts looks pale grey from ahead.
-- Small gaps show between the eye facets from behind.
+The scarf tails still cross the wings in most clips and need runtime motion. Close up, thin light edges show between some eye facets.
 
 Not checked: clip changes at runtime, clearance against P1's capsule, and performance.

@@ -10,7 +10,7 @@ January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/F
 | P0 / F0 | Fable | First playable build: Bootstrap has the flight controller, camera, mouse and keyboard, animated kid and a practice course | [Controls and test results](UnitySetup.md#flying-in-bootstrap). Next: Greg flies it |
 | F2 camera | Fable | In Bootstrap, following real flight with mouse look | Tune by hand with mouse and gamepad and capture tube footage |
 | P0 / P1 | Astra | Flight controller merged and tested against Unity collision. Open flaw: crossing the seam in a long wall face can lift or drop him by up to about 1 unit | Fix the wall bob, then confirm with the PlayMode wall-slide test |
-| F1 | Fable | Kid flies with matching hover, cruise, boost, climb, dive, bank and brake clips | Fix the model flaws in the [character notes](../Art/Characters/README.md#unity). Walking and low hover come separately |
+| F1 | Fable | Kid flies with matching hover, cruise, boost, climb, dive, bank and brake clips | Walk, walking take-off and landing are in the [character notes](../Art/Characters/README.md). Connect them once movement reports when he is on the floor |
 | P3 / P4 | Astra | Ready for independent fixtures | Route validation and repeatable scan event |
 | Gate A | Fable | Pending | [Acceptance record](Acceptance.md) for integrated candidate |
 

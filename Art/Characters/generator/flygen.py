@@ -23,7 +23,7 @@ MATERIALS = {
     "Brow": ((0.018, 0.019, 0.026), 0.8, 1),
     "Forearm": ((0.20, 0.105, 0.065), 0.9, 1),
     "Glove": ((0.030, 0.030, 0.034), 0.7, 1),
-    "Boot": ((0.050, 0.038, 0.032), 0.55, 1),
+    "Boot": ((0.050, 0.038, 0.032), 0.8, 1),
     "Camo1": ((0.160, 0.165, 0.065), 0.85, 1),
     "Camo2": ((0.045, 0.055, 0.025), 0.85, 1),
     "Camo3": ((0.170, 0.095, 0.040), 0.85, 1),
@@ -164,8 +164,9 @@ class Module:
 
     def __init__(self, name):
         self.name, self.verts, self.faces, self.mats, self.flat, self.weights = name, [], [], [], [], []
+        self.wound = []                              # faces already wound outward
 
-    def add(self, part, mat, bone, flat=False):
+    def add(self, part, mat, bone, flat=False, wound=False):
         verts, faces = part
         o = len(self.verts)
         self.verts += verts
@@ -174,6 +175,7 @@ class Module:
             self.faces.append([o + k for k in f])
             self.mats.append(mat[i] if isinstance(mat, list) else mat)
             self.flat.append(flat)
+            self.wound.append(wound)
 
     def pair(self, part, mat, bone, flat=False):
         """Add the left part and its mirror. bone is a stem such as 'Hand'."""
@@ -190,7 +192,10 @@ class Module:
             poly.material_index, poly.use_smooth = used.index(m), not flat
         bm = bmesh.new()
         bm.from_mesh(me)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        # Open pieces such as eye facets have no inside to measure, so a recalculation would turn some inside out.
+        bmesh.ops.recalc_face_normals(bm, faces=[f for f, keep in zip(bm.faces, self.wound) if not keep])
+        for e in bm.edges:                           # crisp rims, so flat walls do not borrow shading from their caps
+            e.smooth = len(e.link_faces) != 2 or e.calc_face_angle(0) < math.radians(50)
         bm.to_mesh(me)
         bm.free()
         ob = bpy.data.objects.new(self.name, me)
@@ -501,7 +506,8 @@ def character(p):
         _, c, d, r = b["Eye" + side]
         gaze = V((s * p["gaze_out"], -1, 0.02))
         part, mats = compound_eye(c, r, gaze, p["pupil_angle"], p["eye_density"])
-        eyes.add(part, mats, "Eye" + side, True)
+        eyes.add(part, mats, "Eye" + side, True, wound=True)
+        eyes.add(ellipsoid(c, r * .93, seg=20, rings=12), "EyeSeam", "Eye" + side)      # the facets leave the back open
         axis = V((-s * 0.10, 0.80, 0.60))
         outer = ellipsoid(c, r * 1.10, frame(axis), 20, 6, span=(0, 62))
         inner = ellipsoid(c, r * 1.03, frame(axis), 20, 6, span=(0, 62))

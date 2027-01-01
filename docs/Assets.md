@@ -18,6 +18,8 @@
 - License or permission, evidence ID, allowed uses and restrictions
 - Credit text, disclosure, reviewer and decision date
 
+See [P1-FLIGHT-01](Flight.md#provenance-p1-flight-01) for the flight implementation, test harness and build-only dependencies.
+
 ## Starting register — January 1, 2027
 
 | ID | Material and origin | Use and status |

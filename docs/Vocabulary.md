@@ -41,8 +41,9 @@ The action path includes the map. Clip names are case-sensitive within a rig. Re
 - AddLook takes degrees this frame. Multiply stick input by degrees per second and elapsed seconds. Scale mouse delta by sensitivity only.
 - **PlayerRoot** owns simulation and collision. Runtime interpolates its child **PresentationRoot**. Under that sit **Visual** for art and **CameraTarget** for the camera. The skeleton's **Root** bone belongs under Visual. Hips can lean without shifting collision.
 - **Body length** means crown to abdomen tip. One world unit equals one reference adult body length. **Hover height**, **spread wingspan** and **capsule height** are separate measurements. Report the axis and unit. Rates use seconds. Use +Y up and +Z forward.
-- F1's kid measures 0.72 body lengths with a suggested capsule radius 0.27 and height 1.05. P1's preview capsule is radius 0.35 and height 0.90. Keep them separate until a joint clearance test. Neither profile changes world scale.
+- F1's kid measures 0.72 body lengths with a suggested capsule radius 0.27 and height 1.15, antennae included. P1's preview capsule is radius 0.35 and height 0.90. Keep them separate until a joint clearance test. Neither profile changes world scale.
 - **Heading** is horizontal facing. **View** can pitch. **Wish** is requested movement. **Velocity** is motion per second. **Displacement** is one step's travel. Distinguish desired movement from collision-resolved travel.
+- **Contact** is where and when a strike clip's fist or boot arrives. It is art timing, never a **hit**. **Strike travel** is the movement across the gap that gameplay applies to PlayerRoot while the clip plays in place. Fable exports both in `Kid.json` under `moves`. Astra's combat and movement code consume them.
 
 ## Stable identifiers
 

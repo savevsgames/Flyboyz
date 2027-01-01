@@ -1,5 +1,8 @@
 """Automated checks on generated characters. Returns data; build.py decides pass or fail."""
+import math
+
 import bpy
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 import poses
@@ -47,6 +50,25 @@ def wing_contacts(rig, obs, size):
                     hits[k] = hits.get(k, 0) + 1
         report[clip] = {k: round(n / len(frames), 2) for k, n in hits.items()}
     return report
+
+
+
+def contacts(rig, size):
+    """Where each strike lands relative to the flight pivot, in Unity axes, and how true it aims."""
+    out = {}
+    for clip, m in poses.MOVES.items():
+        turns, lift = poses.sample(rig, clip, m["contacts"][0])
+        poses.apply(rig, turns, lift * size)
+        bpy.context.view_layer.update()
+        tips = ("Hand_L", "Hand_R") if m["tip"] == "Hands" else (m["tip"],)
+        p = sum((rig.pose.bones[b].tail for b in tips), Vector()) / len(tips)
+        at, aim = (-p.x, p.z, -p.y), m["toward"]
+        reach = sum(a * b for a, b in zip(at, aim))
+        out[clip] = {"toward": aim, "contact": [round(a, 3) for a in at], "reach": round(reach, 3),
+                     "aim_error_deg": round(math.degrees(math.acos(min(1, reach / p.length))), 1),
+                     "contact_times": m["contacts"], "travel": m["travel"], "lift": m["lift"], "past": m["past"],
+                     "length": poses.CLIPS[clip][1][-1][0]}
+    return out
 
 
 def loop_error(rig):

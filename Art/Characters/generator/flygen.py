@@ -12,7 +12,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 
 V = Vector
 PRESETS = Path(__file__).resolve().parent.parent / "presets"
@@ -20,9 +20,18 @@ PRESETS = Path(__file__).resolve().parent.parent / "presets"
 # name: (linear-ish base colour, roughness, alpha)
 MATERIALS = {
     "Chitin": ((0.060, 0.068, 0.085), 0.45, 1),
+    "Brow": ((0.018, 0.019, 0.026), 0.8, 1),
+    "Forearm": ((0.20, 0.105, 0.065), 0.9, 1),
+    "Glove": ((0.030, 0.030, 0.034), 0.7, 1),
+    "Boot": ((0.050, 0.038, 0.032), 0.55, 1),
+    "Camo1": ((0.160, 0.165, 0.065), 0.85, 1),
+    "Camo2": ((0.045, 0.055, 0.025), 0.85, 1),
+    "Camo3": ((0.170, 0.095, 0.040), 0.85, 1),
+    "FlagRed": ((0.52, 0.020, 0.025), 0.6, 1),
+    "FlagBlue": ((0.025, 0.055, 0.24), 0.6, 1),
     "ChitinLight": ((0.20, 0.215, 0.235), 0.55, 1),
     "Muzzle": ((0.36, 0.29, 0.21), 0.7, 1),
-    "Eye": ((0.33, 0.035, 0.028), 0.22, 1),
+    "Eye": ((0.52, 0.022, 0.030), 0.20, 1),
     "EyeSeam": ((0.085, 0.012, 0.014), 0.5, 1),
     "EyeGlint": ((0.95, 0.80, 0.72), 0.3, 1),
     "EyePupil": ((0.012, 0.006, 0.010), 0.15, 1),
@@ -32,7 +41,9 @@ MATERIALS = {
     "Brass": ((0.55, 0.36, 0.10), 0.35, 1),
     "Insignia": ((0.80, 0.78, 0.68), 0.6, 1),
     "Scarf": ((0.62, 0.018, 0.018), 0.8, 1),
-    "WingMembrane": ((0.58, 0.72, 0.80), 0.2, 0.38),
+    "WingMembrane": ((0.66, 0.80, 0.88), 0.15, 0.46),
+    "WingLilac": ((0.80, 0.66, 0.88), 0.15, 0.46),
+    "WingGold": ((0.90, 0.82, 0.70), 0.15, 0.46),
     "WingVein": ((0.10, 0.09, 0.08), 0.6, 1),
     "WingBlur": ((0.70, 0.82, 0.90), 0.3, 0.16),
 }
@@ -233,7 +244,7 @@ def skeleton(p):
         chain = [
             ("Arm", "Chest", m(0.165 * w, -0.01, 0.205), m(0.80, 0, -0.60), 0.165, 0.155, "Hand", 0.07, None),
             ("MidArm", "Chest", m(0.140 * w, -0.045, 0.055), m(0.80, -0.35, -0.50), 0.105, 0.105, "MidHand", 0.04, None),
-            ("Leg", "Hips", m(0.075 * w, -0.005, -0.085), m(0.16, -0.06, -0.98), 0.20, 0.19, "Foot", 0.10, m(0.10, -0.97, -0.2)),
+            ("Leg", "Hips", m(0.075 * w, -0.005, -0.085), m(0.16, -0.06, -0.98), 0.20 * p["leg_length"], 0.19 * p["leg_length"], "Foot", 0.10, m(0.10, -0.97, -0.2)),
         ]
         for stem, parent, at, d, up, low, end, end_len, end_dir in chain:
             d = d.normalized()
@@ -243,10 +254,10 @@ def skeleton(p):
             b[end + side] = (stem + "Lower" + side, at + d * (up + low), end_dir or d, end_len)
         b["Socket_Hand" + side] = ("Hand" + side, b["Hand" + side][1] + b["Hand" + side][2] * 0.05, m(0, -1, 0), 0.04)
         b["Wing" + side] = ("Chest", m(0.055 * w, 0.130, 0.190 - p["wing_drop"]), m(0.93, 0.33, 0.16), 0.6 * p["wing_length"])
-        eye = hc + m(0.084 * h, -0.056 * h, -0.016 * h)
+        eye = hc + m(0.084 * h * p["eye_spread"], -0.056 * h, -0.016 * h)
         b["Eye" + side] = ("Head", eye, m(0.30, -0.95, 0.02), er)
         b["Lid" + side] = ("Head", eye, m(0.25, -0.97, 0), er * 1.1)
-        b["Antenna" + side] = ("Head", hc + m(0.020 * h, -0.118 * h, -0.030 * h), m(0.30, -0.95, 0.10), 0.09 * h)
+        b["Antenna" + side] = ("Head", hc + m(0.034 * h, -0.060 * h, 0.125 * h * max(1, p["helmet_size"])), m(0.16, -0.10, 0.98), 0.10 * h)
         at, d = V((s * 0.028, 0.085, 0.285)), m(0.14, 0.72, -0.68).normalized()
         for i in range(SCARF_LINKS):
             n = p["scarf_length"] / SCARF_LINKS * (1 if s > 0 else 0.8)
@@ -282,8 +293,11 @@ def compound_eye(c, r, gaze, pupil_deg, density):
     verts, faces, mats = [], [], []
     gaze = V(gaze).normalized()
     glint = max((v.co.normalized() for v in bm.verts), key=lambda q: q.dot((gaze + V((0.20, 0, 0.30))).normalized()))
+    outward = V((1 if c.x > 0 else -1, -1.1, 0.1)).normalized()
     for v in bm.verts:
         n = v.co.normalized()
+        if n.dot(outward) < -0.35:                   # buried in the head
+            continue
         rot = frame(n)
         ring = [f.calc_center_median().normalized() for f in v.link_faces]
         ring.sort(key=lambda q: math.atan2((q - n).dot(rot.col[1]), (q - n).dot(rot.col[0])))
@@ -293,7 +307,7 @@ def compound_eye(c, r, gaze, pupil_deg, density):
         faces += [[o + i, o + (i + 1) % k, o + k + (i + 1) % k, o + k + i] for i in range(k)]
         mats += ["EyeSeam"] * k
         faces.append([o + k + i for i in range(k)])
-        mats.append("EyeGlint" if n.angle(glint) < math.radians(7.5) else
+        mats.append("EyeGlint" if pupil_deg and n.angle(glint) < math.radians(7.5) else
                     "EyePupil" if n.angle(gaze) < math.radians(pupil_deg) else "Eye")
     bm.free()
     return (verts, faces), mats
@@ -311,8 +325,43 @@ def decal(fn, outline, centre, thick, rings=3):
     return verts, stitch([list(r) for r in rows])
 
 
+def camo(part, seed):
+    """Blotch a part with three trouser colours from Blender's fixed noise function."""
+    verts, faces = part
+    mats = []
+    for f in faces:
+        c = sum((verts[k] for k in f), V((0, 0, 0))) / len(f)
+        a = noise.noise(c * 11 + V((seed, 0, 0)))
+        mats.append("Camo2" if a > 0.16 else "Camo3" if a < -0.22 else "Camo1")
+    return part, mats
+
+
+def plane(origin, right, up):
+    """Flat surface for decal()."""
+    n = V(right).cross(V(up)).normalized()
+    return lambda u, v, lift: V(origin) + V(right) * u + V(up) * v + n * lift
+
+
+def rect(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], ((x0 + x1) / 2, (y0 + y1) / 2)
+
+
+STAR = [(r * math.cos(a), r * math.sin(a)) for r, a in
+        ((0.42 if i % 2 else 1.0, math.pi / 2 + math.pi * i / 5) for i in range(10))]
+
+
+def badge(mod, fn, bone):
+    """Squad badge from Greg's concepts: five-point star between two three-feather wings."""
+    mod.add(decal(fn, STAR, (0, 0), 0.006), "Insignia", bone, True)
+    for s in (1, -1):
+        for length, y in ((1.45, 0.42), (1.10, 0.08), (0.75, -0.26)):
+            q = [(s * 1.02, y - 0.13), (s * (1.02 + length * 0.5), y - 0.10), (s * (1.02 + length), y + 0.20),
+                 (s * (1.02 + length * 0.5), y + 0.16), (s * 1.02, y + 0.13)]
+            mod.add(decal(fn, q, (s * (1.02 + length * 0.42), y + 0.03), 0.005), "Insignia", bone, True)
+
+
 def winged_star(mod, c, radii, facing, tilt, size, bone):
-    """Original squad badge: five-point star between two three-feather wings."""
+    """The badge wrapped onto a helmet shell."""
     f = (Matrix.Rotation(math.radians(tilt), 3, "X") @ V((0, -1, 0))) if facing == "front" else \
         (Matrix.Rotation(math.radians(-tilt), 3, "X") @ V((0, 1, 0)))
     f.normalize()
@@ -324,16 +373,7 @@ def winged_star(mod, c, radii, facing, tilt, size, bone):
         k = 1 / math.sqrt(sum((d[i] / radii[i]) ** 2 for i in range(3)))
         return c + d * (k + lift)
 
-    star = []
-    for i in range(10):
-        a, r = math.pi / 2 + math.pi * i / 5, 1.0 if i % 2 == 0 else 0.42
-        star.append((r * math.cos(a), r * math.sin(a)))
-    mod.add(decal(on_shell, star, (0, 0), 0.006), "Insignia", bone, True)
-    for s in (1, -1):
-        for i, (length, y) in enumerate(((1.45, 0.42), (1.10, 0.08), (0.75, -0.26))):
-            q = [(s * 1.02, y - 0.13), (s * (1.02 + length * 0.5), y - 0.10), (s * (1.02 + length), y + 0.20),
-                 (s * (1.02 + length * 0.5), y + 0.16), (s * 1.02, y + 0.13)]
-            mod.add(decal(on_shell, q, (s * (1.02 + length * 0.42), y + 0.03), 0.005), "Insignia", bone, True)
+    badge(mod, on_shell, bone)
 
 
 WING = [(0, .018), (.10, .050), (.30, .085), (.55, .100), (.78, .088), (.93, .045), (1, -.02),
@@ -341,24 +381,34 @@ WING = [(0, .018), (.10, .050), (.30, .085), (.55, .100), (.78, .088), (.93, .04
 
 
 def wing(mod, p, bones):
+    """A long forewing and a shorter hindwing per side, both on the Wing bone."""
     _, at, d, _ = bones["Wing_L"]
-    L, C, d = 0.72 * p["wing_length"], 0.72 * p["wing_width"], d.normalized()
-    lead = V((0, 0, 1)).cross(d)                     # leading edge runs forward for a left wing
-    lead = lead if lead.y < 0 else -lead
-    lead = Matrix.Rotation(math.radians(p["wing_incidence"]), 3, d) @ lead   # shows area to a chase camera
-    lead = lead if lead.z > 0 else Matrix.Rotation(math.radians(-2 * p["wing_incidence"]), 3, d) @ lead
+    d = d.normalized()
+    _blade(mod, p, at, d, 1.0)
+    if p["hindwing"]:
+        back = Matrix.Rotation(math.radians(30), 3, V((0, 0.35, 1)).normalized()) @ d
+        _blade(mod, p, at + V((0, 0, -0.018)), (back + V((0, 0, -0.10))).normalized(), p["hindwing"])
+    mod.pair(ellipsoid(at, 0.032, seg=10, rings=6), "Chitin", "Wing")
+
+
+def _blade(mod, p, at, d, size):
+    L, C = 0.72 * p["wing_length"] * size, 0.72 * p["wing_width"] * size
+    lead = V((0, 0, 1)).cross(d)
+    lead = lead if lead.y < 0 else -lead             # leading edge runs forward for a left wing
+    tilt = math.radians(p["wing_incidence"])         # shows area to a chase camera
+    lead = max((Matrix.Rotation(a, 3, d) @ lead for a in (tilt, -tilt)), key=lambda v: v.z)
     n = d.cross(lead).normalized()
     pt = lambda u, v: at + d * u * L + lead * v * C
-    edge = [pt(u, v) for u, v in WING]
-    mod.pair(slab([pt(.5, -.05)] + edge, n, 0.005), "WingMembrane", "Wing")
+    tint = ("WingMembrane", "WingLilac", "WingMembrane", "WingGold")
+    mod.pair(slab([pt(.5, -.05)] + [pt(u, v) for u, v in WING], n, 0.004),
+             [tint[i // 2 % 4] for i in range(len(WING)) for _ in range(3)], "Wing", True)
     veins = [[(0, .01), (.10, .046), (.30, .080), (.55, .095), (.78, .083), (.95, .035)],
              [(0, .0), (.3, .035), (.62, .045), (.93, .01)], [(.05, -.01), (.35, -.03), (.65, -.06), (.93, -.09)],
              [(.05, -.02), (.30, -.085), (.60, -.19)], [(.36, .034), (.38, -.035)], [(.62, .045), (.64, -.06)]]
     for i, line in enumerate(veins):
-        r = 0.0095 if i == 0 else 0.0055
+        r = 0.0085 if i == 0 else 0.0045
         for a, b in zip(line, line[1:]):
             mod.pair(limb(pt(*a), pt(*b), r, r * 0.85, 6, 0), "WingVein", "Wing")
-    mod.pair(ellipsoid(at, 0.032, seg=10, rings=6), "Chitin", "Wing")
 
 
 def blur_fan(mod, p, bones, stroke):
@@ -417,11 +467,11 @@ def character(p):
     body, eyes, gear = Module("Body"), Module("Eyes"), Module("Gear")
 
     # Torso and abdomen
-    body.add(ellipsoid((0, 0.01, 0.14), (0.150 * w, 0.130, 0.165), seg=20, rings=12), "Chitin", "Chest")
-    body.add(ellipsoid((0, 0.005, -0.045), (0.105 * w, 0.095, 0.095)), "Chitin", "Hips")
+    body.add(ellipsoid((0, 0.01, 0.14), (0.150 * w, 0.130, 0.165), seg=20, rings=12), "Olive", "Chest")
+    body.add(ellipsoid((0, 0.005, -0.045), (0.105 * w, 0.095, 0.095)), "Camo1", "Hips")
     body.add(limb(b["Neck"][1] - V((0, 0, .03)), b["Head"][1] + V((0, 0, .03)), .05, .05), "ChitinLight", "Neck")
     a = p["abdomen_size"]
-    for bone, n, r0 in (("Abdomen1", 2, 0.105), ("Abdomen2", 3, 0.100)):
+    for bone, n, r0 in (("Abdomen1", 2, 0.105), ("Abdomen2", 3, 0.100)) if p["abdomen"] else ():
         _, at, d, length = b[bone]
         d = d.normalized()
         for i in range(n):
@@ -432,12 +482,21 @@ def character(p):
 
     # Head, muzzle, antennae, eyes
     body.add(ellipsoid(hc, (0.125 * h, 0.120 * h, 0.130 * h), seg=20, rings=12), "Chitin", "Head")
-    body.add(ellipsoid(hc + V((0, -0.100, -0.070)) * h, (0.052 * h, 0.052 * h, 0.045 * h), box=0.85), "Muzzle", "Head")
-    body.add(ellipsoid(hc + V((0, -0.143, -0.086)) * h, (0.030 * h, 0.014 * h, 0.008 * h), seg=12, rings=6), "Chitin", "Head")
+    body.add(ellipsoid(hc + V((0, -0.092, -0.078)) * h, (0.060 * h, 0.046 * h, 0.046 * h), box=0.85), "Chitin", "Head")
+    for x0, x1, z0, z1 in ((-.034, 0, -.100, -.086), (0, .034, -.086, -.100)):    # set jaw
+        body.add(limb(hc + V((x0, -0.134, z0)) * h, hc + V((x1, -0.134, z1)) * h, .007 * h, .007 * h, 6, 0), "Brow", "Head")
+    for i in range(p["cheek_tufts"]):                # fur along the jaw and nape
+        a = math.radians(-128 + 256 * (i + .5) / p["cheek_tufts"])
+        for row, z, reach in ((0, -.062, .050), (1, -.096, .042)):
+            out = V((math.sin(a + row * .11), -math.cos(a + row * .11), 0))
+            root = hc + (out * (.098 - row * .022) + V((0, 0, z))) * h
+            body.add(lathe(root, out + V((0, 0, -1.1)), [(0, 0), (.022 * h, 0), (0, reach * h)], 5), "Chitin", "Head", True)
     _, at, d, n = b["Antenna_L"]
     d = d.normalized()
-    body.pair(limb(at, at + d * n * .5, .013 * h, .016 * h, 8), "ChitinLight", "Antenna")
-    body.pair(limb(at + d * n * .5, at + d * n * .6 + V((.03, -.035, .035)) * h, .010 * h, .004 * h, 6), "Chitin", "Antenna")
+    pts = [at - d * n * .25, at + d * n * .35, at + d * n * .8 + V((.012, -.014, 0)) * h,
+           at + d * n * 1.1 + V((.035, -.045, 0)) * h, at + d * n * 1.15 + V((.055, -.090, 0)) * h]
+    for i, (p0, p1) in enumerate(zip(pts, pts[1:])):
+        body.pair(limb(p0, p1, (.0105 - .001 * i) * h, (.0095 - .001 * i) * h, 8), "Brow", "Antenna")
     for side, s in (("_L", 1), ("_R", -1)):
         _, c, d, r = b["Eye" + side]
         gaze = V((s * p["gaze_out"], -1, 0.02))
@@ -449,38 +508,79 @@ def character(p):
         o = len(outer[0])
         rim = [[o - 20 + j, o - 20 + (j + 1) % 20, 2 * o - 20 + (j + 1) % 20, 2 * o - 20 + j] for j in range(20)]
         shell = (outer[0] + inner[0], outer[1] + [[o + k for k in reversed(f)] for f in inner[1]] + rim)
-        eyes.add(shell, "ChitinLight", "Lid" + side)
+        eyes.add(shell, "Chitin", "Lid" + side)
+        brow = [c + V((s * x, y, z)) * r for x, y, z in ((-.70, -.90, .26), (.05, -.99, .46), (.74, -.78, .44))]
+        for q0, q1, g0, g1 in ((brow[0], brow[1], .15, .13), (brow[1], brow[2], .13, .07)):
+            eyes.add(limb(q0, q1, g0 * r, g1 * r, 8), "Chitin", "Lid" + side)
 
     # Limbs
-    def joint(stem, r0, r1, r2, sleeve):
+    def joint(stem, r0, r1, r2, sleeve, skin):
         (_, a0, _, _), (_, a1, d1, n1) = b[stem + "Upper_L"], b[stem + "Lower_L"]
         a2 = a1 + d1.normalized() * n1
         r0, r1, r2 = r0 * girth, r1 * girth, r2 * girth
         body.pair(limb(a0, a1, r0, r1), sleeve, stem + "Upper")
-        body.pair(limb(a1, a2, r1 * 0.95, r2), "Chitin", stem + "Lower")
+        body.pair(limb(a1, a2, r1 * 0.95, r2), skin, stem + "Lower")
         return a2, d1.normalized()
 
-    wrist, d = joint("Arm", 0.046, 0.036, 0.030, "Olive")
+    wrist, d = joint("Arm", 0.046, 0.036, 0.030, "Olive", "Forearm")
+    elbow = b["ArmLower_L"][1]
+    body.pair(lathe(elbow - d * .012, d, [(0, 0), (.043 * girth, 0), (.045 * girth, .028), (0, .028)], 12), "OliveDark", "ArmLower")
     q = p["hand_size"]
     rot = frame(d, (0, 1, 0))
-    body.pair(ellipsoid(wrist + d * .042 * q, (.040 * q, .046 * q, .046 * q), rot, box=0.7), "Leather", "Hand")
-    body.pair(ellipsoid(wrist + d * .030 * q + V((-.02, -.045, 0)) * q, .019 * q, seg=8, rings=6), "Leather", "Hand")
-    body.pair(lathe(wrist - d * .035, d, [(.0, 0), (.036 * girth, 0), (.044 * q, .035), (0, .035)], 12), "Leather", "Hand")
-    wrist, d = joint("MidArm", 0.026, 0.021, 0.017, "Chitin")
-    body.pair(ellipsoid(wrist + d * .020 * q, .026 * q, seg=10, rings=6), "ChitinLight", "MidHand")
-    ankle, d = joint("Leg", 0.056, 0.042, 0.034, "Olive")
-    k = p["boot_size"]
-    _, _, toe, _ = b["Foot_L"]
-    body.pair(ellipsoid(ankle + toe.normalized() * .035 * k + V((0, 0, -.012)), (.046 * k, .040 * k, .085 * k), frame(toe, (0, 0, 1)), box=0.75), "Leather", "Foot")
-    body.pair(lathe(ankle + V((0, 0, -.01)), -d, [(0, 0), (.044 * k, 0), (.046 * k, .065), (0, .065)], 12), "Leather", "Foot")
+    body.pair(ellipsoid(wrist + d * .040 * q, (.034 * q, .044 * q, .042 * q), rot, box=0.6), "Glove", "Hand")
+    for i in range(4):
+        body.pair(ellipsoid(wrist + d * .066 * q + rot @ V((-.006, -.030 + .020 * i, 0)) * q,
+                            (.018 * q, .0115 * q, .018 * q), rot, 8, 6), "Glove", "Hand")
+    body.pair(ellipsoid(wrist + d * .036 * q + rot @ V((-.026, -.036, 0)) * q, .017 * q, seg=8, rings=6), "Glove", "Hand")
+    body.pair(lathe(wrist - d * .035, d, [(.0, 0), (.036 * girth, 0), (.038 * q, .035), (0, .035)], 12), "Glove", "Hand")
+    if p["mid_arms"]:
+        wrist, d = joint("MidArm", 0.026, 0.021, 0.017, "Chitin", "Chitin")
+        body.pair(ellipsoid(wrist + d * .020 * q, .026 * q, seg=10, rings=6), "ChitinLight", "MidHand")
 
-    # Field gear
-    gear.add(ellipsoid((0, 0.010, 0.120), (0.163 * w, 0.143, 0.135), seg=20, rings=10, box=0.85), "Olive", "Chest")
+    (_, hip, d0, n0), (_, knee, d, n1) = b["LegUpper_L"], b["LegLower_L"]
+    d, k = d.normalized(), p["boot_size"]
+    ankle, shaft = knee + d * n1, n1 * .50
+    thigh = [(0, -.050), (.045, -.030)] + [((.058 - .002 * i) * girth, n0 * i / 7) for i in range(8)] + [(0, n0 + .036)]
+    shin = [(0, -.034), (.034, -.022)] + [((.045 + .006 * math.sin(t * 3)) * girth, n1 * t) for t in (0, .12, .25, .38, .5)] + [(0, n1 * .52)]
+    for bone, at, along, prof in (("LegUpper", hip, d0, thigh), ("LegLower", knee, d, shin)):
+        part = lathe(at, along, prof, 14)
+        body.add(*camo(part, 0), bone + "_L")
+        body.add(*camo(mirror(part), 5), bone + "_R")
+    body.pair(ellipsoid(knee + V((.004, -.040 * girth, -.004)), (.036 * girth, .020, .044), box=0.6, seg=14, rings=8), "Boot", "LegLower")
+    body.pair(lathe(knee + d * (n1 - shaft), d, [(0, 0), (.043 * k, 0), (.045 * k, .012), (.040 * k, .016), (.037 * k, shaft), (0, shaft + .01)], 14), "Boot", "LegLower")
+    for i in range(4):                               # laces
+        c = knee + d * (n1 - shaft * (.18 + .2 * i)) + V((0, -.038 * k, 0))
+        body.pair(limb(c + V((-.016 * k, 0, 0)), c + V((.016 * k, 0, 0)), .0045, .0045, 6, 0), "Leather", "LegLower")
+    toe = b["Foot_L"][2]
+    flat = V((toe.x, toe.y, 0)).normalized()
+    body.pair(ellipsoid(ankle + flat * .032 * k + V((0, 0, -.010)), (.042 * k, .036 * k, .080 * k), frame(flat, (0, 0, 1)), box=0.75), "Boot", "Foot")
+    body.pair(ellipsoid(ankle + flat * .032 * k + V((0, 0, -.040 * k)), (.045 * k, .012 * k, .084 * k), frame(flat, (0, 0, 1)), box=0.5), "Brow", "Foot")
+
+    # Field gear: plate vest, webbing, belt and patches
+    gear.add(ellipsoid((0, 0.010, 0.120), (0.163 * w, 0.143, 0.135), seg=20, rings=10, box=0.85), "OliveDark", "Chest")
+    for z, R in ((0.060, 0.140), (0.095, 0.147)):
+        gear.add(torus((0, 0.010, z), (0, 0, 1), R, 0.0085, squash=(w * 1.12, 1.0)), "Camo3", "Chest")
+    for x in (1, -1):
+        pts = [V((x * .085 * w, -.118, .185)), V((x * .088 * w, -.070, .262)), V((x * .085 * w, .050, .268)), V((x * .080 * w, .135, .190))]
+        for p0, p1 in zip(pts, pts[1:]):
+            gear.add(limb(p0, p1, .019, .019, 8, 0), "OliveDark", "Chest")
+        gear.add(ellipsoid((x * 0.082 * w, -0.136, 0.070), (0.036, 0.026, 0.036), box=0.45, seg=12, rings=8), "Leather", "Chest")
+        gear.add(ellipsoid((x * 0.082 * w, -0.141, 0.090), (0.038, 0.026, 0.014), box=0.45, seg=12, rings=6), "Camo3", "Chest")
+        for px, py, size in ((.112, -.040, 1.0), (.085, .078, .9)):
+            gear.add(ellipsoid((x * px * w, py, -0.045), V((0.030, 0.032, 0.040)) * size, box=0.45, seg=12, rings=8), "Leather", "Hips")
+            gear.add(ellipsoid((x * px * w, py, -0.018), V((0.032, 0.034, 0.014)) * size, box=0.45, seg=12, rings=6), "Camo3", "Hips")
     gear.add(torus((0, 0.003, -0.015), (0, 0, 1), 0.103, 0.018, squash=(w, 0.93)), "Leather", "Hips")
     gear.add(ellipsoid((0, -0.108, -0.015), (0.026, 0.012, 0.022), box=0.5, seg=12, rings=6), "Brass", "Hips")
-    for x in (0.075, -0.075):
-        gear.add(ellipsoid((x * w, -0.132, 0.085), (0.038, 0.026, 0.038), box=0.45, seg=12, rings=8), "OliveDark", "Chest")
-        gear.add(ellipsoid((x * w * 1.45, 0.02, -0.050), (0.022, 0.040, 0.038), box=0.45, seg=12, rings=8), "OliveDark", "Hips")
+    gear.add(ellipsoid((0, -0.126, 0.160), (0.062, 0.014, 0.030), box=0.35, seg=12, rings=6), "Olive", "Chest")
+    badge(gear, plane((0, -0.141, 0.157), (.0195, 0, 0), (0, 0, .0195)), "Chest")
+    _, a0, ad, an = b["ArmUpper_L"]
+    out = (V((1, 0, 0)) - ad * ad.x).normalized()
+    for side, sx in (("_L", 1), ("_R", -1)):         # shoulder flags, union to the front on both arms
+        flip = lambda v, sx=sx: V((sx * v.x, v.y, v.z))
+        fn = plane(flip(a0 + ad * an * .42 + out * .044 * girth), (0, .030 * sx, 0), flip(-ad) * .020)
+        for i in range(5):
+            gear.add(decal(fn, *rect(-1, -1 + .4 * i, 1, -.6 + .4 * i), .003, 1), "Insignia" if i % 2 else "FlagRed", "ArmUpper" + side, True)
+        gear.add(decal(fn, *(rect(-1, .1, -.1, 1) if sx > 0 else rect(.1, .1, 1, 1)), .005, 1), "FlagBlue", "ArmUpper" + side, True)
     mods = [body, eyes, gear]
 
     if p["helmet"]:
@@ -489,7 +589,7 @@ def character(p):
         tip = math.radians(p["helmet_tilt"])
         c = hc + V((0, 0.012, p["helmet_lift"])) * h
         prof = [(0, 1)] + [(math.sin(t), math.cos(t)) for t in (.18, .4, .65, .9, 1.15, 1.4)]
-        prof += [(1.0, -0.02), (1.10, -0.10), (1.115, -0.14), (1.06, -0.13), (.94, -0.02), (.90, .2), (.66, .62), (0, .88)]
+        prof += [(1.0, -0.02), (1.0 + p["helmet_rim"], -0.10), (1.015 + p["helmet_rim"], -0.14), (1.0 + p["helmet_rim"] * .5, -0.13), (.94, -0.02), (.90, .2), (.66, .62), (0, .88)]
         verts, faces = lathe((0, 0, 0), (0, 0, 1), prof, 32)
         out = []
         for v in verts:                              # small front peak and lower nape
@@ -498,8 +598,33 @@ def character(p):
             out.append(V((v.x * R.x, (v.y - f * low * 0.45) * R.y, (v.z - low * p["helmet_nape"] * max(0, v.y) + low * 0.30 * f) * R.z)))
         mat3 = Matrix.Rotation(tip, 3, "X")
         m.add(([c + mat3 @ v for v in out], faces), "Olive", "Socket_Helmet")
-        winged_star(m, c, R, "front", -37 + p["helmet_tilt"], 0.31 * p["badge_size"], "Socket_Helmet")
-        winged_star(m, c, R, "back", -24 - p["helmet_tilt"], 0.36 * p["badge_size"], "Socket_Helmet")
+        if p["helmet_style"] == "striped":
+            on_shell = lambda q, lift: c + mat3 @ (V((q.x * R.x, q.y * R.y, q.z * R.z)) * (1 + lift / R.z))
+            for x, mat in ((.27, "FlagBlue"), (.09, "Insignia"), (-.09, "FlagRed")):
+                rows, verts = [], []
+                for deg in range(20, 173, 8):        # front to back over the crown
+                    a = math.radians(deg)
+                    rows.append(list(range(len(verts), len(verts) + 4)))
+                    for u, lift in ((x, -.004), (x, .004), (x - .18, .004), (x - .18, -.004)):
+                        k = math.sqrt(1 - u * u)
+                        verts.append(on_shell(V((u, -math.cos(a) * k, math.sin(a) * k)), lift))
+                m.add((verts, stitch(rows) + [rows[0], rows[-1]]), mat, "Socket_Helmet", True)
+            for sx in (1, -1):
+                f = V((sx, -.62, .62)).normalized()
+                right = V((0, 0, 1)).cross(f).normalized()
+                up, size = f.cross(right), .27 * p["badge_size"]
+                side_star = lambda u, v, lift, f=f, right=right, up=up: on_shell((f + right * u * size + up * v * size).normalized(), lift)
+                m.add(decal(side_star, STAR, (0, 0), .006), "Insignia", "Socket_Helmet", True)
+        else:
+            winged_star(m, c, R, "front", -37 + p["helmet_tilt"], 0.31 * p["badge_size"], "Socket_Helmet")
+            winged_star(m, c, R, "back", -24 - p["helmet_tilt"], 0.36 * p["badge_size"], "Socket_Helmet")
+        if p["headset"]:
+            for sx in (1, -1):
+                m.add(ellipsoid(hc + V((sx * .150, .030, -.040)) * h, V((.020, .040, .046)) * h, box=.7, seg=14, rings=8), "OliveDark", "Head")
+            boom = [hc + V(q) * h for q in ((.158, .010, -.066), (.140, -.105, -.110), (.062, -.158, -.104))]
+            for q0, q1 in zip(boom, boom[1:]):
+                m.add(limb(q0, q1, .005 * h, .005 * h, 6, 0), "Brow", "Head")
+            m.add(ellipsoid(boom[-1], .014 * h, seg=8, rings=6), "Brow", "Head")
         mods.append(m)
     if p["scarf"]:
         m = Module("Scarf")
@@ -514,16 +639,15 @@ def character(p):
     return b, mods
 
 
-def body_length(mods):
-    """Crown to abdomen tip, without helmet or legs. The unit in Architecture.md."""
-    body = next(m for m in mods if m.name == "Body")
-    z = [v.z for v, w in zip(body.verts, body.weights) if set(w) & {"Head", "Abdomen2"}]
-    return max(z) - min(z)
+def body_length(p, bones):
+    """Crown to abdomen tip, from the skeleton, so dressing never changes a character's scale."""
+    _, at, d, n = bones["Abdomen2"]
+    return bones["Socket_Helmet"][1].z + 0.130 * p["head_size"] - (at + d.normalized() * n).z
 
 
 def generate(name):
     p = load_preset(name)
     bones, mods = character(p)
-    scale = p["body_length"] / body_length(mods)
+    scale = p["body_length"] / body_length(p, bones)
     rig = build_rig(p, bones, scale)
     return p, rig, {m.name: m.build(rig, scale) for m in mods}, scale

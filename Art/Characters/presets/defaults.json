@@ -9,9 +9,9 @@
   "boot_size": 1.0,
   "abdomen_size": 1.0,
   "eye_size": 1.0,
-  "eye_density": 3,
-  "pupil_angle": 20,
-  "gaze_out": 0.30,
+  "eye_density": 4,
+  "pupil_angle": 0,
+  "gaze_out": 0.3,
   "wing_length": 1.0,
   "wing_width": 1.0,
   "wing_incidence": 32,
@@ -24,5 +24,14 @@
   "badge_size": 1.0,
   "scarf": false,
   "scarf_length": 0.5,
-  "scarf_bulk": 1.0
+  "scarf_bulk": 1.0,
+  "leg_length": 1.1,
+  "abdomen": false,
+  "mid_arms": false,
+  "hindwing": 0.72,
+  "cheek_tufts": 14,
+  "helmet_style": "badge",
+  "headset": false,
+  "eye_spread": 1.0,
+  "helmet_rim": 0.1
 }

@@ -1458,6 +1458,7 @@
   "all_weights_have_bones": true,
   "fbx_bones": true,
   "fbx_clips": true,
+  "fbx_motion": true,
   "fbx_size": true
  }
 }

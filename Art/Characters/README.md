@@ -7,7 +7,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
 | `generator/poses.py` | Poses as limb directions, 51 clips, travel, launch and foot data, wing and scarf motion |
-| `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison, manifest |
+| `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
 | `export/Kid.fbx`, `Kid.json` | Generated model and its measurements. Do not edit by hand. |
 
@@ -96,4 +96,4 @@ Stun length, push strength, what is heavy enough to hold still and when he count
 
 ## Not verified
 
-Nothing here has been opened in Unity. The FBX was re-imported into Blender and matched on bones, clips and size. Facing, scale, materials and clip import need a check in the F0 project. Materials are plain colours and will need URP versions, with transparency for the wings.
+Nothing here has been opened in Unity. The FBX was re-imported into Blender and matched on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB. Facing, scale, materials and clip import need a check in the F0 project. Materials are plain colours and will need URP versions, with transparency for the wings.

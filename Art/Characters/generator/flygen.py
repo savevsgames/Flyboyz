@@ -650,4 +650,12 @@ def generate(name):
     bones, mods = character(p)
     scale = p["body_length"] / body_length(p, bones)
     rig = build_rig(p, bones, scale)
-    return p, rig, {m.name: m.build(rig, scale) for m in mods}, scale
+    obs = {m.name: m.build(rig, scale) for m in mods}
+    rig["body_length"] = p["body_length"]
+    for side in ("_L", "_R"):                        # sole corners, for keeping boots on the floor
+        g = obs["Body"].vertex_groups["Foot" + side].index
+        pts = [v.co for v in obs["Body"].data.vertices if v.groups[0].group == g]
+        lo, hi = ([f(q[i] for q in pts) for i in range(3)] for f in (min, max))
+        rig["boot" + side] = [tuple(q) for q in pts if q.z < (lo[2] + hi[2]) / 2]
+        rig["sole" + side] = [(x, y, lo[2]) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]
+    return p, rig, obs, scale

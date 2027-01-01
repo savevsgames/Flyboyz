@@ -11,7 +11,11 @@
     "Hover", "Stand", "Guard", "FlyForward", "Boost", "Climb", "Dive", "BankLeft", "BankRight",
     "BrakeToHover", "Land", "StrikePunch", "StrikeUp", "StrikeSide", "Counter", "EvadeRoll", "Hurt",
     "StrikeDashPunch", "StrikeFlyingKick", "StrikeSpinKick", "StrikeHammer", "StrikeFlurry", "StrikeUppercut",
-    "StrikeFlipKick", "StrikeDiveStomp", "StrikeBackKick", "StrikeLeft", "StrikeRight", "EvadeVault"
+    "StrikeFlipKick", "StrikeDiveStomp", "StrikeBackKick", "StrikeLeft", "StrikeRight", "EvadeVault",
+    "PerchAhead", "PerchAheadHold", "PerchBelow", "PerchBelowHold", "LaunchTurn", "LaunchFlip", "LaunchUp", "AssistLaunch",
+    "GroundGuard", "GroundForward", "GroundBack", "GroundLeft", "GroundRight", "TakeOff",
+    "StrikeGroundJab", "StrikeGroundSweep", "StrikeGroundKick", "StrikeGroundSlide", "StrikeGroundLauncher",
+    "Stunned", "Knockback", "KnockbackImpact"
   ],
   "sockets": ["Socket_Helmet", "Socket_Back", "Socket_Hand_L", "Socket_Hand_R"]
 }

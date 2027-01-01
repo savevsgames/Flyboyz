@@ -1,6 +1,6 @@
 # Procedural fly characters (F1)
 
-Original Blender generator for the kid and, from the same code, the rest of the squad. `Art/` sits outside `Unity/` until the F0 project exists.
+Original Blender generator for the kid and, from the same code, the rest of the squad. After a new export, run **Flyboyz > Import Kid** in Unity. It rebuilds the materials, animator controller and prefab and keeps their GUIDs.
 
 | Path | What it is |
 | --- | --- |
@@ -9,7 +9,8 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | `generator/poses.py` | Poses as limb directions, 51 clips, travel, launch and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
-| `export/Kid.fbx`, `Kid.json` | Generated model and its measurements. Do not edit by hand. |
+| `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
+| `export/Kid.json` | Its measurements, timings and colours. Do not edit by hand. |
 
 ```
 python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow

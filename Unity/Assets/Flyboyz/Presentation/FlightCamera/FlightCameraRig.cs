@@ -1,0 +1,155 @@
+using UnityEngine;
+using NVector3 = System.Numerics.Vector3;
+
+namespace Flyboyz.Presentation.FlightCamera
+{
+    /// <summary>
+    /// Drives a Unity camera from the CameraTarget pivot after movement. It reads no input device:
+    /// whoever owns input calls <see cref="AddLook"/>.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(1000)]
+    [RequireComponent(typeof(Camera))]
+    public sealed class FlightCameraRig : MonoBehaviour, ICameraObstruction
+    {
+        [SerializeField, Tooltip("Pivot under PresentationRoot, which Runtime interpolates every frame. Keep it clear of animation.")]
+        private Transform cameraTarget;
+
+        [SerializeField, Tooltip("Colliders under this transform never block the camera.")]
+        private Transform playerRoot;
+
+        [SerializeField, Tooltip("Level geometry only. Leave enemies and allies out.")]
+        private LayerMask obstructionMask = ~0;
+
+        [SerializeField] private FlightCameraTuning tuning = new FlightCameraTuning();
+
+        private readonly RaycastHit[] hits = new RaycastHit[32];
+        private FlightCameraSolver solver;
+        private Camera view;
+        private Vector2 look;
+
+        /// <summary>Optional target to keep in frame. Set null to release.</summary>
+        public Transform TrackTarget { get; set; }
+
+        /// <summary>Flat heading, always valid. Runtime can read the same yaw from the camera transform.</summary>
+        public Vector3 PlanarForward => ToUnity(Solver.PlanarForward);
+
+        /// <summary>1 when the character should be drawn, 0 when the camera is inside it.</summary>
+        public float SubjectVisibility => Solver.Pose.SubjectVisibility;
+
+        private FlightCameraSolver Solver => solver ??= new FlightCameraSolver(tuning);
+
+        /// <summary>Follow another character and place the camera at once.</summary>
+        public void Follow(Transform root, Transform target, float yaw, float pitch = 0f)
+        {
+            playerRoot = root;
+            cameraTarget = target;
+            Snap(yaw, pitch);
+        }
+
+        /// <summary>Place the camera at once after a spawn, retry or character switch.</summary>
+        public void Snap(float yaw, float pitch = 0f)
+        {
+            look = Vector2.zero;
+            if (cameraTarget != null)
+            {
+                Apply(Solver.Snap(ToNumerics(cameraTarget.position), yaw, pitch, this));
+            }
+        }
+
+        /// <summary>Degrees to turn: x right, y up. Scale mouse or stick input before calling.</summary>
+        public void AddLook(Vector2 degrees)
+        {
+            look += degrees;
+        }
+
+        private void OnEnable()
+        {
+            if (cameraTarget != null)
+            {
+                Snap(cameraTarget.eulerAngles.y);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (cameraTarget == null)
+            {
+                look = Vector2.zero;
+                return;
+            }
+
+            var input = new FlightCameraInput
+            {
+                Pivot = ToNumerics(cameraTarget.position),
+                LookYaw = look.x,
+                LookPitch = look.y,
+                TrackTarget = TrackTarget != null ? ToNumerics(TrackTarget.position) : (NVector3?)null
+            };
+            look = Vector2.zero;
+
+            // Unscaled so Fly Time slows the world without making the camera sluggish.
+            Apply(Solver.Step(input, this, Time.unscaledDeltaTime));
+        }
+
+        private void Apply(FlightCameraPose pose)
+        {
+            if (view == null)
+            {
+                view = GetComponent<Camera>();
+            }
+
+            transform.SetPositionAndRotation(ToUnity(pose.Position), Quaternion.Euler(-pose.Pitch, pose.Yaw, 0f));
+            view.fieldOfView = pose.FieldOfView;
+        }
+
+        float ICameraObstruction.ClearDistance(NVector3 origin, NVector3 direction, float radius, float maxDistance)
+        {
+            Vector3 from = ToUnity(origin);
+            Vector3 along = ToUnity(direction);
+            int count = Physics.SphereCastNonAlloc(
+                from, radius, along, hits, maxDistance, obstructionMask, QueryTriggerInteraction.Ignore);
+            float clear = Nearest(count, maxDistance, out bool overlapping);
+
+            if (overlapping)
+            {
+                // The pivot is closer to a wall than the probe radius, which reports no useful distance.
+                // A ray still stops the camera before it crosses the surface.
+                count = Physics.RaycastNonAlloc(
+                    from, along, hits, maxDistance, obstructionMask, QueryTriggerInteraction.Ignore);
+                float ray = Mathf.Max(Nearest(count, maxDistance, out _) - radius, 0f);
+                clear = Mathf.Min(clear, ray);
+            }
+
+            return clear;
+        }
+
+        private float Nearest(int count, float maxDistance, out bool overlapping)
+        {
+            overlapping = false;
+            float nearest = maxDistance;
+            for (int i = 0; i < count; i++)
+            {
+                if (playerRoot != null && hits[i].transform.IsChildOf(playerRoot))
+                {
+                    continue;
+                }
+
+                // Unity reports a collider that already overlaps the sphere as distance zero.
+                if (hits[i].distance <= 0f)
+                {
+                    overlapping = true;
+                    continue;
+                }
+
+                nearest = Mathf.Min(nearest, hits[i].distance);
+            }
+
+            return nearest;
+        }
+
+        private static NVector3 ToNumerics(Vector3 v) => new NVector3(v.x, v.y, v.z);
+
+        private static Vector3 ToUnity(NVector3 v) => new Vector3(v.X, v.Y, v.Z);
+    }
+}

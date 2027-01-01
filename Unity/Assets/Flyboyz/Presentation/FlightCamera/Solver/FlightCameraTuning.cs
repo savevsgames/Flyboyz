@@ -1,0 +1,57 @@
+using System;
+
+namespace Flyboyz.Presentation.FlightCamera
+{
+    /// <summary>
+    /// Trial values. One unit is one adult fly body length, angles are degrees, times are seconds.
+    /// </summary>
+    [Serializable]
+    public sealed class FlightCameraTuning
+    {
+        // Framing
+        public float BoomLength = 5f;
+        public float FastBoomLength = 6.5f;
+        public float Height = 0.9f;
+        public float FieldOfView = 60f;
+        public float FastFieldOfView = 72f;
+
+        // Speeds at which the boom and field of view start and finish widening.
+        public float CruiseSpeed = 8f;
+        public float FastSpeed = 20f;
+        public float SpeedResponseTime = 0.35f;
+
+        // The camera trails the pivot. MaxLag is a soft ceiling that is approached but never reached.
+        public float LagTime = 0.1f;
+        public float MaxLag = 2.3f;
+
+        // Short of 90 so the horizon never flips and yaw always stays meaningful.
+        public float MaxPitch = 80f;
+
+        // Tips the view along a sustained climb or dive. Any look input cancels it. Zero angle disables it.
+        public float ClimbAssistPitch = 50f;
+        public float ClimbAssistDelay = 0.35f;
+        public float ClimbAssistTime = 0.6f;
+        public float ClimbAssistMinSpeed = 2f;
+
+        // Obstruction. The radius must cover the corners of the near plane.
+        public float ProbeRadius = 0.25f;
+        public float ProbeSkin = 0.02f;
+        public float ReturnDelay = 0.15f;
+        public float ReturnTime = 0.3f;
+
+        // Below FadeStart the body begins to fill the screen. At FadeEnd it should be hidden.
+        public float FadeStart = 1.2f;
+        public float FadeEnd = 0.6f;
+
+        // Target tracking
+        public float TrackTime = 0.2f;
+        public float TrackMaxTurnRate = 270f;
+        public float TrackPitchBias = 12f;
+        public float TrackMinPitch = -65f;
+        public float TrackShoulder = 2.1f;
+        public float TrackBlendTime = 0.2f;
+
+        // A larger single-step move is treated as a respawn or character switch and snaps.
+        public float SnapDistance = 10f;
+    }
+}

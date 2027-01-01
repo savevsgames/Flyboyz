@@ -222,6 +222,17 @@ P["brace_low"] = pose(P["brace"], hips=(34, 0, 0), head=(-46, 0, 0), arm=((.18, 
 P["toss_hit"] = pose(P["brace"], hips=(-12, 0, 0), chest=(-10, 0, 0), head=(-28, 0, 0), lid=12, arm=((.16, .52, .84), (-.22, .40, .89)),
                      leg=((.20, .10, -.97), (.02, -.10, -.99)), stroke=(-10, 60))
 
+# ---- Walking. Wings folded, and the feet follow a path, so a boot on the floor stays put.
+# gait: (stride, lift, duty) in body lengths and share of the cycle each boot is down.
+P["walk"] = pose(P["stand"], hips=(7, 0, 0), chest=(2, 0, 0), head=(-8, 0, 0), gait=(.44, .11, .60), swing=.34, scarf=(0, .55, -.83))
+P["run"] = pose(P["walk"], hips=(22, 0, 0), chest=(4, 0, 0), head=(-22, 0, 0), lid=12, gait=(.60, .20, .50), swing=.75,
+                arm=((.42, .05, -.90), (-.05, .92, .15)), stroke=(20, 30), plane=60, scarf=(0, 1, -.15))
+P["run_push"] = pose(P["forward"], hips=(38, 0, 0), head=(-34, 0, 0), flat_R=40, world=("leg_L", "leg_R"), leg_L=((.14, .88, -.46), (.04, -.35, -.94)),
+                     leg_R=((.10, -.48, -.87), (.03, -.62, -.78)), arm_L=((.50, -.60, -.62), (.10, .40, -.91)), arm_R=((.42, .75, -.50), (-.10, .80, .58)), stroke=(-6, 40))
+P["run_reach"] = pose(P["brake"], hips=(-6, 0, 0), chest=(0, 0, 0), head=(4, 0, 0), flat_L=-14, world=("leg_L", "leg_R"), leg_L=((.14, .72, -.68), (.03, .28, -.96)),
+                      leg_R=((.14, .20, -.97), (.04, -.70, -.71)), stroke=(18, 46), scarf=(0, .8, .3))
+STEP = .5                                            # seconds for two steps
+
 # clip: (loops, [(seconds, pose)]). Hit frames are the keys named *_hit.
 CLIPS = {
     "Hover": (True, [(0, "hover"), (2, "hover")]),
@@ -262,6 +273,9 @@ CLIPS = {
     "LaunchUp": (False, [(0, "perch_below"), (.08, "press_below"), (.18, "push_below"), (.34, "climb"), (.66, "hover")]),
     "AssistLaunch": (False, [(0, "ground_guard"), (.20, "brace"), (.46, "brace"), (.54, "brace_low"), (.64, "toss_hit"), (.78, "toss_hit"), (1.1, "ground_guard")]),
     # Near the ground: the same hover, kept low
+    "Walk": (True, [(0, "walk"), (STEP, "walk")]),
+    "WalkTakeOff": (False, [(0, "walk"), (.25, "run"), (.36, "run_push"), (.44, "run_push"), (.70, "forward")]),
+    "WalkLanding": (False, [(0, "forward"), (.16, "run_reach"), (.30, "run"), (.70, "walk")]),
     "GroundGuard": (True, [(0, "ground_guard"), (1, "ground_guard")]),
     "GroundForward": (True, [(0, "glide_a"), (.25, "glide_b"), (.5, "glide_a")]),
     "GroundBack": (True, [(0, "glide_back"), (.5, "glide_back")]),
@@ -327,9 +341,11 @@ LAUNCHES = {
 ASSIST = dict(ally="AssistLaunch", flyer="LaunchUp", hold=.46, release=.64)
 # Clips that keep the boots on the floor, with how firmly: (seconds, 0 to 1). Hips dip, PlayerRoot does not.
 _ALWAYS = [(0, 1)]
-GROUNDED = {"Stand": _ALWAYS, "Land": [(.10, 0), (.20, 1)], "GroundGuard": _ALWAYS, "GroundForward": _ALWAYS, "GroundBack": _ALWAYS,
+GROUNDED = {"Walk": _ALWAYS, "WalkTakeOff": [(.34, 1), (.46, 0)], "WalkLanding": [(.10, 0), (.20, 1)], "Stand": _ALWAYS, "Land": [(.10, 0), (.20, 1)], "GroundGuard": _ALWAYS, "GroundForward": _ALWAYS, "GroundBack": _ALWAYS,
             "GroundLeft": _ALWAYS, "GroundRight": _ALWAYS, "AssistLaunch": _ALWAYS, "StrikeGroundJab": _ALWAYS, "StrikeGroundSweep": _ALWAYS,
             "StrikeGroundKick": _ALWAYS, "StrikeGroundSlide": _ALWAYS, "TakeOff": [(.16, 1), (.26, 0)], "StrikeGroundLauncher": [(.16, 1), (.26, 0)]}
+
+ENDS_ON_STEP = ("WalkLanding",)                     # steps timed so the clip ends where Walk begins
 
 
 def turn(t):
@@ -340,6 +356,15 @@ def turn(t):
 
 def point(d, s):
     return V((d[0] * s, -d[1], d[2])).normalized()
+
+
+def off_back(d, torso):
+    """Lift a scarf direction that runs down his back clear of it."""
+    back, down = torso @ V((0, 1, 0)), torso @ V((0, 0, -1))
+    short = .42 - d.dot(back)
+    if short > 0 and d.dot(down) > 0:
+        d = d + back * short * min(1, d.dot(down) / .5)
+    return d.normalized()
 
 
 def solve(rig, ps, scarf_phase=None):
@@ -367,7 +392,7 @@ def solve(rig, ps, scarf_phase=None):
             if scarf_phase is not None:
                 k = scarf_phase - i * 1.1 + (s < 0) * .8
                 d += V((.10 * math.sin(k) * i / 2, 0, .16 * math.sin(k + .6) * i / 2))
-            aim[f"Scarf{i}{side}"] = d.normalized()
+            aim[f"Scarf{i}{side}"] = off_back(d.normalized(), hips @ chest)
     out = {}
     for b in rig.data.bones:
         n, parent = b.name, world.get(b.parent.name, Quaternion()) if b.parent else Quaternion()
@@ -408,6 +433,59 @@ def apply(rig, turns, lift=0.0):
     hips.location = (0, lift, 0)                     # Hips bone Y is up
 
 
+def walk_speed(name, size):
+    """Units per second at which the boots on the floor stand still, at normal playback speed."""
+    stride, _, duty = P[name]["gait"]
+    return stride * size / (duty * STEP)
+
+
+def stepping(rig, ps, cycle):
+    """Fill in the legs and arm swing of a walking pose. cycle counts pairs of steps."""
+    if "gait" not in ps:
+        return ps
+    stride, high, duty = ps["gait"]
+    size, out = rig["body_length"], dict(ps)
+    bones, sway = rig.data.bones, math.cos(math.tau * cycle)
+    out["hips"] = (ps["hips"][0], 6 * sway, 0)
+    pelvis, lean = bones["Hips"].head_local, turn(out["hips"])
+    for side, s, off in (("_L", 1, 0), ("_R", -1, .5)):
+        u = (cycle + off) % 1
+        if u < duty:                                 # on the floor, drifting back at walking speed
+            k = u / duty
+            ahead, up, tilt = .5 - k, 0, -14 * max(0, 1 - k / .15) + 34 * max(0, (k - .7) / .3) ** 2
+        else:
+            k = (u - duty) / (1 - duty)
+            ahead, up = k * k * (3 - 2 * k) - .5, math.sin(math.pi * k)
+            tilt = 34 * (1 - k) ** 2 - 14 * k * k
+        hip, knee, ankle = (bones[n + side].head_local for n in ("LegUpper", "LegLower", "Foot"))
+        sole = min(c[2] for c in rig["boot" + side])
+        toe = ankle.y - min(c[1] for c in rig["boot" + side])
+        heel = max(c[1] for c in rig["boot" + side]) - ankle.y
+        rise = math.sin(math.radians(abs(tilt))) * (toe if tilt > 0 else heel)
+        a, b = (knee - hip).length, (ankle - knee).length
+        hip = pelvis + lean @ (hip - pelvis)         # where the leaning pelvis carries the joint
+        ground = floor(rig) + ankle.z - sole
+        # Bend the knees enough that a flat boot is always within reach. `sample` lowers the hips to match.
+        ground += max(0, hip.z - ground - math.sqrt((.985 * (a + b)) ** 2 - (.35 * stride * size) ** 2))
+        at = V((ankle.x * .75, ankle.y - ahead * stride * size, ground + up * high * size + rise))
+        d = at - hip
+        n = min(d.length, (a + b) * .995)
+        d.normalize()
+        bend = math.acos(max(-1, min(1, (a * a + n * n - b * b) / (2 * a * n))))
+        front = (V((s * .12, -1, 0)) - d * d.dot(V((s * .12, -1, 0)))).normalized()
+        thigh = d * math.cos(bend) + front * math.sin(bend)
+        shin = (hip + d * n - hip - thigh * a).normalized()
+        out["leg" + side] = tuple((v.x * s, -v.y, v.z) for v in (thigh, shin))
+        out["flat" + side] = tilt
+        w = -ps["swing"] * math.cos(math.tau * (cycle + off))      # arms swing against the legs
+        (x, y, z), (x2, y2, z2) = ps["arm"]
+        out["arm" + side] = ((x, y + w, z), (x2, y2 + w * .6, z2))
+    out["world"] = (*ps["world"], "leg_L", "leg_R")
+    out["chest"] = (ps["chest"][0], -10 * sway, 0)
+    out["head"] = (ps["head"][0], 4 * sway, 0)
+    return out
+
+
 def sample(rig, clip, t):
     """Every bone for clip time t, and the hover bob as a fraction of body length."""
     loops, keys = CLIPS[clip]
@@ -417,7 +495,8 @@ def sample(rig, clip, t):
     k = 0 if a is b else (t - a[0]) / (b[0] - a[0])
     k = 1 - (1 - k) ** 2 if b[1].endswith(("_hit", "brake", "hurt")) else k * k * (3 - 2 * k)
     wave = math.tau * 2 * t / (end if loops else 1)
-    pa, pb = P[a[1]], P[b[1]]
+    step = (t - end if clip in ENDS_ON_STEP else t) / STEP
+    pa, pb = stepping(rig, P[a[1]], step), stepping(rig, P[b[1]], step)
     qa, qb = solve(rig, pa, wave), solve(rig, pb, wave)
     qa.update(wing_turns(rig, pa, t * WINGBEAT))
     qb.update(wing_turns(rig, pb, t * WINGBEAT))

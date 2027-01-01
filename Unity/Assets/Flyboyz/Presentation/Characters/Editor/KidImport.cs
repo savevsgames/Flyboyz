@@ -27,6 +27,13 @@ namespace Flyboyz.Presentation.Characters.Editor
         [MenuItem("Flyboyz/Import Kid")]
         public static void Run()
         {
+            // Placing him opens Bootstrap in place of the open scenes, so offer to save them before changing anything.
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                Debug.Log("Kid import cancelled. Nothing was changed.");
+                return;
+            }
+
             // Throwing makes -batchmode -executeMethod exit with a non-zero code.
             CharacterManifest manifest = CharacterManifest.Load("Kid");
             ImportModel(manifest, MakeMaterials(manifest));
@@ -66,7 +73,13 @@ namespace Flyboyz.Presentation.Characters.Editor
                 color.a = entry.rgba[3];
                 material.shader = shader;
                 material.SetColor("_BaseColor", color);
-                material.SetColor("_Color", color); // URP copies the base colour here on reimport; set it now so reruns change nothing
+                if (material.GetColor("_Color") != color)
+                {
+                    // URP keeps its own copy of the base colour here, rounded in the last digit. Color comparison
+                    // allows for that, so a rerun leaves the files alone.
+                    material.SetColor("_Color", color);
+                }
+
                 material.SetFloat("_Smoothness", 1f - entry.roughness);
                 material.SetFloat("_Metallic", 0f);
                 if (entry.rgba[3] < 1f)
@@ -227,6 +240,11 @@ namespace Flyboyz.Presentation.Characters.Editor
             }
 
             Transform placeholder = visual.Find("PlaceholderBody");
+            if (placeholder == null && visual.Find("Kid") != null)
+            {
+                return; // already placed: the prefab brings the changes, so leave the scene file alone
+            }
+
             if (placeholder != null)
             {
                 UnityEngine.Object.DestroyImmediate(placeholder.gameObject);

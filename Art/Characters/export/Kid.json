@@ -1,7 +1,7 @@
 {
  "preset": "kid",
  "blender": "5.3.1",
- "geometry": "f694fd15a043d29c",
+ "geometry": "0d2dd4ef94037437",
  "body_length": 0.72,
  "hover_body_size_w_d_h": [
   0.505,
@@ -12,14 +12,14 @@
  "wingspan_spread": 1.127,
  "triangles": {
   "Body": 8488,
-  "Eyes": 15232,
+  "Eyes": 16112,
   "Gear": 4576,
   "Helmet": 2080,
   "Scarf": 1068,
   "Wings": 5448,
   "WingBlur": 80
  },
- "triangles_total": 36972,
+ "triangles_total": 37852,
  "bones": [
   "Root",
   "Hips",
@@ -104,6 +104,9 @@
   "LaunchFlip": 0.66,
   "LaunchUp": 0.66,
   "AssistLaunch": 1.1,
+  "Walk": 0.5,
+  "WalkTakeOff": 0.7,
+  "WalkLanding": 0.7,
   "GroundGuard": 1,
   "GroundForward": 0.5,
   "GroundBack": 0.5,
@@ -132,6 +135,7 @@
   "BankRight",
   "PerchAheadHold",
   "PerchBelowHold",
+  "Walk",
   "GroundGuard",
   "GroundForward",
   "GroundBack",
@@ -149,7 +153,7 @@
     0.032,
     1
    ],
-   "roughness": 0.55
+   "roughness": 0.8
   },
   {
    "name": "Brass",
@@ -1123,6 +1127,16 @@
   "hold": 0.46,
   "release": 0.64
  },
+ "walk": {
+  "speed": 1.056,
+  "run_up_speed": 1.728,
+  "step_times": [
+   0,
+   0.25
+  ],
+  "take_off_release": 0.44,
+  "landing_touch": 0.16
+ },
  "feet_path": {
   "PerchAhead": [
    [
@@ -1472,6 +1486,32 @@
   ]
  },
  "grounded": {
+  "Walk": [
+   [
+    0,
+    1
+   ]
+  ],
+  "WalkTakeOff": [
+   [
+    0.34,
+    1
+   ],
+   [
+    0.46,
+    0
+   ]
+  ],
+  "WalkLanding": [
+   [
+    0.1,
+    0
+   ],
+   [
+    0.2,
+    1
+   ]
+  ],
   "Stand": [
    [
     0,
@@ -1574,13 +1614,16 @@
    "ScarfTails": 0.93
   },
   "Stand": {
-   "ScarfTails": 0.52
+   "ScarfTails": 1.0
   },
   "Guard": {
-   "ScarfTails": 0.26
+   "ScarfTails": 0.71
   },
   "FlyForward": {
    "ScarfTails": 0.87
+  },
+  "Boost": {
+   "ScarfTails": 0.61
   },
   "Climb": {
    "ScarfTails": 0.81
@@ -1601,13 +1644,13 @@
    "ScarfTails": 0.35
   },
   "StrikePunch": {
-   "ScarfTails": 0.59
+   "ScarfTails": 0.88
   },
   "StrikeUp": {
-   "ScarfTails": 0.55
+   "ScarfTails": 0.5
   },
   "StrikeSide": {
-   "ScarfTails": 0.47
+   "ScarfTails": 0.53
   },
   "Counter": {
    "ScarfTails": 0.65
@@ -1616,30 +1659,30 @@
    "ScarfTails": 1.0
   },
   "StrikeDashPunch": {
-   "ScarfTails": 0.45
+   "ScarfTails": 0.82
   },
   "StrikeFlyingKick": {
    "ScarfTails": 0.21
   },
   "StrikeSpinKick": {
-   "ScarfTails": 0.44,
+   "ScarfTails": 0.36,
    "Arms": 0.04
   },
   "StrikeDiveStomp": {
-   "ScarfTails": 0.24
+   "ScarfTails": 0.28
   },
   "StrikeUppercut": {
-   "ScarfTails": 0.6,
+   "ScarfTails": 0.8,
    "Helmet": 0.04
   },
   "StrikeFlipKick": {
-   "ScarfTails": 0.16
+   "ScarfTails": 0.2
   },
   "StrikeBackKick": {
-   "ScarfTails": 0.23
+   "ScarfTails": 0.27
   },
   "StrikeLeft": {
-   "ScarfTails": 0.32,
+   "ScarfTails": 0.36,
    "Helmet": 0.09
   },
   "StrikeRight": {
@@ -1647,65 +1690,90 @@
    "Helmet": 0.14
   },
   "EvadeVault": {
-   "ScarfTails": 0.17
-  },
-  "StrikeHammer": {
-   "ScarfTails": 0.48
-  },
-  "StrikeFlurry": {
-   "ScarfTails": 0.64
-  },
-  "PerchAhead": {
-   "ScarfTails": 0.15
-  },
-  "PerchBelow": {
-   "ScarfTails": 0.31
-  },
-  "LaunchTurn": {
-   "ScarfTails": 0.18
-  },
-  "LaunchFlip": {
-   "ScarfTails": 0.33
-  },
-  "LaunchUp": {
-   "ScarfTails": 0.62
-  },
-  "AssistLaunch": {
-   "Helmet": 0.09,
    "ScarfTails": 0.29
   },
+  "StrikeHammer": {
+   "ScarfTails": 0.52
+  },
+  "StrikeFlurry": {
+   "ScarfTails": 0.79
+  },
+  "PerchAhead": {
+   "ScarfTails": 0.31
+  },
+  "PerchAheadHold": {
+   "ScarfTails": 0.61
+  },
+  "PerchBelow": {
+   "ScarfTails": 0.38
+  },
+  "PerchBelowHold": {
+   "ScarfTails": 0.61
+  },
+  "LaunchTurn": {
+   "ScarfTails": 0.77
+  },
+  "LaunchFlip": {
+   "ScarfTails": 0.67
+  },
+  "LaunchUp": {
+   "ScarfTails": 0.81
+  },
+  "AssistLaunch": {
+   "ScarfTails": 0.62,
+   "Helmet": 0.09
+  },
+  "Walk": {
+   "ScarfTails": 1.0
+  },
+  "WalkTakeOff": {
+   "ScarfTails": 0.64,
+   "Arms": 0.14
+  },
+  "WalkLanding": {
+   "ScarfTails": 0.59
+  },
   "GroundGuard": {
-   "ScarfTails": 0.19
+   "ScarfTails": 0.81
   },
   "GroundForward": {
    "ScarfTails": 0.88
+  },
+  "GroundLeft": {
+   "ScarfTails": 0.38
   },
   "GroundRight": {
    "ScarfTails": 1.0
   },
   "TakeOff": {
-   "Helmet": 0.06,
-   "ScarfTails": 0.35
+   "ScarfTails": 0.82,
+   "Helmet": 0.06
   },
   "StrikeGroundJab": {
-   "ScarfTails": 0.74
+   "ScarfTails": 0.84
   },
   "StrikeGroundSweep": {
-   "ScarfTails": 0.26
+   "ScarfTails": 0.39
   },
   "StrikeGroundKick": {
-   "Arms": 0.1,
-   "ScarfTails": 0.19
+   "ScarfTails": 0.33,
+   "Arms": 0.1
   },
   "StrikeGroundSlide": {
    "ScarfTails": 0.32
   },
   "StrikeGroundLauncher": {
-   "ScarfTails": 0.82,
+   "ScarfTails": 0.86,
    "Helmet": 0.09
+  },
+  "Stunned": {
+   "ScarfTails": 0.67
   },
   "Knockback": {
    "ScarfTails": 0.06
+  },
+  "KnockbackImpact": {
+   "ScarfTails": 0.04
   },
   "Hurt": {
    "ScarfTails": 0.18
@@ -1717,6 +1785,7 @@
   "wing_clearance": true,
   "strikes_aim_true": true,
   "boots_on_floor": true,
+  "walking_boots_hold": true,
   "all_weights_have_bones": true,
   "fbx_bones": true,
   "fbx_clips": true,

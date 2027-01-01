@@ -1,7 +1,7 @@
 {
  "preset": "kid",
  "blender": "5.3.1",
- "geometry": "f694fd15a043d29c",
+ "geometry": "0d2dd4ef94037437",
  "body_length": 0.72,
  "hover_body_size_w_d_h": [
   0.505,
@@ -12,14 +12,14 @@
  "wingspan_spread": 1.127,
  "triangles": {
   "Body": 8488,
-  "Eyes": 15232,
+  "Eyes": 16112,
   "Gear": 4576,
   "Helmet": 2080,
   "Scarf": 1068,
   "Wings": 5448,
   "WingBlur": 80
  },
- "triangles_total": 36972,
+ "triangles_total": 37852,
  "bones": [
   "Root",
   "Hips",

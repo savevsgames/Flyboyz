@@ -194,6 +194,8 @@ class Module:
         bm.from_mesh(me)
         # Open pieces such as eye facets have no inside to measure, so a recalculation would turn some inside out.
         bmesh.ops.recalc_face_normals(bm, faces=[f for f, keep in zip(bm.faces, self.wound) if not keep])
+        for e in bm.edges:                           # crisp rims, so flat walls do not borrow shading from their caps
+            e.smooth = len(e.link_faces) != 2 or e.calc_face_angle(0) < math.radians(50)
         bm.to_mesh(me)
         bm.free()
         ob = bpy.data.objects.new(self.name, me)
@@ -505,6 +507,7 @@ def character(p):
         gaze = V((s * p["gaze_out"], -1, 0.02))
         part, mats = compound_eye(c, r, gaze, p["pupil_angle"], p["eye_density"])
         eyes.add(part, mats, "Eye" + side, True, wound=True)
+        eyes.add(ellipsoid(c, r * .93, seg=20, rings=12), "EyeSeam", "Eye" + side)      # the facets leave the back open
         axis = V((-s * 0.10, 0.80, 0.60))
         outer = ellipsoid(c, r * 1.10, frame(axis), 20, 6, span=(0, 62))
         inner = ellipsoid(c, r * 1.03, frame(axis), 20, 6, span=(0, 62))

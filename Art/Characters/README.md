@@ -36,7 +36,7 @@ python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow
 | Hover, antennae to boots, no wings or scarf (W x D x H) | 0.51 x 0.47 x 1.15 |
 | Boots below origin when standing | 0.52 |
 | Wingspan, spread | 1.13 |
-| Triangles, all modules | 36,972 |
+| Triangles, all modules | 37,852 |
 
 Suggested first clearance profile for P1: an upright capsule of radius 0.27 and height 1.15, or about 1.05 if the antennae may poke out. The 4-unit bore leaves plenty of room.
 

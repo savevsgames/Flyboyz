@@ -34,10 +34,10 @@ python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow
 | Body length, same definition | 0.72 |
 | Hover, helmet to boots, no wings or scarf (W x D x H) | 0.48 x 0.52 x 1.05 |
 | Boots below origin when standing | 0.44 |
-| Wingspan at rest | 0.47 |
+| Wingspan, spread | 0.90 |
 | Triangles, all modules | 20,268 |
 
-Suggested first clearance profile for P1: a sphere of radius 0.3, or an upright capsule of radius 0.27 and height 1.05. The 4-unit bore leaves plenty of room either way.
+Suggested first clearance profile for P1: an upright capsule of radius 0.27 and height 1.05. The 4-unit bore leaves plenty of room.
 
 ## Findings
 

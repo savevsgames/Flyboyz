@@ -9,7 +9,7 @@
   1.046
  ],
  "feet_below_origin_standing": 0.439,
- "wingspan": 0.468,
+ "wingspan_spread": 1.06,
  "triangles": {
   "Body": 7296,
   "Eyes": 6072,

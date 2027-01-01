@@ -57,7 +57,7 @@ def inspect(name):
     info = {
         "preset": name, "blender": bpy.app.version_string, "geometry": fingerprint(obs),
         "body_length": p["body_length"], "hover_body_size_w_d_h": hover, "feet_below_origin_standing": -feet,
-        "wingspan": round(obs["Wings"].dimensions.x, 3), "triangles": tris, "triangles_total": sum(tris.values()),
+        "wingspan_spread": round(max(v.co.x for v in obs["Wings"].data.vertices) * 2, 3), "triangles": tris, "triangles_total": sum(tris.values()),
         "bones": [b.name for b in rig.data.bones], "clips": {c: k[-1][0] for c, (_, k) in poses.CLIPS.items()},
         "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
     }

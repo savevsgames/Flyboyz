@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Links the Unity sources directly. C# 9 is the language version Unity compiles. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <CameraRoot>../../Unity/Assets/Flyboyz/Presentation/FlightCamera</CameraRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(CameraRoot)/Solver/*.cs" LinkBase="Solver" />
+    <Compile Include="$(CameraRoot)/Preview/FlightCameraCourse.cs" LinkBase="Preview" />
+  </ItemGroup>
+</Project>

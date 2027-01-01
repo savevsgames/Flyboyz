@@ -20,6 +20,20 @@ namespace Flyboyz.Tests.PlayMode
         private const int World = 1 << 6;
         private readonly List<GameObject> spawned = new List<GameObject>();
 
+        [UnitySetUp]
+        public IEnumerator LeaveBootstrap()
+        {
+            // Bootstrap stays loaded after the tests that use it, and its floor would block these courses.
+            Scene bootstrap = SceneManager.GetSceneByName("Bootstrap");
+            if (bootstrap.isLoaded)
+            {
+                SceneManager.SetActiveScene(SceneManager.CreateScene("FlightCameraTests"));
+                yield return SceneManager.UnloadSceneAsync(bootstrap);
+            }
+
+            Assert.That(Object.FindObjectsByType<Collider>(FindObjectsInactive.Include), Is.Empty);
+        }
+
         [TearDown]
         public void Clean()
         {
@@ -62,7 +76,7 @@ namespace Flyboyz.Tests.PlayMode
                 vertices[i * 2] = new Vector3(Mathf.Sin(angle) * radius, -20f, Mathf.Cos(angle) * radius);
                 vertices[i * 2 + 1] = vertices[i * 2] + Vector3.up * 40f;
                 int a = i * 2, b = a + 1, c = (a + 2) % (sides * 2), d = c + 1;
-                triangles.AddRange(new[] { a, c, b, b, c, d });
+                triangles.AddRange(new[] { a, b, c, b, d, c });
             }
 
             GameObject bore = Spawn("Bore");
@@ -256,6 +270,7 @@ namespace Flyboyz.Tests.PlayMode
             private readonly float[] closest = new float[8];
             private readonly float[] edge = new float[8];
             private readonly int[] taken = new int[8];
+            private readonly HashSet<string> seen = new HashSet<string>();
             private int last = -1;
 
             public FlightCameraPreview Preview { get; set; }
@@ -291,20 +306,21 @@ namespace Flyboyz.Tests.PlayMode
                 Frames[station]++;
                 Transform eye = Preview.Rig.transform;
                 Vector3 pivot = Preview.Pivot.position;
-                string at = $"{FlightCameraCourse.Stations[station].Name} at {Preview.StationTime:0.00}: ";
-
-                Expect(!Physics.CheckSphere(eye.position, 0.22f, World), at + "camera touches a wall");
-                Expect(!Physics.Linecast(pivot, eye.position, World), at + "wall between camera and actor");
-                Expect(Mathf.Abs(eye.right.y) < 1e-3f && eye.up.y > 0f, at + "horizon tilted");
+                Expect(!Physics.CheckSphere(eye.position, 0.22f, World), "camera touches a wall");
+                Expect(!Physics.Linecast(pivot, eye.position, World), "wall between camera and actor");
+                Expect(Mathf.Abs(eye.right.y) < 1e-3f && eye.up.y > 0f, "horizon tilted");
 
                 // Measured at 16:9 whatever size the test window has.
                 Vector3 local = eye.InverseTransformPoint(pivot);
-                float half = Mathf.Tan(eye.GetComponent<Camera>().fieldOfView * Mathf.Deg2Rad * 0.5f) * local.z;
-                float offset = Mathf.Max(Mathf.Abs(local.x) / (half * 16f / 9f), Mathf.Abs(local.y) / half);
-                Expect(local.z > 0f && offset < 0.8f, at + "actor leaves the frame");
-
-                edge[station] = Mathf.Max(edge[station], offset);
-                closest[station] = Mathf.Min(closest[station], Vector3.Distance(eye.position, pivot));
+                closest[station] = Mathf.Min(closest[station], local.magnitude);
+                Expect(local.z > 0.5f, "camera inside the actor");
+                if (local.z > 0.5f)
+                {
+                    float half = Mathf.Tan(eye.GetComponent<Camera>().fieldOfView * Mathf.Deg2Rad * 0.5f) * local.z;
+                    float offset = Mathf.Max(Mathf.Abs(local.x) / (half * 16f / 9f), Mathf.Abs(local.y) / half);
+                    Expect(offset < 0.8f, "actor leaves the frame");
+                    edge[station] = Mathf.Max(edge[station], offset);
+                }
 
                 if (taken[station] < 2 && Preview.StationTime >= Moments[station, taken[station]])
                 {
@@ -315,9 +331,10 @@ namespace Flyboyz.Tests.PlayMode
 
             private void Expect(bool passed, string failure)
             {
-                if (!passed && Failures.Count < 20)
+                // Keep the first of each kind per station, so one station cannot hide another.
+                if (!passed && seen.Add(last + failure))
                 {
-                    Failures.Add(failure);
+                    Failures.Add($"{FlightCameraCourse.Stations[last].Name} at {Preview.StationTime:0.00}: {failure}");
                 }
             }
         }

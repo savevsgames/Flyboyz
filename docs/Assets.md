@@ -26,6 +26,7 @@
 | REF-02 | Greg's outhouse cutaway sketch and design direction | Layout reference only. Private sketch excluded from Git. |
 | REF-03 | Greg and Astra, OpenAI image generation, January 1 concept series listed below | Art direction only. No source images or textures in the build or repo. Check inputs and permissions again before any direct use. |
 | DOC-01 | Astra with Greg's direction, ChatGPT/Codex, PR #1 Markdown files | Original project planning and writing. Record AI assistance in jam disclosure. |
+| TOOL-01 | Fable (Claude Code) for Greg, F0, January 1. Original work: assembly definitions, smoke tests and Windows build script under `Unity/Assets/Flyboyz/`, plus `Unity/BuildTools/` | Project code and tooling. No third-party code or assets. `.meta` GUIDs are random, from `check_meta.py --fix`. Record AI assistance in jam disclosure. |
 
 REF-03 covers the greybox/moth encounter, military kid revision, sugar bowl squad, Mantis and Longlegs club scene, serum hangar, concealed entrance, six-room bunker and atrium/cistern revision. These are working descriptions of the concepts. No production assets have been imported by this PR.
 

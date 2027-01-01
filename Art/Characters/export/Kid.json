@@ -120,6 +120,268 @@
   "KnockbackImpact": 0.9,
   "Hurt": 0.7
  },
+ "loops": [
+  "Hover",
+  "Stand",
+  "Guard",
+  "FlyForward",
+  "Boost",
+  "Climb",
+  "Dive",
+  "BankLeft",
+  "BankRight",
+  "PerchAheadHold",
+  "PerchBelowHold",
+  "GroundGuard",
+  "GroundForward",
+  "GroundBack",
+  "GroundLeft",
+  "GroundRight",
+  "Stunned",
+  "Knockback"
+ ],
+ "materials": [
+  {
+   "name": "Boot",
+   "rgba": [
+    0.05,
+    0.038,
+    0.032,
+    1
+   ],
+   "roughness": 0.55
+  },
+  {
+   "name": "Brass",
+   "rgba": [
+    0.55,
+    0.36,
+    0.1,
+    1
+   ],
+   "roughness": 0.35
+  },
+  {
+   "name": "Brow",
+   "rgba": [
+    0.018,
+    0.019,
+    0.026,
+    1
+   ],
+   "roughness": 0.8
+  },
+  {
+   "name": "Camo1",
+   "rgba": [
+    0.16,
+    0.165,
+    0.065,
+    1
+   ],
+   "roughness": 0.85
+  },
+  {
+   "name": "Camo2",
+   "rgba": [
+    0.045,
+    0.055,
+    0.025,
+    1
+   ],
+   "roughness": 0.85
+  },
+  {
+   "name": "Camo3",
+   "rgba": [
+    0.17,
+    0.095,
+    0.04,
+    1
+   ],
+   "roughness": 0.85
+  },
+  {
+   "name": "Chitin",
+   "rgba": [
+    0.06,
+    0.068,
+    0.085,
+    1
+   ],
+   "roughness": 0.45
+  },
+  {
+   "name": "ChitinLight",
+   "rgba": [
+    0.2,
+    0.215,
+    0.235,
+    1
+   ],
+   "roughness": 0.55
+  },
+  {
+   "name": "Eye",
+   "rgba": [
+    0.52,
+    0.022,
+    0.03,
+    1
+   ],
+   "roughness": 0.2
+  },
+  {
+   "name": "EyeSeam",
+   "rgba": [
+    0.085,
+    0.012,
+    0.014,
+    1
+   ],
+   "roughness": 0.5
+  },
+  {
+   "name": "FlagBlue",
+   "rgba": [
+    0.025,
+    0.055,
+    0.24,
+    1
+   ],
+   "roughness": 0.6
+  },
+  {
+   "name": "FlagRed",
+   "rgba": [
+    0.52,
+    0.02,
+    0.025,
+    1
+   ],
+   "roughness": 0.6
+  },
+  {
+   "name": "Forearm",
+   "rgba": [
+    0.2,
+    0.105,
+    0.065,
+    1
+   ],
+   "roughness": 0.9
+  },
+  {
+   "name": "Glove",
+   "rgba": [
+    0.03,
+    0.03,
+    0.034,
+    1
+   ],
+   "roughness": 0.7
+  },
+  {
+   "name": "Insignia",
+   "rgba": [
+    0.8,
+    0.78,
+    0.68,
+    1
+   ],
+   "roughness": 0.6
+  },
+  {
+   "name": "Leather",
+   "rgba": [
+    0.12,
+    0.06,
+    0.03,
+    1
+   ],
+   "roughness": 0.7
+  },
+  {
+   "name": "Olive",
+   "rgba": [
+    0.125,
+    0.145,
+    0.055,
+    1
+   ],
+   "roughness": 0.8
+  },
+  {
+   "name": "OliveDark",
+   "rgba": [
+    0.055,
+    0.066,
+    0.028,
+    1
+   ],
+   "roughness": 0.85
+  },
+  {
+   "name": "Scarf",
+   "rgba": [
+    0.62,
+    0.018,
+    0.018,
+    1
+   ],
+   "roughness": 0.8
+  },
+  {
+   "name": "WingBlur",
+   "rgba": [
+    0.7,
+    0.82,
+    0.9,
+    0.16
+   ],
+   "roughness": 0.3
+  },
+  {
+   "name": "WingGold",
+   "rgba": [
+    0.9,
+    0.82,
+    0.7,
+    0.46
+   ],
+   "roughness": 0.15
+  },
+  {
+   "name": "WingLilac",
+   "rgba": [
+    0.8,
+    0.66,
+    0.88,
+    0.46
+   ],
+   "roughness": 0.15
+  },
+  {
+   "name": "WingMembrane",
+   "rgba": [
+    0.66,
+    0.8,
+    0.88,
+    0.46
+   ],
+   "roughness": 0.15
+  },
+  {
+   "name": "WingVein",
+   "rgba": [
+    0.1,
+    0.09,
+    0.08,
+    1
+   ],
+   "roughness": 0.6
+  }
+ ],
  "moves": {
   "StrikeDashPunch": {
    "toward": [

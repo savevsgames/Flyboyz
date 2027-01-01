@@ -1,0 +1,16 @@
+{
+    "name": "Flyboyz.Presentation.Characters.Editor",
+    "rootNamespace": "Flyboyz.Presentation.Characters.Editor",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

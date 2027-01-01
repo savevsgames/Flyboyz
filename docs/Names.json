@@ -9,7 +9,9 @@
   },
   "clips": [
     "Hover", "Stand", "Guard", "FlyForward", "Boost", "Climb", "Dive", "BankLeft", "BankRight",
-    "BrakeToHover", "Land", "StrikePunch", "StrikeUp", "StrikeSide", "Counter", "EvadeRoll", "Hurt"
+    "BrakeToHover", "Land", "StrikePunch", "StrikeUp", "StrikeSide", "Counter", "EvadeRoll", "Hurt",
+    "StrikeDashPunch", "StrikeFlyingKick", "StrikeSpinKick", "StrikeHammer", "StrikeFlurry", "StrikeUppercut",
+    "StrikeFlipKick", "StrikeDiveStomp", "StrikeBackKick", "StrikeLeft", "StrikeRight", "EvadeVault"
   ],
   "sockets": ["Socket_Helmet", "Socket_Back", "Socket_Hand_L", "Socket_Hand_R"]
 }

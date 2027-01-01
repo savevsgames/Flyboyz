@@ -1,0 +1,13 @@
+{
+  "name": "VeteranHeavy",
+  "body_length": 1.06,
+  "head_size": 0.92,
+  "torso_width": 1.48,
+  "limb_girth": 1.5,
+  "limb_length": 0.96,
+  "hand_size": 1.38,
+  "boot_size": 1.25,
+  "abdomen_size": 1.18,
+  "wing_length": 1.02,
+  "wing_width": 1.2
+}

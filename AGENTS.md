@@ -12,6 +12,8 @@ Read [current work](docs/DevelopmentStatus.md), [design](docs/GameDesign.md) and
 
 ## Working agreements
 
+Read [shared vocabulary](docs/Vocabulary.md) before naming cross-team interfaces. Check [registered names](docs/Names.json) in the same PR with `python Tools/check_names.py`. Use Housefly for species, Actor for an individual and Flight for movement.
+
 1. Claim an independent package on its branch or PR. Use [the interface defaults](docs/Architecture.md) and keep edits within the package. Coordinate changes to shared contracts before integration.
 2. Follow [asset provenance](docs/Assets.md) for every asset, including generated placeholders, dependencies and reference material. Stage intended paths explicitly. Keep private source material, credentials and unapproved files out of Git.
 3. Include a reproducible check, observations, limits and next step in the PR. Distinguish cloud tests from Unity compilation, playtesting and packaged runs. If Unity is pending, keep the work on a branch or isolated behind a disabled entry point until verified.

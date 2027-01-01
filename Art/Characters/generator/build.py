@@ -22,6 +22,7 @@ import flygen  # noqa: E402
 import poses  # noqa: E402
 
 OUT = HERE.parent / "export"
+MODELS = HERE.parents[2] / "Unity/Assets/Flyboyz/Presentation/Characters"   # one copy of each FBX, where Unity imports it
 MAX_AIM_ERROR = 25           # degrees between a strike and the direction it travels
 MAX_MOTION_ERROR = 0.02      # matrix entries, so about 1 degree or 0.02 units
 MAX_WING_CONTACT = 0.25      # of a clip's frames, against helmet, head, arms or legs
@@ -66,6 +67,9 @@ def inspect(name):
         "body_length": p["body_length"], "hover_body_size_w_d_h": hover, "feet_below_origin_standing": -feet,
         "wingspan_spread": round(max(v.co.x for v in obs["Wings"].data.vertices) * 2, 3), "triangles": tris, "triangles_total": sum(tris.values()),
         "bones": [b.name for b in rig.data.bones], "clips": {c: k[-1][0] for c, (_, k) in poses.CLIPS.items()},
+        "loops": [c for c, (loop, _) in poses.CLIPS.items() if loop],
+        "materials": [{"name": m.name, "rgba": [*flygen.MATERIALS[m.name][0], flygen.MATERIALS[m.name][2]], "roughness": flygen.MATERIALS[m.name][1]}
+                      for m in sorted({m for o in obs.values() for m in o.data.materials}, key=lambda m: m.name)],
         "moves": moves, "launches": launches, "assist": poses.ASSIST,
         "feet_path": feet_path, "grounded": poses.GROUNDED, "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
     }
@@ -106,6 +110,8 @@ def motion(rig, actions, start=0):
 
 def export(p, rig, obs):
     OUT.mkdir(exist_ok=True)
+    folder = MODELS / p["name"]
+    folder.mkdir(parents=True, exist_ok=True)
     poses.apply(rig, {})
     for clip in poses.CLIPS:
         poses.bake(rig, clip, p["body_length"])
@@ -113,7 +119,7 @@ def export(p, rig, obs):
     drop_still_curves()
     rig.animation_data.action = bpy.data.actions["Hover"]
     bpy.context.scene.frame_set(0)
-    path = OUT / f"{p['name']}.fbx"
+    path = folder / f"{p['name']}.fbx"
     bpy.ops.export_scene.fbx(
         filepath=str(path), object_types={"ARMATURE", "MESH"}, axis_forward="-Z", axis_up="Y",
         apply_scale_options="FBX_SCALE_ALL", use_mesh_modifiers=False, mesh_smooth_type="FACE",
@@ -161,7 +167,7 @@ def main(args):
             before = {"bones": set(info["bones"]), "size": {n: o.dimensions.copy() for n, o in obs.items()}}
             path, before["motion"] = export(p, rig, obs)
             if "--glb" in args:                      # for the browser viewer, not for Unity
-                bpy.ops.export_scene.gltf(filepath=str(path.with_suffix(".glb")), export_animation_mode="ACTIONS",
+                bpy.ops.export_scene.gltf(filepath=str(OUT / f"{p['name']}.glb"), export_animation_mode="ACTIONS",
                                           export_optimize_animation_size=True)
             info["checks"].update(reimport(path, before))
             (OUT / f"{p['name']}.json").write_text(json.dumps(info, indent=1) + "\n")

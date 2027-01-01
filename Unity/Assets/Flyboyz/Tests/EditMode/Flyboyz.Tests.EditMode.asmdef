@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "Flyboyz.Core",
         "Flyboyz.Runtime",
-        "Flyboyz.Presentation"
+        "Flyboyz.Presentation",
+        "Flyboyz.Presentation.Characters.Editor"
     ],
     "includePlatforms": [
         "Editor"

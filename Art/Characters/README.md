@@ -118,6 +118,6 @@ Checked in Unity 6000.7.1f1 on January 1, 2027. `Kid.prefab` stands under `Playe
 - `WingBlur` is off in the prefab.
 - The FBX round trip also matched in Blender on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB.
 
-The scarf tails still cross the wings in most clips and need runtime motion.
+The scarf tails still cross the wings in most clips and need runtime motion. Close up, thin light edges show between some eye facets.
 
 Not checked: clip changes at runtime, clearance against P1's capsule, and performance.

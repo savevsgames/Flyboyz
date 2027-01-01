@@ -15,7 +15,7 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("Degrees per mouse count.")] private float mouseSensitivity = 0.1f;
 
         private InputActionMap map;
-        private InputAction move, look, climb, boost, strike, pause;
+        private InputAction move, look, climb, boost, lowHover, strike, pause;
         private Vector3 startPosition;
         private float startYaw;
 
@@ -29,6 +29,7 @@ namespace Flyboyz.Presentation.Flight
             look = map.FindAction("Look", true);
             climb = map.FindAction("Climb", true);
             boost = map.FindAction("Boost", true);
+            lowHover = map.FindAction("LowHover", true);
             strike = map.FindAction("Strike", true);
             pause = map.FindAction("Pause", true);
             map.Enable();
@@ -42,6 +43,7 @@ namespace Flyboyz.Presentation.Flight
         private void OnDisable()
         {
             flight.PoseReset -= SnapCamera;
+            flight.SetLowHover(false);
             if (rig != null)
             {
                 // The controller reads the camera's heading here, and a closing scene may destroy the camera first.
@@ -75,6 +77,7 @@ namespace Flyboyz.Presentation.Flight
             {
                 // Zero has to be sent too, or he keeps the last command.
                 flight.SetIntent(Vector2.zero, 0f, false);
+                flight.SetLowHover(false);
                 return;
             }
 
@@ -87,6 +90,7 @@ namespace Flyboyz.Presentation.Flight
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
             flight.SetIntent(move.ReadValue<Vector2>(), climb.ReadValue<float>(), boost.IsPressed());
+            flight.SetLowHover(lowHover.IsPressed());
         }
 
         private void SnapCamera()

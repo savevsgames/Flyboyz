@@ -161,6 +161,95 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
+        public IEnumerator StandsAndWalksWithoutSliding()
+        {
+            yield return StandOnTheFloor();
+            Capture("Stand");
+
+            yield return Hold(0.5f, Key.W);
+            AssertPlaying(FlightClipSelector.Walk);
+            Assert.That(flight.IsGrounded, Is.True);
+            Assert.That(flight.Velocity.z, Is.EqualTo(FlightClipSelector.WalkSpeed).Within(0.02f));
+            Assert.That(animator.speed, Is.EqualTo(1f).Within(0.02f));
+            yield return Hold(0.12f, Key.W);
+            Capture("Walk");
+
+            var boots = visual.gameObject.AddComponent<BootProbe>();
+            yield return Hold(2f, Key.W);
+            float slide = boots.MeanSlide;
+            Debug.Log($"Walking: planted boot moves {slide:0.000} units/s at {flight.Velocity.z:0.000}");
+            Assert.That(slide, Is.LessThan(0.15f));
+
+            yield return Hold(0.5f);
+            AssertPlaying(FlightClipSelector.Stand);
+            Assert.That(animator.speed, Is.EqualTo(1f));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator TakesOffFromAWalkWithoutDelay()
+        {
+            yield return StandOnTheFloor();
+            yield return Hold(0.5f, Key.W);
+            float floor = flight.transform.position.y;
+
+            Press(Key.W, Key.Space);
+            yield return null;
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            Assert.That(flight.IsGrounded, Is.False);
+            Assert.That(flight.transform.position.y, Is.GreaterThan(floor));
+            yield return null;
+            AssertPlaying(FlightClipSelector.WalkTakeOff);
+            yield return Hold(0.06f, Key.W, Key.Space);
+            Capture("WalkTakeOff");
+            yield return Hold(0.5f, Key.W, Key.Space);
+            Assert.That(flightAnimator.Clip, Is.EqualTo(FlightClipSelector.FlyForward).Or.EqualTo(FlightClipSelector.Climb));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator GlidesInEveryDirectionFacingTheView()
+        {
+            yield return StandOnTheFloor();
+            yield return Hold(0.4f, Key.LeftAlt);
+            AssertPlaying(FlightClipSelector.GroundGuard);
+            foreach (var (key, clip) in new[]
+            {
+                (Key.W, FlightClipSelector.GroundForward), (Key.S, FlightClipSelector.GroundBack),
+                (Key.A, FlightClipSelector.GroundLeft), (Key.D, FlightClipSelector.GroundRight)
+            })
+            {
+                yield return Hold(0.5f, Key.LeftAlt, key);
+                AssertPlaying(clip);
+                AssertFacing(0f);
+                Assert.That(flight.IsLowHover, Is.True);
+                Capture(clip);
+            }
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator LandsFromTheAirAndStands()
+        {
+            yield return Hold(2f, Key.LeftCtrl);
+            yield return Hold(0.5f);
+            Assert.That(flight.IsGrounded, Is.True, "Did not land, gap " + flight.GroundDistance);
+            AssertPlaying(FlightClipSelector.Stand);
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ReleasingLowHoverRunsIntoAWalk()
+        {
+            yield return StandOnTheFloor();
+            yield return Hold(0.6f, Key.LeftAlt, Key.W);
+            AssertPlaying(FlightClipSelector.GroundForward);
+            yield return Hold(0.3f, Key.W);
+            Assert.That(flight.IsGrounded, Is.True, "Did not land, gap " + flight.GroundDistance);
+            AssertPlaying(FlightClipSelector.WalkLanding);
+            Capture("WalkLanding");
+            yield return Hold(0.6f, Key.W);
+            AssertPlaying(FlightClipSelector.Walk);
+        }
+
+        [UnityTest, Timeout(60000)]
         public IEnumerator RestartKeyReturnsToTheStart()
         {
             yield return Hold(0.5f, Key.D);
@@ -230,6 +319,48 @@ namespace Flyboyz.Tests.PlayMode
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 yield return null;
+            }
+        }
+
+        private IEnumerator StandOnTheFloor()
+        {
+            flight.RequestSpawn(new Vector3(0f, 0.504f, 0f));
+            yield return Hold(0.5f);
+            Assert.That(flight.IsGrounded, Is.True);
+            AssertPlaying(FlightClipSelector.Stand);
+        }
+
+        /// <summary>Speed over the floor of whichever boot is planted, after animation.</summary>
+        [DefaultExecutionOrder(2000)]
+        private sealed class BootProbe : MonoBehaviour
+        {
+            private Transform left, right, planted;
+            private Vector3 last;
+            private float travel, time;
+
+            public float MeanSlide => travel / time;
+
+            private void Start()
+            {
+                foreach (Transform bone in GetComponentsInChildren<Transform>())
+                {
+                    left = bone.name == "Foot_L" ? bone : left;
+                    right = bone.name == "Foot_R" ? bone : right;
+                }
+            }
+
+            private void LateUpdate()
+            {
+                Transform lower = left.position.y < right.position.y ? left : right;
+                if (lower == planted)
+                {
+                    Vector3 moved = lower.position - last;
+                    travel += new Vector2(moved.x, moved.z).magnitude;
+                    time += Time.deltaTime;
+                }
+
+                planted = lower;
+                last = lower.position;
             }
         }
 

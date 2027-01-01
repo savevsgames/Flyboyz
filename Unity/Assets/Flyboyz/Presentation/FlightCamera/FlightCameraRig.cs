@@ -12,6 +12,8 @@ namespace Flyboyz.Presentation.FlightCamera
     [RequireComponent(typeof(Camera))]
     public sealed class FlightCameraRig : MonoBehaviour, ICameraObstruction
     {
+        private const float SlimProbe = 0.4f;
+
         [SerializeField, Tooltip("Pivot under PresentationRoot, which Runtime interpolates every frame. Keep it clear of animation.")]
         private Transform cameraTarget;
 
@@ -19,7 +21,7 @@ namespace Flyboyz.Presentation.FlightCamera
         private Transform playerRoot;
 
         [SerializeField, Tooltip("Level geometry only. Leave enemies and allies out.")]
-        private LayerMask obstructionMask = ~0;
+        private LayerMask obstructionMask = 1 << 6; // World
 
         [SerializeField] private FlightCameraTuning tuning = new FlightCameraTuning();
 
@@ -107,21 +109,25 @@ namespace Flyboyz.Presentation.FlightCamera
         {
             Vector3 from = ToUnity(origin);
             Vector3 along = ToUnity(direction);
-            int count = Physics.SphereCastNonAlloc(
-                from, radius, along, hits, maxDistance, obstructionMask, QueryTriggerInteraction.Ignore);
-            float clear = Nearest(count, maxDistance, out bool overlapping);
 
-            if (overlapping)
+            // With the pivot closer to a surface than the probe radius, such as pressed against a ceiling, the
+            // sweep starts overlapping and reports no useful distance. Retry with a slimmer probe.
+            float probe = radius;
+            for (int attempt = 0; attempt < 2; attempt++, probe *= SlimProbe)
             {
-                // The pivot is closer to a wall than the probe radius, which reports no useful distance.
-                // A ray still stops the camera before it crosses the surface.
-                count = Physics.RaycastNonAlloc(
-                    from, along, hits, maxDistance, obstructionMask, QueryTriggerInteraction.Ignore);
-                float ray = Mathf.Max(Nearest(count, maxDistance, out _) - radius, 0f);
-                clear = Mathf.Min(clear, ray);
+                int count = Physics.SphereCastNonAlloc(
+                    from, probe, along, hits, maxDistance, obstructionMask, QueryTriggerInteraction.Ignore);
+                float clear = Nearest(count, maxDistance, out bool overlapping);
+                if (!overlapping)
+                {
+                    return clear;
+                }
             }
 
-            return clear;
+            // Nearly touching. A ray still stops the camera before it crosses the surface.
+            int rayCount = Physics.RaycastNonAlloc(
+                from, along, hits, maxDistance, obstructionMask, QueryTriggerInteraction.Ignore);
+            return Mathf.Max(Nearest(rayCount, maxDistance, out _) - radius, 0f);
         }
 
         private float Nearest(int count, float maxDistance, out bool overlapping)

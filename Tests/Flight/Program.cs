@@ -39,6 +39,25 @@ internal static class Program
         Reject(() => new FlightTuning(1, 5, 1, float.PositiveInfinity));
         foreach (var tuning in new[] { FlightTuning.Precise, FlightTuning.Swift })
         {
+            foreach (bool boost in new[] { false, true })
+            foreach (int degrees in new[] { 15, 45, 75, 90 })
+            {
+                float angle = degrees * MathF.PI / 180;
+                var input = new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle));
+                float speed = boost ? tuning.Boost : tuning.Cruise;
+                var step = FlightMotor.Step(input * speed, input, boost, tuning, Dt);
+                var slide = new Vector3(0, 0, step.Displacement.Z);
+                Near(FlightMotor.AfterContact(step, slide + Vector3.UnitY * .003f, Dt),
+                    Forward * (input.Z * speed), "wall seam");
+            }
+            var up = FlightMotor.Step(default, Vector3.UnitY, false, tuning, Dt);
+            Near(FlightMotor.AfterContact(up, default, Dt), default, "ceiling");
+            Near(FlightMotor.AfterContact(up, up.Displacement, Dt), up.Velocity, "unblocked climb");
+            var diagonal = FlightMotor.Step(Forward * tuning.Cruise, Forward, false, tuning, Dt);
+            var tangent = (Forward + Vector3.UnitX) * .5f;
+            Near(FlightMotor.AfterContact(diagonal, tangent * diagonal.Displacement.Z, Dt),
+                tangent * tuning.Cruise, "angled wall");
+
             var first = FlightMotor.Step(default, Forward, false, tuning, Dt);
             Near(first.Velocity, Forward * tuning.Acceleration * Dt, "acceleration");
             Near(first.Displacement, first.Velocity * (Dt / 2), "ramp");

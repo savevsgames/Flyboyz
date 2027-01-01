@@ -81,7 +81,28 @@ MonoBehaviour:
       - rid: 588573013991751729
       - rid: 588573013991751730
     m_RuntimeSettings:
-      m_List: []
+      m_List:
+      - rid: 588573013991751684
+      - rid: 588573013991751687
+      - rid: 588573013991751689
+      - rid: 588573013991751691
+      - rid: 588573013991751694
+      - rid: 588573013991751695
+      - rid: 588573013991751696
+      - rid: 588573013991751700
+      - rid: 588573013991751701
+      - rid: 588573013991751707
+      - rid: 588573013991751709
+      - rid: 588573013991751711
+      - rid: 588573013991751712
+      - rid: 588573013991751718
+      - rid: 588573013991751720
+      - rid: 588573013991751721
+      - rid: 588573013991751722
+      - rid: 588573013991751726
+      - rid: 588573013991751727
+      - rid: 588573013991751728
+      - rid: 588573013991751730
   m_AssetVersion: 14
   m_ObsoleteDefaultVolumeProfile: {fileID: 0}
   m_RenderingLayerNames:
@@ -109,7 +130,9 @@ MonoBehaviour:
       type: {class: Shadow2DGeometrySettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_Version: 0
-        m_Generators: []
+        m_Generators:
+        - rid: 588573015786651648
+        - rid: 588573015786651649
         m_GeometryVersion: 0
     - rid: 588573013991751685
       type: {class: UniversalRenderPipelineEditorShaders, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
@@ -535,3 +558,9 @@ MonoBehaviour:
       data:
         m_Version: 1
         m_UseBicubicLightmapSampling: 0
+    - rid: 588573015786651648
+      type: {class: LegacyShadowGeometryGenerator, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 588573015786651649
+      type: {class: SoftShadowGeometryGenerator, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 

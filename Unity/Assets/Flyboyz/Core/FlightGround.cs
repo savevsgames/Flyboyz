@@ -17,6 +17,29 @@ namespace Flyboyz.Core
         public bool IsLowHover { get; private set; }
         public float SupportGap { get; private set; } = Range;
 
+        // Unity stops one skin width outside the capsule. Put that outer surface
+        // at the sole plane and use the same inflated radius for slope support.
+        public static float CenterY(float height, float skin) => height * .5f + skin - Sole;
+
+        public static float Clearance(float soleGap, float normalY, float radius, float skin) =>
+            Math.Max(0, soleGap - (radius + skin) * (1f / normalY - 1f));
+
+        // A tiny uphill sweep shortfall is not a wall normal. Keep the commanded
+        // end speed for a full stride, or report only the part actually travelled.
+        public static Vector3 WalkVelocity(FlightStep step, Vector3 actual)
+        {
+            actual.Y = 0;
+            Vector3 requested = step.Displacement;
+            requested.Y = 0;
+            Vector3 speed = step.Velocity;
+            speed.Y = 0;
+            float length = requested.Length();
+            if (length < 1e-6f || Vector3.Distance(requested, actual) <= .05f * length)
+                return speed;
+            if (Vector3.Dot(requested, actual) <= 0) return Vector3.Zero;
+            return actual * (speed.Length() / Math.Max(length, actual.Length()));
+        }
+
         public void CancelLift()
         {
             runRemaining = 0;

@@ -27,13 +27,16 @@ The project setup was also checked in a fresh clone of `901d692`.
 | Control | Action |
 | --- | --- |
 | Mouse | Look. He flies where the camera points, level with the ground |
-| W A S D | Fly. Release to brake and hover |
-| Space, left Ctrl | Up, down |
+| W A S D | Fly, or walk when he is on the floor. Release to brake and hover, or stand |
+| Space, left Ctrl | Up, down. Down to the floor lands him, up takes off |
 | Left Shift | Boost |
+| Left Alt, held | Near-ground stance: he glides with his boots at the floor, facing the view |
 | Escape, left click | Free the cursor and ignore input, take it back |
 | R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
 
-`PlayerRoot` carries three components. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns `Visual` toward the flight path and plays the clip that `FlightClipSelector` picks from the speed. Thresholds are constants in `FlightClipSelector.cs`.
+`PlayerRoot` carries three components. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns `Visual` toward the flight path and plays the clip that `FlightClipSelector` picks from the speed, `IsGrounded`, `IsLowHover` and `GroundDistance`. Thresholds are constants in `FlightClipSelector.cs`.
+
+On the floor `Walk` plays at his real speed divided by 1.056, so the boots hold their place. Climbing out of a walk starts `WalkTakeOff` near its push off, because the movement leaves the floor at once. Touching down at a run plays `WalkLanding`. The stance clips play only within 0.2 of the floor, and higher up he uses the normal flight clips.
 
 The practice course is under the scene root `Course`, on layer `World`: a 4-unit tube straight ahead of the start, then a tall hall with platforms, an 8-unit landing ring and three markers to fly through.
 

@@ -174,6 +174,7 @@ namespace Flyboyz.Tests.PlayMode
             yield return Hold(0.12f, Key.W);
             Capture("Walk");
 
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; // nothing draws him between pictures
             var boots = visual.gameObject.AddComponent<BootProbe>();
             yield return Hold(2f, Key.W);
             float slide = boots.MeanSlide;

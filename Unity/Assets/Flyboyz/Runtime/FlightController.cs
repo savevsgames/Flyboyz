@@ -90,16 +90,18 @@ namespace Flyboyz.Runtime
             previous = current;
             var tuning = profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
             var step = FlightMotor.Step(ToCore(Velocity), wish, boost, tuning, Time.fixedDeltaTime);
-            Velocity = ToUnity(step.Velocity);
-            body.Move(ToUnity(step.Displacement));
+            Vector3 travel = ToUnity(step.Displacement);
+            var flags = body.Move(travel);
+            // A side sweep across a triangle seam can move the capsule vertically
+            // even on a level pass. Sweep back safely, never teleport through geometry.
+            if ((flags & CollisionFlags.Sides) != 0 && travel.y == 0f)
+            {
+                float drift = transform.position.y - previous.y;
+                if (Mathf.Abs(drift) > 1e-6f) body.Move(Vector3.down * drift);
+            }
             current = transform.position;
-        }
-
-        // Move resolves displacement. Remove blocked momentum while retaining wall slide.
-        private void OnControllerColliderHit(ControllerColliderHit hit)
-        {
-            if (Vector3.Dot(Velocity, hit.normal) < 0f)
-                Velocity = Vector3.ProjectOnPlane(Velocity, hit.normal);
+            Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
+                FlightMotor.AfterContact(step, ToCore(current - previous), Time.fixedDeltaTime));
         }
 
         private void Update()

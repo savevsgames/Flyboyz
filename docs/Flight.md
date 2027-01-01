@@ -24,3 +24,9 @@ One length equals one adult body. Rates use seconds. Test Precise first for duct
 ## Provenance P1-FLIGHT-01
 
 January 1, 2027. Astra with ChatGPT/Codex, original project implementation for Flyboyz. Scope is Core/FlightMotor.cs, Runtime/FlightController.cs and corresponding metadata under Unity/Assets/Flyboyz, Tests/Flight and Tests/.gitignore. No imported art, sound or third-party source. Metadata generated using Fable's check_meta.py at 2503b2b. Build-only tools are Microsoft .NET SDK 10.0.405 and NETStandard.Library.Ref 2.1.0, neither redistributed. Unity and Input System follow the foundation package manifest. Record AI coding assistance for the jam. Unity acceptance pending.
+
+## Wall contact regression
+
+The motor now removes blocked horizontal momentum using requested minus resolved travel. A triangle normal cannot add climb speed. For a level side contact only, a vertical correction uses a second collision-checked sweep if Unity displaced the capsule. Do not assign the transform to correct a slide.
+
+P1-FLIGHT-01 also covers the original Flyboyz PlayMode suite from Fable at 25e6311 and Astra's seam regression checks. Run Flyboyz.Tests.PlayMode.Flight including all 16 wall cases. At Swift boost 15 degrees, require the same final height error below 0.01 as every other angle. The cloud checks simulate contact response only. Unity must verify actual sweep behaviour.

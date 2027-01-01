@@ -19,7 +19,16 @@ namespace Flyboyz.Runtime
         private CharacterController body;
         private NVec heading = NVec.UnitZ;
         private NVec wish;
-        private bool boost;
+        private bool boost, lowHover;
+        private readonly FlightGround ground = new FlightGround();
+        private Vector3 floorNormal = Vector3.up;
+
+        public bool IsGrounded => ground.IsGrounded;
+        public bool IsLowHover => ground.IsLowHover;
+        public float GroundDistance { get; private set; } = FlightGround.Range;
+
+        // A held combat request. The camera and animator only read the resulting state.
+        public void SetLowHover(bool requested) => lowHover = requested;
         private Vector3 previous, current;
         private Vector3? pendingSpawn;
 
@@ -32,7 +41,7 @@ namespace Flyboyz.Runtime
             var capsule = GetComponent<CharacterController>();
             capsule.radius = 0.35f;
             capsule.height = 0.9f;
-            capsule.center = Vector3.zero;
+            capsule.center = Vector3.down * (FlightGround.Sole - capsule.height * .5f);
             capsule.skinWidth = 0.04f;
             capsule.stepOffset = 0;
             capsule.slopeLimit = 90;
@@ -48,11 +57,32 @@ namespace Flyboyz.Runtime
                 enabled = false;
                 return;
             }
+            // Also migrate capsules serialized by the flight-only preview before walking.
+            var center = body.center;
+            center.y = body.height * .5f - FlightGround.Sole;
+            if (body.center != center) body.center = center;
             previous = current = transform.position;
             presentationRoot.localPosition = Vector3.zero;
             heading = FlightMotor.Heading(ToCore(view.forward), NVec.UnitZ);
             ClearInput();
             Velocity = Vector3.zero;
+            ground.Reset(SampleFloor());
+        }
+
+        // Probe the World layer under the soles. Keep the actual vertical gap public.
+        // On a slope the rounded bottom rests above the plane directly under the root.
+        private float SampleFloor()
+        {
+            floorNormal = Vector3.up;
+            GroundDistance = FlightGround.Range;
+            if (!Physics.Raycast(current, Vector3.down, out var hit,
+                FlightGround.Range + FlightGround.Sole, 1 << 6, QueryTriggerInteraction.Ignore))
+                return FlightGround.Range;
+
+            GroundDistance = Mathf.Max(0, hit.distance - FlightGround.Sole);
+            if (hit.normal.y < .707107f) return FlightGround.Range;
+            floorNormal = hit.normal;
+            return Mathf.Max(0, GroundDistance - body.radius * (1f / floorNormal.y - 1f));
         }
 
         public void SetIntent(Vector2 planar, float climb, bool boosting)
@@ -65,7 +95,7 @@ namespace Flyboyz.Runtime
         private void ClearInput()
         {
             wish = NVec.Zero;
-            boost = false;
+            boost = lowHover = false;
         }
 
         // A checkpoint or handoff supplies a known clear spawn, in world space.
@@ -83,15 +113,21 @@ namespace Flyboyz.Runtime
                 presentationRoot.localPosition = Vector3.zero;
                 Velocity = Vector3.zero;
                 ClearInput();
+                ground.Reset(SampleFloor());
                 PoseReset?.Invoke();
                 return;
             }
 
             previous = current;
             var tuning = profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
-            var step = FlightMotor.Step(ToCore(Velocity), wish, boost, tuning, Time.fixedDeltaTime);
+            float gap = SampleFloor();
+            ground.Observe(gap, ToCore(Velocity), lowHover);
+            var step = ground.Step(ToCore(Velocity), wish, boost, lowHover, tuning, Time.fixedDeltaTime);
             Vector3 travel = ToUnity(step.Displacement);
+            if (IsGrounded && !boost && wish.Y <= 0)
+                travel.y = -gap - Vector3.Dot(travel, floorNormal) / floorNormal.y;
             var flags = body.Move(travel);
+            if ((flags & CollisionFlags.Above) != 0) ground.CancelLift();
             // A side sweep across a triangle seam can move the capsule vertically
             // even on a level pass. Sweep back safely, never teleport through geometry.
             if ((flags & CollisionFlags.Sides) != 0 && travel.y == 0f)
@@ -102,6 +138,8 @@ namespace Flyboyz.Runtime
             current = transform.position;
             Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
                 FlightMotor.AfterContact(step, ToCore(current - previous), Time.fixedDeltaTime));
+            ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
+            if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
         }
 
         private void Update()
@@ -113,6 +151,7 @@ namespace Flyboyz.Runtime
                 else SetIntent(new Vector2(k.dKey.ReadValue() - k.aKey.ReadValue(),
                                            k.wKey.ReadValue() - k.sKey.ReadValue()),
                     k.spaceKey.ReadValue() - k.leftCtrlKey.ReadValue(), k.leftShiftKey.isPressed);
+                SetLowHover(k != null && Application.isFocused && k.leftAltKey.isPressed);
             }
 
             float alpha = (float)((Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime);

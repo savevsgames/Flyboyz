@@ -14,7 +14,7 @@ January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/F
 | P3 / P4 | Astra | Ready for independent fixtures | Route validation and repeatable scan event |
 | Gate A | Fable | Pending | [Acceptance record](Acceptance.md) for integrated candidate |
 
-Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for dates. No Unity project, playable build or production assets are part of this planning change. No gameplay tests have passed yet.
+Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for dates. P1 update after #5 — flight merged. The [movement checks](Flight.md) pass 115 cloud cases including walking and low hover. Fable owns Unity verification of wall seams, floor clearance and the flight camera.
 
 ## Handoff format
 

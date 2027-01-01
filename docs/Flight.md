@@ -1,6 +1,6 @@
 # P1 flight trial
 
-This branch adds movement only. Combine with the [Unity foundation](https://github.com/savevsgames/Flyboyz/pull/2) before opening Unity. The foundation owns parent folder metadata, assemblies, packages and input setup.
+FlightController owns movement. The Unity foundation supplies the parent folders, assemblies, packages and input setup.
 
 ## Cloud test
 
@@ -16,7 +16,7 @@ One length equals one adult body. Rates use seconds. Test Precise first for duct
 ## Unity handoff
 
 1. Use a disposable scene with the Input System active, 0.02 s fixed step, and no preview driver. Give a unit-scale PlayerRoot a direct child PresentationRoot at local zero. Add Visual and CameraTarget under that child. Use a primitive without an extra collider as Visual.
-2. Add FlightController to PlayerRoot in the editor. Check its CharacterController is centered, height 0.90, radius 0.35, step offset 0, slope limit 90, skin 0.04 and minimum move 0. Assign Presentation Root and the camera transform to View. No Rigidbody, gravity script or animation root motion.
+2. Add FlightController to PlayerRoot in the editor. Check its CharacterController has centre Y −0.054, height 0.90, radius 0.35, step offset 0, slope limit 90, skin 0.04 and minimum move 0. Assign Presentation Root and the camera transform to View. No Rigidbody, gravity script or animation root motion.
 3. Follow CameraTarget in LateUpdate. Fable's FlightCameraRig can follow the same pivot. Keep look input in the presentation driver. Connect PoseReset to camera snap on respawn. The motor translates only. Facing and banking belong on Visual.
 4. Preview keys are WASD, Space up, left Ctrl down and left Shift boost. For action-map input, turn off Use Preview Keyboard and call SetIntent(move, climb, boost) every Update, including zero when input is released. Heading comes from the view's horizontal forward.
 5. Test a 4-unit tube, an 8-unit landing ring and a solid wall. Check braking from boost, vertical reversal, diagonal wall slide, a ceiling hit and immediate release away from contact. RequestSpawn at a verified clear position and confirm no interpolation streak. Compare both profiles using the same course. Record the tested commit, editor, observations and any overshoot.
@@ -30,3 +30,15 @@ January 1, 2027. Astra with ChatGPT/Codex, original project implementation for F
 The motor now removes blocked horizontal momentum using requested minus resolved travel. A triangle normal cannot add climb speed. For a level side contact only, a vertical correction uses a second collision-checked sweep if Unity displaced the capsule. Do not assign the transform to correct a slide.
 
 P1-FLIGHT-01 also covers the original Flyboyz PlayMode suite from Fable at 25e6311 and Astra's seam regression checks. Run Flyboyz.Tests.PlayMode.Flight including all 16 wall cases. At Swift boost 15 degrees, require the same final height error below 0.01 as every other angle. The cloud checks simulate contact response only. Unity must verify actual sweep behaviour.
+
+## Walking and low hover
+
+P1-FLIGHT-01 includes FlightGround.cs and the movement tests. Original project code, no external assets. Speeds and sole offset come from [#12 at df684cd](https://github.com/savevsgames/Flyboyz/blob/df684cd/Art/Characters/export/Kid.json). The motor does not load the art manifest at runtime.
+
+- Place the root 0.504 above a level World floor to start walking. Radius and height stay unchanged. On enable the controller adjusts centre Y so the bottom meets the soles. The character must remain upright at unit scale.
+- Read FlightController.IsGrounded, IsLowHover, GroundDistance and Velocity after the physics tick. GroundDistance is the vertical gap from the standing soles to the first World hit, capped at 3 including a miss. Triggers are ignored. Support uses a centre ray, a 45 degree slope limit and a rounded capsule correction. Enter within 0.025 at planar speed up to 1.728 and downward speed up to 2. Leave beyond 0.085 or on takeoff, lost support or combat glide.
+- Walk at 1.056. Scale Walk playback by planar speed divided by 1.056. Moving climb lifts immediately and reaches 1.728 planar speed after 0.25 s at full input. Boost skips the ramp. Blend out of WalkTakeOff on physical release. Waiting for its 0.44 s marker would delay control. WalkLanding touches at 0.16 s and slows from 1.728 to 1.056 over 0.29 s.
+- Tap Space or Boost to lift into low hover. Release vertical input to brake and hold altitude. Descend with left Ctrl to settle. A fast skim remains flight. Low hover describes airborne motion within 0.5 of support, including takeoff and landing. The wings can stay active even at zero sole gap.
+- Hold left Alt in keyboard preview or call SetLowHover(true) for combat gliding near the floor. Release with SetLowHover(false). This caps target speed at 1.728 and settles to contact. A ledge ends support immediately. Climb and Boost take priority. Preview keys are for testing only.
+
+Run WalkLiftHoverAndLand on both profiles and LedgeSkimAndRespawn in the Flight PlayMode suite, then repeat the original tube, wall, ceiling, braking and reset cases. Check visible boots and camera during a short tap, a running departure, fast skimming and a controlled descent. Check sloped surfaces and edge overhangs by hand. Moving platforms, stair climbing, animation playback and scene wiring are outside this motor change.

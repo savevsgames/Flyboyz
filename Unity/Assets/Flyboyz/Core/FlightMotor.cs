@@ -75,6 +75,25 @@ namespace Flyboyz.Core
             return new FlightStep(next, (velocity + next) * (0.5f * ramp) + next * (dt - ramp));
         }
 
+        // Infer the blocked horizontal direction from the sweep, not individual triangle normals.
+        // Keep the end-of-tick velocity (not the average speed) on unobstructed axes.
+        public static Vector3 AfterContact(FlightStep step, Vector3 actual, float dt)
+        {
+            Vector3 velocity = step.Velocity;
+            Vector3 lost = step.Displacement - actual;
+            lost.Y = 0;
+            float into = Vector3.Dot(velocity, lost);
+            if (lost.LengthSquared() > 1e-8f && into > 0)
+                velocity -= lost * (into / lost.LengthSquared());
+
+            // A wall seam must never turn horizontal motion into lift. Keep reversals
+            // away from a ceiling even if this tick's net travel was still upward.
+            float requested = step.Displacement.Y;
+            if (requested * velocity.Y > 0 && Math.Sign(requested) * actual.Y + 1e-5f < Math.Abs(requested))
+                velocity.Y *= Math.Max(0, actual.Y / requested);
+            return velocity;
+        }
+
         private static bool Finite(Vector3 value) =>
             !float.IsInfinity(value.LengthSquared()) && !float.IsNaN(value.LengthSquared());
     }

@@ -2,7 +2,9 @@
 
 [Architecture](Architecture.md) · [Acceptance](Acceptance.md)
 
-**Verified on Windows on January 1, 2027, in the working project and in a fresh clone of `901d692`:** EditMode 3 of 3, PlayMode 2 of 2, and the Windows build (about 106 MB). The build from the working project also started and ran for 10 seconds with `-batchmode -nographics` and logged no errors. Nobody has looked at the picture or played with the controls yet.
+**First playable build, checked on Windows on January 1, 2027, in the working project:** EditMode 27 of 27. PlayMode 70 of 71: the strict wall-slide test fails, because sliding along a long wall can bob him up or down. The Windows build is about 110 MB, and it ran for 12 seconds with `-batchmode -nographics` without logging an error. Rendered pictures of the start, cruise, boost and tube were looked at. Nobody has flown it by hand yet.
+
+The project setup was also checked in a fresh clone of `901d692`.
 
 | Item | Setting |
 | --- | --- |
@@ -17,6 +19,25 @@
 | Build scene | `Unity/Assets/Flyboyz/Scenes/Bootstrap.unity` only. `PlayerRoot` spawns at (0, 2, 0) |
 
 `Unity/Packages/packages-lock.json` lists every dependency version. Two of them, `com.unity.searcher` 4.9.5 and `com.unity.nuget.mono-cecil` 1.11.6, come from Unity's package registry, so a PC that has never cached them needs internet access for the first import.
+
+## Flying in Bootstrap
+
+`Bootstrap.unity` is the playable scene, and the Windows build starts in it.
+
+| Control | Action |
+| --- | --- |
+| Mouse | Look. He flies where the camera points, level with the ground |
+| W A S D | Fly. Release to brake and hover |
+| Space, left Ctrl | Up, down |
+| Left Shift | Boost |
+| Escape, left click | Free the cursor and ignore input, take it back |
+| R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
+
+`PlayerRoot` carries three components. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns `Visual` toward the flight path and plays the clip that `FlightClipSelector` picks from the speed. Thresholds are constants in `FlightClipSelector.cs`.
+
+The practice course is under the scene root `Course`, on layer `World`: a 4-unit tube straight ahead of the start, then a tall hall with platforms, an 8-unit landing ring and three markers to fly through.
+
+`BootstrapFlightTests` flies the scene with a virtual keyboard and mouse. With a graphics device it also saves pictures to `Unity/Artifacts/BootstrapFlight/`.
 
 ## Commands
 

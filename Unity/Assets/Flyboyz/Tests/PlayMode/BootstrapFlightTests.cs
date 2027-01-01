@@ -1,0 +1,294 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Flyboyz.Presentation.Flight;
+using Flyboyz.Presentation.FlightCamera;
+using Flyboyz.Runtime;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Flyboyz.Tests.PlayMode
+{
+    /// <summary>
+    /// Plays Bootstrap through a virtual keyboard and mouse, so the action map, driver, controller, camera and
+    /// kid are all the real ones. Pictures go to Unity/Artifacts/BootstrapFlight when there is a graphics device.
+    /// </summary>
+    public sealed class BootstrapFlightTests
+    {
+        private static readonly Vector3 Spawn = new Vector3(0f, 2f, 0f);
+
+        private Keyboard keyboard;
+        private Mouse mouse;
+        private InputSettings.BackgroundBehavior background;
+        private InputSettings.EditorInputBehaviorInPlayMode editorInput;
+
+        private FlightController flight;
+        private FlightInputDriver driver;
+        private FlightAnimator flightAnimator;
+        private FlightCameraRig rig;
+        private Transform visual;
+        private Animator animator;
+        private GameObject wingBlur;
+
+        [UnitySetUp]
+        public IEnumerator LoadBootstrap()
+        {
+            // Batch mode never has focus, and by default the Input System then ignores keyboards.
+            background = InputSystem.settings.backgroundBehavior;
+            editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode =
+                InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            mouse = InputSystem.AddDevice<Mouse>();
+
+            yield return SceneManager.LoadSceneAsync("Bootstrap", LoadSceneMode.Single);
+            GameObject player = GameObject.Find("/PlayerRoot");
+            flight = player.GetComponent<FlightController>();
+            driver = player.GetComponent<FlightInputDriver>();
+            flightAnimator = player.GetComponent<FlightAnimator>();
+            visual = player.transform.Find("PresentationRoot/Visual");
+            animator = visual.GetComponentInChildren<Animator>();
+            wingBlur = animator.transform.Find("WingBlur").gameObject;
+            rig = Camera.main.GetComponent<FlightCameraRig>();
+            yield return null;
+            yield return Click();
+            Assert.That(driver.Paused, Is.False);
+        }
+
+        [TearDown]
+        public void RemoveDevices()
+        {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.RemoveDevice(mouse);
+            InputSystem.settings.backgroundBehavior = background;
+            InputSystem.settings.editorInputBehaviorInPlayMode = editorInput;
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator FliesThroughTheTubeAndReturnsToHover()
+        {
+            yield return Hold(0.4f);
+            AssertPlaying(FlightClipSelector.Hover);
+            Capture("Spawn");
+
+            yield return Hold(1f, Key.W);
+            AssertPlaying(FlightClipSelector.FlyForward);
+            Assert.That(flight.Velocity.z, Is.EqualTo(10f).Within(0.1f));
+            Assert.That(flight.transform.position.z, Is.InRange(8f, 11f));
+            Capture("Cruise");
+
+            yield return Hold(1f, Key.W, Key.LeftShift);
+            AssertPlaying(FlightClipSelector.Boost);
+            Assert.That(flight.Velocity.z, Is.EqualTo(20f).Within(0.1f));
+            Assert.That(flight.transform.position.z, Is.InRange(14f, 50f), "should be in the tube");
+            Capture("TubeBoost");
+
+            Press();
+            yield return WaitForClip(FlightClipSelector.BrakeToHover, 0.6f);
+            yield return Hold(0.25f);
+            AssertPlaying(FlightClipSelector.BrakeToHover);
+            Vector3 stopped = flight.transform.position;
+            Capture("TubeBrake");
+
+            yield return WaitForClip(FlightClipSelector.Hover, 0.8f);
+            yield return Hold(0.5f);
+            AssertPlaying(FlightClipSelector.Hover);
+            Assert.That(flight.Velocity.magnitude, Is.LessThan(1e-3f));
+            Assert.That(Vector3.Distance(flight.transform.position, stopped), Is.LessThan(1e-3f));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator CruisesAndBoostsInTheOpen()
+        {
+            flight.RequestSpawn(new Vector3(-25f, 12f, 60f));
+            yield return Hold(0.3f);
+            yield return Hold(1.2f, Key.W);
+            Capture("AtriumCruise");
+            yield return Hold(0.8f, Key.W, Key.LeftShift);
+            AssertPlaying(FlightClipSelector.Boost);
+            Capture("AtriumBoost");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ClimbsDivesAndKeepsFacing()
+        {
+            yield return Hold(0.6f, Key.D);
+            AssertFacing(90f);
+            yield return Hold(1f, Key.Space);
+            AssertPlaying(FlightClipSelector.Climb);
+            AssertFacing(90f);
+            Capture("Climb");
+            yield return Hold(0.6f, Key.LeftCtrl);
+            AssertPlaying(FlightClipSelector.Dive);
+            AssertFacing(90f);
+            Capture("Dive");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator BanksIntoACameraTurnWithoutFlicker()
+        {
+            foreach (float side in new[] { 1f, -1f })
+            {
+                flight.RequestSpawn(Spawn + Vector3.up * 3f);
+                yield return Hold(0.5f);
+                yield return Hold(0.5f, Key.W);
+
+                var clips = new List<string> { flightAnimator.Clip };
+                for (float t = 0f; t < 1f; t += Time.deltaTime)
+                {
+                    // A steady turn from uneven mouse movement.
+                    float jitter = 1f + 0.5f * Mathf.Sin(t * 70f);
+                    rig.AddLook(new Vector2(side * 170f * jitter * Time.deltaTime, 0f));
+                    yield return null;
+                    if (flightAnimator.Clip != clips[clips.Count - 1])
+                    {
+                        clips.Add(flightAnimator.Clip);
+                    }
+                }
+
+                string bank = side > 0f ? FlightClipSelector.BankRight : FlightClipSelector.BankLeft;
+                Assert.That(clips, Is.EqualTo(new[] { FlightClipSelector.FlyForward, bank }));
+                Capture(bank);
+                yield return Hold(0.6f, Key.W);
+                AssertPlaying(FlightClipSelector.FlyForward);
+            }
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator RestartKeyReturnsToTheStart()
+        {
+            yield return Hold(0.5f, Key.D);
+            rig.AddLook(new Vector2(120f, 20f));
+            yield return Hold(0.5f, Key.D, Key.LeftShift);
+            Assert.That(Vector3.Distance(flight.transform.position, Spawn), Is.GreaterThan(5f));
+
+            bool reset = false;
+            flight.PoseReset += () => reset = true;
+            Press(Key.R);
+            for (float t = 0f; !reset && t < 1f; t += Time.deltaTime)
+            {
+                yield return null;
+            }
+
+            Assert.That(reset, Is.True);
+            yield return Hold(0.3f);
+            Assert.That(Vector3.Distance(flight.transform.position, Spawn), Is.LessThan(1e-3f));
+            Assert.That(Vector3.Dot(rig.PlanarForward, Vector3.forward), Is.GreaterThan(0.999f));
+            AssertFacing(0f);
+            AssertPlaying(FlightClipSelector.Hover);
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator EscapeFreesTheCursorAndAClickResumes()
+        {
+            yield return Hold(0.1f, Key.Escape);
+            Assert.That(driver.Paused, Is.True);
+            yield return Hold(0.3f, Key.W);
+            Assert.That(Vector3.Distance(flight.transform.position, Spawn), Is.LessThan(1e-3f));
+
+            yield return Click();
+            Assert.That(driver.Paused, Is.False);
+            yield return Hold(0.3f, Key.W);
+            Assert.That(flight.transform.position.z, Is.GreaterThan(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator MouseTurnsTheCameraByCountsNotFrameTime()
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { delta = new Vector2(300f, 0f) });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+            yield return null;
+            Assert.That(Camera.main.transform.eulerAngles.y, Is.EqualTo(30f).Within(0.1f));
+        }
+
+        [Test]
+        public void CourseIsWorldGeometryClearOfTheSpawn()
+        {
+            GameObject course = GameObject.Find("/Course");
+            Assert.That(course, Is.Not.Null);
+            foreach (Transform part in course.GetComponentsInChildren<Transform>())
+            {
+                Assert.That(part.gameObject.layer, Is.EqualTo(6), part.name);
+            }
+
+            Assert.That(Physics.CheckSphere(Spawn, 1.9f, 1 << 6), Is.False);
+        }
+
+        private void Press(params Key[] keys) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
+
+        private IEnumerator Hold(float seconds, params Key[] keys)
+        {
+            Press(keys);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                yield return null;
+            }
+        }
+
+        private IEnumerator Click()
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+        }
+
+        private IEnumerator WaitForClip(string clip, float limit)
+        {
+            for (float t = 0f; flightAnimator.Clip != clip && t < limit; t += Time.deltaTime)
+            {
+                yield return null;
+            }
+
+            Assert.That(flightAnimator.Clip, Is.EqualTo(clip));
+        }
+
+        /// <summary>The Animator itself must be in the state, not only the component's choice.</summary>
+        private void AssertPlaying(string clip)
+        {
+            Assert.That(flightAnimator.Clip, Is.EqualTo(clip));
+            AnimatorStateInfo state = animator.IsInTransition(0)
+                ? animator.GetNextAnimatorStateInfo(0)
+                : animator.GetCurrentAnimatorStateInfo(0);
+            Assert.That(state.IsName(clip), Is.True, "Animator is not in " + clip);
+            Assert.That(wingBlur.activeSelf, Is.EqualTo(clip == FlightClipSelector.Boost), "WingBlur");
+        }
+
+        private void AssertFacing(float yaw)
+        {
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(visual.eulerAngles.y, yaw)), Is.LessThan(2f));
+        }
+
+        private static void Capture(string name)
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                return;
+            }
+
+            string folder = Path.Combine(Application.dataPath, "../Artifacts/BootstrapFlight");
+            Directory.CreateDirectory(folder);
+            Camera view = Camera.main;
+            var target = new RenderTexture(960, 540, 24);
+            view.targetTexture = target;
+            view.Render();
+            RenderTexture.active = target;
+            var picture = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+            File.WriteAllBytes(Path.Combine(folder, name + ".png"), picture.EncodeToPNG());
+            view.targetTexture = null;
+            RenderTexture.active = null;
+            Object.DestroyImmediate(picture);
+            target.Release();
+            Object.DestroyImmediate(target);
+        }
+    }
+}

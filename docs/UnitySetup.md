@@ -2,15 +2,15 @@
 
 [Architecture](Architecture.md) · [Acceptance](Acceptance.md)
 
-**Everything here is provisional until the project has been opened, tested and built on Windows.**
+**The project imports in this editor on Windows. The bootstrap scene, tests and Windows build are not verified yet.**
 
-| Item | Provisional target |
+| Item | Setting |
 | --- | --- |
-| Editor | Unity 6.3 LTS (6000.3.x). The exact version will be pinned in `Unity/ProjectSettings/ProjectVersion.txt` |
-| Render pipeline | URP |
-| Input | Input System package only |
+| Editor | Unity 6000.7.1f1 (6.7 LTS), pinned in `Unity/ProjectSettings/ProjectVersion.txt` |
+| Render pipeline | URP 17.7.0. Pipeline asset still to be created |
+| Input | Input System 6.7.0 only, legacy input off |
 | Core code | C# 9, .NET Standard 2.1, no engine references |
-| Scripting backend | Mono for daily builds. IL2CPP to be evaluated for release |
+| Scripting backend | Mono. The reference PC has no Windows IL2CPP module for this editor |
 
 ## Commands
 

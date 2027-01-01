@@ -27,7 +27,7 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | --- | --- | --- |
 | Gameplay/Move and Gameplay/Climb | Runtime creates a camera-relative wish. Core computes flight. Positive climb means up. | Use clip FlyForward or clip Climb according to motion. |
 | Gameplay/Boost | A held request for increased speed, even when stationary | Clip Boost and module WingBlur describe visible fast motion. |
-| Gameplay/Strike | Combat selects and resolves one technique | Clip StrikePunch, StrikeUp or StrikeSide |
+| Gameplay/Strike | Combat selects and resolves one technique | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
 | Gameplay/Counter or Gameplay/Evade | Combat tests timing | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
 | Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
@@ -44,6 +44,9 @@ The action path includes the map. Clip names are case-sensitive within a rig. Re
 - F1's kid measures 0.72 body lengths with a suggested capsule radius 0.27 and height 1.15, antennae included. P1's preview capsule is radius 0.35 and height 0.90. Keep them separate until a joint clearance test. Neither profile changes world scale.
 - **Heading** is horizontal facing. **View** can pitch. **Wish** is requested movement. **Velocity** is motion per second. **Displacement** is one step's travel. Distinguish desired movement from collision-resolved travel.
 - **Contact** is where and when a strike clip's fist or boot arrives. It is art timing, never a **hit**. **Strike travel** is the movement across the gap that gameplay applies to PlayerRoot while the clip plays in place. Fable exports both in `Kid.json` under `moves`. Astra's combat and movement code consume them.
+- **Perch** is boots resting on a surface, actor or object, ready to push off. The **anchor point** is where they rest. It is unrelated to a location `anchor` ID. A **launch** is the push off. Its **press** is the deepest crouch and its **release** is when the boots leave. An **assist** is a launch from an ally who knows it is coming. Fable exports the timings and foot path in `Kid.json` under `feet_path`, `launches` and `assist`. Astra's movement and combat code consume them, and decide what a launch does to the other side.
+- **Near-ground hover** is hovering low enough for boots to touch the floor, and it does a walk's job. It is flight, not a separate walking mode. `Ground*` and `StrikeGround*` clips present it. `grounded` in `Kid.json` says when the boots sit on the floor. Fable owns those. Astra's movement code owns when it starts and ends.
+- **Stunned**, **Knockback** and **KnockbackImpact** are clip names. They show a state that Astra's combat code starts, moves and ends. Knockback is thrown travel and KnockbackImpact is striking a surface.
 
 ## Stable identifiers
 

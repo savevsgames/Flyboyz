@@ -50,11 +50,14 @@ def inspect(name):
     _, feet = check.extents(rig, obs, "stand")
     tris = {n: sum(len(f.vertices) - 2 for f in o.data.polygons) for n, o in obs.items()}
     moves = check.contacts(rig, p["body_length"])
+    feet_path = check.planted(rig, p["body_length"])
+    launches = {c: {**v, "length": poses.CLIPS[c][1][-1][0]} for c, v in poses.LAUNCHES.items()}
     tests = {
         "rigid_pieces": all(check.rigid(o) for n, o in obs.items() if n != "Scarf"),
         "loops_close": check.loop_error(rig) < 1e-3,
         "wing_clearance": worst <= MAX_WING_CONTACT,
         "strikes_aim_true": max(m["aim_error_deg"] for m in moves.values()) <= MAX_AIM_ERROR,
+        "boots_on_floor": check.floor_error(rig, obs, p["body_length"]) < .03,
         "all_weights_have_bones": all(g.name in rig.data.bones for o in obs.values() for g in o.vertex_groups),
     }
     info = {
@@ -62,7 +65,8 @@ def inspect(name):
         "body_length": p["body_length"], "hover_body_size_w_d_h": hover, "feet_below_origin_standing": -feet,
         "wingspan_spread": round(max(v.co.x for v in obs["Wings"].data.vertices) * 2, 3), "triangles": tris, "triangles_total": sum(tris.values()),
         "bones": [b.name for b in rig.data.bones], "clips": {c: k[-1][0] for c, (_, k) in poses.CLIPS.items()},
-        "moves": moves, "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
+        "moves": moves, "launches": launches, "assist": poses.ASSIST,
+        "feet_path": feet_path, "grounded": poses.GROUNDED, "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
     }
     return p, rig, obs, info
 
@@ -79,7 +83,7 @@ def export(p, rig, obs):
         filepath=str(path), object_types={"ARMATURE", "MESH"}, axis_forward="-Z", axis_up="Y",
         apply_scale_options="FBX_SCALE_ALL", use_mesh_modifiers=False, mesh_smooth_type="FACE",
         add_leaf_bones=False, use_armature_deform_only=False, bake_anim=True, bake_anim_use_all_actions=True,
-        bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0.3, path_mode="STRIP")
+        bake_anim_use_nla_strips=False, bake_anim_simplify_factor=1.0, path_mode="STRIP")
     return path
 
 

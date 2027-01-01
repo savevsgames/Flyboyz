@@ -60,13 +60,85 @@ namespace Flyboyz.Tests.PlayMode
         {
             MakePlayer(FlightController.Profile.Precise, Vector3.zero);
             var body = root.GetComponent<CharacterController>();
-            Assert.That(body.center, Is.EqualTo(Vector3.zero));
+            Assert.That(body.height * .5f - body.center.y, Is.EqualTo(FlightGround.Sole).Within(.0001f));
             Assert.That(body.height, Is.EqualTo(0.9f));
             Assert.That(body.radius, Is.EqualTo(0.35f));
             Assert.That(body.stepOffset, Is.Zero);
             Assert.That(body.slopeLimit, Is.EqualTo(90f));
             Assert.That(body.skinWidth, Is.EqualTo(0.04f));
             Assert.That(body.minMoveDistance, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator WalkLiftHoverAndLand([Values] FlightController.Profile profile)
+        {
+            Time.captureFramerate = 50;
+            Box(Vector3.down * .5f, new Vector3(40, 1, 40));
+            MakePlayer(profile, Vector3.up * FlightGround.Sole);
+            Fly(Vector2.up, 0, false);
+            yield return Ticks(25);
+            Assert.That(flight.IsGrounded, Is.True);
+            Assert.That(flight.GroundDistance, Is.LessThan(.025f));
+            Assert.That(flight.Velocity.z, Is.EqualTo(1.056f).Within(.01f));
+
+            Fly(Vector2.up, 1, false);
+            yield return new WaitForFixedUpdate();
+            Assert.That(flight.IsGrounded, Is.False);
+            Assert.That(root.position.y, Is.GreaterThan(FlightGround.Sole));
+            yield return Ticks(12);
+            Assert.That(flight.Velocity.z, Is.EqualTo(1.728f).Within(.02f));
+
+            Fly(Vector2.zero, -1, false);
+            yield return Ticks(80);
+            Assert.That(flight.IsGrounded, Is.True);
+            Assert.That(root.position.y, Is.EqualTo(FlightGround.Sole).Within(.02f));
+            Fly(Vector2.zero, 0, true);
+            yield return new WaitForFixedUpdate();
+            Assert.That(flight.IsGrounded, Is.False);
+            Fly(Vector2.zero, 0, false);
+            yield return Ticks(30);
+            Assert.That(flight.IsLowHover, Is.True);
+            Assert.That(flight.GroundDistance, Is.InRange(.3f, .5f));
+
+            flight.SetLowHover(true);
+            Fly(Vector2.right, 0, false);
+            yield return Ticks(40);
+            Assert.That(flight.IsLowHover, Is.True);
+            Assert.That(flight.IsGrounded, Is.False);
+            Assert.That(flight.Velocity.x, Is.EqualTo(1.728f).Within(.02f));
+            flight.SetLowHover(false);
+            yield return Ticks(18);
+            Assert.That(flight.IsGrounded, Is.True);
+            Assert.That(flight.Velocity.x, Is.EqualTo(1.056f).Within(.02f));
+        }
+
+        [UnityTest]
+        public IEnumerator LedgeSkimAndRespawn()
+        {
+            Time.captureFramerate = 50;
+            Box(new Vector3(0, -.5f, -1), new Vector3(4, 1, 2));
+            MakePlayer(FlightController.Profile.Precise, new Vector3(0, FlightGround.Sole, -.25f));
+            Fly(Vector2.up, 0, false);
+            yield return Ticks(20);
+            Assert.That(flight.IsGrounded, Is.False);
+            Assert.That(flight.GroundDistance, Is.EqualTo(FlightGround.Range));
+
+            // Start above the landing threshold and skim over a slightly higher floor.
+            Box(new Vector3(0, -.46f, 18), new Vector3(10, 1, 20));
+            flight.RequestSpawn(Vector3.up * (FlightGround.Sole + .05f));
+            yield return new WaitForFixedUpdate();
+            Fly(Vector2.up, 0, false);
+            yield return Ticks(70);
+            Assert.That(root.position.z, Is.GreaterThan(9f));
+            Assert.That(flight.IsGrounded, Is.False);
+            Assert.That(flight.IsLowHover, Is.True);
+            Assert.That(flight.Velocity.z, Is.GreaterThan(9.9f));
+
+            flight.RequestSpawn(new Vector3(0, FlightGround.Sole, -1));
+            yield return new WaitForFixedUpdate();
+            Assert.That(flight.IsGrounded, Is.True);
+            Assert.That(flight.IsLowHover, Is.False);
+            Assert.That(flight.Velocity, Is.EqualTo(Vector3.zero));
         }
 
         [UnityTest, Timeout(60000)]
@@ -217,7 +289,7 @@ namespace Flyboyz.Tests.PlayMode
             MakePlayer(profile, Vector3.zero);
             Fly(Vector2.zero, 1f, boost);
             yield return Ticks(110);
-            float gap = ceiling - BodyHalfHeight - root.position.y;
+            float gap = ceiling - (2f * BodyHalfHeight - FlightGround.Sole) - root.position.y;
             float upward = flight.Velocity.y;
             Vector3 start = root.position;
 

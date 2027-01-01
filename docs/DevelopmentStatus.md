@@ -8,7 +8,7 @@ January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/F
 | --- | --- | --- | --- |
 | Planning and design | Astra | PR #1 merged | [design](GameDesign.md) and [architecture](Architecture.md) |
 | P0 / F0 | Fable | Unity 6000.7.1f1 project, Bootstrap scene, tests and Windows build verified on Windows and in a fresh clone | [Unity setup](UnitySetup.md). Next: a look at the rendered scene, then the camera and kid in the editor |
-| F2 camera | Fable | Logic passes cloud checks. Not yet run in Unity | Play the eight preview stations in the editor, then tube footage |
+| F2 camera | Fable | In Bootstrap. Passes cloud checks and PlayMode tests against Unity physics in 6000.7.1f1 | Connect Look input and FlightController, then tune with mouse and gamepad and capture tube footage |
 | P0 / P1 | Astra | Ready | Core harness, flight inputs and repeatable braking test. Confirm SDK availability before claiming a run |
 | F1 | Fable | Kid prototype generated and checked in Blender, Unity import pending | [Character notes](../Art/Characters/README.md), then import into the F0 project |
 | P3 / P4 | Astra | Ready for independent fixtures | Route validation and repeatable scan event |

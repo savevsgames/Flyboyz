@@ -301,6 +301,8 @@ namespace Flyboyz.Tests.PlayMode
                 {
                     last = station;
                     closest[station] = float.MaxValue;
+                    float pitch = Mathf.DeltaAngle(0f, Preview.Rig.transform.eulerAngles.x);
+                    Expect(Mathf.Abs(pitch) < 2f, $"starts tilted by {pitch:0}");
                 }
 
                 Frames[station]++;

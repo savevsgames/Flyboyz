@@ -39,9 +39,12 @@ namespace Flyboyz.Presentation.FlightCamera
         public float GroundEndHeight = 2f;
         public float GroundBlendTime = 0.35f;
 
-        // Looking up from the floor, the camera skims the floor and lets the body sink this far toward the
-        // bottom edge of the frame before it moves in close. 1 is the edge.
+        // Close to a floor or ceiling the camera skims it, and lets the body drift this far toward the edge of
+        // the frame before it moves in close. 1 is the edge.
         public float GroundFrameEdge = 0.7f;
+
+        // Under a ceiling, looking down stops where the camera would have to come closer than this.
+        public float CeilingMinDistance = 5f;
 
         // Obstruction. The radius must cover the corners of the near plane.
         public float ProbeRadius = 0.25f;

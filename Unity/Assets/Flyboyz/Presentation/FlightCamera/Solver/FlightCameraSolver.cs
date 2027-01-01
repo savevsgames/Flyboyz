@@ -71,6 +71,9 @@ namespace Flyboyz.Presentation.FlightCamera
         private float trackBlend;
         private float speedBlend;
         private float drop;
+        private float rise;
+        private float squeeze;
+        private float lowestPitch = -90f;
         private float ground;
         private float shortfall;
         private float returnDelay;
@@ -92,6 +95,7 @@ namespace Flyboyz.Presentation.FlightCamera
             yaw = WrapAngle(newYaw);
             basePitch = Clamp(newPitch, -tuning.MaxPitch, tuning.MaxPitch);
             assistPitch = 0f;
+            lowestPitch = -tuning.MaxPitch;
             Settle(newPivot, obstruction);
             Place(obstruction, 0f);
             return pose;
@@ -159,30 +163,41 @@ namespace Flyboyz.Presentation.FlightCamera
 
         private void FeelGround(ICameraObstruction obstruction, float dt)
         {
-            // How far the camera may sink below the pivot before its probe meets a floor, either under the
-            // character or under the camera itself, such as a table he has just flown off.
+            // How far the camera may sink below and rise above the pivot before its probe meets a surface, either
+            // at the character or at the camera itself, such as a table he has just flown off.
             float range = tuning.FastBoomLength + tuning.MaxLag;
-            float clear = range;
+            float floor = range;
             float lowest = range;
+            float highest = range;
             if (obstruction != null)
             {
-                float radius = tuning.ProbeRadius;
-                clear = obstruction.ClearDistance(pivot, -Vector3.UnitY, radius, range);
                 Vector3 back = Direction(yaw + 180f, 0f);
-                float reach = obstruction.ClearDistance(pivot, back, radius, tuning.FastBoomLength);
+                float reach = obstruction.ClearDistance(
+                    pivot, back, tuning.ProbeRadius, MathF.Max(tuning.FastBoomLength, tuning.BoomLength));
                 Vector3 behind = pivot + back * MathF.Max(reach - tuning.ProbeSkin, 0f);
-                lowest = MathF.Min(clear, obstruction.ClearDistance(behind, -Vector3.UnitY, radius, range));
+                floor = Surface(obstruction, pivot, -Vector3.UnitY, range);
+                lowest = MathF.Min(floor, Surface(obstruction, behind, -Vector3.UnitY, range));
+                highest = MathF.Min(
+                    Surface(obstruction, pivot, Vector3.UnitY, range), Surface(obstruction, behind, Vector3.UnitY, range));
             }
 
-            // Rise quickly, but sink at a steady rate so leaving an edge is not a lurch.
-            float want = MathF.Max(lowest - tuning.ProbeSkin, 0f);
-            drop += MathF.Min((want - drop) * Blend(dt, 0.1f), 5f * dt);
+            // Give way at once, but take space back at a steady rate so leaving an edge is not a lurch.
+            float margin = tuning.ProbeRadius + tuning.ProbeSkin;
+            drop += Clamp((lowest - margin - drop) * Blend(dt, 0.1f), -30f * dt, 5f * dt);
+            rise += Clamp(highest - margin - rise, -30f * dt, 5f * dt);
 
-            float near = 1f - SmoothStep(tuning.GroundFullHeight, tuning.GroundEndHeight, clear + tuning.ProbeRadius);
+            float slope = tuning.GroundFrameEdge * MathF.Tan(tuning.FieldOfView * 0.5f * DegToRad);
+            float angle = MathF.Atan(slope);
+            float room = Clamp((rise + MathF.Min(Trail().Y, 0f)) * MathF.Cos(angle) / tuning.CeilingMinDistance, -1f, 1f);
+            float limit = MathF.Max(-(angle + MathF.Asin(room)) / DegToRad, -tuning.MaxPitch);
+            lowestPitch = MathF.Max(limit, lowestPitch - 60f * dt);
+
+            float near = 1f - SmoothStep(tuning.GroundFullHeight, tuning.GroundEndHeight, floor);
             ground += (near - ground) * Blend(dt, tuning.GroundBlendTime);
         }
 
-        private float Pitch => Clamp(basePitch + assistPitch, -tuning.MaxPitch, tuning.MaxPitch);
+        private float Pitch =>
+            Clamp(basePitch + assistPitch, MathF.Max(lowestPitch, -tuning.MaxPitch), tuning.MaxPitch);
 
         private void Follow(Vector3 newPivot, float dt)
         {
@@ -273,14 +288,12 @@ namespace Flyboyz.Presentation.FlightCamera
             Vector3 up = Direction(yaw, pitch + 90f);
             Vector3 right = Direction(yaw + 90f, 0f);
 
-            // Nearly linear at cruise speed, so the camera eases through reversals instead of copying them.
-            float stretch = lag.Length() / MathF.Max(tuning.MaxLag, 1e-3f);
-            Vector3 trail = lag / MathF.Sqrt(1f + stretch * stretch);
+            Vector3 trail = Trail();
             float boom = Lerp(
                 Lerp(tuning.BoomLength, tuning.GroundBoomLength, ground), tuning.FastBoomLength, speedBlend);
             float fieldOfView = Lerp(tuning.FieldOfView, tuning.FastFieldOfView, speedBlend);
             float height = tuning.Height;
-            SkimFloor(pitch, fieldOfView, ref boom, ref height);
+            SkimSurfaces(pitch, fieldOfView, trail.Y, dt, ref boom, ref height);
             Vector3 arm = up * height + right * (tuning.TrackShoulder * trackBlend) - forward * boom - trail;
 
             // Sweep from the real pivot so the camera always keeps a clear line to the character.
@@ -320,26 +333,61 @@ namespace Flyboyz.Presentation.FlightCamera
             pose.SubjectVisibility = SmoothStep(tuning.FadeEnd, tuning.FadeStart, distance);
         }
 
-        private void SkimFloor(float pitch, float fieldOfView, ref float boom, ref float height)
+        private Vector3 Trail()
+        {
+            // Nearly linear at cruise speed, so the camera eases through reversals instead of copying them.
+            float stretch = lag.Length() / MathF.Max(tuning.MaxLag, 1e-3f);
+            Vector3 trail = lag / MathF.Sqrt(1f + stretch * stretch);
+
+            // Trailing may use up half the space to a floor or ceiling, never push the camera into it.
+            trail.Y = Clamp(trail.Y, -0.5f * MathF.Max(rise, 0f), 0.5f * MathF.Max(drop, 0f));
+            return trail;
+        }
+
+        private float Surface(ICameraObstruction obstruction, Vector3 from, Vector3 direction, float range)
+        {
+            float clear = obstruction.ClearDistance(from, direction, tuning.ProbeRadius, range);
+            if (clear > tuning.ProbeRadius)
+            {
+                return clear + tuning.ProbeRadius;
+            }
+
+            // Measure close surfaces with a thin probe, because the pivot can be nearer than the camera's own radius.
+            const float thin = 0.05f;
+            return obstruction.ClearDistance(from, direction, thin, range) + thin;
+        }
+
+        private void SkimSurfaces(float pitch, float fieldOfView, float trailing, float dt, ref float boom, ref float height)
         {
             float sin = MathF.Sin(pitch * DegToRad);
             float cos = MathF.Cos(pitch * DegToRad);
-            if (boom * sin - height * cos <= drop)
+            float slope = tuning.GroundFrameEdge * MathF.Tan(fieldOfView * 0.5f * DegToRad);
+
+            // Slide across the view first, which moves the body up or down in the frame. Move in only when it
+            // would leave.
+            float below = drop - trailing;
+            float above = rise + trailing;
+            float fits = boom;
+            float lowSlope = MathF.Max(slope, height / boom);
+            if (boom * sin - height * cos > below)
             {
-                return;
+                float closing = sin - lowSlope * cos;
+                fits = closing > 1e-3f ? MathF.Min(boom, MathF.Max(below, 0.01f) / closing) : boom;
+            }
+            else if (height * cos - boom * sin > above)
+            {
+                float closing = -sin - slope * cos;
+                fits = closing > 1e-3f ? MathF.Min(boom, MathF.Max(above, 0.01f) / closing) : boom;
             }
 
-            // Rise along the view first, which lowers the body in the frame. Move in only when it would leave.
-            float slope = MathF.Max(
-                tuning.GroundFrameEdge * MathF.Tan(fieldOfView * 0.5f * DegToRad), height / boom);
-            float rise = (boom * sin - drop) / cos;
-            if (rise > slope * boom)
-            {
-                boom = MathF.Max(drop, 0.01f) / (sin - slope * cos);
-                rise = slope * boom;
-            }
+            // Move in at a limited speed when he leaves a ceiling, where the space changes faster than he does.
+            // Looking up from a floor follows the player's own input, so there it keeps pace.
+            float change = boom - fits - squeeze;
+            squeeze += dt > 0f && pitch < 0f ? Clamp(change, -30f * dt, 30f * dt) : change;
+            boom = MathF.Max(boom - squeeze, 0.05f);
 
-            height = rise;
+            height = MathF.Min(MathF.Min(height, lowSlope * boom), (above + boom * sin) / cos);
+            height = MathF.Max(height, (boom * sin - below) / cos);
         }
 
         /// <summary>Unit vector for a heading and elevation in degrees, +Y up, +Z forward, +X right.</summary>

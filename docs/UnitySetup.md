@@ -2,7 +2,7 @@
 
 [Architecture](Architecture.md) · [Acceptance](Acceptance.md)
 
-**First playable build, checked on Windows on January 1, 2027, in the working project:** EditMode 27 of 27. PlayMode 70 of 71: the strict wall-slide test fails, because sliding along a long wall can bob him up or down. The Windows build is about 110 MB, and it ran for 12 seconds with `-batchmode -nographics` without logging an error. Rendered pictures of the start, cruise, boost and tube were looked at. Nobody has flown it by hand yet.
+**First playable build, checked on Windows on January 1, 2027, in the working project:** EditMode 27 of 27. PlayMode 18 of 18. A further 53 flight controller tests ran from `claude/project-thread-d884ca`: 52 passed, and the strict wall-slide test failed because sliding along a long wall can bob him up or down. They join dev with that fix. The Windows build is about 110 MB, and it ran for 12 seconds with `-batchmode -nographics` without logging an error. Rendered pictures of the start, cruise, boost and tube were looked at. Nobody has flown it by hand yet.
 
 The project setup was also checked in a fresh clone of `901d692`.
 

@@ -27,7 +27,6 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
         private Transform root;
         private Transform pivot;
         private Transform target;
-        private Renderer[] body;
         private FlightCameraRig rig;
         private float time;
 
@@ -43,7 +42,6 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
             visual.SetParent(presentation, false);
             Shape(PrimitiveType.Cube, "Body", visual, NVector3.Zero, new NVector3(0.45f, 0.4f, 1f));
             Shape(PrimitiveType.Sphere, "Head", visual, new NVector3(0f, 0.1f, 0.5f), new NVector3(0.4f, 0.4f, 0.4f));
-            body = visual.GetComponentsInChildren<Renderer>();
             pivot = new GameObject("CameraTarget").transform;
             pivot.SetParent(presentation, false);
 
@@ -89,15 +87,6 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
             CourseSample sample = current.Sample(time);
             Move(sample);
             rig.AddLook(new Vector2(sample.LookRate.X, sample.LookRate.Y) * dt);
-        }
-
-        private void LateUpdate()
-        {
-            // The real character should fade. Hiding is enough for a marker.
-            foreach (Renderer part in body)
-            {
-                part.enabled = rig.SubjectVisibility > 0.5f;
-            }
         }
 
         private void Begin(int index)

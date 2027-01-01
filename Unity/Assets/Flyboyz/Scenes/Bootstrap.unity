@@ -20101,7 +20101,7 @@ MonoBehaviour:
     m_Bits: 64
   tuning:
     BoomLength: 5
-    FastBoomLength: 6.5
+    FastBoomLength: 5.5
     Height: 0.9
     FieldOfView: 60
     FastFieldOfView: 72
@@ -20115,6 +20115,11 @@ MonoBehaviour:
     ClimbAssistDelay: 0.35
     ClimbAssistTime: 0.6
     ClimbAssistMinSpeed: 2
+    GroundBoomLength: 4
+    GroundFullHeight: 1
+    GroundEndHeight: 2
+    GroundBlendTime: 0.35
+    GroundFrameEdge: 0.7
     ProbeRadius: 0.25
     ProbeSkin: 0.02
     ReturnDelay: 0.15

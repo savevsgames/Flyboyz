@@ -70,6 +70,19 @@ def pose_sheet(names, path):
     sheet(cells, len(names), names, path)
 
 
+def walking():
+    """One walk cycle, the run into flight, and the landing, seen from the side."""
+    p, rig, _, cam = scene()
+    shots = [("Walk", i * .0625) for i in range(8)] + [("WalkTakeOff", t) for t in (0, .12, .25, .31, .36, .44, .55, .70)] \
+        + [("WalkLanding", t) for t in (0, .10, .16, .23, .30, .42, .55, .70)]
+    cells = []
+    for clip, t in shots:
+        turns, lift = poses.sample(rig, clip, t)
+        poses.apply(rig, turns, lift * p["body_length"])
+        cells.append(snap(cam, 85, width=1.5, size=(260, 260)))
+    sheet(cells, 8, [f"{c} {t:.2f}" for c, t in shots], "walking.jpg")
+
+
 def readability():
     """Chase view at 5 units and 60 degrees, a 1080p frame cropped to 360x270, on light and dark."""
     cells, labels = [], []
@@ -96,7 +109,7 @@ def shared_rig():
 SHEETS = {"turnaround": turnaround, "flight": lambda: pose_sheet(FLIGHT, "flight_poses.jpg"),
           "fight": lambda: pose_sheet(FIGHT, "fly_kwan_do_poses.jpg"), 
           "strikes": lambda: pose_sheet(STRIKES, "travelling_strikes.jpg"), "surface": lambda: pose_sheet(SURFACE, "perch_and_launch.jpg"),
-          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "readability": readability, "shared_rig": shared_rig}
+          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "walking": walking, "readability": readability, "shared_rig": shared_rig}
 
 if __name__ == "__main__":
     for s in sys.argv[1:] or SHEETS:

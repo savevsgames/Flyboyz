@@ -27,6 +27,13 @@ namespace Flyboyz.Presentation.Characters.Editor
         [MenuItem("Flyboyz/Import Kid")]
         public static void Run()
         {
+            // Placing him opens Bootstrap in place of the open scenes, so offer to save them before changing anything.
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                Debug.Log("Kid import cancelled. Nothing was changed.");
+                return;
+            }
+
             // Throwing makes -batchmode -executeMethod exit with a non-zero code.
             CharacterManifest manifest = CharacterManifest.Load("Kid");
             ImportModel(manifest, MakeMaterials(manifest));

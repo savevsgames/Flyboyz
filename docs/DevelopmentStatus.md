@@ -10,7 +10,7 @@ January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/F
 | P0 / F0 | Fable | Unity 6000.7.1f1 project, Bootstrap scene, tests and Windows build verified on Windows and in a fresh clone | [Unity setup](UnitySetup.md). Next: a look at the rendered scene, then the camera and kid in the editor |
 | F2 camera | Fable | In Bootstrap. Passes cloud checks and PlayMode tests against Unity physics in 6000.7.1f1 | Connect Look input and FlightController, then tune with mouse and gamepad and capture tube footage |
 | P0 / P1 | Astra | Ready | Core harness, flight inputs and repeatable braking test. Confirm SDK availability before claiming a run |
-| F1 | Fable | Kid prototype with 51 clips imported, tested in Unity and placed in Bootstrap | Fix the model flaws in the [character notes](../Art/Characters/README.md#unity), then connect clips to P1 movement |
+| F1 | Fable | Kid prototype with 54 clips, including walking, imported, tested in Unity and placed in Bootstrap | Connect clips to P1 movement, per the [character notes](../Art/Characters/README.md) |
 | P3 / P4 | Astra | Ready for independent fixtures | Route validation and repeatable scan event |
 | Gate A | Fable | Pending | [Acceptance record](Acceptance.md) for integrated candidate |
 

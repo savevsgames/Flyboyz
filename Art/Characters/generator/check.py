@@ -120,6 +120,21 @@ def floor_error(rig, obs, size):
     return worst
 
 
+def walk_slide(rig, size):
+    """Furthest a boot slips along the floor in Walk while PlayerRoot moves at walking speed."""
+    worst, speed, duty = 0, poses.walk_speed("walk", size), poses.P["walk"]["gait"][2]
+    for side, off in (("_L", 0), ("_R", .5)):
+        at = []
+        for i in range(13):                          # flat part of the step, between heel strike and heel off
+            t = (off + duty * (.16 + .53 * i / 12)) * poses.STEP
+            turns, lift = poses.sample(rig, "Walk", t % poses.STEP)
+            poses.apply(rig, turns, lift * size)
+            bpy.context.view_layer.update()
+            at.append(-rig.pose.bones["Foot" + side].head.y + speed * t)
+        worst = max(worst, max(at) - min(at))
+    return worst
+
+
 def loop_error(rig):
     """Largest first-to-last bone difference in radians over looping clips."""
     worst = 0

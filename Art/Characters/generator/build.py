@@ -60,6 +60,7 @@ def inspect(name):
         "wing_clearance": worst <= MAX_WING_CONTACT,
         "strikes_aim_true": max(m["aim_error_deg"] for m in moves.values()) <= MAX_AIM_ERROR,
         "boots_on_floor": check.floor_error(rig, obs, p["body_length"]) < .03,
+        "walking_boots_hold": check.walk_slide(rig, p["body_length"]) < .01,
         "all_weights_have_bones": all(g.name in rig.data.bones for o in obs.values() for g in o.vertex_groups),
     }
     info = {
@@ -71,6 +72,8 @@ def inspect(name):
         "materials": [{"name": m.name, "rgba": [*flygen.MATERIALS[m.name][0], flygen.MATERIALS[m.name][2]], "roughness": flygen.MATERIALS[m.name][1]}
                       for m in sorted({m for o in obs.values() for m in o.data.materials}, key=lambda m: m.name)],
         "moves": moves, "launches": launches, "assist": poses.ASSIST,
+        "walk": {"speed": round(poses.walk_speed("walk", p["body_length"]), 3), "run_up_speed": round(poses.walk_speed("run", p["body_length"]), 3),
+                 "step_times": [0, poses.STEP / 2], "take_off_release": .44, "landing_touch": .16},
         "feet_path": feet_path, "grounded": poses.GROUNDED, "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
     }
     return p, rig, obs, info

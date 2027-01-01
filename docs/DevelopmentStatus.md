@@ -7,14 +7,14 @@ January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/F
 | Work | Owner | State | Next evidence |
 | --- | --- | --- | --- |
 | Planning and design | Astra | PR #1 merged | [design](GameDesign.md) and [architecture](Architecture.md) |
-| P0 / F0 | Fable | Unity 6000.7.1f1 project, Bootstrap scene, tests and Windows build verified on Windows and in a fresh clone | [Unity setup](UnitySetup.md). Next: a look at the rendered scene, then the camera and kid in the editor |
-| F2 camera | Fable | In Bootstrap. Passes cloud checks and PlayMode tests against Unity physics in 6000.7.1f1 | Connect Look input and FlightController, then tune with mouse and gamepad and capture tube footage |
-| P0 / P1 | Astra | Ready | Core harness, flight inputs and repeatable braking test. Confirm SDK availability before claiming a run |
-| F1 | Fable | Kid prototype with 54 clips, including walking, imported, tested in Unity and placed in Bootstrap | Connect clips to P1 movement, per the [character notes](../Art/Characters/README.md) |
+| P0 / F0 | Fable | First playable build: Bootstrap has the flight controller, camera, mouse and keyboard, animated kid and a practice course | [Controls and test results](UnitySetup.md#flying-in-bootstrap). Next: Greg flies it |
+| F2 camera | Fable | In Bootstrap, following real flight with mouse look | Tune by hand with mouse and gamepad and capture tube footage |
+| P0 / P1 | Astra | Flight controller merged and tested against Unity collision. Open flaw: crossing the seam in a long wall face can lift or drop him by up to about 1 unit | Fix the wall bob, then confirm with the PlayMode wall-slide test |
+| F1 | Fable | Kid flies with matching hover, cruise, boost, climb, dive, bank and brake clips | Walk, walking take-off and landing are in the [character notes](../Art/Characters/README.md). Connect them once movement reports when he is on the floor |
 | P3 / P4 | Astra | Ready for independent fixtures | Route validation and repeatable scan event |
 | Gate A | Fable | Pending | [Acceptance record](Acceptance.md) for integrated candidate |
 
-Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for dates. No Unity project, playable build or production assets are part of this planning change. No gameplay tests have passed yet.
+Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for dates. There are no production assets yet, and no playtest has been recorded.
 
 ## Handoff format
 

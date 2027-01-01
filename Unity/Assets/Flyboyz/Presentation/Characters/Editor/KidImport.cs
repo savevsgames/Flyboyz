@@ -234,6 +234,11 @@ namespace Flyboyz.Presentation.Characters.Editor
             }
 
             Transform placeholder = visual.Find("PlaceholderBody");
+            if (placeholder == null && visual.Find("Kid") != null)
+            {
+                return; // already placed: the prefab brings the changes, so leave the scene file alone
+            }
+
             if (placeholder != null)
             {
                 UnityEngine.Object.DestroyImmediate(placeholder.gameObject);

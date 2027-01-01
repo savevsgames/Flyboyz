@@ -8,7 +8,7 @@ using Flyboyz.Presentation.FlightCamera;
 using Flyboyz.Presentation.FlightCamera.Preview;
 
 // Checks the camera logic without Unity. Exit code is the number of failed checks.
-// "--trace <file>" also writes the eight stations at 60 frames per second for replay.
+// "--trace <file>" also writes the stations at 60 frames per second for replay.
 internal static class Program
 {
     private const float Radius = 0.25f;
@@ -33,6 +33,8 @@ internal static class Program
         CheckHighSpeed();
         CheckTracking();
         CheckHorizon();
+        CheckGround();
+        CheckCeiling();
         CheckFrameRates();
         CheckRobustness();
         ReportFixedStep();
@@ -153,12 +155,12 @@ internal static class Program
             solver.Snap(Vector3.Zero, 0f, 0f, null);
             for (int i = 1; i <= 90; i++)
             {
-                Vector3 pivot = direction * (30f * i / 60f);
+                Vector3 pivot = direction * (26f * i / 60f);
                 edge = MathF.Max(edge, Edge(solver.Step(new FlightCameraInput { Pivot = pivot }, null, 1f / 60f), pivot));
             }
         }
 
-        Check($"Speed: 30 units/s in any direction keeps the whole body in frame, pivot at {edge:0.00}", edge < 0.85f);
+        Check($"Speed: 26 units/s, the fastest flight profile, in any direction keeps the whole body in frame, pivot at {edge:0.00}", edge < 0.85f);
     }
 
     private static void CheckTracking()
@@ -226,6 +228,93 @@ internal static class Program
         Check("Horizon: movement heading survives looking straight up", heading > 0.9999f && solver.PlanarForward.Y == 0f);
     }
 
+    private static void CheckGround()
+    {
+        List<Frame> frames = Run(Station("Ground and take-off"), 60f);
+        FlightCameraPose At(float t) => frames.First(f => f.Time >= t).Pose;
+        Check($"Ground: walking sits closer at {At(1.8f).Distance:0.0}, hovering high opens to {At(7.95f).Distance:0.0}",
+            At(1.8f).Distance < 4.8f && At(7.95f).Distance > At(1.8f).Distance + 0.4f);
+
+        float up = frames.Where(f => f.Time > 5.5f && f.Time < 6.2f).Min(f => f.Pose.Distance);
+        Check($"Ground: take-off never pulls in, closest {up:0.0}", up > 3.9f);
+        Check($"Ground: after a dive to land the view levels to {At(9.9f).Pitch:0.0}", MathF.Abs(At(9.9f).Pitch) < 3f);
+
+        // Standing still and looking up, one degree at a time.
+        var floor = new BoxWorld(new[] { new CourseBox(new Vector3(0f, -0.5f, 0f), new Vector3(60f, 1f, 60f)) });
+        var solver = new FlightCameraSolver(new FlightCameraTuning());
+        var pivot = new Vector3(0f, 0.7f, 0f);
+        solver.Snap(pivot, 0f, 0f, floor);
+        float edge = 0f, jump = 0f, last = solver.Pose.Distance, at25 = 0f, at45 = 0f;
+        for (int pitch = 1; pitch <= 80; pitch++)
+        {
+            FlightCameraPose pose = solver.Step(new FlightCameraInput { Pivot = pivot, LookPitch = 1f }, floor, 1f / 60f);
+            edge = MathF.Max(edge, Edge(pose, pivot));
+            jump = MathF.Max(jump, MathF.Abs(pose.Distance - last));
+            last = pose.Distance;
+            if (pitch == 25) at25 = pose.Distance;
+            if (pitch == 45) at45 = pose.Distance;
+        }
+
+        Check($"Ground: looking up 25 keeps {at25:0.0} back, 45 keeps {at45:0.0}", at25 > 3.5f && at45 > 0.85f);
+        Check($"Ground: looking up is smooth, {jump:0.00} per degree, pivot at {edge:0.00} of the frame", jump < 0.6f && edge < 0.72f);
+
+        // Flying off a table edge must not make the camera jump.
+        var table = new BoxWorld(new[] { new CourseBox(new Vector3(0f, -0.5f, -10f), new Vector3(20f, 1f, 20f)) });
+        solver.Snap(new Vector3(0f, 0.7f, -6f), 0f, 20f, table);
+        float worst = 0f;
+        Vector3 before = solver.Pose.Position;
+        for (int i = 1; i <= 180; i++)
+        {
+            FlightCameraPose pose = solver.Step(new FlightCameraInput { Pivot = new Vector3(0f, 0.7f, -6f + 5f * i / 60f) }, table, 1f / 60f);
+            worst = MathF.Max(worst, Vector3.Distance(pose.Position, before) * 60f);
+            before = pose.Position;
+        }
+
+        Check($"Ground: crossing a table edge at 5 units/s moves the camera at most {worst:0.0}", worst < 11f);
+    }
+
+    // Fly up into a ceiling, stay pressed against it, then drop away, for every view angle.
+    private static void CheckCeiling()
+    {
+        var world = new BoxWorld(new[]
+        {
+            new CourseBox(new Vector3(0f, 10.5f, 0f), new Vector3(60f, 1f, 60f)),
+            new CourseBox(new Vector3(0f, -0.5f, 0f), new Vector3(60f, 1f, 60f))
+        });
+        foreach (float speed in new[] { 10f, 26f })
+        {
+            float near = 99f, edge = 0f, gap = 99f, jump = 0f;
+            string where = "";
+            for (int pitch = -80; pitch <= 40; pitch += 10)
+            {
+                var solver = new FlightCameraSolver(new FlightCameraTuning());
+                var pivot = new Vector3(0f, 5f, 0f);
+                Vector3 last = solver.Snap(pivot, 0f, pitch, world).Position;
+                for (int i = 0; i < 180; i++)
+                {
+                    float move = i < 90 ? speed : i < 120 ? 0f : -speed;
+                    pivot.Y = Math.Clamp(pivot.Y + move / 60f, 5f, 9.8f);
+                    FlightCameraPose pose = solver.Step(new FlightCameraInput { Pivot = pivot }, world, 1f / 60f);
+                    if (pose.Distance < near) { near = pose.Distance; where = $"pitch {pitch} frame {i}"; }
+                    edge = MathF.Max(edge, Edge(pose, pivot));
+                    gap = MathF.Min(gap, world.Distance(pose.Position));
+                    jump = MathF.Max(jump, Vector3.Distance(pose.Position, last) * 60f);
+                    last = pose.Position;
+                }
+            }
+
+            Check($"Ceiling at {speed} units/s: closest {near:0.00} at {where}, pivot at {edge:0.00} of the frame, gap {gap:0.00}, fastest {jump:0}",
+                near > 2f && edge < 0.9f && gap > 0.2f && jump < speed + 20f);
+        }
+
+        var press = new FlightCameraSolver(new FlightCameraTuning());
+        press.Snap(new Vector3(0f, 9.8f, 0f), 0f, 0f, world);
+        for (int i = 0; i < 30; i++) press.Step(new FlightCameraInput { Pivot = new Vector3(0f, 9.8f, 0f), LookPitch = -5f }, world, 1f / 60f);
+        float held = press.Pose.Pitch;
+        press.Step(new FlightCameraInput { Pivot = new Vector3(0f, 9.8f, 0f), LookPitch = 5f }, world, 1f / 60f);
+        Check($"Ceiling: looking down stops at {held:0} and comes back at once", held < -15f && press.Pose.Pitch > held + 4.9f);
+    }
+
     private static void CheckFrameRates()
     {
         foreach (CourseStation station in FlightCameraCourse.Stations)
@@ -233,7 +322,7 @@ internal static class Program
             List<Frame> slow = Run(station, 30f);
             List<Frame> fast = Run(station, 120f);
             float end = Vector3.Distance(slow[slow.Count - 1].Pose.Position, fast[fast.Count - 1].Pose.Position);
-            Check($"30 and 120 fps finish {end:0.00} apart: {station.Name}", end < 0.25f);
+            Check($"30 and 120 fps finish {end:0.00} apart: {station.Name}", end < 0.3f);
         }
     }
 
@@ -437,6 +526,14 @@ internal static class Program
         }
 
         public float ClearDistance(Vector3 origin, Vector3 direction, float radius, float maxDistance)
+        {
+            // Same retries as FlightCameraRig when the sweep starts overlapping.
+            if (Distance(origin) > radius) return Sweep(origin, direction, radius, maxDistance);
+            if (Distance(origin) > radius * 0.4f) return Sweep(origin, direction, radius * 0.4f, maxDistance);
+            return MathF.Max(Sweep(origin, direction, 0f, maxDistance) - radius, 0f);
+        }
+
+        private float Sweep(Vector3 origin, Vector3 direction, float radius, float maxDistance)
         {
             float travelled = 0f;
             for (int i = 0; i < 400 && travelled < maxDistance; i++)

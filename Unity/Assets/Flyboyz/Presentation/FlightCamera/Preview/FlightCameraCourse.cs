@@ -47,7 +47,7 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
     }
 
     /// <summary>
-    /// Original scripted paths for the eight F2 checks. No random input, so every run matches.
+    /// Original scripted paths for the F2 checks. No random input, so every run matches.
     /// The cloud checks and the Unity preview share this file.
     /// </summary>
     public static class FlightCameraCourse
@@ -55,7 +55,7 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
         public static readonly IReadOnlyList<CourseStation> Stations = new[]
         {
             VerticalFlight(), RapidReversals(), NarrowPassage(), Obstruction(),
-            Hover(), HighSpeed(), TargetTracking(), StableHorizon()
+            Hover(), HighSpeed(), TargetTracking(), StableHorizon(), GroundAndTakeOff()
         };
 
         private static CourseStation VerticalFlight()
@@ -174,6 +174,22 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
             {
                 Pivot = path.At(t),
                 LookRate = new Vector2(180f, t < 1.5f ? 90f : t < 4f ? -90f : 30f)
+            });
+        }
+
+        private static CourseStation GroundAndTakeOff()
+        {
+            // Walk, stop and look up, walk on, spring into flight, then dive back to a landing. The floor is at zero
+            // and the pivot rides 0.7 above it while he is on his feet.
+            var path = new Path(
+                (0f, new Vector3(0f, 0.7f, 0f)), (0.5f, new Vector3(0f, 0.7f, 0f)), (2f, new Vector3(0f, 0.7f, 4f)),
+                (4.5f, new Vector3(0f, 0.7f, 4f)), (5.5f, new Vector3(0f, 0.7f, 7f)), (6.1f, new Vector3(0f, 6f, 11f)),
+                (7f, new Vector3(0f, 7f, 20f)), (8f, new Vector3(0f, 7f, 22f)), (8.6f, new Vector3(0f, 0.7f, 24f)),
+                (10f, new Vector3(0f, 0.7f, 24f)));
+            return new CourseStation("Ground and take-off", path.Duration, Floor(0f, 80f), t => new CourseSample
+            {
+                Pivot = path.At(t),
+                LookRate = new Vector2(0f, t > 2.2f && t < 3.2f ? 45f : t > 3.5f && t < 4.5f ? -45f : 0f)
             });
         }
 

@@ -10,7 +10,7 @@ namespace Flyboyz.Presentation.FlightCamera
     {
         // Framing
         public float BoomLength = 5f;
-        public float FastBoomLength = 6.5f;
+        public float FastBoomLength = 5.5f;
         public float Height = 0.9f;
         public float FieldOfView = 60f;
         public float FastFieldOfView = 72f;
@@ -32,6 +32,19 @@ namespace Flyboyz.Presentation.FlightCamera
         public float ClimbAssistDelay = 0.35f;
         public float ClimbAssistTime = 0.6f;
         public float ClimbAssistMinSpeed = 2f;
+
+        // Near the ground. Heights are from the floor to the pivot, which sits about 0.7 up when he stands.
+        public float GroundBoomLength = 4f;
+        public float GroundFullHeight = 1f;
+        public float GroundEndHeight = 2f;
+        public float GroundBlendTime = 0.35f;
+
+        // Close to a floor or ceiling the camera skims it, and lets the body drift this far toward the edge of
+        // the frame before it moves in close. 1 is the edge.
+        public float GroundFrameEdge = 0.7f;
+
+        // Under a ceiling, looking down stops where the camera would have to come closer than this.
+        public float CeilingMinDistance = 5f;
 
         // Obstruction. The radius must cover the corners of the near plane.
         public float ProbeRadius = 0.25f;

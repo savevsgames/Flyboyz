@@ -16,6 +16,8 @@ January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/F
 
 Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for dates. There are no production assets yet, and no playtest has been recorded.
 
+**P1 follow-up.** The wall correction landed in #13. Walking, landing and slope support are in #14 with [Unity regression checks](Flight.md#walking-and-low-hover).
+
 ## Handoff format
 
 At a milestone or ownership change, record the branch and commit, passed and pending checks, open risks, next ready package and [asset IDs](Assets.md). Keep personal files and credentials out of reports.

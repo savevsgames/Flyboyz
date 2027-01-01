@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Flyboyz.Presentation.FlightCamera;
 using Flyboyz.Presentation.FlightCamera.Preview;
+using Flyboyz.Runtime;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -195,6 +196,63 @@ namespace Flyboyz.Tests.PlayMode
             AssertInView(kid.position);
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator BootstrapFramesTheKidOnTheGround()
+        {
+            yield return SceneManager.LoadSceneAsync("Bootstrap", LoadSceneMode.Single);
+            FlightCameraRig rig = Camera.main.GetComponent<FlightCameraRig>();
+            FlightController flight = GameObject.Find("/PlayerRoot").GetComponent<FlightController>();
+            Transform pivot = flight.transform.Find("PresentationRoot/CameraTarget");
+            yield return null;
+            flight.RequestSpawn(new Vector3(0f, 0.5f, 0f));
+            yield return Wait(1f);
+            Capture(Camera.main, "Ground-stand");
+            float standing = Vector3.Distance(rig.transform.position, pivot.position);
+            Assert.That(standing, Is.EqualTo(4.1f).Within(0.15f), "Ground tuning must reach the saved scene camera");
+
+            foreach (int pitch in new[] { 25, 50 })
+            {
+                rig.AddLook(new Vector2(0f, 25f));
+                yield return Wait(0.5f);
+                Capture(Camera.main, "Ground-up-" + pitch);
+                Debug.Log($"Standing, looking up {pitch}: camera {Vector3.Distance(rig.transform.position, pivot.position):0.00} back");
+                AssertInView(pivot.position);
+                Assert.That(rig.transform.position.y, Is.GreaterThan(0.2f));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ActorHidesOnlyWhileTheCameraIsInsideIt()
+        {
+            FlightCameraRig rig = Rig(out Transform root);
+            Renderer shape = GameObject.CreatePrimitive(PrimitiveType.Cube).GetComponent<Renderer>();
+            Object.DestroyImmediate(shape.GetComponent<Collider>());
+            shape.transform.SetParent(root, false);
+            rig.Follow(root, root, 0f);
+            Assert.That(shape.forceRenderingOff, Is.False);
+
+            GameObject wall = Box(new Vector3(0f, 0f, -1f), new Vector3(10f, 10f, 1f));
+            rig.Snap(0f);
+            Assert.That(shape.forceRenderingOff, Is.True, "Backed against a wall");
+
+            Object.DestroyImmediate(wall);
+            yield return Wait(1.5f);
+            Assert.That(shape.forceRenderingOff, Is.False, "Back in the open");
+
+            Box(new Vector3(0f, 0f, -1f), new Vector3(10f, 10f, 1f));
+            rig.Snap(0f);
+            rig.enabled = false;
+            Assert.That(shape.forceRenderingOff, Is.False, "A disabled camera must not leave him hidden");
+        }
+
+        private static IEnumerator Wait(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                yield return null;
+            }
+        }
+
         private static void AssertInView(Vector3 point)
         {
             Vector3 view = Camera.main.WorldToViewportPoint(point);
@@ -258,18 +316,21 @@ namespace Flyboyz.Tests.PlayMode
         [DefaultExecutionOrder(2000)]
         private sealed class CourseProbe : MonoBehaviour
         {
+            private static readonly int Count = FlightCameraCourse.Stations.Count;
+
             // Two moments per station: where it is hardest and where it settles.
             private static readonly float[,] Moments =
             {
                 { 2.5f, 5.4f }, { 1.6f, 4.3f }, { 2.25f, 3.5f }, { 0.75f, 6.2f },
-                { 2.5f, 4.8f }, { 1.4f, 2.9f }, { 3.3f, 5.5f }, { 1.7f, 4.5f }
+                { 2.5f, 4.8f }, { 1.4f, 2.9f }, { 3.3f, 5.5f }, { 1.7f, 4.5f },
+                { 1.8f, 3.3f }
             };
 
             public readonly List<string> Failures = new List<string>();
-            public readonly int[] Frames = new int[8];
-            private readonly float[] closest = new float[8];
-            private readonly float[] edge = new float[8];
-            private readonly int[] taken = new int[8];
+            public readonly int[] Frames = new int[Count];
+            private readonly float[] closest = new float[Count];
+            private readonly float[] edge = new float[Count];
+            private readonly int[] taken = new int[Count];
             private readonly HashSet<string> seen = new HashSet<string>();
             private int last = -1;
 
@@ -280,7 +341,7 @@ namespace Flyboyz.Tests.PlayMode
             public string Summary()
             {
                 var lines = new System.Text.StringBuilder("Flight camera course in Unity:");
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < Count; i++)
                 {
                     lines.Append($"\n{FlightCameraCourse.Stations[i].Name}: {Frames[i]} frames, closest {closest[i]:0.00}, screen edge {edge[i]:0.00}");
                 }

@@ -70,6 +70,8 @@ namespace Flyboyz.Presentation.FlightCamera
         private float trackPitchRate;
         private float trackBlend;
         private float speedBlend;
+        private float drop;
+        private float ground;
         private float shortfall;
         private float returnDelay;
         private FlightCameraPose pose;
@@ -90,7 +92,7 @@ namespace Flyboyz.Presentation.FlightCamera
             yaw = WrapAngle(newYaw);
             basePitch = Clamp(newPitch, -tuning.MaxPitch, tuning.MaxPitch);
             assistPitch = 0f;
-            Settle(newPivot);
+            Settle(newPivot, obstruction);
             Place(obstruction, 0f);
             return pose;
         }
@@ -104,7 +106,7 @@ namespace Flyboyz.Presentation.FlightCamera
 
             if (!started || Vector3.Distance(input.Pivot, pivot) > tuning.SnapDistance)
             {
-                Settle(input.Pivot);
+                Settle(input.Pivot, obstruction);
                 Place(obstruction, 0f);
                 return pose;
             }
@@ -116,6 +118,7 @@ namespace Flyboyz.Presentation.FlightCamera
 
             float dt = MathF.Min(deltaTime, MaxStep);
             Follow(input.Pivot, dt);
+            FeelGround(obstruction, dt);
 
             bool tracking = input.TrackTarget.HasValue && IsFinite(input.TrackTarget.Value);
             if (tracking)
@@ -135,7 +138,7 @@ namespace Flyboyz.Presentation.FlightCamera
             return pose;
         }
 
-        private void Settle(Vector3 newPivot)
+        private void Settle(Vector3 newPivot, ICameraObstruction obstruction)
         {
             started = true;
             pivot = newPivot;
@@ -151,6 +154,32 @@ namespace Flyboyz.Presentation.FlightCamera
             speedBlend = 0f;
             shortfall = 0f;
             returnDelay = 0f;
+            FeelGround(obstruction, float.PositiveInfinity);
+        }
+
+        private void FeelGround(ICameraObstruction obstruction, float dt)
+        {
+            // How far the camera may sink below the pivot before its probe meets a floor, either under the
+            // character or under the camera itself, such as a table he has just flown off.
+            float range = tuning.FastBoomLength + tuning.MaxLag;
+            float clear = range;
+            float lowest = range;
+            if (obstruction != null)
+            {
+                float radius = tuning.ProbeRadius;
+                clear = obstruction.ClearDistance(pivot, -Vector3.UnitY, radius, range);
+                Vector3 back = Direction(yaw + 180f, 0f);
+                float reach = obstruction.ClearDistance(pivot, back, radius, tuning.FastBoomLength);
+                Vector3 behind = pivot + back * MathF.Max(reach - tuning.ProbeSkin, 0f);
+                lowest = MathF.Min(clear, obstruction.ClearDistance(behind, -Vector3.UnitY, radius, range));
+            }
+
+            // Rise quickly, but sink at a steady rate so leaving an edge is not a lurch.
+            float want = MathF.Max(lowest - tuning.ProbeSkin, 0f);
+            drop += MathF.Min((want - drop) * Blend(dt, 0.1f), 5f * dt);
+
+            float near = 1f - SmoothStep(tuning.GroundFullHeight, tuning.GroundEndHeight, clear + tuning.ProbeRadius);
+            ground += (near - ground) * Blend(dt, tuning.GroundBlendTime);
         }
 
         private float Pitch => Clamp(basePitch + assistPitch, -tuning.MaxPitch, tuning.MaxPitch);
@@ -184,7 +213,8 @@ namespace Flyboyz.Presentation.FlightCamera
             }
 
             float speed = velocity.Length();
-            if (speed < tuning.ClimbAssistMinSpeed)
+            bool moving = speed >= tuning.ClimbAssistMinSpeed;
+            if (!moving && ground < 0.5f)
             {
                 // Hold the view while hovering.
                 assistRate = 0f;
@@ -192,8 +222,10 @@ namespace Flyboyz.Presentation.FlightCamera
                 return;
             }
 
-            float climb = MathF.Asin(Clamp(velocity.Y / speed, -1f, 1f)) / DegToRad;
-            float steepness = SmoothStep(35f, 75f, MathF.Abs(climb));
+            // Near the ground the view stays level, so a take-off does not push the camera into the floor and a
+            // landing does not end staring at it.
+            float climb = moving ? MathF.Asin(Clamp(velocity.Y / speed, -1f, 1f)) / DegToRad : 0f;
+            float steepness = SmoothStep(35f, 75f, MathF.Abs(climb)) * (1f - ground);
             steepTime = steepness > 0f ? steepTime + dt : 0f;
             if (steepness > 0f && steepTime < tuning.ClimbAssistDelay)
             {
@@ -244,8 +276,12 @@ namespace Flyboyz.Presentation.FlightCamera
             // Nearly linear at cruise speed, so the camera eases through reversals instead of copying them.
             float stretch = lag.Length() / MathF.Max(tuning.MaxLag, 1e-3f);
             Vector3 trail = lag / MathF.Sqrt(1f + stretch * stretch);
-            float boom = Lerp(tuning.BoomLength, tuning.FastBoomLength, speedBlend);
-            Vector3 arm = up * tuning.Height + right * (tuning.TrackShoulder * trackBlend) - forward * boom - trail;
+            float boom = Lerp(
+                Lerp(tuning.BoomLength, tuning.GroundBoomLength, ground), tuning.FastBoomLength, speedBlend);
+            float fieldOfView = Lerp(tuning.FieldOfView, tuning.FastFieldOfView, speedBlend);
+            float height = tuning.Height;
+            SkimFloor(pitch, fieldOfView, ref boom, ref height);
+            Vector3 arm = up * height + right * (tuning.TrackShoulder * trackBlend) - forward * boom - trail;
 
             // Sweep from the real pivot so the camera always keeps a clear line to the character.
             float reach = arm.Length();
@@ -279,9 +315,31 @@ namespace Flyboyz.Presentation.FlightCamera
             pose.Position = pivot + direction * distance;
             pose.Yaw = yaw;
             pose.Pitch = pitch;
-            pose.FieldOfView = Lerp(tuning.FieldOfView, tuning.FastFieldOfView, speedBlend);
+            pose.FieldOfView = fieldOfView;
             pose.Distance = distance;
             pose.SubjectVisibility = SmoothStep(tuning.FadeEnd, tuning.FadeStart, distance);
+        }
+
+        private void SkimFloor(float pitch, float fieldOfView, ref float boom, ref float height)
+        {
+            float sin = MathF.Sin(pitch * DegToRad);
+            float cos = MathF.Cos(pitch * DegToRad);
+            if (boom * sin - height * cos <= drop)
+            {
+                return;
+            }
+
+            // Rise along the view first, which lowers the body in the frame. Move in only when it would leave.
+            float slope = MathF.Max(
+                tuning.GroundFrameEdge * MathF.Tan(fieldOfView * 0.5f * DegToRad), height / boom);
+            float rise = (boom * sin - drop) / cos;
+            if (rise > slope * boom)
+            {
+                boom = MathF.Max(drop, 0.01f) / (sin - slope * cos);
+                rise = slope * boom;
+            }
+
+            height = rise;
         }
 
         /// <summary>Unit vector for a heading and elevation in degrees, +Y up, +Z forward, +X right.</summary>

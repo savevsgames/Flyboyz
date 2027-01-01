@@ -17,7 +17,7 @@ namespace Flyboyz.Presentation.FlightCamera
         [SerializeField, Tooltip("Pivot under PresentationRoot, which Runtime interpolates every frame. Keep it clear of animation.")]
         private Transform cameraTarget;
 
-        [SerializeField, Tooltip("Colliders under this transform never block the camera.")]
+        [SerializeField, Tooltip("Colliders under this transform never block the camera, and its renderers hide when the camera is inside them.")]
         private Transform playerRoot;
 
         [SerializeField, Tooltip("Level geometry only. Leave enemies and allies out.")]
@@ -26,6 +26,8 @@ namespace Flyboyz.Presentation.FlightCamera
         [SerializeField] private FlightCameraTuning tuning = new FlightCameraTuning();
 
         private readonly RaycastHit[] hits = new RaycastHit[32];
+        private Renderer[] body = System.Array.Empty<Renderer>();
+        private bool hidden;
         private FlightCameraSolver solver;
         private Camera view;
         private Vector2 look;
@@ -44,8 +46,10 @@ namespace Flyboyz.Presentation.FlightCamera
         /// <summary>Follow another character and place the camera at once.</summary>
         public void Follow(Transform root, Transform target, float yaw, float pitch = 0f)
         {
+            Hide(false);
             playerRoot = root;
             cameraTarget = target;
+            FindBody();
             Snap(yaw, pitch);
         }
 
@@ -65,8 +69,14 @@ namespace Flyboyz.Presentation.FlightCamera
             look += degrees;
         }
 
+        private void OnDisable()
+        {
+            Hide(false);
+        }
+
         private void OnEnable()
         {
+            FindBody();
             if (cameraTarget != null)
             {
                 Snap(cameraTarget.eulerAngles.y);
@@ -103,6 +113,30 @@ namespace Flyboyz.Presentation.FlightCamera
 
             transform.SetPositionAndRotation(ToUnity(pose.Position), Quaternion.Euler(-pose.Pitch, pose.Yaw, 0f));
             view.fieldOfView = pose.FieldOfView;
+
+            // The gap between the two limits stops flicker at the edge.
+            if (hidden ? pose.SubjectVisibility > 0.6f : pose.SubjectVisibility < 0.2f)
+            {
+                Hide(!hidden);
+            }
+        }
+
+        private void FindBody()
+        {
+            body = playerRoot != null ? playerRoot.GetComponentsInChildren<Renderer>(true) : System.Array.Empty<Renderer>();
+        }
+
+        private void Hide(bool hide)
+        {
+            hidden = hide;
+            foreach (Renderer part in body)
+            {
+                // Leaves enabled and active states alone, which animation may be using.
+                if (part != null)
+                {
+                    part.forceRenderingOff = hide;
+                }
+            }
         }
 
         float ICameraObstruction.ClearDistance(NVector3 origin, NVector3 direction, float radius, float maxDistance)

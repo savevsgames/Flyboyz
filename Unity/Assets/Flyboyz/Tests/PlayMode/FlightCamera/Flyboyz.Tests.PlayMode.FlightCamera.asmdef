@@ -3,6 +3,7 @@
     "rootNamespace": "Flyboyz.Tests.PlayMode",
     "references": [
         "UnityEngine.TestRunner",
+        "Flyboyz.Runtime",
         "Flyboyz.Presentation",
         "Flyboyz.Presentation.FlightCamera.Preview"
     ],

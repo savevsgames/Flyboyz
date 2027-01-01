@@ -74,7 +74,9 @@ def inspect(name):
         "moves": moves, "launches": launches, "assist": poses.ASSIST,
         "walk": {"speed": round(poses.walk_speed("walk", p["body_length"]), 3), "run_up_speed": round(poses.walk_speed("run", p["body_length"]), 3),
                  "step_times": [0, poses.STEP / 2], "take_off_release": .44, "landing_touch": .16},
-        "feet_path": feet_path, "grounded": poses.GROUNDED, "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
+        "feet_path": feet_path, "grounded": poses.GROUNDED,
+        "floor": round(-poses.floor(rig), 4),
+        "on_floor": [c for c, keys in poses.GROUNDED.items() if keys == [(0, 1)] and c in poses.CLIPS and poses.CLIPS[c][0]], "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
     }
     return p, rig, obs, info
 
@@ -82,8 +84,9 @@ def inspect(name):
 def drop_still_curves():
     """Leave out position and scale curves that never leave the bone's own value, two thirds of the file.
 
-    Rotation is always written, so each clip keeps its length. The exporter's own switch for this drops
-    steady rotations too, which changes poses.
+    Rotation is always written, so each clip keeps its length. So is the Hips position: other clips move it, and a
+    clip without it can inherit their height when clips are sampled one after another. The exporter's own switch
+    for this drops steady rotations too, which changes poses.
     """
     from io_scene_fbx.export_fbx_bin import AnimationCurveNodeWrapper as Curves
     if hasattr(Curves, "keep_all"):
@@ -92,7 +95,9 @@ def drop_still_curves():
 
     def simplify(self, *args):
         self.keep_all(*args)
-        if self.fbx_group[0] in ("Lcl Translation", "Lcl Scaling") and self._frame_values_array is not None:
+        if "Hips" in str(self.elem_keys[0]) and self.fbx_group[0] == "Lcl Translation":
+            self._frame_write_mask_array[:, [0, -1]] = True
+        elif self.fbx_group[0] in ("Lcl Translation", "Lcl Scaling") and self._frame_values_array is not None:
             if all(abs(row - d).max() < 1e-4 for row, d in zip(self._frame_values_array, self.default_values)):
                 self._frame_write_mask_array[:] = False
     Curves.simplify = simplify
@@ -144,6 +149,9 @@ def reimport(path, before):
     print("largest motion difference after the FBX round trip: %.4f" % error)
     lengths = all(abs(actions[c].frame_range[1] - actions[c].frame_range[0] - round(k[-1][0] * poses.FPS)) < .01
                   for c, (_, k) in poses.CLIPS.items())
+    # Every clip must set his height itself, or the one before it shows through.
+    height = all(any('"Hips"' in c.data_path and c.data_path.endswith("location") for bag in a.layers[0].strips[0].channelbags for c in bag.fcurves)
+                 for a in actions.values())
     rig.animation_data_clear()
     for b in rig.pose.bones:
         b.matrix_basis.identity()
@@ -152,6 +160,7 @@ def reimport(path, before):
     return {
         "fbx_bones": {b.name for b in rig.data.bones} == before["bones"],
         "fbx_clips": set(poses.CLIPS) <= clips,
+        "fbx_hips_height": height,
         "fbx_motion": len(first) == 1 and lengths and error < MAX_MOTION_ERROR,
         "fbx_size": all((size[n] - d).length < 2e-3 for n, d in before["size"].items()),
     }

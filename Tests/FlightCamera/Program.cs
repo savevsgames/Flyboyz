@@ -255,6 +255,14 @@ internal static class Program
         Check("A respawn snaps in one frame and keeps the heading",
             MathF.Abs(moved.Distance - start.Distance) < 0.01f && MathF.Abs(moved.Yaw - 10f) < 0.01f);
 
+        // Leftover climb or dive tilt must not leak into the next spawn.
+        var diver = new FlightCameraSolver(new FlightCameraTuning());
+        diver.Snap(Vector3.Zero, 0f, 0f, null);
+        for (int i = 1; i <= 90; i++) diver.Step(new FlightCameraInput { Pivot = new Vector3(0f, -12f * i / 60f, 0f) }, null, 1f / 60f);
+        float diving = diver.Pose.Pitch;
+        float snapped = diver.Snap(Vector3.Zero, 30f, 5f, null).Pitch;
+        Check($"Snap after a dive at {diving:0} uses the requested pitch, got {snapped:0.0}", diving < -30f && MathF.Abs(snapped - 5f) < 0.01f);
+
         // Seeded random flight through a field of blocks.
         var random = new Random(2027);
         float R(float a) => ((float)random.NextDouble() * 2f - 1f) * a;

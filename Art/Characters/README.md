@@ -1,6 +1,6 @@
 # Procedural fly characters (F1)
 
-Original Blender generator for the kid and, from the same code, the rest of the squad. `Art/` sits outside `Unity/` until the F0 project exists.
+Original Blender generator for the kid and, from the same code, the rest of the squad. After a new export, run **Flyboyz > Import Kid** in Unity. It rebuilds the materials, animator controller and prefab and keeps their GUIDs.
 
 | Path | What it is |
 | --- | --- |
@@ -9,7 +9,8 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | `generator/poses.py` | Poses as limb directions, 51 clips, travel, launch and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
-| `export/Kid.fbx`, `Kid.json` | Generated model and its measurements. Do not edit by hand. |
+| `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
+| `export/Kid.json` | Its measurements, timings and colours. Do not edit by hand. |
 
 ```
 python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow
@@ -94,6 +95,18 @@ Stun length, push strength, what is heavy enough to hold still and when he count
 - **Martial arts.** Every strike lands within 13 degrees of its travel direction for the kid, and the check fails above 25 for any preset.
 - **Shared rig.** The commander and a heavy veteran pass the same checks on all 51 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
 
-## Not verified
+## Unity
 
-Nothing here has been opened in Unity. The FBX was re-imported into Blender and matched on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB. Facing, scale, materials and clip import need a check in the F0 project. Materials are plain colours and will need URP versions, with transparency for the wings.
+Checked in Unity 6000.7.1f1 on January 1, 2027. `Kid.prefab` stands under `PlayerRoot > PresentationRoot > Visual` in Bootstrap. In Hover he measures 0.505 x 0.471 x 1.149, faces +Z and his left is -X. All 51 clips import, and no collider is on him.
+
+- `Kid.controller` has one state per clip and no transitions. Start a clip by its name, such as `animator.CrossFadeInFixedTime("StrikeFlyingKick", 0.07f)`.
+- `WingBlur` is off in the prefab.
+- The FBX round trip also matched in Blender on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB.
+
+Known flaws, to fix together in the next export:
+
+- Scarf tails sink into his back in `PerchBelowHold` and cross the wings in most clips.
+- The front of the boot shafts looks pale grey from ahead.
+- Small gaps show between the eye facets from behind.
+
+Not checked: clip changes at runtime, clearance against P1's capsule, and performance.

@@ -1,0 +1,325 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Flyboyz.Presentation.FlightCamera;
+using Flyboyz.Presentation.FlightCamera.Preview;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Flyboyz.Tests.PlayMode
+{
+    /// <summary>
+    /// Runs the real camera component against Unity physics. Pictures go to Unity/Artifacts/FlightCamera when
+    /// a graphics device is available.
+    /// </summary>
+    public sealed class FlightCameraTests
+    {
+        private const int World = 1 << 6;
+        private readonly List<GameObject> spawned = new List<GameObject>();
+
+        [TearDown]
+        public void Clean()
+        {
+            foreach (GameObject item in spawned)
+            {
+                Object.DestroyImmediate(item);
+            }
+
+            spawned.Clear();
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator PreviewCourseKeepsActorVisibleAndCameraOutOfWalls()
+        {
+            FlightCameraPreview preview = Spawn("Preview").AddComponent<FlightCameraPreview>();
+            CourseProbe probe = Spawn("Probe").AddComponent<CourseProbe>();
+            probe.Preview = preview;
+
+            while (!probe.Finished)
+            {
+                yield return null;
+            }
+
+            Debug.Log(probe.Summary());
+            Assert.That(probe.Failures, Is.Empty);
+            Assert.That(probe.Frames, Has.All.GreaterThan(30), "Every station must really have played");
+        }
+
+        [Test]
+        public void GeneratedBoreMeshStopsTheCamera()
+        {
+            // An inward-facing, non-convex mesh is how the real pipe will be built.
+            const int sides = 24;
+            const float radius = 2f;
+            var vertices = new Vector3[sides * 2];
+            var triangles = new List<int>();
+            for (int i = 0; i < sides; i++)
+            {
+                float angle = i * Mathf.PI * 2f / sides;
+                vertices[i * 2] = new Vector3(Mathf.Sin(angle) * radius, -20f, Mathf.Cos(angle) * radius);
+                vertices[i * 2 + 1] = vertices[i * 2] + Vector3.up * 40f;
+                int a = i * 2, b = a + 1, c = (a + 2) % (sides * 2), d = c + 1;
+                triangles.AddRange(new[] { a, c, b, b, c, d });
+            }
+
+            GameObject bore = Spawn("Bore");
+            bore.layer = 6;
+            var collider = bore.AddComponent<MeshCollider>();
+            collider.sharedMesh = new Mesh { vertices = vertices, triangles = triangles.ToArray() };
+            Physics.SyncTransforms();
+            Vector3 probeFrom = Vector3.zero;
+            Assert.That(Physics.Raycast(probeFrom, Vector3.forward, 5f, World), "Triangles must face inward");
+
+            FlightCameraRig rig = Rig(out Transform root);
+            float widest = 0f;
+            foreach (Vector3 offset in new[] { Vector3.zero, new Vector3(1.2f, 0f, 0.4f), new Vector3(-0.9f, 3f, -1.2f) })
+            {
+                root.position = offset;
+                for (int yaw = 0; yaw < 360; yaw += 15)
+                {
+                    for (int pitch = -80; pitch <= 80; pitch += 20)
+                    {
+                        rig.Snap(yaw, pitch);
+                        Vector3 p = rig.transform.position;
+                        widest = Mathf.Max(widest, new Vector2(p.x, p.z).magnitude);
+                    }
+                }
+            }
+
+            Debug.Log($"Bore: widest camera radius {widest:0.000} of {radius}");
+            Assert.That(widest, Is.LessThan(radius - 0.2f));
+            Assert.That(widest, Is.GreaterThan(1f), "Camera should still use the bore");
+        }
+
+        [TestCase(0.3f, 0.2f)]
+        [TestCase(0.2f, 0.09f)]
+        [TestCase(0.12f, 0.09f)]
+        [TestCase(0.03f, 0f)]
+        public void PivotPressedAgainstWallNeverPutsCameraThrough(float gap, float required)
+        {
+            Box(new Vector3(0f, 0f, -1f), new Vector3(40f, 40f, 2f));
+            FlightCameraRig rig = Rig(out Transform root);
+            root.position = new Vector3(0f, 0f, gap);
+
+            float closest = float.MaxValue;
+            for (int yaw = 0; yaw < 360; yaw += 5)
+            {
+                for (int pitch = -80; pitch <= 80; pitch += 10)
+                {
+                    rig.Snap(yaw, pitch);
+                    closest = Mathf.Min(closest, rig.transform.position.z);
+                }
+            }
+
+            Debug.Log($"Pivot {gap} from wall: camera gap {closest:0.000}");
+            Assert.That(closest, Is.GreaterThan(required));
+        }
+
+        [Test]
+        public void OnlyWorldGeometryBlocksTheCamera()
+        {
+            FlightCameraRig rig = Rig(out Transform root);
+            rig.Snap(0f);
+            float open = Vector3.Distance(rig.transform.position, root.position);
+
+            GameObject wall = Box(new Vector3(0f, 0f, -3f), new Vector3(10f, 10f, 0.5f));
+            for (int layer = 7; layer <= 10; layer++)
+            {
+                wall.layer = layer;
+                rig.Snap(0f);
+                Assert.That(Vector3.Distance(rig.transform.position, root.position), Is.EqualTo(open).Within(1e-3f),
+                    LayerMask.LayerToName(layer) + " must not block");
+            }
+
+            wall.layer = 6;
+            rig.Snap(0f);
+            Assert.That(Vector3.Distance(rig.transform.position, root.position), Is.LessThan(3f));
+
+            wall.GetComponent<Collider>().isTrigger = true;
+            rig.Snap(0f);
+            Assert.That(Vector3.Distance(rig.transform.position, root.position), Is.EqualTo(open).Within(1e-3f));
+        }
+
+        [UnityTest]
+        public IEnumerator BootstrapCameraFollowsLooksAndHandsOff()
+        {
+            yield return SceneManager.LoadSceneAsync("Bootstrap", LoadSceneMode.Single);
+            FlightCameraRig rig = Camera.main.GetComponent<FlightCameraRig>();
+            Assert.That(rig, Is.Not.Null, "Bootstrap must use the flight camera");
+            Transform root = GameObject.Find("/PlayerRoot").transform;
+            Transform pivot = root.Find("PresentationRoot/CameraTarget");
+            yield return null;
+            yield return null;
+            Capture(Camera.main, "Bootstrap");
+            AssertInView(pivot.position);
+
+            root.position += new Vector3(3f, 1f, 4f);
+            for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime)
+            {
+                yield return null;
+            }
+
+            Assert.That(Vector3.Distance(rig.transform.position, pivot.position), Is.EqualTo(5.08f).Within(0.1f));
+            AssertInView(pivot.position);
+
+            rig.AddLook(new Vector2(90f, 0f));
+            yield return null;
+            yield return null;
+            Assert.That(Vector3.Dot(rig.PlanarForward, Vector3.right), Is.GreaterThan(0.999f));
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(rig.transform.eulerAngles.z, 0f)), Is.LessThan(0.01f));
+
+            // The kid is a second root, as agreed in the shared vocabulary.
+            Transform kid = Spawn("KidRoot").transform;
+            kid.position = new Vector3(-8f, 3f, 2f);
+            rig.Follow(kid, kid, 180f);
+            Assert.That(Vector3.Distance(rig.transform.position, kid.position), Is.LessThan(5.2f));
+            yield return null;
+            yield return null;
+            AssertInView(kid.position);
+        }
+
+        private static void AssertInView(Vector3 point)
+        {
+            Vector3 view = Camera.main.WorldToViewportPoint(point);
+            Assert.That(view.z, Is.GreaterThan(0f));
+            Assert.That(view.x, Is.InRange(0.1f, 0.9f));
+            Assert.That(view.y, Is.InRange(0.1f, 0.9f));
+        }
+
+        private FlightCameraRig Rig(out Transform root)
+        {
+            root = Spawn("PlayerRoot").transform;
+            FlightCameraRig rig = Spawn("Camera").AddComponent<FlightCameraRig>();
+            rig.Follow(root, root, 0f);
+            return rig;
+        }
+
+        private GameObject Box(Vector3 center, Vector3 size)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            spawned.Add(box);
+            box.layer = 6;
+            box.transform.position = center;
+            box.transform.localScale = size;
+            Physics.SyncTransforms();
+            return box;
+        }
+
+        private GameObject Spawn(string name)
+        {
+            var item = new GameObject(name);
+            spawned.Add(item);
+            return item;
+        }
+
+        private static void Capture(Camera view, string name)
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                return;
+            }
+
+            string folder = Path.Combine(Application.dataPath, "../Artifacts/FlightCamera");
+            Directory.CreateDirectory(folder);
+            var target = new RenderTexture(960, 540, 24);
+            RenderTexture previousTarget = view.targetTexture;
+            RenderTexture previousActive = RenderTexture.active;
+            view.targetTexture = target;
+            view.Render();
+            RenderTexture.active = target;
+            var picture = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+            File.WriteAllBytes(Path.Combine(folder, name + ".png"), picture.EncodeToPNG());
+            view.targetTexture = previousTarget;
+            RenderTexture.active = previousActive;
+            Object.DestroyImmediate(picture);
+            target.Release();
+            Object.DestroyImmediate(target);
+        }
+
+        /// <summary>Checks after the camera's LateUpdate, when the frame is final.</summary>
+        [DefaultExecutionOrder(2000)]
+        private sealed class CourseProbe : MonoBehaviour
+        {
+            // Two moments per station: where it is hardest and where it settles.
+            private static readonly float[,] Moments =
+            {
+                { 2.5f, 5.4f }, { 1.6f, 4.3f }, { 2.25f, 3.5f }, { 0.75f, 6.2f },
+                { 2.5f, 4.8f }, { 1.4f, 2.9f }, { 3.3f, 5.5f }, { 1.7f, 4.5f }
+            };
+
+            public readonly List<string> Failures = new List<string>();
+            public readonly int[] Frames = new int[8];
+            private readonly float[] closest = new float[8];
+            private readonly float[] edge = new float[8];
+            private readonly int[] taken = new int[8];
+            private int last = -1;
+
+            public FlightCameraPreview Preview { get; set; }
+
+            public bool Finished { get; private set; }
+
+            public string Summary()
+            {
+                var lines = new System.Text.StringBuilder("Flight camera course in Unity:");
+                for (int i = 0; i < 8; i++)
+                {
+                    lines.Append($"\n{FlightCameraCourse.Stations[i].Name}: {Frames[i]} frames, closest {closest[i]:0.00}, screen edge {edge[i]:0.00}");
+                }
+
+                return lines.ToString();
+            }
+
+            private void LateUpdate()
+            {
+                int station = Preview.Station;
+                if (Finished || station < last)
+                {
+                    Finished = true;
+                    return;
+                }
+
+                if (station != last)
+                {
+                    last = station;
+                    closest[station] = float.MaxValue;
+                }
+
+                Frames[station]++;
+                Transform eye = Preview.Rig.transform;
+                Vector3 pivot = Preview.Pivot.position;
+                string at = $"{FlightCameraCourse.Stations[station].Name} at {Preview.StationTime:0.00}: ";
+
+                Expect(!Physics.CheckSphere(eye.position, 0.22f, World), at + "camera touches a wall");
+                Expect(!Physics.Linecast(pivot, eye.position, World), at + "wall between camera and actor");
+                Expect(Mathf.Abs(eye.right.y) < 1e-3f && eye.up.y > 0f, at + "horizon tilted");
+
+                // Measured at 16:9 whatever size the test window has.
+                Vector3 local = eye.InverseTransformPoint(pivot);
+                float half = Mathf.Tan(eye.GetComponent<Camera>().fieldOfView * Mathf.Deg2Rad * 0.5f) * local.z;
+                float offset = Mathf.Max(Mathf.Abs(local.x) / (half * 16f / 9f), Mathf.Abs(local.y) / half);
+                Expect(local.z > 0f && offset < 0.8f, at + "actor leaves the frame");
+
+                edge[station] = Mathf.Max(edge[station], offset);
+                closest[station] = Mathf.Min(closest[station], Vector3.Distance(eye.position, pivot));
+
+                if (taken[station] < 2 && Preview.StationTime >= Moments[station, taken[station]])
+                {
+                    taken[station]++;
+                    Capture(eye.GetComponent<Camera>(), $"{station}-{taken[station]}");
+                }
+            }
+
+            private void Expect(bool passed, string failure)
+            {
+                if (!passed && Failures.Count < 20)
+                {
+                    Failures.Add(failure);
+                }
+            }
+        }
+    }
+}

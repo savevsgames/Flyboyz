@@ -1,0 +1,23 @@
+{
+    "name": "Flyboyz.Tests.PlayMode.FlightCamera",
+    "rootNamespace": "Flyboyz.Tests.PlayMode",
+    "references": [
+        "UnityEngine.TestRunner",
+        "Flyboyz.Presentation",
+        "Flyboyz.Presentation.FlightCamera.Preview"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

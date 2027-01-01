@@ -2,7 +2,8 @@
 
 Limb directions are (out, forward, up): arms relative to the chest, legs to the
 hips, wings to the chest. Limbs listed in `world` aim in the heading frame instead,
-so a strike lands dead ahead whatever the torso does. `_L`/`_R` keys override the symmetric one. Turns are
+so a strike lands dead ahead whatever the torso does. `flat` turns the soles to a
+surface whatever the shins do: 0 is the floor, -90 a wall ahead. `_L`/`_R` keys override the symmetric one. Turns are
 (pitch forward, yaw left, bank right) in degrees. Root never moves: gameplay
 owns translation, heading and the real flight path.
 """
@@ -15,7 +16,7 @@ FPS = 60
 WINGBEAT = 12            # visible flaps per second. Divides FPS, so loops close.
 LIMBS = {"arm": ("ArmUpper", "ArmLower"), "mid": ("MidArmUpper", "MidArmLower"), "leg": ("LegUpper", "LegLower")}
 
-BASE = dict(hips=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), abdomen=(0, 0, 0), lid=0, foot=35,
+BASE = dict(hips=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), abdomen=(0, 0, 0), lid=0, foot=35, flat=None,
             arm=((.62, .20, -.76), (.05, .92, .10)), mid=((.75, .45, -.45), (-.35, .9, .1)),
             leg=((.28, .50, -.82), (.08, -.62, -.78)), stroke=(0, 48), plane=35, sweep=0, world=(), scarf=(0, .50, -.60))
 
@@ -28,7 +29,7 @@ def pose(base=BASE, **kw):
 
 P = {}
 P["hover"] = pose(hips=(6, 0, 0), head=(-4, 0, 0))
-P["stand"] = pose(arm=((.45, .05, -.9), (.15, .45, -.85)), leg=((.16, .05, -.98), (.05, -.05, -1)), foot=0,
+P["stand"] = pose(flat=0, arm=((.45, .05, -.9), (.15, .45, -.85)), leg=((.16, .05, -.98), (.05, -.05, -1)), foot=0,
                   stroke=None, scarf=(0, .25, -.97))
 P["guard"] = pose(hips=(16, -24, 0), chest=(4, -8, 0), head=(-12, 26, 0), lid=16, plane=46, stroke=(12, 42),
                   arm_L=((.45, .80, -.40), (-.25, .62, .74)), arm_R=((.60, .05, -.78), (-.20, .72, .66)),
@@ -51,7 +52,7 @@ P["dive"] = pose(P["forward"], hips=(122, 0, 0), head=(-34, 0, 0), arm=((.34, -.
                  stroke=(30, 20), plane=82, sweep=15, scarf=(0, .45, 1))
 P["bank_L"] = pose(P["forward"], hips=(46, 10, -42), head=(-32, 12, 14), arm_L=((.80, .05, -.55), (.35, .45, -.8)))
 P["bank_R"] = pose(P["forward"], hips=(46, -10, 42), head=(-32, -12, -14), arm_R=((.80, .05, -.55), (.35, .45, -.8)))
-P["land"] = pose(hips=(34, 0, 0), chest=(8, 0, 0), head=(-26, 0, 0), lid=12, foot=5,
+P["land"] = pose(flat=0, hips=(34, 0, 0), chest=(8, 0, 0), head=(-26, 0, 0), lid=12, foot=5,
                  arm_L=((.35, .62, -.75), (.10, .30, -.95)), arm_R=((.75, -.62, .15), (.55, -.60, .58)),
                  leg_L=((.38, .96, .12), (.05, .30, -.95)), leg_R=((.55, .62, -.55), (.15, -.95, -.30)),
                  stroke=(26, 24), plane=60, scarf=(0, .4, .5))
@@ -163,6 +164,64 @@ P["punch_L_hit"] = flipped(P["punch_hit"])
 P["knee_hit"] = pose(P["guard"], hips=(-14, 20, 0), chest=(8, 0, 0), head=(6, -18, 0), lid=20, world=("leg_R",),
                      leg_R=((-.05, .97, .22), (.0, -.25, -.97)), leg_L=((.15, -.15, -.98), (.05, -.45, -.89)), arm=((.45, .55, -.70), (-.15, .95, -.1)))
 
+# ---- Perch on a surface, then launch off it ---------------------------------
+P["reach_ahead"] = pose(P["guard"], hips=(-40, 0, 0), chest=(4, 0, 0), head=(34, 0, 0), flat=-90, world=("leg_L", "leg_R"),
+                        leg=((.20, .97, .10), (.02, .99, .05)), arm=((.85, .15, -.45), (.40, .70, .55)), stroke=(0, 50), plane=20, scarf=(0, -.5, .3))
+P["perch_ahead"] = pose(P["reach_ahead"], hips=(4, 0, 0), chest=(16, 0, 0), head=(-16, 0, 0), lid=18,
+                        leg=((.46, .62, .64), (-.10, .72, -.69)), arm=((.72, .30, -.62), (-.10, .97, .1)), stroke=(26, 16), plane=60, scarf=(0, .4, -.8))
+P["press_ahead"] = pose(P["perch_ahead"], hips=(18, 0, 0), leg=((.52, .36, .78), (-.14, .56, -.82)), arm=((.60, -.45, -.66), (.20, .30, -.93)), stroke=(40, 10))
+P["push_ahead"] = pose(P["reach_ahead"], hips=(-56, 0, 0), chest=(-8, 0, 0), head=(40, 0, 0), lid=18,
+                       arm=((.45, .30, .84), (.05, .20, .98)), stroke=(-10, 30), plane=30, scarf=(0, -1, .1))
+P["reach_below"] = pose(P["guard"], hips=(-6, 0, 0), head=(4, 0, 0), flat=0, world=("leg_L", "leg_R"),
+                        leg=((.20, .20, -.96), (.02, -.04, -1)), arm=((.90, .10, .20), (.60, .30, .74)), stroke=(10, 50), scarf=(0, .2, 1))
+P["perch_below"] = pose(P["reach_below"], hips=(34, 0, 0), chest=(8, 0, 0), head=(-34, 0, 0), lid=16,
+                        leg=((.50, .82, -.28), (-.10, -.50, -.86)), arm=((.55, .45, -.70), (.0, .80, -.60)), stroke=(24, 18), plane=60, scarf=(0, .5, -.5))
+P["press_below"] = pose(P["perch_below"], hips=(46, 0, 0), head=(-46, 0, 0), leg=((.55, .83, -.05), (-.10, -.62, -.78)),
+                        arm=((.50, -.60, -.62), (.15, -.45, -.88)), stroke=(42, 10))
+P["push_below"] = pose(P["reach_below"], hips=(20, 0, 0), chest=(-6, 0, 0), head=(-16, 0, 0), lid=18, leg=((.12, -.34, -.93), (.02, -.40, -.92)),
+                       arm=((.30, .45, .84), (.0, .35, .94)), stroke=(-10, 30), scarf=(0, .5, -.9))
+spun("springback", pose(FLIP, scarf=(0, -.6, .6)), (-130, -235), 0)
+
+# ---- Fighting near the ground. He skims it on his wings, so this blends into flight.
+LOW = dict(flat=0, world=("leg_L", "leg_R"))
+P["ground_guard"] = pose(P["guard"], hips=(14, -24, 0), stroke=(18, 22), **LOW, leg_L=((.24, .62, -.75), (.04, -.30, -.95)), leg_R=((.42, -.05, -.91), (.10, -.55, -.83)))
+P["glide_a"] = pose(P["ground_guard"], hips=(32, -10, 0), head=(-24, 10, 0), leg_L=((.18, .74, -.65), (.03, -.10, -.99)), leg_R=((.20, -.40, -.89), (.04, -.80, -.60)),
+                    flat_R=38, arm=((.50, -.10, -.86), (-.05, .85, .0)), stroke=(20, 30), plane=60, scarf=(0, 1, .0))
+P["glide_b"] = pose(P["glide_a"], hips=(32, 10, 0), head=(-24, -10, 0), leg_R=((.18, .74, -.65), (.03, -.10, -.99)), leg_L=((.20, -.40, -.89), (.04, -.80, -.60)),
+                    flat_R=0, flat_L=38)
+P["glide_back"] = pose(P["ground_guard"], hips=(-10, -20, 0), head=(8, 20, 0), leg_L=((.20, .86, -.47), (.05, .28, -.96)), leg_R=((.28, .15, -.95), (.05, -.55, -.83)),
+                       flat_L=-24, scarf=(0, -.8, .1))
+P["glide_left"] = pose(P["ground_guard"], hips=(12, -8, -22), head=(-8, 10, 18), leg_L=((.10, .40, -.91), (-.05, -.35, -.93)), leg_R=((.62, .10, -.78), (.40, -.30, -.86)), scarf=(-1, .2, 0))
+P["glide_right"] = pose(P["ground_guard"], hips=(12, -30, 22), head=(-8, 30, -18), leg_R=((.10, .20, -.97), (-.05, -.40, -.91)), leg_L=((.62, .40, -.68), (.40, -.10, -.91)), scarf=(1, .2, 0))
+P["jab_hit"] = pose(P["ground_guard"], hips=(24, 30, 0), chest=(6, 20, 0), head=(-26, -46, 0), lid=20, world=("leg_L", "leg_R", "arm_R"), arm_R=((.08, 1, .02), (-.04, 1, .04)),
+                    leg_L=((.26, .66, -.70), (.05, -.45, -.89)), leg_R=((.30, -.45, -.84), (.06, -.50, -.86)), scarf=(0, 1, -.1))
+P["cross_hit"] = flipped(P["jab_hit"])
+CROUCH = pose(P["ground_guard"], hips=(30, 0, 0), chest=(10, 0, 0), head=(-26, 10, 0), lid=20, leg_L=((.40, .86, -.30), (-.05, -.62, -.78)),
+              arm=((.80, .30, -.52), (.20, .80, .30)), flat_R=None, foot=10, world=("leg_L",), leg_R=((.95, .25, -.20), (.97, .15, -.18)), scarf=(-.8, .5, 0))
+spun("sweep", CROUCH, (-70, 40, 150, 250), 1)
+P["sweep_hit"] = pose(CROUCH, hips=(26, 330, 0), head=(-22, 40, 0), foot=20, world=("leg_L", "leg_R"), leg_R=((.10, .96, -.28), (.05, .97, -.25)))
+P["roundhouse_hit"] = pose(P["spinkick_hit"], hips=(4, 62, -34), world=("leg_L", "leg_R"), flat_L=0, leg_L=((.14, .10, -.98), (.02, -.22, -.97)),
+                           leg_R=((.06, .97, .24), (.02, .97, .24)))
+P["slide_hit"] = pose(P["ground_guard"], hips=(-52, 16, 0), chest=(14, 0, 0), head=(38, -14, 0), lid=20, foot=10, flat=None, world=("leg_L", "leg_R"),
+                      leg_R=((.08, .99, -.10), (.02, .99, -.14)), leg_L=((.40, .80, .44), (-.25, -.10, -.96)),
+                      arm_L=((.70, -.55, -.45), (.50, -.10, -.86)), arm_R=((.70, .45, .20), (-.1, .8, .55)), stroke=(24, 20), plane=20, scarf=(0, 1, .2))
+P["launcher_wind"] = pose(P["uppercut_wind"], flat=0, world=("leg_L", "leg_R"), leg=((.46, .84, -.28), (-.08, -.55, -.83)))
+P["launcher_hit"] = pose(P["uppercut_hit"], hips=(-4, 26, 0), arm_R=((-.08, .74, .67), (-.12, .55, .83)))
+
+# ---- Reactions and the ally's half of a shared launch -----------------------
+LIMP = pose(hips=(18, 0, 8), chest=(14, 0, 0), head=(18, 0, 14), lid=52, arm=((.42, .15, -.9), (.10, .30, -.95)), leg=((.22, .30, -.93), (.08, -.40, -.91)),
+            stroke=(12, 16), scarf=(0, .2, -1))
+P["stun_a"], P["stun_b"] = LIMP, flipped(LIMP)
+FLUNG = pose(P["hurt"], hips=(-60, 0, 0), chest=(20, 0, 0), head=(20, 0, 0), arm_L=((.50, .85, .15), (.15, .95, .28)), arm_R=((.55, .80, -.2), (.20, .97, .1)),
+             leg_L=((.28, .95, .10), (.08, .80, -.60)), leg_R=((.34, .90, -.25), (.10, .60, -.80)), stroke=(-20, 14))
+spun("flung", FLUNG, (-60, -150, -240, -330), 0)
+P["splat"] = pose(P["hurt"], hips=(-12, 0, 0), head=(-20, 0, 12), lid=60, flat=None, arm=((.96, .0, .28), (.80, .10, .59)), leg=((.62, .0, -.78), (.50, .05, -.86)), stroke=(0, 4), plane=0)
+P["brace"] = pose(P["guard"], hips=(22, 0, 0), chest=(10, 0, 0), head=(-36, 0, 0), flat=0, world=("arm_L", "arm_R", "leg_L", "leg_R"),
+                  arm=((.20, .74, -.64), (-.42, .90, -.12)), leg=((.46, .62, -.64), (.0, -.40, -.92)), stroke=(20, 40))
+P["brace_low"] = pose(P["brace"], hips=(34, 0, 0), head=(-46, 0, 0), arm=((.18, .66, -.73), (-.42, .88, -.24)), leg=((.52, .78, -.35), (-.02, -.58, -.81)))
+P["toss_hit"] = pose(P["brace"], hips=(-12, 0, 0), chest=(-10, 0, 0), head=(-28, 0, 0), lid=12, arm=((.16, .52, .84), (-.22, .40, .89)),
+                     leg=((.20, .10, -.97), (.02, -.10, -.99)), stroke=(-10, 60))
+
 # clip: (loops, [(seconds, pose)]). Hit frames are the keys named *_hit.
 CLIPS = {
     "Hover": (True, [(0, "hover"), (2, "hover")]),
@@ -193,6 +252,31 @@ CLIPS = {
     "EvadeVault": (False, [(0, "guard"), (.10, "coil"), (.18, "dash"), (.30, "vault_plant"), (.40, "vault_170"), (.50, "vault_275"), (.78, "guard")]),
     "StrikeHammer": (False, [(0, "guard"), (.24, "hammer_wind"), (.32, "hammer_wind"), (.42, "hammer_hit"), (.58, "hammer_hit"), (.95, "guard")]),
     "StrikeFlurry": (False, [(0, "guard"), (.08, "punch_wind"), (.15, "punch_hit"), (.27, "punch_L_hit"), (.39, "punch_hit"), (.53, "knee_hit"), (.63, "knee_hit"), (.90, "guard")]),
+    # Surfaces: fly in and plant, hold, then push off
+    "PerchAhead": (False, [(0, "forward"), (.16, "reach_ahead"), (.30, "perch_ahead"), (.40, "perch_ahead")]),
+    "PerchAheadHold": (True, [(0, "perch_ahead"), (1, "perch_ahead")]),
+    "PerchBelow": (False, [(0, "hover"), (.16, "reach_below"), (.30, "perch_below"), (.40, "perch_below")]),
+    "PerchBelowHold": (True, [(0, "perch_below"), (1, "perch_below")]),
+    "LaunchTurn": (False, [(0, "perch_ahead"), (.08, "press_ahead"), (.18, "push_ahead"), (.30, "flip_110"), (.44, "dash"), (.70, "hover")]),
+    "LaunchFlip": (False, [(0, "perch_ahead"), (.08, "press_ahead"), (.18, "push_ahead"), (.30, "springback_-130"), (.40, "springback_-235"), (.66, "guard")]),
+    "LaunchUp": (False, [(0, "perch_below"), (.08, "press_below"), (.18, "push_below"), (.34, "climb"), (.66, "hover")]),
+    "AssistLaunch": (False, [(0, "ground_guard"), (.20, "brace"), (.46, "brace"), (.54, "brace_low"), (.64, "toss_hit"), (.78, "toss_hit"), (1.1, "ground_guard")]),
+    # Near the ground: the same hover, kept low
+    "GroundGuard": (True, [(0, "ground_guard"), (1, "ground_guard")]),
+    "GroundForward": (True, [(0, "glide_a"), (.25, "glide_b"), (.5, "glide_a")]),
+    "GroundBack": (True, [(0, "glide_back"), (.5, "glide_back")]),
+    "GroundLeft": (True, [(0, "glide_left"), (.5, "glide_left")]),
+    "GroundRight": (True, [(0, "glide_right"), (.5, "glide_right")]),
+    "TakeOff": (False, [(0, "ground_guard"), (.10, "press_below"), (.20, "push_below"), (.55, "hover")]),
+    "StrikeGroundJab": (False, [(0, "ground_guard"), (.09, "jab_hit"), (.15, "jab_hit"), (.25, "cross_hit"), (.34, "cross_hit"), (.60, "ground_guard")]),
+    "StrikeGroundSweep": (False, [(0, "ground_guard"), (.08, "sweep_-70"), (.15, "sweep_40"), (.22, "sweep_150"), (.28, "sweep_250"), (.34, "sweep_hit"), (.44, "sweep_hit"), (.74, "ground_guard")]),
+    "StrikeGroundKick": (False, [(0, "ground_guard"), (.12, "whirl_280"), (.24, "roundhouse_hit"), (.36, "roundhouse_hit"), (.66, "ground_guard")]),
+    "StrikeGroundSlide": (False, [(0, "ground_guard"), (.08, "glide_a"), (.22, "slide_hit"), (.42, "slide_hit"), (.72, "ground_guard")]),
+    "StrikeGroundLauncher": (False, [(0, "ground_guard"), (.14, "launcher_wind"), (.28, "launcher_hit"), (.42, "launcher_hit"), (.72, "hover")]),
+    # Reactions, for anyone on this rig
+    "Stunned": (True, [(0, "stun_a"), (.75, "stun_b"), (1.5, "stun_a")]),
+    "Knockback": (True, [(0, "flung_-60"), (.12, "flung_-150"), (.24, "flung_-240"), (.36, "flung_-330"), (.5, "flung_-60")]),
+    "KnockbackImpact": (False, [(0, "flung_-60"), (.06, "splat"), (.45, "splat"), (.9, "stun_a")]),
     "Hurt": (False, [(0, "hover"), (.08, "hurt"), (.30, "hurt"), (.70, "hover")]),
 }
 
@@ -216,11 +300,36 @@ MOVES = {
     "StrikeRight": dict(toward=(1, 0, 0), tip="Foot_R", contacts=[.30], travel=[(.06, 0), (.30, 1)], lift=0, past=0),
     "EvadeVault": dict(toward=(0, -.43, .90), tip="Hands", contacts=[.30], travel=[(.10, 0), (.30, 1)], lift=.20, past=1.4),
     "StrikeFlurry": dict(toward=(0, 0, 1), tip="Hand_R", contacts=[.15, .27, .39, .53], travel=[(0, 0), (.15, 1)], lift=0, past=0),
+    "StrikeGroundJab": dict(toward=(0, 0, 1), tip="Hand_R", contacts=[.09, .25], travel=[(0, 0), (.09, 1)], lift=0, past=0),
+    "StrikeGroundSweep": dict(toward=(0, -.58, .81), tip="Foot_R", contacts=[.34], travel=[(.04, 0), (.30, 1)], lift=0, past=0),
+    "StrikeGroundKick": dict(toward=(0, 0, 1), tip="Foot_R", contacts=[.24], travel=[(.04, 0), (.24, 1)], lift=0, past=0),
+    "StrikeGroundSlide": dict(toward=(0, -.58, .81), tip="Foot_R", contacts=[.22], travel=[(.06, 0), (.30, 1)], lift=0, past=0),
+    "StrikeGroundLauncher": dict(toward=(0, .77, .64), tip="Hand_R", contacts=[.28], travel=[(.06, 0), (.26, 1)], lift=0, past=0),
+    "PerchAhead": dict(toward=(0, 0, 1), tip="Feet", contacts=[.16], travel=[(0, 0), (.16, 1)], lift=0, past=0),
+    "PerchBelow": dict(toward=(0, -1, 0), tip="Feet", contacts=[.16], travel=[(0, 0), (.16, 1)], lift=0, past=0),
     "StrikePunch": dict(toward=(0, 0, 1), tip="Hand_R", contacts=[.18], travel=[(.05, 0), (.18, 1)], lift=0, past=0),
     "StrikeUp": dict(toward=(0, .88, .47), tip="Foot_R", contacts=[.22], travel=[(.06, 0), (.22, 1)], lift=0, past=0),
     "StrikeSide": dict(toward=(0, 0, 1), tip="Foot_R", contacts=[.20], travel=[(.05, 0), (.20, 1)], lift=0, past=0),
     "Counter": dict(toward=(0, 0, 1), tip="Hands", contacts=[.33], travel=[(.25, 0), (.33, 1)], lift=0, past=0),
 }
+
+# Feet stay planted on the surface between these times, so PlayerRoot moves around them.
+PLANTED = {"PerchAhead": (.16, .40), "PerchAheadHold": (0, 1), "LaunchTurn": (0, .18), "LaunchFlip": (0, .18),
+           "PerchBelow": (.16, .40), "PerchBelowHold": (0, 1), "LaunchUp": (0, .18)}
+# press: when he starts to shove. release: when his feet leave. away: direction he leaves in, before any turn.
+# turn: (start, end, degrees) of heading change gameplay applies to PlayerRoot.
+LAUNCHES = {
+    "LaunchTurn": dict(away=(0, .26, -.97), press=.08, release=.18, turn=(.18, .40, 180)),
+    "LaunchFlip": dict(away=(0, .50, -.87), press=.08, release=.18, turn=None),
+    "LaunchUp": dict(away=(0, .91, .41), press=.08, release=.18, turn=None),
+}
+# Ally's half of a shared launch: the flyer's LaunchUp starts at `hold`, so both let go together.
+ASSIST = dict(ally="AssistLaunch", flyer="LaunchUp", hold=.46, release=.64)
+# Clips that keep the boots on the floor, with how firmly: (seconds, 0 to 1). Hips dip, PlayerRoot does not.
+_ALWAYS = [(0, 1)]
+GROUNDED = {"Stand": _ALWAYS, "Land": [(.10, 0), (.20, 1)], "GroundGuard": _ALWAYS, "GroundForward": _ALWAYS, "GroundBack": _ALWAYS,
+            "GroundLeft": _ALWAYS, "GroundRight": _ALWAYS, "AssistLaunch": _ALWAYS, "StrikeGroundJab": _ALWAYS, "StrikeGroundSweep": _ALWAYS,
+            "StrikeGroundKick": _ALWAYS, "StrikeGroundSlide": _ALWAYS, "TakeOff": [(.16, 1), (.26, 0)], "StrikeGroundLauncher": [(.16, 1), (.26, 0)]}
 
 
 def turn(t):
@@ -241,7 +350,7 @@ def solve(rig, ps, scarf_phase=None):
     hips, chest = turn(ps["hips"]), turn(ps["chest"])
     plain = {"Hips": hips, "Chest": chest, "Head": turn(ps["head"]),
              "Abdomen1": turn(ps["abdomen"]), "Abdomen2": turn([a * .6 for a in ps["abdomen"]])}
-    aim = {}
+    aim, sole = {}, {}
     for side, s in (("_L", 1), ("_R", -1)):
         for key, (up, low) in LIMBS.items():
             dirs = ps.get(key + side, ps[key])
@@ -249,6 +358,9 @@ def solve(rig, ps, scarf_phase=None):
             aim[up + side], aim[low + side] = (base @ point(d, s) for d in dirs)
         plain["Lid" + side] = Quaternion(V((1, 0, 0)), math.radians(ps["lid"]))
         plain["Foot" + side] = Quaternion(V((1, 0, 0)), math.radians(ps["foot"]))
+        flat = ps.get("flat" + side, ps["flat"])
+        if flat is not None:
+            sole["Foot" + side] = turn((flat, 0, 0))
         for i in range(1, 5):
             d = V(ps["scarf"]).normalized()
             d = V((d.x + s * .10, d.y, d.z))         # authoring +Y trails behind him
@@ -259,7 +371,9 @@ def solve(rig, ps, scarf_phase=None):
     out = {}
     for b in rig.data.bones:
         n, parent = b.name, world.get(b.parent.name, Quaternion()) if b.parent else Quaternion()
-        if n in aim:
+        if n in sole:
+            w = sole[n]
+        elif n in aim:
             w = (parent @ axis[n]).rotation_difference(aim[n]) @ parent
         else:
             w = parent @ plain.get(n, Quaternion())
@@ -308,7 +422,43 @@ def sample(rig, clip, t):
     qa.update(wing_turns(rig, pa, t * WINGBEAT))
     qb.update(wing_turns(rig, pb, t * WINGBEAT))
     breathe = math.sin(math.tau * t / end) if loops else 0
-    return {n: qa[n].slerp(qb[n], k) for n in qa}, 0.018 * breathe
+    out = {n: qa[n].slerp(qb[n], k) for n in qa}
+    if clip in PLANTED:
+        return out, 0
+    firm = ramp(GROUNDED[clip], t) if clip in GROUNDED else 0
+    lift = 0.018 * breathe * (1 - firm)
+    if firm:
+        lift += firm * (floor(rig) - lowest_boot(rig, out)) / rig["body_length"]
+    return out, lift
+
+
+def ramp(keys, t):
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (t0, a), (t1, b) in zip(keys, keys[1:]):
+        if t <= t1:
+            return a + (b - a) * (t - t0) / (t1 - t0)
+    return keys[-1][1]
+
+
+def lowest_boot(rig, turns):
+    """Height of the lowest sole with the hips at rest height."""
+    low = 9
+    for side in ("_L", "_R"):
+        m = Matrix.Identity(4)
+        for b in reversed([rig.data.bones["Foot" + side], *rig.data.bones["Foot" + side].parent_recursive]):
+            rel = b.parent.matrix_local.inverted() @ b.matrix_local if b.parent else b.matrix_local
+            m = m @ rel @ turns[b.name].to_matrix().to_4x4()
+        m = m @ rig.data.bones["Foot" + side].matrix_local.inverted()
+        low = min(low, *((m @ V(c)).z for c in rig["boot" + side]))
+    return low
+
+
+def floor(rig):
+    """Floor height under PlayerRoot: where his soles are when he stands."""
+    if "floor" not in rig:
+        rig["floor"] = lowest_boot(rig, {**{b.name: Quaternion() for b in rig.data.bones}, **solve(rig, P["stand"])})
+    return rig["floor"]
 
 
 def bake(rig, clip, size):

@@ -6,8 +6,8 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | --- | --- |
 | `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
-| `generator/poses.py` | Poses as limb directions, 29 clips, strike travel data, wing and scarf motion |
-| `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison, manifest |
+| `generator/poses.py` | Poses as limb directions, 51 clips, travel, launch and foot data, wing and scarf motion |
+| `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
 | `export/Kid.fbx`, `Kid.json` | Generated model and its measurements. Do not edit by hand. |
 
@@ -57,14 +57,43 @@ Clips never move him. `Kid.json` lists, under `moves`, what the movement code ne
 - The preview uses gaps of 1.6 to 3.2 units. For longer ones, try slowing the clip between `travel` start and end instead of raising speed.
 - Collision still wins. If the sweep stops him short, treat it as a miss.
 
+## Perching and launching
+
+He flies to a surface, lands boots first, coils and springs off. `PerchAhead` is for a wall, object or body in front. `PerchBelow` is for a top surface or an ally's hands. Sheet: [perch and launch](review/perch_and_launch.jpg).
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `PerchAhead`, `PerchBelow` | Arrive. Listed in `moves` like a strike. | Boots touch at 0.16 s |
+| `PerchAheadHold`, `PerchBelowHold` | Wait on the surface, loops | |
+| `LaunchTurn` | Spring off a surface ahead and face away from it | Press 0.08, release 0.18 |
+| `LaunchFlip` | Backflip off a surface ahead, still facing it | Press 0.08, release 0.18 |
+| `LaunchUp` | Spring up off a surface below | Press 0.08, release 0.18 |
+| `AssistLaunch` | The ally's side: cupped hands, then a throw | Hold 0.46, release 0.64 |
+
+- **Keep the boots planted.** `feet_path` lists `[time, x, y, z]`, the soles from PlayerRoot every 0.02 s. While he is perched, and in the launch until `release`, **Root = anchor point - heading x `feet_path`**. Without this his boots slide or sink into the surface.
+- **Push off at `release`.** `launches` gives `away`, the direction to send him relative to his heading. Apply any push on the other side at the same moment.
+- **`LaunchTurn` needs a heading change.** The clip does not turn him. Movement code rotates PlayerRoot by `turn`, which is `[start, end, degrees]`, easing between the two times. `away` is measured from his heading before that turn.
+- **Assist.** Play `AssistLaunch` on the ally. Bring him in with `PerchBelow`, then start `LaunchUp` at `assist.hold`. Both release at `assist.release`. His anchor point is midway between the ally's `Hand_L` and `Hand_R` bones.
+
+## Fighting near the ground
+
+Near the floor he glides with boots just touching and wings still going, so leaving the floor needs no change of mode. Sheet: [ground and reactions](review/ground_and_reactions.jpg).
+
+- Move with `GroundForward`, `GroundBack`, `GroundLeft`, `GroundRight`, and idle in `GroundGuard`. All loop.
+- `TakeOff` goes from `GroundGuard` to `Hover`. `Land` comes back. `grounded` lists `[time, weight]` per clip: 1 means hold PlayerRoot at floor height, 0 means free. Blend between.
+- Strikes are in `moves` with the same fields as the others. Contact is at 0.09 and 0.25 s for `StrikeGroundJab`, 0.34 for `StrikeGroundSweep`, 0.24 for `StrikeGroundKick`, 0.22 for `StrikeGroundSlide` and 0.28 for `StrikeGroundLauncher`. The launcher ends airborne, so an air strike can follow.
+- `Stunned` loops for as long as gameplay wants. `Knockback` loops while a body is thrown, flying backwards from its heading. `KnockbackImpact` plays once when it strikes something.
+
+Stun length, push strength, what is heavy enough to hold still and when he counts as near the ground are gameplay's choices. None is set here.
+
 ## Findings
 
 - **Concept match.** Built against Greg's private squad concept: striped star helmet, curved antennae, headset, all-red eyes, dark scowling face, scarf, plate vest, pouches, shoulder flags, camo trousers, knee pads, laced boots and four wings. He has two arms and no visible abdomen there, so `mid_arms` and `abdomen` are off. Both remain as preset options.
 - **Readability.** Helmet stripe and scarf read from behind at 5 units with a 60 degree lens, on light and dark ([actual size](review/chase_camera_actual_size.png)). In fast forward flight the wings cover part of the helmet from directly behind.
 - **Wings.** A plain up-and-down flap cut through the helmet. Leaning the stroke back with body pitch fixed it. Worst remaining contact with helmet, head, arms or legs is 14% of a clip's frames. Wings cross the scarf tails in most clips, which needs runtime scarf motion.
 - **Martial arts.** Every strike lands within 13 degrees of its travel direction for the kid, and the check fails above 25 for any preset.
-- **Shared rig.** The commander and a heavy veteran pass the same checks on all 29 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
+- **Shared rig.** The commander and a heavy veteran pass the same checks on all 51 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
 
 ## Not verified
 
-Nothing here has been opened in Unity. The FBX was re-imported into Blender and matched on bones, clips and size. Facing, scale, materials and clip import need a check in the F0 project. Materials are plain colours and will need URP versions, with transparency for the wings.
+Nothing here has been opened in Unity. The FBX was re-imported into Blender and matched on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB. Facing, scale, materials and clip import need a check in the F0 project. Materials are plain colours and will need URP versions, with transparency for the wings.

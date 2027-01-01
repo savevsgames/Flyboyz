@@ -23,6 +23,7 @@ import poses  # noqa: E402
 
 OUT = HERE.parent / "export"
 MAX_AIM_ERROR = 25           # degrees between a strike and the direction it travels
+MAX_MOTION_ERROR = 0.02      # matrix entries, so about 1 degree or 0.02 units
 MAX_WING_CONTACT = 0.25      # of a clip's frames, against helmet, head, arms or legs
 
 
@@ -50,11 +51,14 @@ def inspect(name):
     _, feet = check.extents(rig, obs, "stand")
     tris = {n: sum(len(f.vertices) - 2 for f in o.data.polygons) for n, o in obs.items()}
     moves = check.contacts(rig, p["body_length"])
+    feet_path = check.planted(rig, p["body_length"])
+    launches = {c: {**v, "length": poses.CLIPS[c][1][-1][0]} for c, v in poses.LAUNCHES.items()}
     tests = {
         "rigid_pieces": all(check.rigid(o) for n, o in obs.items() if n != "Scarf"),
         "loops_close": check.loop_error(rig) < 1e-3,
         "wing_clearance": worst <= MAX_WING_CONTACT,
         "strikes_aim_true": max(m["aim_error_deg"] for m in moves.values()) <= MAX_AIM_ERROR,
+        "boots_on_floor": check.floor_error(rig, obs, p["body_length"]) < .03,
         "all_weights_have_bones": all(g.name in rig.data.bones for o in obs.values() for g in o.vertex_groups),
     }
     info = {
@@ -62,9 +66,42 @@ def inspect(name):
         "body_length": p["body_length"], "hover_body_size_w_d_h": hover, "feet_below_origin_standing": -feet,
         "wingspan_spread": round(max(v.co.x for v in obs["Wings"].data.vertices) * 2, 3), "triangles": tris, "triangles_total": sum(tris.values()),
         "bones": [b.name for b in rig.data.bones], "clips": {c: k[-1][0] for c, (_, k) in poses.CLIPS.items()},
-        "moves": moves, "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
+        "moves": moves, "launches": launches, "assist": poses.ASSIST,
+        "feet_path": feet_path, "grounded": poses.GROUNDED, "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
     }
     return p, rig, obs, info
+
+
+def drop_still_curves():
+    """Leave out position and scale curves that never leave the bone's own value, two thirds of the file.
+
+    Rotation is always written, so each clip keeps its length. The exporter's own switch for this drops
+    steady rotations too, which changes poses.
+    """
+    from io_scene_fbx.export_fbx_bin import AnimationCurveNodeWrapper as Curves
+    if hasattr(Curves, "keep_all"):
+        return
+    Curves.keep_all = Curves.simplify
+
+    def simplify(self, *args):
+        self.keep_all(*args)
+        if self.fbx_group[0] in ("Lcl Translation", "Lcl Scaling") and self._frame_values_array is not None:
+            if all(abs(row - d).max() < 1e-4 for row, d in zip(self._frame_values_array, self.default_values)):
+                self._frame_write_mask_array[:] = False
+    Curves.simplify = simplify
+
+
+def motion(rig, actions, start=0):
+    """How far every bone has moved and turned from rest, every other frame of every clip."""
+    out = {}
+    world = rig.matrix_world
+    for clip, (_, keys) in poses.CLIPS.items():
+        rig.animation_data.action = actions[clip]
+        for f in range(0, round(keys[-1][0] * poses.FPS) + 1, 2):
+            bpy.context.scene.frame_set(f + start)
+            for b in rig.pose.bones:
+                out[clip, f, b.name] = world @ b.matrix @ b.bone.matrix_local.inverted() @ world.inverted()
+    return out
 
 
 def export(p, rig, obs):
@@ -72,6 +109,8 @@ def export(p, rig, obs):
     poses.apply(rig, {})
     for clip in poses.CLIPS:
         poses.bake(rig, clip, p["body_length"])
+    moved = motion(rig, bpy.data.actions)
+    drop_still_curves()
     rig.animation_data.action = bpy.data.actions["Hover"]
     bpy.context.scene.frame_set(0)
     path = OUT / f"{p['name']}.fbx"
@@ -79,8 +118,8 @@ def export(p, rig, obs):
         filepath=str(path), object_types={"ARMATURE", "MESH"}, axis_forward="-Z", axis_up="Y",
         apply_scale_options="FBX_SCALE_ALL", use_mesh_modifiers=False, mesh_smooth_type="FACE",
         add_leaf_bones=False, use_armature_deform_only=False, bake_anim=True, bake_anim_use_all_actions=True,
-        bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0.3, path_mode="STRIP")
-    return path
+        bake_anim_use_nla_strips=False, bake_anim_simplify_factor=1.0, path_mode="STRIP")
+    return path, moved
 
 
 def reimport(path, before):
@@ -89,6 +128,13 @@ def reimport(path, before):
     bpy.ops.import_scene.fbx(filepath=str(path))
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     clips = {a.name.split("|")[-1] for a in bpy.data.actions}
+    actions = {a.name.split("|")[-1]: a for a in bpy.data.actions}
+    first = {round(a.frame_range[0]) for a in actions.values()}
+    after = motion(rig, actions, min(first))
+    error = max(abs(x - y) for k, m in before["motion"].items() for q, w in zip(m, after[k]) for x, y in zip(q, w))
+    print("largest motion difference after the FBX round trip: %.4f" % error)
+    lengths = all(abs(actions[c].frame_range[1] - actions[c].frame_range[0] - round(k[-1][0] * poses.FPS)) < .01
+                  for c, (_, k) in poses.CLIPS.items())
     rig.animation_data_clear()
     for b in rig.pose.bones:
         b.matrix_basis.identity()
@@ -97,6 +143,7 @@ def reimport(path, before):
     return {
         "fbx_bones": {b.name for b in rig.data.bones} == before["bones"],
         "fbx_clips": set(poses.CLIPS) <= clips,
+        "fbx_motion": len(first) == 1 and lengths and error < MAX_MOTION_ERROR,
         "fbx_size": all((size[n] - d).length < 2e-3 for n, d in before["size"].items()),
     }
 
@@ -112,7 +159,7 @@ def main(args):
             poses.apply(rig, {})
             bpy.context.view_layer.update()
             before = {"bones": set(info["bones"]), "size": {n: o.dimensions.copy() for n, o in obs.items()}}
-            path = export(p, rig, obs)
+            path, before["motion"] = export(p, rig, obs)
             if "--glb" in args:                      # for the browser viewer, not for Unity
                 bpy.ops.export_scene.gltf(filepath=str(path.with_suffix(".glb")), export_animation_mode="ACTIONS",
                                           export_optimize_animation_size=True)

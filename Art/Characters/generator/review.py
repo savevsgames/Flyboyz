@@ -18,6 +18,8 @@ FLIGHT = ["hover", "climb", "forward", "boost", "bank_L", "dive", "brake", "land
 FIGHT = ["guard", "punch_wind", "punch_hit", "upkick_hit", "sidekick_hit", "counter_block", "counter_hit", "hurt"]
 STRIKES = ["dashpunch_hit", "flykick_hit", "spinkick_hit", "hammer_hit", "stomp_hit", "uppercut_hit",
            "flipkick_hit", "backkick_hit", "left_hit", "vault_plant"]
+SURFACE = ["reach_ahead", "perch_ahead", "press_ahead", "push_ahead", "perch_below", "press_below", "push_below", "brace_low", "toss_hit"]
+GROUND = ["ground_guard", "glide_a", "glide_back", "jab_hit", "sweep_hit", "roundhouse_hit", "slide_hit", "launcher_hit", "stun_a", "flung_-60"]
 
 
 def scene(name="kid", samples=24, **kw):
@@ -93,7 +95,8 @@ def shared_rig():
 
 SHEETS = {"turnaround": turnaround, "flight": lambda: pose_sheet(FLIGHT, "flight_poses.jpg"),
           "fight": lambda: pose_sheet(FIGHT, "fly_kwan_do_poses.jpg"), 
-          "strikes": lambda: pose_sheet(STRIKES, "travelling_strikes.jpg"), "readability": readability, "shared_rig": shared_rig}
+          "strikes": lambda: pose_sheet(STRIKES, "travelling_strikes.jpg"), "surface": lambda: pose_sheet(SURFACE, "perch_and_launch.jpg"),
+          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "readability": readability, "shared_rig": shared_rig}
 
 if __name__ == "__main__":
     for s in sys.argv[1:] or SHEETS:

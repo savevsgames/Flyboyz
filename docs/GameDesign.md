@@ -1,0 +1,105 @@
+# Flyboyz
+
+*A world hidden within our own.*
+
+Game design · v0.1 · January 1, 2027 · [Production roadmap](Roadmap.md)
+
+A young housefly takes his father's place in a supersoldier chamber. Now he has to fly with four veterans who expected their commander to come out. Stop Evil Mantis before the first harvest shipment carries his fruit fly army out of Quarryton.
+
+This document records Greg's direction for the video game. Specific controls, numbers, encounter solutions and later mission layouts are prototype proposals. The tabletop setting informs the world. This game keeps **everyone insect-sized throughout**, including the enhanced squad and Evil Mantis.
+
+## What the player does
+
+Fly through a space, spot a route or a threat, and choose how to approach it. Chain aerial strikes, turn a household hazard on the opposition or slip through a gap. Regroup with the squad, improve a skill or pick up a gadget, then use it in a new situation.
+
+**The moment to prove first.** Dad dives off the command balcony. He punches a practice target, redirects to a second target above him, dodges a third in Fly Time and comes to a controlled hover on a narrow landing pad. The kid tries the last move and misses. Later the player must make that same turn as the kid, with blue water gaining on him.
+
+## World and tone
+
+Quarryton sits between mountains, a lake and an impact crater. The houseflies live alongside people and learned from years of watching the town's researchers. The I8 is an international coalition of houseflies, ants, butterflies, bees, beetles, dragonflies, worms and grasshoppers. Ladybug scouts can be allies without changing that roster.
+
+Play the military stakes straight. A decorated officer can give a solemn briefing from a wristwatch while ant mechanics haul a single battery with a crane. Humans carry on with their day. An ordinary hand can end a battle without its owner ever seeing the war.
+
+- **Flyboyz.** American airborne squad identity, olive field gear, winged star, improvised equipment. The kid's oversized star helmet and red scarf make him readable from behind. Scarf origin and names of the five are open.
+- **The enemy.** Evil Mantis is a patient martial arts master who rescued Dr. Longlegs from the lab. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters occupies the abandoned Booty Upskirts club.
+- **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
+
+## Flight and combat
+
+Third-person single-player action. The player controls Dad for the introduction and the kid from the chamber onward. The four professionals stay autonomous companions.
+
+| System | First playable behaviour | What to watch |
+| --- | --- | --- |
+| Flight | Camera-relative horizontal movement, explicit climb and descent, brake to hover, boost with steerable recovery | Can a player stop at a hatch, reverse and look up without losing the horizon? |
+| Camera | Stable horizon, shorten the boom near walls, return smoothly in open space | Keep the kid and incoming threat visible in a tube, under a ledge and above a target. |
+| Fly-Kwan-Do | Aim a direction and strike. Assist toward a visible reachable target. Chain up, down or across. Counter an incoming hit to redirect momentum. | Show the next target before committing. Never pull the player through a wall or past an enemy they chose. |
+| Fly Time | A well-timed evade briefly slows threats and exposes a counter or escape window | A rising audio cue and readable pose should work without colour alone. |
+| Gadgets | Try a floss grapple to pull toward an anchor or swing a light enemy into a hazard | Reuse a few interactions across rooms. Test the grapple against ordinary flight. |
+| Human reactions | Buzz near a human, lure pursuers into the swat path, evade at the last moment | Show the wind-up and affected space. Offer a way around it. |
+
+**Proposed first bindings.** Mouse look, WASD move, Space climb, Ctrl descend, Shift boost, left click strike, right click counter, Q evade, E interact. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
+
+**Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Avoid invisible walls and arbitrary fuel limits. Let the player fly around a challenge when the route genuinely permits it.
+
+## Opening mission — The fall of S.H.I.T.E.R.
+
+Secret Headquarters of Information Technology and Experimental Research. Build one underground level with an intact state and a damaged state. Use the same landmarks, collision boundaries and room identities in both.
+
+### The route in
+
+1. **Bring your kid to work.** Start as the commander above the sunny baseball diamond. Fly with his son into the outhouse, descend through the seat and turn into a narrow side pipe **above** the deep blue liquid. Scan both arrivals and enter the hangar.
+2. **Meet the unit.** The kid follows. Talk to other flies, meet the four pros and visit the different branches of the base. Keep required conversations short. Optional exchanges can reward exploration.
+3. **Train together.** Fly the course, spar with the squad, practise a counter and direct a coordinated move. Preview selected late abilities through veteran skill and training equipment. The serum has yet to be administered. Dad demonstrates a redirection the kid cannot master.
+4. **Report to General Fliesenhover.** Four veterans take chambers 01–04. Dad prepares for 05. When the attack hits, the player acts to save his son. Dad seals the kid inside instead. Stay behind the glass as the world goes blue. Transfer control to the kid once.
+5. **Get out.** The sealed pods survive the initial surge. Let that wave drain into lower spaces before sustained inflow raises the water. The pros pull the kid out, realize who is missing and disagree about Dad's decision. The normal exit has caved in.
+6. **Regroup and escape.** Follow a veteran to a jammed bulkhead. The kid slips through a small crack, operates the release from the far side and reunites with the four. Cross the flooding atrium and find a separate emergency route to daylight.
+7. **Hold on the diamond.** Five battered flies. Sunshine, a ball rolling past and a game still in progress. Give the player a quiet beat before cutting away.
+
+### Geometry for the first greybox
+
+Keep the outhouse large enough to plausibly contain the reservoir footprint under it. Preserve the generous underground scale. The reservoir sits above the bunker. Its failure pours through the atrium roof. The fly pipe runs high and dry along its edge.
+
+Build a tall open atrium with staggered platforms and **separate, enclosed** chambers behind short bent passages. Vary heights and depths. From the hub, show the next entrance without exposing every interior.
+
+| Branch | Before the attack | Proposed use during escape |
+| --- | --- | --- |
+| Hangars | Arrival, scan, brake and land | Fallen structure clearly blocks return |
+| Barracks | Meet veterans and civilians | Recognize the old route from a displaced landmark |
+| Training rooms | Flight gates, sparring, squad preview | Repeat a familiar manoeuvre through debris |
+| Engineering | Learn what a door release looks like | Crawlspace bypass and emergency vent |
+| I8 command centre | General, coalition and wristwatch map | Emergency lighting guides the regroup |
+| Serum lab | Five chambers and father-to-son handoff | Protected starting pocket after the wave |
+
+Use cubes for rooms and agents, icospheres for threats, cylinders for tubes and pods. Mark facing with a wedge, openings with distinct shapes and a landing pad with a ring. Only the controlled character needs an early articulated silhouette. Test at play-camera scale before replacing primitives.
+
+### State and recovery
+
+Proposed sequence: arrival → clearance → training → ceremony → sealed pod → rescue → bypass → regroup → surface. Trigger events by completed objectives. Save who is controlled, companion positions, objective, door states and flood phase together. On retry restore a safe pocket with time to orient. Never replay the sacrifice or require a companion trapped behind a sealed door. Pause hazard progression during mandatory dialogue.
+
+## From survivor to leader
+
+**Enemy cutaway.** Smitty the stink bug and Stiltz the walking stick report the I8 destroyed and Fliesenhover drowned. This is their report. Leave any independent confirmation and Dad's ultimate fate to Greg. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
+
+**First contribution.** Back at the diamond the kid spots a flaw in the veterans' assault plan. Tie it to something the player learned in training. They laugh because his father would have caught it too. After arguing over sending him home, they agree he can stay. He wants to make Dad proud.
+
+**Trust changes the controls.** Dad could command. The kid initially follows. After a successful rescue he can request help. When the squad accepts his judgment, hold a command input to slow time, choose a teammate and direct a strike, distraction or regroup. Test one command first. The four veterans remain distinct through their actions and dialogue.
+
+**Simple progression proposal.** Award a few points at mission milestones. Start with two ranks each in stealth (less detectable flight), strength (impact) and toughness (survivability). Teach moves and issue gear separately. Keep essential moves available to every build. Dad's unfinished lesson pays off when the player redirects Mantis's own attack.
+
+## Proposed route to the ending
+
+| Encounter | New decision | Completion |
+| --- | --- | --- |
+| Household crossing | Lure the Mosquito Banditos into a swat or sneak through cover | Reach the route to the club |
+| Club perimeter | Break the Moth Assassins' eclipse formation using Fly Time or squad support | Restore a sightline to the entrance |
+| Booty Upskirts | Redirect durable cockroaches near their improvised hot tubs, then interrupt Longlegs's machinery | Stop the launch sequence and expose the final threat |
+| Evil Mantis | Vary timing against a master who counters repetition | Defeat Mantis and show the shipment secured before the army can leave |
+
+Group encounters can carry boss weight. Combine locations if needed. Preserve a playable ending and a visible consequence for the town. Test whether a new player can explain whom they saved and how.
+
+## Decisions to resolve through play
+
+- Does free flight need manual banking, or is automatic visual banking enough?
+- Can the player reliably choose between a nearer target and one directly above it?
+- How long can Dad's preview last before the player misses those abilities as the kid?
+- Which squad roles, character names and signature technique belong in the final script?

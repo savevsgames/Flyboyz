@@ -11,10 +11,10 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
     /// </summary>
     public sealed class FlightCameraPreview : MonoBehaviour
     {
-        [SerializeField, Range(0, 7), Tooltip("Station to play first.")]
+        [SerializeField, Range(0, 8), Tooltip("Station to play first.")]
         private int station;
 
-        [SerializeField, Tooltip("Repeat one station instead of playing all eight.")]
+        [SerializeField, Tooltip("Repeat one station instead of playing them all.")]
         private bool repeatStation;
 
         public int Station => station;

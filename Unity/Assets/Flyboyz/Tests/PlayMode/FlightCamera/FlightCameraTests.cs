@@ -258,18 +258,21 @@ namespace Flyboyz.Tests.PlayMode
         [DefaultExecutionOrder(2000)]
         private sealed class CourseProbe : MonoBehaviour
         {
+            private static readonly int Count = FlightCameraCourse.Stations.Count;
+
             // Two moments per station: where it is hardest and where it settles.
             private static readonly float[,] Moments =
             {
                 { 2.5f, 5.4f }, { 1.6f, 4.3f }, { 2.25f, 3.5f }, { 0.75f, 6.2f },
-                { 2.5f, 4.8f }, { 1.4f, 2.9f }, { 3.3f, 5.5f }, { 1.7f, 4.5f }
+                { 2.5f, 4.8f }, { 1.4f, 2.9f }, { 3.3f, 5.5f }, { 1.7f, 4.5f },
+                { 1.8f, 3.3f }
             };
 
             public readonly List<string> Failures = new List<string>();
-            public readonly int[] Frames = new int[8];
-            private readonly float[] closest = new float[8];
-            private readonly float[] edge = new float[8];
-            private readonly int[] taken = new int[8];
+            public readonly int[] Frames = new int[Count];
+            private readonly float[] closest = new float[Count];
+            private readonly float[] edge = new float[Count];
+            private readonly int[] taken = new int[Count];
             private readonly HashSet<string> seen = new HashSet<string>();
             private int last = -1;
 
@@ -280,7 +283,7 @@ namespace Flyboyz.Tests.PlayMode
             public string Summary()
             {
                 var lines = new System.Text.StringBuilder("Flight camera course in Unity:");
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < Count; i++)
                 {
                     lines.Append($"\n{FlightCameraCourse.Stations[i].Name}: {Frames[i]} frames, closest {closest[i]:0.00}, screen edge {edge[i]:0.00}");
                 }

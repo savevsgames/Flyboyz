@@ -33,6 +33,16 @@ namespace Flyboyz.Presentation.FlightCamera
         public float ClimbAssistTime = 0.6f;
         public float ClimbAssistMinSpeed = 2f;
 
+        // Near the ground. Heights are from the floor to the pivot, which sits about 0.7 up when he stands.
+        public float GroundBoomLength = 4f;
+        public float GroundFullHeight = 1f;
+        public float GroundEndHeight = 2f;
+        public float GroundBlendTime = 0.35f;
+
+        // Looking up from the floor, the camera skims the floor and lets the body sink this far toward the
+        // bottom edge of the frame before it moves in close. 1 is the edge.
+        public float GroundFrameEdge = 0.7f;
+
         // Obstruction. The radius must cover the corners of the near plane.
         public float ProbeRadius = 0.25f;
         public float ProbeSkin = 0.02f;

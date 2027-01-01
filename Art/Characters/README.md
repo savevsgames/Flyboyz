@@ -1,0 +1,123 @@
+# Procedural fly characters (F1)
+
+Original Blender generator for the kid and, from the same code, the rest of the squad. After a new export, run **Flyboyz > Import Kid** in Unity. It rebuilds the materials, animator controller and prefab and keeps their GUIDs.
+
+| Path | What it is |
+| --- | --- |
+| `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
+| `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
+| `generator/poses.py` | Poses as limb directions, 54 clips, travel, launch and foot data, wing and scarf motion |
+| `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
+| `generator/review.py` | Renders `review/` |
+| `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
+| `export/Kid.json` | Its measurements, timings and colours. Do not edit by hand. |
+
+```
+python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow
+.venv/bin/python generator/build.py kid            # export, then exit 1 if any check fails
+.venv/bin/python generator/build.py --check        # all three presets, no files written
+.venv/bin/python generator/review.py
+```
+
+## Rig
+
+- One skeleton, same bone names and hierarchy for every preset. Each bone is a named pivot and every piece follows exactly one bone, so the body is rigid pieces as the architecture asks. Only the scarf tails blend between links. Polishing a character later means repainting weights, not replacing the rig, anchors or clips.
+- Modules are separate renderers: `Body`, `Eyes`, `Gear`, `Helmet`, `Scarf`, `Wings`, `WingBlur`. Equipment swaps by toggling or replacing one. Attach props at `Socket_Helmet`, `Socket_Back`, `Socket_Hand_L` and `Socket_Hand_R`.
+- `WingBlur` is a static translucent fan for boost. **Hide it by default.**
+- Origin is the flight pivot at mid-body, not the feet. `Root` is never keyed. `Hips` carries lean, roll and a small hover bob. Gameplay keeps ownership of movement and heading.
+- Clips are baked per character, because an FBX also stores that character's bone positions. Export a character to get its clips.
+- Wings and scarf are keyed in every clip for preview. In Unity, mask `Wing_*` and `Scarf*` and drive them from a script if flap rate should follow speed.
+
+## Kid in numbers (1 unit = adult body length, crown to abdomen tip)
+
+| Measure | Units |
+| --- | --- |
+| Body length, same definition | 0.72 |
+| Hover, antennae to boots, no wings or scarf (W x D x H) | 0.51 x 0.47 x 1.15 |
+| Boots below origin when standing | 0.52 |
+| Wingspan, spread | 1.13 |
+| Triangles, all modules | 37,852 |
+
+Suggested first clearance profile for P1: an upright capsule of radius 0.27 and height 1.15, or about 1.05 if the antennae may poke out. The 4-unit bore leaves plenty of room.
+
+## Strikes that travel
+
+Clips never move him. `Kid.json` lists, under `moves`, what the movement code needs to carry him to a target. Units are body lengths, axes are Unity's (right, up, forward) relative to his heading, and times are seconds at normal speed.
+
+| Field | Meaning |
+| --- | --- |
+| `toward` | Direction to the target that the pose is built for. Pick the move whose direction is closest, then turn his heading to fit. |
+| `contact` | Where the fist or boot is at contact, from PlayerRoot. **Root end = target position - heading x `contact`.** |
+| `contact_times` | When a blow would land. Combat decides whether it is a hit. Flurry has four. |
+| `travel` | Start and end of the move across the gap. Ease in and out between them. |
+| `lift` | Extra arc height at mid-travel, as a share of the gap |
+| `past` | Distance to carry on beyond the target. Only `EvadeVault` uses it. |
+
+- Ahead: `StrikeDashPunch`, `StrikeFlyingKick`, `StrikeSpinKick`, `StrikeHammer`, `StrikeFlurry`. Above: `StrikeUppercut`, `StrikeFlipKick`. Below: `StrikeDiveStomp`. Behind: `StrikeBackKick`. Beside: `StrikeLeft`, `StrikeRight`. Over and past: `EvadeVault`.
+- To chain, start the next clip about 0.13 s after the last contact with a 0.07 s crossfade. A 0.06 s pause on contact sells the blow.
+- The preview uses gaps of 1.6 to 3.2 units. For longer ones, try slowing the clip between `travel` start and end instead of raising speed.
+- Collision still wins. If the sweep stops him short, treat it as a miss.
+
+## Perching and launching
+
+He flies to a surface, lands boots first, coils and springs off. `PerchAhead` is for a wall, object or body in front. `PerchBelow` is for a top surface or an ally's hands. Sheet: [perch and launch](review/perch_and_launch.jpg).
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `PerchAhead`, `PerchBelow` | Arrive. Listed in `moves` like a strike. | Boots touch at 0.16 s |
+| `PerchAheadHold`, `PerchBelowHold` | Wait on the surface, loops | |
+| `LaunchTurn` | Spring off a surface ahead and face away from it | Press 0.08, release 0.18 |
+| `LaunchFlip` | Backflip off a surface ahead, still facing it | Press 0.08, release 0.18 |
+| `LaunchUp` | Spring up off a surface below | Press 0.08, release 0.18 |
+| `AssistLaunch` | The ally's side: cupped hands, then a throw | Hold 0.46, release 0.64 |
+
+- **Keep the boots planted.** `feet_path` lists `[time, x, y, z]`, the soles from PlayerRoot every 0.02 s. While he is perched, and in the launch until `release`, **Root = anchor point - heading x `feet_path`**. Without this his boots slide or sink into the surface.
+- **Push off at `release`.** `launches` gives `away`, the direction to send him relative to his heading. Apply any push on the other side at the same moment.
+- **`LaunchTurn` needs a heading change.** The clip does not turn him. Movement code rotates PlayerRoot by `turn`, which is `[start, end, degrees]`, easing between the two times. `away` is measured from his heading before that turn.
+- **Assist.** Play `AssistLaunch` on the ally. Bring him in with `PerchBelow`, then start `LaunchUp` at `assist.hold`. Both release at `assist.release`. His anchor point is midway between the ally's `Hand_L` and `Hand_R` bones.
+
+## Walking, and walking into flight
+
+He can walk, and flying is faster. Walking has folded wings. Sheet: [walking](review/walking.jpg).
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `Walk` | Loops. Two steps in 0.5 s. | Left boot lands at 0, right at 0.25 |
+| `WalkTakeOff` | Two quickening steps, a push off, then `FlyForward` | Boots leave at 0.44 of 0.70 s |
+| `WalkLanding` | From `FlyForward`, touches down running and slows into `Walk` | Boots touch at 0.16 of 0.70 s |
+
+- **Match the speed.** `walk.speed` in `Kid.json` is the PlayerRoot speed at which the boots do not slide, 1.06 units per second for the kid. For any other speed, play `Walk` at speed / `walk.speed`. It holds up from about 0.6 to 1.6 times. Play it backwards to walk backwards.
+- **Keep the speed through the changes.** In `WalkTakeOff`, go from `walk.speed` to `walk.run_up_speed` (1.73) by 0.25 s, and to flight speed after the boots leave. `WalkLanding` is the reverse.
+- Start `WalkTakeOff` as `Walk` loops, or cross-fade over 0.07 s. `WalkLanding` ends on the first frame of `Walk`.
+- `grounded` covers all three. From a standstill, `TakeOff` still goes straight up into `Hover`.
+
+## Fighting near the ground
+
+When he fights near the floor he glides with boots just touching and wings still going, so leaving the floor needs no change of mode. Sheet: [ground and reactions](review/ground_and_reactions.jpg).
+
+- Move with `GroundForward`, `GroundBack`, `GroundLeft`, `GroundRight`, and idle in `GroundGuard`. All loop.
+- `TakeOff` goes from `GroundGuard` to `Hover`. `Land` comes back. `grounded` lists `[time, weight]` per clip: 1 means hold PlayerRoot at floor height, 0 means free. Blend between.
+- Strikes are in `moves` with the same fields as the others. Contact is at 0.09 and 0.25 s for `StrikeGroundJab`, 0.34 for `StrikeGroundSweep`, 0.24 for `StrikeGroundKick`, 0.22 for `StrikeGroundSlide` and 0.28 for `StrikeGroundLauncher`. The launcher ends airborne, so an air strike can follow.
+- `Stunned` loops for as long as gameplay wants. `Knockback` loops while a body is thrown, flying backwards from its heading. `KnockbackImpact` plays once when it strikes something.
+
+Stun length, push strength, what is heavy enough to hold still and when he counts as near the ground are gameplay's choices. None is set here.
+
+## Findings
+
+- **Concept match.** Built against Greg's private squad concept: striped star helmet, curved antennae, headset, all-red eyes, dark scowling face, scarf, plate vest, pouches, shoulder flags, camo trousers, knee pads, laced boots and four wings. He has two arms and no visible abdomen there, so `mid_arms` and `abdomen` are off. Both remain as preset options.
+- **Readability.** Helmet stripe and scarf read from behind at 5 units with a 60 degree lens, on light and dark ([actual size](review/chase_camera_actual_size.png)). In fast forward flight the wings cover part of the helmet from directly behind.
+- **Wings.** A plain up-and-down flap cut through the helmet. Leaning the stroke back with body pitch fixed it. Worst remaining contact with helmet, head, arms or legs is 14% of a clip's frames. Wings cross the scarf tails in most clips, which needs runtime scarf motion.
+- **Martial arts.** Every strike lands within 13 degrees of its travel direction for the kid, and the check fails above 25 for any preset.
+- **Shared rig.** The commander and a heavy veteran pass the same checks on all 54 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
+
+## Unity
+
+Checked in Unity 6000.7.1f1 on January 1, 2027. `Kid.prefab` stands under `PlayerRoot > PresentationRoot > Visual` in Bootstrap. In Hover he measures 0.505 x 0.471 x 1.149, faces +Z and his left is -X. All 54 clips import, and no collider is on him.
+
+- `Kid.controller` has one state per clip and no transitions. Start a clip by its name, such as `animator.CrossFadeInFixedTime("StrikeFlyingKick", 0.07f)`.
+- `WingBlur` is off in the prefab.
+- The FBX round trip also matched in Blender on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB.
+
+The scarf tails still cross the wings in most clips and need runtime motion. Close up, thin light edges show between some eye facets.
+
+Not checked: clip changes at runtime, clearance against P1's capsule, and performance.

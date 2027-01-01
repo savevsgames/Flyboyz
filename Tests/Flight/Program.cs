@@ -1,0 +1,229 @@
+using System;
+using System.Numerics;
+using Flyboyz.Core;
+
+internal static class Program
+{
+    const float Dt = 0.02f;
+    static int checks;
+    static readonly Vector3 Forward = Vector3.UnitZ;
+
+    static void Check(bool satisfied, string label)
+    {
+        if (!satisfied) throw new Exception(label);
+        checks++;
+    }
+
+    static void Near(Vector3 actual, Vector3 expected, string label) =>
+        Check(Vector3.Distance(actual, expected) < 0.0001f, $"{label}: {actual} != {expected}");
+
+    static void Reject(Action attempt)
+    {
+        try { attempt(); }
+        catch (ArgumentException) { checks++; return; }
+        throw new Exception("Invalid parameters accepted");
+    }
+
+    static void Main()
+    {
+        Near(FlightMotor.Heading(Vector3.UnitY, Vector3.UnitX), Vector3.UnitX, "vertical view");
+        Near(FlightMotor.Heading(-Vector3.UnitY, default), Forward, "initial fallback");
+        Near(FlightMotor.Wish(Vector3.UnitX, Vector3.UnitX), -Forward, "turned right");
+        Near(FlightMotor.Wish(Forward * .3f, new Vector3(0, 4, 2)), Forward * .3f, "analog");
+        Near(FlightMotor.Wish(Vector3.One, Forward), Vector3.Normalize(Vector3.One), "diagonal");
+        Near(FlightMotor.Wish(-Vector3.UnitY, -Forward), -Vector3.UnitY, "descend");
+        Reject(() => FlightMotor.Step(default, default, false, default, Dt));
+        Reject(() => FlightMotor.Step(default, default, false, FlightTuning.Precise, 0));
+        Reject(() => FlightMotor.Step(default, new Vector3(float.NaN), false, FlightTuning.Precise, Dt));
+        Reject(() => new FlightTuning(10, 5, 1, 1));
+        Reject(() => new FlightTuning(1, 5, 1, float.PositiveInfinity));
+        foreach (var tuning in new[] { FlightTuning.Precise, FlightTuning.Swift })
+        {
+            CheckGround(tuning);
+            CheckSupport(tuning);
+            foreach (bool boost in new[] { false, true })
+            foreach (int degrees in new[] { 15, 45, 75, 90 })
+            {
+                float angle = degrees * MathF.PI / 180;
+                var input = new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle));
+                float speed = boost ? tuning.Boost : tuning.Cruise;
+                var step = FlightMotor.Step(input * speed, input, boost, tuning, Dt);
+                var slide = new Vector3(0, 0, step.Displacement.Z);
+                Near(FlightMotor.AfterContact(step, slide + Vector3.UnitY * .003f, Dt),
+                    Forward * (input.Z * speed), "wall seam");
+            }
+            var up = FlightMotor.Step(default, Vector3.UnitY, false, tuning, Dt);
+            Near(FlightMotor.AfterContact(up, default, Dt), default, "ceiling");
+            Near(FlightMotor.AfterContact(up, up.Displacement, Dt), up.Velocity, "unblocked climb");
+            var diagonal = FlightMotor.Step(Forward * tuning.Cruise, Forward, false, tuning, Dt);
+            var tangent = (Forward + Vector3.UnitX) * .5f;
+            Near(FlightMotor.AfterContact(diagonal, tangent * diagonal.Displacement.Z, Dt),
+                tangent * tuning.Cruise, "angled wall");
+
+            var first = FlightMotor.Step(default, Forward, false, tuning, Dt);
+            Near(first.Velocity, Forward * tuning.Acceleration * Dt, "acceleration");
+            Near(first.Displacement, first.Velocity * (Dt / 2), "ramp");
+            var cruise = Run(tuning, 50, Forward, false);
+            Near(cruise.velocity, Forward * tuning.Cruise, "cruise");
+            Near(cruise.position, Forward * (tuning.Cruise - tuning.Cruise * tuning.Cruise /
+                (2 * tuning.Acceleration)), "distance at 1s");
+            var full = Run(tuning, 50, Forward, true);
+            Near(full.velocity, Forward * tuning.Boost, "boost");
+            Near(Run(tuning, 50, Vector3.One, true).velocity,
+                Vector3.Normalize(Vector3.One) * tuning.Boost, "boost clamp");
+            Near(Run(tuning, 50, Forward, false, full.velocity).velocity, cruise.velocity, "boost release");
+            Near(Run(tuning, 50, -Forward, true, full.velocity).velocity, -full.velocity, "reverse");
+            var stop = Run(tuning, 100, default, false, full.velocity);
+            Near(stop.velocity, default, "hover");
+            Near(stop.position, Forward * tuning.Boost * tuning.Boost / (2 * tuning.Brake), "stop distance");
+            Near(FlightMotor.Step(stop.velocity, default, true, tuning, Dt).Displacement, default, "no drift");
+            var reference = Replay(tuning, 50);
+            foreach (int fps in new[] { 30, 60, 144 })
+                Near(Replay(tuning, fps), reference, "fixed tick replay at " + fps);
+            Console.WriteLine($"Boost {tuning.Boost}, braking distance {stop.position.Z:F2} body lengths");
+        }
+        Console.WriteLine($"{checks} checks passed");
+    }
+
+    static void CheckSupport(FlightTuning tuning)
+    {
+        var ground = new FlightGround();
+        var walk = new FlightTuning(FlightGround.WalkSpeed, FlightGround.WalkSpeed,
+            tuning.Acceleration, tuning.Brake);
+        var step = FlightMotor.Step(Forward * walk.Cruise, Forward, false, walk, Dt);
+        Near(FlightGround.WalkVelocity(step, Vector3.Zero), Vector3.Zero, "blocked walk");
+        Near(FlightGround.WalkVelocity(step, step.Displacement * .5f), step.Velocity * .5f, "partial stride");
+        foreach (float skin in new[] { .04f, .06f })
+        foreach (int angle in new[] { 0, 5, 10, 20, 30, -30 })
+        {
+            const float radius = .35f, height = .9f;
+            float normalY = MathF.Cos(angle * MathF.PI / 180);
+            float center = FlightGround.CenterY(height, skin);
+            // Resting height from the distance between the lower sphere centre and plane.
+            float rest = (radius + skin) / normalY + height / 2 - radius - center;
+            float gap = FlightGround.Clearance(rest - FlightGround.Sole, normalY, radius, skin);
+            ground.Reset(FlightGround.Range);
+            ground.Observe(gap, default, false);
+            Check(ground.IsGrounded && gap < .00001f, "land at skin contact");
+            if (angle == 0) Check(Math.Abs(rest - .504f) < .00001f, "boot alignment");
+            // A 0.3 mm shortfall used to erase all forward momentum.
+            var actual = step.Displacement - Forward * .0003f;
+            actual.Y = actual.Z * MathF.Tan(angle * MathF.PI / 180);
+            Near(FlightGround.WalkVelocity(step, actual), step.Velocity, "slope contact");
+        }
+    }
+
+    static void CheckGround(FlightTuning tuning)
+    {
+        var ground = new FlightGround();
+        Vector3 v = default;
+        float gap = 0;
+        // A flat, solid floor. The PlayMode suite exercises the actual Unity probe.
+        void Tick(Vector3 input, bool boost = false, bool glide = false)
+        {
+            ground.Observe(gap, v, glide);
+            var step = ground.Step(v, input, boost, glide, tuning, Dt);
+            v = step.Velocity;
+            gap += step.Displacement.Y;
+            if (gap < 0) { gap = 0; v.Y = 0; }
+            ground.Observe(gap, v, glide);
+        }
+
+        ground.Reset(0);
+        Check(ground.IsGrounded && !ground.IsLowHover, "floor spawn");
+        ground.Observe(.06f, default, false);
+        Check(ground.IsGrounded, "retains support over small gap");
+        ground.Observe(.09f, default, false);
+        Check(!ground.IsGrounded && ground.IsLowHover, "leave floor");
+        ground.Observe(.06f, default, false);
+        Check(!ground.IsGrounded, "hysteresis");
+        ground.Observe(.01f, -Vector3.UnitY * 4, false);
+        Check(!ground.IsGrounded, "rapid descent");
+        ground.Observe(.01f, -Vector3.UnitY, false);
+        Check(ground.IsGrounded, "gentle descent");
+
+        for (int i = 0; i < 20; i++) Tick(Forward);
+        Near(v, Forward * 1.056f, "walk");
+        for (int i = 0; i < 20; i++) Tick(Forward * .5f);
+        Near(v, Forward * .528f, "partial walk");
+        for (int i = 0; i < 20; i++) Tick(Forward);
+        var climb = Vector3.Normalize(Forward + Vector3.UnitY);
+        Tick(climb);
+        Check(!ground.IsGrounded && gap > 0 && v.Z > 1.056f, "instant walking lift");
+        for (int i = 1; i < 13; i++) Tick(climb);
+        Check(Math.Abs(v.Z - 1.728f) < .0001f, "running transition");
+        Tick(climb);
+        Check(v.Z > 1.728f, "accelerate to flight");
+        for (int i = 0; i < 60; i++) Tick(-Vector3.UnitY);
+        Check(ground.IsGrounded && gap < .001f, "return to floor");
+
+        Tick(default, true);
+        Check(!ground.IsGrounded && gap > 0, "boost from rest");
+        for (int i = 0; i < 40; i++) Tick(default);
+        Check(gap >= FlightGround.HoverHeight && gap < .5f && ground.IsLowHover, "tap to low hover");
+        float held = gap;
+        for (int i = 0; i < 10; i++) Tick(default);
+        Check(gap == held, "hover holds altitude");
+        for (int i = 0; i < 40; i++) Tick(Forward, glide: true);
+        Check(ground.IsLowHover && !ground.IsGrounded && gap == 0, "combat glide");
+        Near(v, Forward * 1.728f, "glide speed");
+        for (int i = 0; i < 15; i++) Tick(Forward);
+        Near(v, Forward * 1.056f, "walking after touchdown");
+        Check(ground.IsGrounded, "walking restored");
+        Tick(Forward, true);
+        Check(!ground.IsGrounded && v.Z > 1.728f && gap > 0, "boost skips run-up");
+        ground.CancelLift();
+        ground.Observe(.15f, default, false);
+        var blocked = ground.Step(default, default, false, false, tuning, Dt);
+        Near(blocked.Velocity, default, "no residual auto-lift under a ceiling");
+        ground.Reset(9);
+        Check(!ground.IsGrounded && !ground.IsLowHover && ground.SupportGap == 3, "air respawn");
+        gap = 0;
+        v = Forward * tuning.Cruise;
+        for (int i = 0; i < 30; i++) Tick(Forward);
+        Check(!ground.IsGrounded && v.Z == tuning.Cruise, "fast skim");
+        ground.Reset(0);
+        ground.Observe(FlightGround.Range, default, false);
+        Check(!ground.IsGrounded && !ground.IsLowHover, "ledge");
+        gap = 4;
+        v = default;
+        for (int i = 0; i < 100 && !ground.IsGrounded; i++) Tick(-Vector3.UnitY);
+        Check(ground.IsGrounded && gap <= FlightGround.Enter, "descent from cruise");
+        Tick(Vector3.UnitY);
+        for (int i = 0; i < 30; i++) Tick(default);
+        Check(ground.IsLowHover && gap >= FlightGround.HoverHeight, "climb tap");
+        Tick(-Vector3.UnitY);
+        Check(v.Y < 0, "manual descent wins");
+    }
+
+    static (Vector3 position, Vector3 velocity) Run(FlightTuning t, int ticks, Vector3 input,
+        bool boost, Vector3 velocity = default)
+    {
+        Vector3 position = default;
+        for (int i = 0; i < ticks; i++)
+        {
+            var step = FlightMotor.Step(velocity, input, boost, t, Dt);
+            velocity = step.Velocity;
+            position += step.Displacement;
+        }
+        return (position, velocity);
+    }
+
+    // Same tick-indexed input with different numbers of simulation ticks per render frame.
+    static Vector3 Replay(FlightTuning t, int fps)
+    {
+        int tick = 0;
+        Vector3 velocity = default, position = default;
+        for (int frame = 1; frame <= fps * 3; frame++)
+            while (tick < frame * 50 / fps)
+            {
+                Vector3 input = tick < 35 ? Forward : tick < 65 ? Vector3.UnitY :
+                    tick < 110 ? -Vector3.UnitX : default;
+                var step = FlightMotor.Step(velocity, input, tick < 25, t, Dt);
+                velocity = step.Velocity;
+                position += step.Displacement;
+                tick++;
+            }
+        return position;
+    }
+}

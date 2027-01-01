@@ -1,0 +1,65 @@
+# Shared vocabulary
+
+Astra and Fable use this page for meaning, and [the shared name registry](Names.json) for exact spellings. This proposal takes effect on acceptance into dev. It covers cross-team code, art handoffs, tests, tickets and design notes. Characters can still speak naturally.
+
+## Start with the noun
+
+**Housefly** is a species. **Flight** is movement. **Actor** is an individual in the world. Say “the kid's flight controller” when both matter. Avoid an unqualified `Fly`, `FlyController`, `FlyState` or `flyId` in shared interfaces.
+
+| Use | Meaning and example | Where mistakes happen |
+| --- | --- | --- |
+| Housefly, FruitFly | Species. Dad and the kid are both Housefly. | FruitFly alone says nothing about allegiance. |
+| Actor, ActorId | One participant with identity that survives control changes. | Two fruit flies need distinct actor IDs. A species or prefab cannot identify one. |
+| Player, controlled actor | The human's control role and its current recipient. | The role moves from Dad to the kid. Never save either as an actor named player. |
+| Dad, Kid, General Fliesenhover | Dad is the squad commander. The kid is his son. The general leads the base. | The art preset commander depicts Dad's role. It is neither the general nor a permanent player slot. |
+| Flyboyz, Squad, I8 | The title and unit name, the current tactical group, and the coalition respectively. | A veteran can be a squad member and a companion. A companion follows the player, including the kid during arrival. |
+| Flight, FlightMotor, FlightController | Movement domain, engine-free motion calculation, Unity movement owner. | FlightCameraRig follows the actor. It never moves the physical root. |
+| Fly Time, FlyTime | Named ability affecting threat time. | Player flight and camera retain their normal clocks. Pause is separate. |
+| Fly-Kwan-Do, Strike | Fighting style and an attack request. | A strike may miss. The hit result comes from gameplay, never the clip name. |
+| S.H.I.T.E.R., Shiter | Player-facing base name and technical stem. | The outhouse is a surface landmark. The hidden base is underground. |
+| Gate, checkpoint, anchor | Use scan gate for entry, save checkpoint for restoration, acceptance gate for review. An anchor is a named location. | A scan need not save progress. A location ID is not a mission phase. |
+
+## Speak across systems
+
+Use a qualified name in tickets, traces and cross-system mappings. Keep the native spelling inside each tool. Examples below specify intent, not additional Unity object names.
+
+| Request or state | Owner and result | Presentation |
+| --- | --- | --- |
+| Gameplay/Move and Gameplay/Climb | Runtime creates a camera-relative wish. Core computes flight. Positive climb means up. | Use clip FlyForward or clip Climb according to motion. |
+| Gameplay/Boost | A held request for increased speed, even when stationary | Clip Boost and module WingBlur describe visible fast motion. |
+| Gameplay/Strike | Combat selects and resolves one technique | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
+| Gameplay/Counter or Gameplay/Evade | Combat tests timing | Clip Counter or EvadeRoll |
+| Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
+| Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
+
+The action path includes the map. Clip names are case-sensitive within a rig. Repeated words in different categories are allowed. Preserve existing F1 names such as FlyForward and the generator file flygen.py. No churn to serialized assets for style alone.
+
+## Space and ownership
+
+- Each controllable actor has a separate PlayerRoot. Handoff redirects input and camera follow to the new actor. It never teleports one root onto the other.
+- CameraTarget is the follow pivot. TrackTarget is an optional subject to keep in frame. Combat chooses its own target independently.
+- AddLook takes degrees this frame. Multiply stick input by degrees per second and elapsed seconds. Scale mouse delta by sensitivity only.
+- **PlayerRoot** owns simulation and collision. Runtime interpolates its child **PresentationRoot**. Under that sit **Visual** for art and **CameraTarget** for the camera. The skeleton's **Root** bone belongs under Visual. Hips can lean without shifting collision.
+- **Body length** means crown to abdomen tip. One world unit equals one reference adult body length. **Hover height**, **spread wingspan** and **capsule height** are separate measurements. Report the axis and unit. Rates use seconds. Use +Y up and +Z forward.
+- F1's kid measures 0.72 body lengths with a suggested capsule radius 0.27 and height 1.15, antennae included. P1's preview capsule is radius 0.35 and height 0.90. Keep them separate until a joint clearance test. Neither profile changes world scale.
+- **Heading** is horizontal facing. **View** can pitch. **Wish** is requested movement. **Velocity** is motion per second. **Displacement** is one step's travel. Distinguish desired movement from collision-resolved travel.
+- **Contact** is where and when a strike clip's fist or boot arrives. It is art timing, never a **hit**. **Strike travel** is the movement across the gap that gameplay applies to PlayerRoot while the clip plays in place. Fable exports both in `Kid.json` under `moves`. Astra's combat and movement code consume them.
+- **Perch** is boots resting on a surface, actor or object, ready to push off. The **anchor point** is where they rest. It is unrelated to a location `anchor` ID. A **launch** is the push off. Its **press** is the deepest crouch and its **release** is when the boots leave. An **assist** is a launch from an ally who knows it is coming. Fable exports the timings and foot path in `Kid.json` under `feet_path`, `launches` and `assist`. Astra's movement and combat code consume them, and decide what a launch does to the other side.
+- **Near-ground hover** is hovering low enough for boots to touch the floor, to slide and fight there. It is flight, with the wings going. `Ground*` and `StrikeGround*` clips present it. `grounded` in `Kid.json` says when the boots sit on the floor. Fable owns those. Astra's movement code owns when it starts and ends.
+- **Walk** is stepping on the floor with the wings folded. It is slower than flight. **WalkTakeOff** and **WalkLanding** connect it to forward flight without stopping. Fable exports the speed at which the boots stand still in `Kid.json` under `walk`. Astra's movement code owns the speed and when he changes between walking, near-ground hover and flight.
+- **Stunned**, **Knockback** and **KnockbackImpact** are clip names. They show a state that Astra's combat code starts, moves and ends. Knockback is thrown travel and KnockbackImpact is striking a surface.
+
+## Stable identifiers
+
+Use PascalCase for shared C# types and members, camelCase for parameters and locals. Keep established Blender socket names, file casing, serialized names and action GUIDs. Use lowercase dotted IDs for new authored gameplay records. Group names in the registry are namespaces. In shared data use the entire ID, for example `actor.kid`, `species.housefly`, `room.shiter.serum_lab` or `anchor.shiter.pod_05`. These identifiers are proposed reservations, not a claim that scenes exist.
+
+For example, the serum handoff changes the controlled actor from `actor.dad` to `actor.kid`. Both use `species.housefly`. The spawn anchor remains `anchor.shiter.pod_05`. No character, input or location must be renamed when control changes.
+
+Reserve `actor.veteran_01` through `actor.veteran_04` for the four professionals, in original pod order. Their IDs remain fixed even if callsigns or squad positions change.
+
+## Adding a name
+
+1. Search this page, the registry and open PRs. Reuse the exact name for an existing concept. Private helper names need no registration.
+2. Reserve new shared names in the introducing PR before parallel work depends on them. Include meaning, owner and consumer. Astra maintains gameplay IDs and input after F0. Fable maintains rig and clip exports. Both review changes to meaning across that boundary.
+3. Run `python Tools/check_names.py` at repo root. For an integrated checkout use `python Tools/check_names.py --require-exports` to require F0 and F1. The check covers registered IDs, action names and types, exported clips and attachment sockets. It does not infer intent from prose or validate live scenes.
+4. For a rename update producers, consumers, fixtures and docs together. Preserve Unity GUIDs. Supply a migration and a load test for persisted IDs, and retire old IDs without reassigning them. Disagreements stay on the PR. Continue independent work using the last agreed contract.

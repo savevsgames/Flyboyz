@@ -1,0 +1,430 @@
+using System;
+using System.Numerics;
+
+namespace Flyboyz.Presentation.FlightCamera
+{
+    public interface ICameraObstruction
+    {
+        /// <summary>
+        /// Distance a sphere can travel from origin along the unit direction before touching the level,
+        /// up to maxDistance. Must ignore the followed character.
+        /// </summary>
+        float ClearDistance(Vector3 origin, Vector3 direction, float radius, float maxDistance);
+    }
+
+    public struct FlightCameraInput
+    {
+        /// <summary>World position of the CameraTarget pivot, sampled after movement.</summary>
+        public Vector3 Pivot;
+
+        /// <summary>Degrees to turn this step. Positive yaw is right. Ignored while tracking.</summary>
+        public float LookYaw;
+
+        /// <summary>Degrees to tilt this step. Positive pitch is up. Ignored while tracking.</summary>
+        public float LookPitch;
+
+        /// <summary>World position to keep in frame with the pivot, or null for free look.</summary>
+        public Vector3? TrackTarget;
+    }
+
+    public struct FlightCameraPose
+    {
+        public Vector3 Position;
+
+        /// <summary>Degrees about +Y. Zero faces +Z and 90 faces +X.</summary>
+        public float Yaw;
+
+        /// <summary>Degrees above the horizon. There is no roll, so the horizon is always level.</summary>
+        public float Pitch;
+
+        public float FieldOfView;
+
+        /// <summary>Distance from the pivot to the camera.</summary>
+        public float Distance;
+
+        /// <summary>1 when the character should be fully drawn, 0 when the camera is inside it.</summary>
+        public float SubjectVisibility;
+    }
+
+    /// <summary>
+    /// Third-person flight camera without engine references. Yaw only changes through look input or target
+    /// tracking, never through velocity, so camera-relative movement cannot feed back into the camera.
+    /// </summary>
+    public sealed class FlightCameraSolver
+    {
+        private const float MaxStep = 0.1f;
+        private const float DegToRad = MathF.PI / 180f;
+
+        private readonly FlightCameraTuning tuning;
+
+        private bool started;
+        private Vector3 pivot;
+        private Vector3 lag;
+        private Vector3 velocity;
+        private float yaw;
+        private float yawRate;
+        private float basePitch;
+        private float assistPitch;
+        private float assistRate;
+        private float steepTime;
+        private float trackPitchRate;
+        private float trackBlend;
+        private float speedBlend;
+        private float drop;
+        private float rise;
+        private float squeeze;
+        private float lowestPitch = -90f;
+        private float ground;
+        private float shortfall;
+        private float returnDelay;
+        private FlightCameraPose pose;
+
+        public FlightCameraSolver(FlightCameraTuning tuning)
+        {
+            this.tuning = tuning ?? throw new ArgumentNullException(nameof(tuning));
+        }
+
+        public FlightCameraPose Pose => pose;
+
+        /// <summary>Flat unit heading for camera-relative movement. Valid at every pitch.</summary>
+        public Vector3 PlanarForward => Direction(yaw, 0f);
+
+        /// <summary>Place the camera at once, for spawns, retries and character switches.</summary>
+        public FlightCameraPose Snap(Vector3 newPivot, float newYaw, float newPitch, ICameraObstruction obstruction)
+        {
+            yaw = WrapAngle(newYaw);
+            basePitch = Clamp(newPitch, -tuning.MaxPitch, tuning.MaxPitch);
+            assistPitch = 0f;
+            lowestPitch = -tuning.MaxPitch;
+            Settle(newPivot, obstruction);
+            Place(obstruction, 0f);
+            return pose;
+        }
+
+        public FlightCameraPose Step(in FlightCameraInput input, ICameraObstruction obstruction, float deltaTime)
+        {
+            if (!IsFinite(input.Pivot))
+            {
+                return pose;
+            }
+
+            if (!started || Vector3.Distance(input.Pivot, pivot) > tuning.SnapDistance)
+            {
+                Settle(input.Pivot, obstruction);
+                Place(obstruction, 0f);
+                return pose;
+            }
+
+            if (!(deltaTime > 0f))
+            {
+                return pose;
+            }
+
+            float dt = MathF.Min(deltaTime, MaxStep);
+            Follow(input.Pivot, dt);
+            FeelGround(obstruction, dt);
+
+            bool tracking = input.TrackTarget.HasValue && IsFinite(input.TrackTarget.Value);
+            if (tracking)
+            {
+                Track(input.TrackTarget.Value, dt);
+            }
+            else
+            {
+                Look(input.LookYaw, input.LookPitch, dt);
+            }
+
+            trackBlend += ((tracking ? 1f : 0f) - trackBlend) * Blend(dt, tuning.TrackBlendTime);
+            float wantSpeed = SmoothStep(tuning.CruiseSpeed, tuning.FastSpeed, velocity.Length());
+            speedBlend += (wantSpeed - speedBlend) * Blend(dt, tuning.SpeedResponseTime);
+
+            Place(obstruction, dt);
+            return pose;
+        }
+
+        private void Settle(Vector3 newPivot, ICameraObstruction obstruction)
+        {
+            started = true;
+            pivot = newPivot;
+            lag = Vector3.Zero;
+            velocity = Vector3.Zero;
+            basePitch = Pitch;
+            assistPitch = 0f;
+            assistRate = 0f;
+            steepTime = 0f;
+            yawRate = 0f;
+            trackPitchRate = 0f;
+            trackBlend = 0f;
+            speedBlend = 0f;
+            shortfall = 0f;
+            returnDelay = 0f;
+            FeelGround(obstruction, float.PositiveInfinity);
+        }
+
+        private void FeelGround(ICameraObstruction obstruction, float dt)
+        {
+            // How far the camera may sink below and rise above the pivot before its probe meets a surface, either
+            // at the character or at the camera itself, such as a table he has just flown off.
+            float range = tuning.FastBoomLength + tuning.MaxLag;
+            float floor = range;
+            float lowest = range;
+            float highest = range;
+            if (obstruction != null)
+            {
+                Vector3 back = Direction(yaw + 180f, 0f);
+                float reach = obstruction.ClearDistance(
+                    pivot, back, tuning.ProbeRadius, MathF.Max(tuning.FastBoomLength, tuning.BoomLength));
+                Vector3 behind = pivot + back * MathF.Max(reach - tuning.ProbeSkin, 0f);
+                floor = Surface(obstruction, pivot, -Vector3.UnitY, range);
+                lowest = MathF.Min(floor, Surface(obstruction, behind, -Vector3.UnitY, range));
+                highest = MathF.Min(
+                    Surface(obstruction, pivot, Vector3.UnitY, range), Surface(obstruction, behind, Vector3.UnitY, range));
+            }
+
+            // Give way at once, but take space back at a steady rate so leaving an edge is not a lurch.
+            float margin = tuning.ProbeRadius + tuning.ProbeSkin;
+            drop += Clamp((lowest - margin - drop) * Blend(dt, 0.1f), -30f * dt, 5f * dt);
+            rise += Clamp(highest - margin - rise, -30f * dt, 5f * dt);
+
+            float slope = tuning.GroundFrameEdge * MathF.Tan(tuning.FieldOfView * 0.5f * DegToRad);
+            float angle = MathF.Atan(slope);
+            float room = Clamp((rise + MathF.Min(Trail().Y, 0f)) * MathF.Cos(angle) / tuning.CeilingMinDistance, -1f, 1f);
+            float limit = MathF.Max(-(angle + MathF.Asin(room)) / DegToRad, -tuning.MaxPitch);
+            lowestPitch = MathF.Max(limit, lowestPitch - 60f * dt);
+
+            float near = 1f - SmoothStep(tuning.GroundFullHeight, tuning.GroundEndHeight, floor);
+            ground += (near - ground) * Blend(dt, tuning.GroundBlendTime);
+        }
+
+        private float Pitch =>
+            Clamp(basePitch + assistPitch, MathF.Max(lowestPitch, -tuning.MaxPitch), tuning.MaxPitch);
+
+        private void Follow(Vector3 newPivot, float dt)
+        {
+            Vector3 stepVelocity = (newPivot - pivot) / dt;
+            pivot = newPivot;
+            velocity += (stepVelocity - velocity) * Blend(dt, 0.1f);
+
+            // Exact for constant velocity across the step, so trailing distance does not depend on frame rate.
+            float blend = Blend(dt, tuning.LagTime);
+            lag += (stepVelocity * tuning.LagTime - lag) * blend;
+        }
+
+        private void Look(float lookYaw, float lookPitch, float dt)
+        {
+            yawRate = 0f;
+            trackPitchRate = 0f;
+            lookYaw = float.IsFinite(lookYaw) ? lookYaw : 0f;
+            lookPitch = float.IsFinite(lookPitch) ? lookPitch : 0f;
+
+            if (MathF.Abs(lookYaw) + MathF.Abs(lookPitch) > 1e-4f)
+            {
+                yaw = WrapAngle(yaw + lookYaw);
+                basePitch = Clamp(Pitch + lookPitch, -tuning.MaxPitch, tuning.MaxPitch);
+                assistPitch = 0f;
+                assistRate = 0f;
+                steepTime = 0f;
+                return;
+            }
+
+            float speed = velocity.Length();
+            bool moving = speed >= tuning.ClimbAssistMinSpeed;
+            if (!moving && ground < 0.5f)
+            {
+                // Hold the view while hovering.
+                assistRate = 0f;
+                steepTime = 0f;
+                return;
+            }
+
+            // Near the ground the view stays level, so a take-off does not push the camera into the floor and a
+            // landing does not end staring at it.
+            float climb = moving ? MathF.Asin(Clamp(velocity.Y / speed, -1f, 1f)) / DegToRad : 0f;
+            float steepness = SmoothStep(35f, 75f, MathF.Abs(climb)) * (1f - ground);
+            steepTime = steepness > 0f ? steepTime + dt : 0f;
+            if (steepness > 0f && steepTime < tuning.ClimbAssistDelay)
+            {
+                return;
+            }
+
+            float want = 0f;
+            if (steepness > 0f)
+            {
+                float angle = tuning.ClimbAssistPitch * steepness;
+                want = climb > 0f ? MathF.Max(angle - basePitch, 0f) : MathF.Min(-angle - basePitch, 0f);
+            }
+
+            assistPitch = Spring(assistPitch, want, ref assistRate, tuning.ClimbAssistTime, 120f, dt);
+        }
+
+        private void Track(Vector3 target, float dt)
+        {
+            basePitch = Pitch;
+            assistPitch = 0f;
+            assistRate = 0f;
+            steepTime = 0f;
+
+            Vector3 offset = target - pivot;
+            if (offset.LengthSquared() < 1e-4f)
+            {
+                return;
+            }
+
+            // Heading is meaningless for a target overhead, so let go of yaw as it gets there.
+            float flat = MathF.Sqrt(offset.X * offset.X + offset.Z * offset.Z);
+            float turn = WrapAngle(MathF.Atan2(offset.X, offset.Z) / DegToRad - yaw);
+            float wantYaw = yaw + turn * SmoothStep(0.5f, 2.5f, flat);
+            yaw = WrapAngle(Spring(yaw, wantYaw, ref yawRate, tuning.TrackTime, tuning.TrackMaxTurnRate, dt));
+
+            float elevation = MathF.Atan2(offset.Y, flat) / DegToRad;
+            float wantPitch = Clamp(elevation - tuning.TrackPitchBias, tuning.TrackMinPitch, tuning.MaxPitch);
+            basePitch = Spring(basePitch, wantPitch, ref trackPitchRate, tuning.TrackTime, tuning.TrackMaxTurnRate, dt);
+        }
+
+        private void Place(ICameraObstruction obstruction, float dt)
+        {
+            float pitch = Pitch;
+            Vector3 forward = Direction(yaw, pitch);
+            Vector3 up = Direction(yaw, pitch + 90f);
+            Vector3 right = Direction(yaw + 90f, 0f);
+
+            Vector3 trail = Trail();
+            float boom = Lerp(
+                Lerp(tuning.BoomLength, tuning.GroundBoomLength, ground), tuning.FastBoomLength, speedBlend);
+            float fieldOfView = Lerp(tuning.FieldOfView, tuning.FastFieldOfView, speedBlend);
+            float height = tuning.Height;
+            SkimSurfaces(pitch, fieldOfView, trail.Y, dt, ref boom, ref height);
+            Vector3 arm = up * height + right * (tuning.TrackShoulder * trackBlend) - forward * boom - trail;
+
+            // Sweep from the real pivot so the camera always keeps a clear line to the character.
+            float reach = arm.Length();
+            Vector3 direction = arm / reach;
+            float clear = reach;
+            if (obstruction != null)
+            {
+                float hit = obstruction.ClearDistance(pivot, direction, tuning.ProbeRadius, reach);
+                clear = hit < reach ? MathF.Max(hit - tuning.ProbeSkin, 0f) : reach;
+            }
+
+            // Pull in at once, wait a moment, then ease back out.
+            float needed = reach - clear;
+            if (needed >= shortfall)
+            {
+                shortfall = needed;
+                returnDelay = needed > 0f ? tuning.ReturnDelay : 0f;
+            }
+            else if (returnDelay > 0f)
+            {
+                returnDelay -= dt;
+            }
+            else
+            {
+                shortfall += (needed - shortfall) * Blend(dt, tuning.ReturnTime);
+            }
+
+            shortfall = MathF.Min(shortfall, reach);
+            float distance = reach - shortfall;
+
+            pose.Position = pivot + direction * distance;
+            pose.Yaw = yaw;
+            pose.Pitch = pitch;
+            pose.FieldOfView = fieldOfView;
+            pose.Distance = distance;
+            pose.SubjectVisibility = SmoothStep(tuning.FadeEnd, tuning.FadeStart, distance);
+        }
+
+        private Vector3 Trail()
+        {
+            // Nearly linear at cruise speed, so the camera eases through reversals instead of copying them.
+            float stretch = lag.Length() / MathF.Max(tuning.MaxLag, 1e-3f);
+            Vector3 trail = lag / MathF.Sqrt(1f + stretch * stretch);
+
+            // Trailing may use up half the space to a floor or ceiling, never push the camera into it.
+            trail.Y = Clamp(trail.Y, -0.5f * MathF.Max(rise, 0f), 0.5f * MathF.Max(drop, 0f));
+            return trail;
+        }
+
+        private float Surface(ICameraObstruction obstruction, Vector3 from, Vector3 direction, float range)
+        {
+            float clear = obstruction.ClearDistance(from, direction, tuning.ProbeRadius, range);
+            if (clear > tuning.ProbeRadius)
+            {
+                return clear + tuning.ProbeRadius;
+            }
+
+            // Measure close surfaces with a thin probe, because the pivot can be nearer than the camera's own radius.
+            const float thin = 0.05f;
+            return obstruction.ClearDistance(from, direction, thin, range) + thin;
+        }
+
+        private void SkimSurfaces(float pitch, float fieldOfView, float trailing, float dt, ref float boom, ref float height)
+        {
+            float sin = MathF.Sin(pitch * DegToRad);
+            float cos = MathF.Cos(pitch * DegToRad);
+            float slope = tuning.GroundFrameEdge * MathF.Tan(fieldOfView * 0.5f * DegToRad);
+
+            // Slide across the view first, which moves the body up or down in the frame. Move in only when it
+            // would leave.
+            float below = drop - trailing;
+            float above = rise + trailing;
+            float fits = boom;
+            float lowSlope = MathF.Max(slope, height / boom);
+            if (boom * sin - height * cos > below)
+            {
+                float closing = sin - lowSlope * cos;
+                fits = closing > 1e-3f ? MathF.Min(boom, MathF.Max(below, 0.01f) / closing) : boom;
+            }
+            else if (height * cos - boom * sin > above)
+            {
+                float closing = -sin - slope * cos;
+                fits = closing > 1e-3f ? MathF.Min(boom, MathF.Max(above, 0.01f) / closing) : boom;
+            }
+
+            // Move in at a limited speed when he leaves a ceiling, where the space changes faster than he does.
+            // Looking up from a floor follows the player's own input, so there it keeps pace.
+            float change = boom - fits - squeeze;
+            squeeze += dt > 0f && pitch < 0f ? Clamp(change, -30f * dt, 30f * dt) : change;
+            boom = MathF.Max(boom - squeeze, 0.05f);
+
+            height = MathF.Min(MathF.Min(height, lowSlope * boom), (above + boom * sin) / cos);
+            height = MathF.Max(height, (boom * sin - below) / cos);
+        }
+
+        /// <summary>Unit vector for a heading and elevation in degrees, +Y up, +Z forward, +X right.</summary>
+        public static Vector3 Direction(float yawDegrees, float pitchDegrees)
+        {
+            float y = yawDegrees * DegToRad;
+            float p = pitchDegrees * DegToRad;
+            return new Vector3(MathF.Sin(y) * MathF.Cos(p), MathF.Sin(p), MathF.Cos(y) * MathF.Cos(p));
+        }
+
+        private static float Spring(float value, float target, ref float rate, float time, float maxRate, float dt)
+        {
+            // Closed-form critically damped spring. Limiting the error limits the turn rate.
+            float omega = 2f / MathF.Max(time, 1e-3f);
+            float limit = maxRate * time;
+            float error = Clamp(value - target, -limit, limit);
+            float anchor = value - error;
+            float c = rate + omega * error;
+            float decay = MathF.Exp(-omega * dt);
+            rate = (rate - omega * c * dt) * decay;
+            return anchor + (error + c * dt) * decay;
+        }
+
+        private static float Blend(float dt, float time) => 1f - MathF.Exp(-dt / MathF.Max(time, 1e-3f));
+
+        private static float SmoothStep(float from, float to, float value)
+        {
+            float t = Clamp((value - from) / MathF.Max(to - from, 1e-4f), 0f, 1f);
+            return t * t * (3f - 2f * t);
+        }
+
+        private static float WrapAngle(float degrees) => degrees - 360f * MathF.Floor((degrees + 180f) / 360f);
+
+        private static float Lerp(float a, float b, float t) => a + (b - a) * t;
+
+        private static float Clamp(float value, float min, float max) => MathF.Min(MathF.Max(value, min), max);
+
+        private static bool IsFinite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
+    }
+}

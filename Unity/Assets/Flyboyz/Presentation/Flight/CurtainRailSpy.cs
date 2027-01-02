@@ -82,23 +82,16 @@ namespace Flyboyz.Presentation.Flight
         private void BuildStudy()
         {
             home = new GameObject("Curtain study").transform;
-            var pipe = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
             Transform Shape(string label, PrimitiveType mesh, Transform parent, Vector3 at, Vector3 size, Color tint,
                 bool solid = false)
             {
-                var obj = GameObject.CreatePrimitive(mesh);
+                var obj = FlightPrimitive.Make(mesh, tint);
                 obj.name = label;
                 obj.transform.SetParent(parent, false);
                 obj.transform.localPosition = at;
                 obj.transform.localScale = size;
                 if (solid) obj.layer = 6;
                 else obj.GetComponent<Collider>().enabled = false;
-                var surface = obj.GetComponent<Renderer>();
-                if (pipe != null) surface.sharedMaterial = pipe.defaultMaterial;
-                var paint = new MaterialPropertyBlock();
-                paint.SetColor("_BaseColor", tint);
-                paint.SetColor("_Color", tint);
-                surface.SetPropertyBlock(paint);
                 return obj.transform;
             }
 

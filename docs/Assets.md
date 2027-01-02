@@ -115,3 +115,7 @@ Original Flyboyz prototypes by ASTRA with Codex in Unity 6000.7.1f1. Built for G
 - P3-TITLE-01. OpeningShots.BeginEnding, FrameEnding and DrawEnding create the Flyboyz title, Mantis and Longlegs stand-ins, trial flies, wings and serum drops using primitive cubes, solid colours, a point light and Unity’s default GUI. Uses ATLAS VeteranExit.json flight keys and CutawayStudy.json sockets. No music.
 
 Rebuild with Flyboyz → Make opening scene. Output is the generated Opening.unity scene and its temporary runtime objects. Remove or replace the proxies before final art approval.
+
+### P2-PRIMITIVE-01 · ASTRA · January 2, 2027
+
+Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Generated/Survey/deck.mat, using the existing Unity URP Lit shader. Original project setup by ASTRA with Codex for Unity 6000.7.1f1. FlightPrimitive.Make shares this resource and uses per-renderer tint. No new package, imported artwork or shader source. Keep the material in Resources for player builds. Project, game and trailer use under existing Unity terms. Disclose AI assistance.

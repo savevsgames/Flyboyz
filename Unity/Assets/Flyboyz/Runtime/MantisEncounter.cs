@@ -59,7 +59,7 @@ namespace Flyboyz.Runtime
 
         private Renderer Part(string name, Transform parent, Vector3 at, Vector3 size, Color color, bool box = false)
         {
-            var p = GameObject.CreatePrimitive(box ? PrimitiveType.Cube : PrimitiveType.Sphere);
+            var p = FlightPrimitive.Make(box ? PrimitiveType.Cube : PrimitiveType.Sphere);
             p.name = name;
             p.GetComponent<Collider>().enabled = false;
             p.transform.SetParent(parent, false);

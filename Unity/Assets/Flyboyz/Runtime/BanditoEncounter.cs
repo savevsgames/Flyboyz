@@ -169,7 +169,7 @@ namespace Flyboyz.Runtime
         {
             void Part(string label, Vector3 position, Vector3 scale)
             {
-                var part = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                var part = FlightPrimitive.Make(PrimitiveType.Sphere);
                 part.name = label;
                 part.GetComponent<Collider>().enabled = false;
                 part.transform.SetParent(root, false);

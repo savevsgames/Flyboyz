@@ -22,15 +22,11 @@ namespace Flyboyz.Runtime
 
         private Transform Part(string label, Vector3 scale, Color color)
         {
-            var obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var obj = FlightPrimitive.Make(PrimitiveType.Cube, color);
             obj.GetComponent<Collider>().enabled = false;
             obj.name = label;
             obj.transform.SetParent(transform,false);
             obj.transform.localScale = scale;
-            var paint = new MaterialPropertyBlock();
-            paint.SetColor("_BaseColor",color);
-            paint.SetColor("_Color",color);
-            obj.GetComponent<Renderer>().SetPropertyBlock(paint);
             return obj.transform;
         }
 

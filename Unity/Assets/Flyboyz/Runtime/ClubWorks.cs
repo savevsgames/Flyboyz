@@ -56,7 +56,7 @@ namespace Flyboyz.Runtime
 
         private Transform Orb(string label, Vector3 position, Material material)
         {
-            var orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var orb = FlightPrimitive.Make(PrimitiveType.Sphere);
             orb.GetComponent<Collider>().enabled = false;
             orb.name = label;
             orb.transform.SetParent(ranks, false);

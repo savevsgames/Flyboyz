@@ -56,7 +56,7 @@ namespace Flyboyz.Runtime
                 partners[i].ReelWeight = (ReelWeight)(i % 3);
             for (int i = 0; i < team.Length; i++)
             {
-                var ally = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var ally = FlightPrimitive.Make(PrimitiveType.Cube);
                 ally.name = ((Veteran)i).ToString();
                 ally.GetComponent<Collider>().enabled = false;
                 ally.transform.localScale = new Vector3(.65f, .8f, .6f);

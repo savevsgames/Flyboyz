@@ -17,7 +17,9 @@
     "Walk", "WalkTakeOff", "WalkLanding",
     "GroundGuard", "GroundForward", "GroundBack", "GroundLeft", "GroundRight", "TakeOff",
     "StrikeGroundJab", "StrikeGroundSweep", "StrikeGroundKick", "StrikeGroundSlide", "StrikeGroundLauncher",
-    "Stunned", "Knockback", "KnockbackImpact"
+    "Stunned", "Knockback", "KnockbackImpact",
+    "StrikePunchLeft", "StrikeLaunchKick", "EvadeRollLeft", "EvadeBackflip",
+    "GrabReach", "GrabHold", "ThrowAhead", "ThrowBack", "ThrowLeft", "ThrowRight", "Grabbed"
   ],
   "sockets": ["Socket_Helmet", "Socket_Back", "Socket_Hand_L", "Socket_Hand_R"]
 }

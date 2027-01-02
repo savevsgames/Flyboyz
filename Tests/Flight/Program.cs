@@ -43,6 +43,7 @@ internal static class Program
         Check(Math.Abs(veteran.CenterY - .17f) < .0001f, "independent adult sole");
         Reject(() => new FlightCapsule(FlightBuild.Adult, float.NaN));
         CheckStamina();
+        CheckSwiftCorner();
         CheckWallSweep();
         foreach (var t in new[] { FlightTuning.Precise, FlightTuning.Swift })
         {
@@ -118,6 +119,56 @@ internal static class Program
             Console.WriteLine($"Boost {tuning.Boost}, braking distance {stop.position.Z:F2} body lengths");
         }
         Console.WriteLine($"{checks} checks passed");
+    }
+
+    static void CheckSwiftCorner()
+    {
+        // SlideRetryStopsAtRealCorner, analytic planes at x=6 and z=40.
+        var motor = new FlightGround();
+        var wish = new Vector3(.26f, 0, .966f);
+        var p = Vector3.Zero;
+        var v = Vector3.Zero;
+        for (int tick = 0; tick < 140; ++tick)
+        {
+            var step = motor.Step(v, tick < 130 ? wish : -Forward, tick < 130, false, FlightTuning.Swift, Dt);
+            var d = step.Displacement;
+            Vector3 first = default, second = default;
+            for (int pass = 0; pass < 2 && d.Length() > .00001f; ++pass)
+            {
+                float Hit(float room, float travel) => travel > 0 ?
+                    (room - .39f + FlightMotor.WallInset) * d.Length() / travel : float.PositiveInfinity;
+                float x = Hit(6 - p.X, d.X), z = Hit(40 - p.Z, d.Z);
+                float nearest = Math.Min(x, z);
+                if (nearest > d.Length() * 3 + .02f) break;
+                var normal = x < z ? -Vector3.UnitX : -Forward;
+                var clipped = FlightMotor.ClipWall(d, normal, nearest);
+                if (Vector3.DistanceSquared(d, clipped) < 1e-12f) break;
+                if (pass == 0) first = normal;
+                else second = normal;
+                d = clipped;
+            }
+            var previous = p;
+            p += d;
+            v = first == default ? step.Velocity : FlightMotor.AfterContact(step, p - previous, Dt, first, second);
+            if (tick == 129)
+            {
+                Check(p.X >= 5.5f && p.X <= 5.615f && p.Z >= 39.5f && p.Z <= 39.615f, "Swift reached corner");
+                Check(v.Length() < .1f, $"Swift corner creep: {v.Length()}");
+            }
+        }
+        Check(p.Z < 39, "release from Swift corner");
+        // The tick began moving into both walls, but ended pulling left.
+        var turn = FlightMotor.Step(new Vector3(6, 0, 6), -Vector3.UnitX, true, FlightTuning.Swift, Dt);
+        Check(turn.Displacement.X > 0 && turn.Velocity.X < 0, "reversal fixture");
+        Near(FlightMotor.AfterContact(turn, default, Dt, -Forward, -Vector3.UnitX),
+            Vector3.UnitX * turn.Velocity.X, "preserve corner reversal");
+        foreach (float vertical in new[] { -1f, 1f })
+        {
+            var climb = FlightMotor.Step(default, new Vector3(.3f, vertical, .7f), true, FlightTuning.Swift, Dt);
+            var up = Vector3.UnitY * climb.Displacement.Y;
+            Near(FlightMotor.AfterContact(climb, up, Dt, -Forward, -Vector3.UnitX),
+                Vector3.UnitY * climb.Velocity.Y, "corner vertical travel");
+        }
     }
 
     static void CheckWallSweep()

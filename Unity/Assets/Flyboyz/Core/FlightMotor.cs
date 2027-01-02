@@ -99,15 +99,37 @@ namespace Flyboyz.Core
             return travel + normal * Math.Max(0, inward - Math.Max(0, room));
         }
 
+        // Choose the nearest legal horizontal velocity for two upright faces.
+        // Reversing away from either wall and climbing along both remain legal.
+        private static Vector3 CornerVelocity(Vector3 velocity, Vector3 a, Vector3 b)
+        {
+            a.Y = b.Y = 0;
+            a = Vector3.Normalize(a);
+            b = Vector3.Normalize(b);
+            float va = Vector3.Dot(velocity, a), vb = Vector3.Dot(velocity, b);
+            if (va >= 0 && vb >= 0) return velocity;
+            Vector3 alongA = velocity - a * va;
+            if (va < 0 && Vector3.Dot(alongA, b) >= 0) return alongA;
+            Vector3 alongB = velocity - b * vb;
+            if (vb < 0 && Vector3.Dot(alongB, a) >= 0) return alongB;
+            return new Vector3(0, velocity.Y, 0);
+        }
+
         // Infer the blocked horizontal direction from the sweep, not individual triangle normals.
         // Keep the end-of-tick velocity (not the average speed) on unobstructed axes.
-        public static Vector3 AfterContact(FlightStep step, Vector3 actual, float dt)
+        public static Vector3 AfterContact(FlightStep step, Vector3 actual, float dt,
+            Vector3 firstWall = default, Vector3 secondWall = default)
         {
             Vector3 velocity = step.Velocity;
             Vector3 lost = step.Displacement - actual;
             lost.Y = 0;
             float into = Vector3.Dot(velocity, lost);
-            if (lost.LengthSquared() > 1e-8f && into > 0)
+            // At a corner the combined displacement loss looks like one diagonal
+            // face. Projecting onto that fictitious tangent leaves alternating
+            // sideways speed as acceleration changes direction inside the tick.
+            if (Math.Abs(firstWall.X * secondWall.Z - firstWall.Z * secondWall.X) > .0001f)
+                velocity = CornerVelocity(velocity, firstWall, secondWall);
+            else if (lost.LengthSquared() > 1e-8f && into > 0)
                 velocity -= lost * (into / lost.LengthSquared());
 
             // A wall seam must never turn horizontal motion into lift. Keep reversals

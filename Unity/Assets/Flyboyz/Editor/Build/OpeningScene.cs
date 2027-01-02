@@ -67,6 +67,8 @@ namespace Flyboyz.Editor.Build
             }
             SurveyRoomGenerator.GenerateRescue();
             ParkSurvey.Generate();
+            VeteranSurvey.Generate();
+            CutawaySurvey.Generate();
             AtriumSigns.Generate();
             var opening = CopySurvey(joined ? "JoinedOpeningRooms" : "OpeningRooms");
             var flood = CopySurvey("FloodSurvey");
@@ -89,11 +91,19 @@ namespace Flyboyz.Editor.Build
                 string after = dressed ? "DressedSettled_" + suffix :
                     joined ? "JoinedSettled_" + suffix : OriginalReturn[i];
                 var shell = Room(Place(before + suffix, intact), suffix);
+                if (suffix == "hangar" || suffix == "serum_lab") after = "Veteran_" + suffix;
                 Room(Place(after, damaged), suffix);
                 if (suffix == "serum_lab") lab = shell;
             }
             Place("Engineering", closed);
-            Place("SerumLab", closed);
+            var rescueLab = Room(Place("SerumLab", closed), "serum_lab");
+            var exitLab = damaged.Find("Veteran_serum_lab/room.shiter.serum_lab");
+            // Keep the original leaf and the staging sockets until release.
+            foreach (Transform part in exitLab)
+                if (part.name.StartsWith("coil.") || part.name.StartsWith("band."))
+                    UnityEngine.Object.Instantiate(part, rescueLab, true);
+            var cutaway = Place("Cutaway_study_ranks", null);
+            cutaway.gameObject.SetActive(false);
             Place("Surface_park_lids", intact);
             Place("Beacons_atrium_signs", null);
             var park = Place("Surface_park", null);
@@ -118,7 +128,7 @@ namespace Flyboyz.Editor.Build
                 veterans[i] = veteran;
             }
             player.AddComponent<OpeningDirector>().Configure(
-                pilot, kid, veterans, intact, damaged, opening, flood, closed, CopySurvey("AttackSurvey"));
+                pilot, kid, veterans, intact, damaged, opening, flood, closed, CopySurvey("AttackSurvey"), cutaway);
 
             if (!EditorSceneManager.SaveScene(scene, Path)) throw new IOException("Could not save " + Path);
             Debug.Log("Opening saved using " + opening.name + " at " + Path);

@@ -28,7 +28,7 @@ var progress = new CampaignProgress();
 Check(progress.Advance(5, RescueCheckpoint.Regrouped), "return");
 var session = new MissionSession(progress, rooms, survey);
 session.ClearAmbush();
-session.ReachSurface(MissionSession.Return);
+session.ReachSurface(MissionSession.Outside);
 var chase = session.BeginBasket();
 Check(chase == session.BeginBasket() && chase.Step == BasketStep.Spot, "launch once");
 Vector3 spot = chase.Target;
@@ -66,7 +66,7 @@ BasketMission Straight()
     ledger.Advance(5, RescueCheckpoint.Regrouped);
     var test = new MissionSession(ledger, rooms, survey);
     test.ClearAmbush();
-    test.ReachSurface(MissionSession.Return);
+    test.ReachSurface(MissionSession.Outside);
     var fly = test.BeginBasket(new[] { Vector3.Zero, Vector3.UnitX * 12, Vector3.UnitX * 24 });
     fly.Tick(.01f, Vector3.Zero, true, false);
     return fly;

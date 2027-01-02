@@ -39,6 +39,9 @@ namespace Flyboyz.Runtime
         public void Begin(Bounds bounds, Vector3[] spawnPoints, params int[] waveSizes) =>
             StartWaves(bounds, spawnPoints, waveSizes, false);
 
+        internal void BeginEntrance(Bounds bounds, Vector3[] slots) =>
+            StartWaves(bounds, slots, new[] { slots.Length - 1 }, true);
+
         public void BeginSwarm(Bounds bounds, int count = FruitSwarm.DefaultCount)
         {
             var points = FruitSwarm.Anchors(Point(bounds.center), count);

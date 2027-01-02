@@ -34,7 +34,7 @@ try
     Check(route.Playing.Advance(5, RescueCheckpoint.Regrouped) && route.Playing.Spend(Talent.Strength), "reunion");
     var session = new MissionSession(route.Playing, rooms, flood);
     session.ClearAmbush();
-    session.ReachSurface(MissionSession.Return);
+    session.ReachSurface(MissionSession.Outside);
     Check(route.Complete(Opening) && !route.Complete(Opening), "surface");
     Reload(Safehouse);
     var memory = new RailSpy();

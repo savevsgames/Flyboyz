@@ -17,6 +17,11 @@ namespace Flyboyz.Runtime
         private SquadFollow squad;
         private Transform[] veterans;
         private string key;
+        internal VeteranExit Exit { get; set; }
+        internal void FinishBrace()
+        {
+            if (Exit != null && Exit.Held >= VeteranExit.Hold) Commit(Mission.FinishBrace());
+        }
         public bool Pending => waiting;
         private bool waiting;
         private float gathering;
@@ -89,7 +94,7 @@ namespace Flyboyz.Runtime
             passage.Reset(Offset);
         }
 
-        public void RestorePlacement() => Apply(true);
+        public void RestorePlacement(Vector3? retry = null) => Apply(true, retry);
 
         public void Retry()
         {
@@ -99,7 +104,7 @@ namespace Flyboyz.Runtime
 
         public bool Seal(string actor, string pod) => Commit(Mission.Seal(actor, pod));
         public bool Rescue(string pod) => Commit(Mission.Rescue(pod));
-        public bool UseFork() => !waiting && Vector3.Distance(kid.transform.position, fork.position) <= 1.25f &&
+        public bool UseFork() => (Exit == null || Exit.Count == 2) && !waiting && Vector3.Distance(kid.transform.position, fork.position) <= 1.25f &&
             Commit(Mission.UseFarFork(RescueMission.Kid));
 
         private bool Commit(bool changed)
@@ -114,13 +119,14 @@ namespace Flyboyz.Runtime
             return true;
         }
 
-        private void Apply(bool restoring)
+        private void Apply(bool restoring, Vector3? retry = null)
         {
             foreach (var panel in panels) panel.gameObject.SetActive(!Mission.DoorOpen);
             squad.enabled = Mission.HandedOff;
             if (Mission.HandedOff)
             {
-                if (Mission.DoorOpen) squad.Follow(true);
+                if (Exit != null) squad.Follow(false);
+                else if (Mission.DoorOpen) squad.Follow(true);
                 else squad.HoldAt(holds);
             }
             // A live fork release must not warp the party across the door.
@@ -136,7 +142,12 @@ namespace Flyboyz.Runtime
                         holds[i].position;
                 }
                 waiting = true;
-                kid.RequestSpawn(destination.position, FlightBuild.Kid);
+                var at = retry ?? (Exit != null && Mission.Checkpoint == RescueCheckpoint.Rescued ?
+                    new Vector3(VeteranExit.Wake.X,VeteranExit.Wake.Y,VeteranExit.Wake.Z) : destination.position);
+                if (Exit != null && Mission.HandedOff)
+                    for (int i = 0; i < veterans.Length; i++)
+                        if (Exit.Joined(i)) veterans[i].position = at + new Vector3(i % 2 == 0 ? -1.8f : 1.8f,0,i < 2 ? 1.8f : -1.8f);
+                kid.RequestSpawn(at, FlightBuild.Kid);
             }
             Applied?.Invoke(Mission.Checkpoint, restoring);
         }
@@ -149,7 +160,7 @@ namespace Flyboyz.Runtime
                 passage.Sample(Mission, Offset);
                 return;
             }
-            if (Mission.Checkpoint != RescueCheckpoint.Released) return;
+            if (Exit != null || Mission.Checkpoint != RescueCheckpoint.Released) return;
             int mask = 0;
             for (int i = 0; i <= veterans.Length; i++)
             {

@@ -82,6 +82,14 @@ namespace Flyboyz.Core
             return true;
         }
 
+        internal bool FinishBrace()
+        {
+            if (Checkpoint != RescueCheckpoint.Released) return false;
+            Checkpoint = RescueCheckpoint.Regrouped;
+            Retry();
+            return true;
+        }
+
         // Reunion volume reports enter/leave, not a cumulative number of visits.
         public bool SetPresent(string actor, bool present)
         {

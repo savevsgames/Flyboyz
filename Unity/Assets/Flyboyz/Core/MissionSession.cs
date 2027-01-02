@@ -11,13 +11,14 @@ namespace Flyboyz.Core
         public readonly CampaignProgress Progress;
         public readonly OpeningTriggers Triggers;
         public readonly FloodEscape Flood;
+        public readonly VeteranExit Exit;
         public OpeningDialogue Dialogue { get; private set; } = new OpeningDialogue();
         public bool MenuOpen { get; set; }
         public bool Paused => MenuOpen || Dialogue.HazardsPaused;
         public event Action Changed;
         public const string Surface = "event.opening.surface";
         public bool Finished => Progress.HasSeen(Surface);
-        public static readonly Vector3 Start = new Vector3(-205,22,-40);
+        public static readonly Vector3 Start = new Vector3(-410,17,-126);
         public static readonly Vector3 Return = new Vector3(-166,14,74);
 
         public MissionSession(CampaignProgress progress, OpeningRooms rooms, FloodSurvey survey)
@@ -30,6 +31,7 @@ namespace Flyboyz.Core
             Triggers = new OpeningTriggers(Mission, rooms);
             Triggers.Fired += Record;
             Flood = new FloodEscape(Mission.Passage, survey);
+            Exit = new VeteranExit(progress, Mission.Passage, () => Changed?.Invoke());
         }
 
         public BasketMission Basket { get; private set; }
@@ -53,13 +55,29 @@ namespace Flyboyz.Core
         {
             if (restoring || checkpoint != Mission.Passage.Checkpoint) return;
             if (checkpoint == RescueCheckpoint.Rescued) Record(Extract);
-            if (checkpoint == RescueCheckpoint.Regrouped) Record(Reunion);
+            if (checkpoint == RescueCheckpoint.Regrouped)
+            {
+                Progress.MarkOnce("event.rescue.door");
+                Record(Reunion);
+            }
         }
 
         public bool Spend(Talent talent)
         {
             if (!MenuOpen || !Progress.Spend(talent)) return false;
             Changed?.Invoke();
+            return true;
+        }
+
+        public static readonly Vector3 Formation = new Vector3(-150,-14,0);
+        public static readonly Vector3 Port = new Vector3(-108,-14,0);
+        public static readonly Vector3 Outside = new Vector3(-118,26,-40);
+        public bool AtEntrance { get; private set; }
+        public bool Enter(Vector3 at)
+        {
+            if (Paused || !NeedsAmbush || AtEntrance || Vector3.DistanceSquared(at,new Vector3(-137,-14,14)) > 49)
+                return false;
+            AtEntrance = true;
             return true;
         }
 
@@ -75,15 +93,21 @@ namespace Flyboyz.Core
         public void ReachSurface(Vector3 at)
         {
             if (!Paused && !Finished && !NeedsAmbush && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
-                Vector3.DistanceSquared(at, Return) <= 16) Record(Surface);
+                Vector3.DistanceSquared(at, Outside) <= 16) Record(Surface);
         }
 
         public Vector3 Retry()
         {
             Dialogue = new OpeningDialogue();
             Basket?.Retry();
+            Exit.Reset();
             var pocket = Flood.Retry();
             if (Finished) return Return;
+            if (Progress.HasSeen(Ambush) && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped) return Port;
+            if (AtEntrance) return Formation;
+            if (Mission.Passage.Checkpoint == RescueCheckpoint.Rescued && Exit.Count == 0) return VeteranExit.Wake;
+            if (Mission.Passage.Checkpoint == RescueCheckpoint.Rescued && Exit.Count > 0)
+                return Exit.Count == 1 ? new Vector3(14,-108,-46) : VeteranExit.Strike;
             return Mission.Objective switch
             {
                 Arrival => Start,

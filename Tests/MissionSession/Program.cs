@@ -56,8 +56,8 @@ void Run(OpeningRooms rooms, string slot)
         Check(s.Dialogue.Current == null && !s.Paused, "replayed dialogue");
     }
 
-    Check(s.Retry() == MissionSession.Start && s.Mission.Pilot == RescueMission.Dad, "diamond start");
-    s.ReachSurface(MissionSession.Return);
+    Check(s.Retry() == new System.Numerics.Vector3(-410,17,-126) && s.Mission.Pilot == RescueMission.Dad, "diamond start");
+    s.ReachSurface(MissionSession.Outside);
     Check(!s.Finished && writes == 0, "premature ending");
     var arrival = Center(Arrival);
     Check(s.Triggers.Sample(RescueMission.Dad, arrival + 4 * Vector3.UnitX, arrival - 4 * Vector3.UnitX,
@@ -97,14 +97,27 @@ void Run(OpeningRooms rooms, string slot)
     Check(s.Mission.Complete(Extract, null, RescueMission.KidPod), "extraction");
     s.Applied(RescueCheckpoint.Rescued, false);
     Frozen();
-    Restore(Extract, Release, s.Flood.Pocket);
+    Restore(Extract, Release, VeteranExit.Wake);
     Check(s.Mission.Pilot == RescueMission.Kid && !s.Spend(Talent.Strength), "menu closed");
     s.MenuOpen = true;
     Frozen();
     Check(s.Spend(Talent.Strength) && s.Progress.Points == 1, "purchase");
     s.MenuOpen = false;
-    Restore(Extract, Release, s.Flood.Pocket);
+    Restore(Extract, Release, VeteranExit.Wake);
 
+    s.Exit.StrikePipe(true);
+    s.Exit.Step(VeteranExit.Switches[1], .1, true, false);
+    Check(s.Exit.Count == 0 && s.Exit.Switch == 0, "job skipped");
+    s.Exit.Step(VeteranExit.Switches[0], .1, true, false);
+    s.Exit.Step(VeteranExit.Switches[1], .1, true, false);
+    Check(s.Exit.Switch == 1, "live coil");
+    for (int i=1; i<3; i++) s.Exit.Step(VeteranExit.Switches[i], 1.1, true, false);
+    Restore("event.rescue.coils", Release, new Vector3(14,-108,-46));
+    s.Exit.StrikePipe(false);
+    Check(s.Exit.Count == 1 && s.Exit.Joined(2) && !s.Exit.Joined(1), "light moved pipe");
+    s.Exit.StrikePipe(true);
+    Restore("event.rescue.pipe", Release, VeteranExit.Strike);
+    Check(s.Exit.Count == 2 && s.Exit.Joined(1) && !s.Exit.Joined(3), "Tiny missing");
     var crossing = new RescuePassage();
     bool Cross()
     {
@@ -115,23 +128,22 @@ void Run(OpeningRooms rooms, string slot)
         () => s.Mission.Passage.UseFarFork(RescueMission.Kid));
     Check(!Fork(true) && Cross() && !Fork(false), "fork without crossing or fresh press");
     Check(s.Flood.Step(wet, wet, .5, s.Paused) == EscapeHit.Water, "water failure");
-    Check(s.Retry() == s.Flood.Pocket && s.Flood.Hit == EscapeHit.None &&
+    Check(s.Retry() == VeteranExit.Strike && s.Flood.Hit == EscapeHit.None &&
           !s.Mission.Passage.Across && !Fork(true), "crossing leaked through retry");
     Check(Cross() && Fork(true), "fork");
     Restore(Release, Reunion, s.Flood.Pocket);
 
-    Check(!RescuePassage.Occupancy(s.Mission.Passage, 15) &&
-          RescuePassage.Occupancy(s.Mission.Passage, 31), "reunion occupancy");
+    Check(s.Exit.Count == 3 && s.Exit.Joined(3) && !s.Exit.Joined(0), "Scout missing");
+    Check(!s.Exit.Step(VeteranExit.Brace,1,false,true) && !s.Exit.Step(default,1,false,true) &&
+        !s.Exit.Step(VeteranExit.Brace,1,false,true) && s.Exit.Step(VeteranExit.Brace,.5,false,true)
+        && s.Mission.Passage.FinishBrace(), "continuous brace");
     s.Applied(RescueCheckpoint.Regrouped, false);
-    s.ReachSurface(MissionSession.Return);
+    s.ReachSurface(MissionSession.Outside);
     Check(s.Paused && !s.Finished, "surface during dialogue");
     Restore(Reunion, null, s.Flood.Pocket);
-    s.ReachSurface(MissionSession.Return);
+    Check(s.Progress.HasSeen("event.rescue.door") && s.Exit.Joined(0), "missing brace save");
+    s.ReachSurface(MissionSession.Outside);
     Check(!s.Finished && s.NeedsAmbush, "skipped engineering ambush");
-    s.ClearAmbush();
-    s.ClearAmbush();
-    Restore(MissionSession.Ambush, null, s.Flood.Pocket);
-    Check(!s.NeedsAmbush, "ambush replayed after clear");
     var fan = (Point(survey.fan.min) + Point(survey.fan.max)) / 2 + 2.5f * Vector3.UnitX;
     var approach = fan - 2 * Vector3.UnitZ;
     var exit = fan + 2 * Vector3.UnitZ;
@@ -142,12 +154,18 @@ void Run(OpeningRooms rooms, string slot)
           "lost squad on fan retry");
     Check(s.Flood.Step(approach, approach, survey.fan.safeStart, s.Paused) == EscapeHit.None &&
           s.Flood.FanClear && s.Flood.Step(approach, exit, .2, s.Paused) == EscapeHit.None, "fan safe window");
-    s.ReachSurface(MissionSession.Return + 5 * Vector3.UnitX);
+    Check(!s.Enter(default) && s.Enter(new Vector3(-137,-14,14)) &&
+        !s.Enter(new Vector3(-137,-14,14)) && s.Retry() == MissionSession.Formation, "entrance retry");
+    s.ClearAmbush();
+    s.ClearAmbush();
+    Restore(MissionSession.Ambush, null, MissionSession.Port);
+    Check(!s.NeedsAmbush, "ambush replayed after clear");
+    s.ReachSurface(MissionSession.Outside + 5 * Vector3.UnitX);
     Check(!s.Finished, "surface out of range");
-    s.ReachSurface(MissionSession.Return);
-    s.ReachSurface(MissionSession.Return);
+    s.ReachSurface(MissionSession.Outside);
+    s.ReachSurface(MissionSession.Outside);
     Restore(MissionSession.Surface, null, MissionSession.Return);
-    Check(s.Finished && writes == 12 && s.Progress.Points == 2 &&
+    Check(s.Finished && writes == 14 && s.Progress.Points == 2 &&
           s.Progress.Rank(Talent.Strength) == 1, "duplicate award, save or lost purchase");
 }
 

@@ -15,11 +15,11 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("Holds the character prefab. Only this turns, never the player root.")]
         private Transform visual;
 
-        [SerializeField, Tooltip("Seconds to close most of a turn.")] private float turnTime = 0.1f;
+        [SerializeField, Tooltip("Seconds to close most of a turn.")] private float turnTime = 0.05f;
         [SerializeField, Tooltip("Slower than this horizontally, he keeps facing the same way.")]
         private float minTurnSpeed = 1f;
 
-        [SerializeField, Tooltip("Seconds to close most of a change in tilt.")] private float tiltTime = 0.1f;
+        [SerializeField, Tooltip("Seconds to close most of a change in tilt.")] private float tiltTime = 0.06f;
         [SerializeField, Range(0f, 1f), Tooltip("How much of the climb or dive angle he tilts. 0 keeps him upright.")]
         private float tiltAmount = 1f;
         [SerializeField, Tooltip("Share of a climb he tilts at normal speed, where his pose already leans head-up.")]
@@ -27,11 +27,11 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("The same for a dive, which has to overcome that lean.")]
         private float cruiseDiveTilt = 1.25f;
 
-        [SerializeField] private float fadeSeconds = 0.15f;
-        [SerializeField, Min(0f), Tooltip("Units flown before a stop plays the full air brake. 15 is 1.5 s of cruise.")]
+        [SerializeField] private float fadeSeconds = 0.1f;
+        [SerializeField, Min(0f), Tooltip("Units flown before a stop plays the full air brake. 30 is 1.5 s of cruise.")]
         private float fullStopDistance = 30f;
 
-        [SerializeField, Tooltip("Fade into Hover after a shorter flight.")] private float settleSeconds = 0.25f;
+        [SerializeField, Tooltip("Fade into Hover after a shorter flight.")] private float settleSeconds = 0.18f;
 
         private const float StepFadeSeconds = 0.07f; // into steps and moves, from the character notes
         private const float HoldFadeSeconds = 0.1f;

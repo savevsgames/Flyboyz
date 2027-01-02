@@ -18,7 +18,7 @@ namespace Flyboyz.Presentation.FlightCamera
         // Speeds at which the boom and field of view start and finish widening.
         public float CruiseSpeed = 14f;
         public float FastSpeed = 34f;
-        public float SpeedResponseTime = 0.35f;
+        public float SpeedResponseTime = 0.2f;
 
         // The camera trails the pivot. MaxLag is a soft ceiling that is approached but never reached.
         public float LagTime = 0.04f;

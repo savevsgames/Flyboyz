@@ -71,6 +71,7 @@ namespace Flyboyz.Presentation.Training
                     new Vector3(inside.min.x, inside.max.y, inside.min.z),
                     new Vector3(inside.max.x, ceiling.bounds.min.y, inside.max.z));
                 defense.SetArena(inside);
+                player.gameObject.AddComponent<PracticeMenu>().Bind(inside, entry.position, Partners);
             }
         }
 

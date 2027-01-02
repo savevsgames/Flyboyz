@@ -80,3 +80,9 @@ P8-BANDITO-01 · ASTRA with ChatGPT/Codex, January 2, 2027. Original procedural 
 ### P6-OPENING-SCENE-01 · ASTRA · January 2, 2027
 
 Original Unity editor assembly and runtime blockout by ASTRA with ChatGPT/Codex. OpeningScene.Generate reuses the internal Bootstrap pilot and Kid prefab as stand-ins for Dad, his son and four veterans. It instantiates existing survey shapes from Atlas's opening, panels, park, rescue, beacons and settled recipes. Runtime uses built-in Unity cubes for gate, ring guard, water and fan sweep, plain GUI text, and the P8-BANDITO-01 shapes. OpeningGuide coordinates come from the repository's check_park, check_opening and check_escape survey routes. DRAFT dialogue is original placeholder text based on Greg's Flyboyz story. Generated outputs are Opening.unity, survey prefab and palette folders, selected opening and flood JSON copies and their Unity metadata. No external assets, audio, new dependencies or fees.
+
+P6-BREACH-01 · ASTRA · Original runtime Unity cube overlays, blue jet, red point light and damped camera motion. Uses #120 AttackSurvey.json by Atlas, copied into Generated/Survey. No external art or audio. Rebuild Opening before Play.
+
+### P2-REEL-01 · ASTRA · January 2, 2027
+
+Original temporary fly paper reel and line by ASTRA with ChatGPT/Codex. Unity 6000.7.1f1 runtime primitives in PilotWeaponry.Display and FlyPaperLine.Draw. A flat tip and spool use one cube and one cylinder. Each yellow strip is a collider-disabled cube with a property block and the project render pipeline's default material. Deterministic geometry, no external inputs, saved meshes, audio or fees. Reuses temporary project clips GrabReach and HeavyPunch. Replace with the kid team's launcher when available. Prototype only, pending Unity and release review. Disclose AI assistance.

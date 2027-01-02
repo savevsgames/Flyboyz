@@ -9,6 +9,7 @@ namespace Flyboyz.Runtime
     [DisallowMultipleComponent, DefaultExecutionOrder(50)]
     public sealed class SquadFollow : MonoBehaviour
     {
+        internal SquadSupport Support { get; set; }
         private readonly SquadFormation formation = new SquadFormation();
         private readonly V[] positions = new V[SquadFormation.Count];
         private readonly SquadMotion[] motion = new SquadMotion[SquadFormation.Count];
@@ -97,9 +98,11 @@ namespace Flyboyz.Runtime
             }
             for (int i = 0; i < roots.Length; i++)
             {
+                if (Support != null && Support.State((Veteran)i) == Duty.Away) continue;
                 checking = i;
                 var goal = holds == null ? SquadFormation.Slot(i, leader, heading, Regroup) :
                     CorePosition(holds[i].position);
+                if (Support != null && !Regroup && holds == null) goal = CorePosition(Support.Goal(i, World(goal)));
                 var step = formation.Step(i, positions[i], goal, Regroup, Time.fixedDeltaTime, clear);
                 motion[i] = step.Motion;
                 roots[i].position = World(step.Position);
@@ -124,7 +127,7 @@ namespace Flyboyz.Runtime
             V delta = to - from;
             if (!Passes(from, delta, previous, pilot != null && pilot.Build == FlightBuild.Adult ? 1.9f : 1.65f)) return false;
             for (int i = 0; i < positions.Length; i++)
-                if (i != checking && !Passes(from, delta, positions[i])) return false;
+                if (i != checking && (Support == null || Support.State((Veteran)i) != Duty.Away) && !Passes(from, delta, positions[i])) return false;
 
             var body = new FlightCapsule(FlightBuild.Adult, id == SquadFormation.Scout ? .705f : .762f);
             float radius = body.Radius + FlightCapsule.Skin;

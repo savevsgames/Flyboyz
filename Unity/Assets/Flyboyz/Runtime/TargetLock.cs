@@ -31,6 +31,49 @@ namespace Flyboyz.Runtime
             AimZone = StrikeStyle.Aim(pilot.Clock.Active, selected);
         }
 
+        internal Weapon WeaponSlot { get; set; } = Weapon.Unarmed;
+        private bool PayHeavy() => pilot != null && pilot.TrySpendStamina(strikes.Equipment.Cost);
+        private readonly List<Targetable> sweep = new List<Targetable>();
+
+        private FlyPaperLine reel;
+        private void Impact(Targetable contact)
+        {
+            WeaponRow row = strikes.Equipment;
+            if (row.Id == Weapon.Reel)
+            {
+                var walker = contact.GetComponentInParent<PracticeWalker>();
+                if (walker != null && pilot != null && (reel == null || reel.Loaded))
+                {
+                    reel = FlyPaperLine.Fire(pilot, contact);
+                    walker.Attach(reel);
+                    return;
+                }
+                if (pilot != null && (reel == null || reel.Loaded) &&
+                    contact.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.TrainsWith(pilot) &&
+                    !enemy.IsSnared && enemy.isActiveAndEnabled && !enemy.IsKnockedOut)
+                    reel = FlyPaperLine.Fire(pilot, enemy);
+                return;
+            }
+            Vector3 from = transform.position, focus = contact.Aim.position;
+            sweep.Clear();
+            if (row.Sweep > 0)
+            {
+                foreach (var target in Targetable.Active)
+                {
+                    if (target == contact || target.gameObject.scene != gameObject.scene ||
+                        !target.TryGetComponent<PracticeEnemy>(out var other) || !other.isActiveAndEnabled || !other.TrainsWith(pilot)) continue;
+                    var point = target.Aim.position;
+                    if (row.Sweeps(new V3(from.x,from.y,from.z), new V3(focus.x,focus.y,focus.z),
+                        new V3(point.x,point.y,point.z), target.Radius) && Visible(from, point) &&
+                        (row.Id != Weapon.Pebble || Visible(focus, point))) sweep.Add(target);
+                }
+            }
+            contact.ReceiveWeapon(strikes.Kind, from, strikes.Zone, strikes.Weight, row);
+            foreach (var target in sweep)
+                if (target != null && target.isActiveAndEnabled)
+                    target.ReceiveWeapon(strikes.Kind, from, StrikeZone.None, strikes.Weight, row);
+        }
+
         private void AdvanceCharge(double now)
         {
             var actor = strikes.ActiveRecipient;
@@ -39,11 +82,11 @@ namespace Flyboyz.Runtime
                 if (strikes.Charging) InterruptStrike();
                 return;
             }
-            if (!strikes.Advance(now, button)) return;
+            if (!strikes.Advance(now, button, PayHeavy)) return;
             if (pilot != null)
             {
                 pilot.CancelApproach();
-                if (!strikes.Charging) pilot.Approach(actor, strikes.Clip, now, strikes.FirstContact);
+                if (!strikes.Charging && strikes.Equipment.Id == Weapon.Unarmed) pilot.Approach(actor, strikes.Clip, now, strikes.FirstContact);
             }
             StrikeRequested?.Invoke(actor, strikes.Kind, chain.Count);
         }
@@ -104,9 +147,9 @@ namespace Flyboyz.Runtime
             while (!ReferenceEquals(contact = strikes.TakeContact(now), null))
             {
                 if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
-                    !contact.transform.IsChildOf(transform) && InReach(contact) &&
+                    !contact.transform.IsChildOf(transform) && InReach(contact, strikes.Equipment) &&
                     Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
-                    contact.Receive(strikes.Kind, transform.position, strikes.Zone, strikes.Weight);
+                    Impact(contact);
                 AdvanceCharge(now);
                 if (!isActiveAndEnabled) return;
             }
@@ -151,6 +194,13 @@ namespace Flyboyz.Runtime
             int click = TargetSelection.Pick(samples, current, held, true, freeAim && !lockOn);
             if (click < 0) click = lockable;
             Candidate = click < 0 ? null : targets[click];
+            if (strike && WeaponSlot == Weapon.Reel && reel != null && !reel.Loaded)
+            {
+                if (reel.Passive) reel.Release();
+                else reel.TryHook(Candidate, view);
+                strikes.CancelQueue();
+                return;
+            }
             if (strike && Candidate != null)
             {
                 strikes.Queue(Candidate, button.Generation, Candidate == Current ? AimZone : StrikeZone.None);
@@ -180,17 +230,17 @@ namespace Flyboyz.Runtime
             StrikeKind kind = chain.Press(now);
             Vector3 delta = recipient.Aim.position - transform.position;
             float elevation = Mathf.Atan2(delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
-            strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance, chain.Count);
-            if (pilot != null) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
+            strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance, chain.Count, WeaponSlot);
+            if (pilot != null && WeaponSlot == Weapon.Unarmed) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
             StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }
 
         // Would a strike started here connect? Partners add the assisted approach. Marks only, never a rule.
         public bool CanReach(Targetable target) => InReach(target) ||
-            (target.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled &&
+            (WeaponSlot == Weapon.Unarmed && target.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled &&
                 Vector3.Distance(transform.position, target.Aim.position) <= StrikeApproach.Range);
 
-        private bool InReach(Targetable target) =>
-            Vector3.Distance(transform.position, target.Aim.position) <= target.Radius + 1.25f;
+        private bool InReach(Targetable target, WeaponRow row = null) =>
+            Vector3.Distance(transform.position, target.Aim.position) <= target.Radius + (row ?? WeaponRow.For(WeaponSlot)).Reach;
     }
 }

@@ -39,8 +39,9 @@ namespace Flyboyz.Tests.EditMode
             Assert.That(hover.Step(false, false, 0f), Is.False, "and it stays off");
 
             hover.Step(true, false, 0f);
-            Assert.That(hover.Step(false, false, FlightGround.Range), Is.False, "so does leaving the floor behind");
-            Assert.That(hover.Step(true, false, FlightGround.Range), Is.False, "it needs a floor in reach");
+            Assert.That(hover.Step(false, false, LowHoverToggle.Reach), Is.False, "so does leaving the floor behind");
+            Assert.That(hover.Step(true, false, LowHoverToggle.Reach), Is.False, "it needs a floor in reach");
+            Assert.That(hover.Step(true, false, 12f), Is.True, "he sinks to a floor further down");
         }
     }
 }

@@ -6,6 +6,15 @@ internal static partial class Program
 {
     private static void PressureChecks()
     {
+        const double brokenAt = 4, interruptedAt = 4.02;
+        double until = brokenAt + StrikeStyle.BrokenSeconds;
+        foreach (double now in new[] { 4.02, 4.63, 4.80, 4.899999 })
+            Check(AttackWindow.AfterSwing(now, interruptedAt, false, until, true) == EnemyState.Open &&
+                  AttackWindow.AfterSwing(now, interruptedAt, false, until, false) == EnemyState.Open,
+                  "interruption cannot prematurely restore a broken guard");
+        Check(AttackWindow.AfterSwing(until, interruptedAt, false, until, false) == EnemyState.Blocking &&
+              AttackWindow.AfterSwing(until, interruptedAt, true, until, false) == EnemyState.Open,
+              "resume the original recovery clock at the exact break deadline");
         Check(!PartnerPressure.MayWarn(true, true, false), "opening dash");
         Check(!PartnerPressure.MayWarn(false, false, false), "orbit waits");
         Check(PartnerPressure.MayWarn(false, true, true), "breakout overrides rotation and queued light");

@@ -59,9 +59,9 @@ namespace Flyboyz.Core
             return true;
         }
 
-        public void Reset()
+        public void Reset(int health = Maximum)
         {
-            Remaining = Maximum;
+            Remaining = health;
             staggerUntil = 0;
         }
     }

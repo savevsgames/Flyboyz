@@ -10,6 +10,99 @@ namespace Flyboyz.Runtime
     [DisallowMultipleComponent, RequireComponent(typeof(FlightController))]
     public sealed class SparringDefense : MonoBehaviour
     {
+        [SerializeField] private bool healthEnabled;
+        [SerializeField, Min(1)] private float hitCapacity = PilotHealth.BaseHits;
+        [SerializeField, Min(0)] private float recoveryDelay = PilotHealth.Delay;
+        [SerializeField, Min(0)] private float recoveryRate = PilotHealth.HitsPerSecond;
+        private PilotHealth health;
+        private Action checkpointRetry;
+        private Vector3 spawn;
+        public bool HealthEnabled => healthEnabled;
+        internal void PracticeHealth(bool enabledForRound, Action retry)
+        {
+            health.Reset();
+            checkpointRetry = retry;
+            healthEnabled = enabledForRound;
+        }
+
+        public bool Defeated => healthEnabled && health != null && health.Defeated;
+
+        public void BindHealth(CampaignProgress progress, Action retry)
+        {
+            health ??= new PilotHealth(hitCapacity, recoveryDelay, recoveryRate);
+            health.Progress = progress;
+            checkpointRetry = retry;
+            healthEnabled = true;
+        }
+
+        internal int ImpactBonus(StrikeKind kind, int bonus) => health.ImpactBonus(kind, bonus);
+
+        private void LateUpdate()
+        {
+            if (!healthEnabled) return;
+            if (!health.Defeated)
+            {
+                health.Step(Time.deltaTime);
+                return;
+            }
+            // Resolve and all subscribers must finish before an encounter is rebuilt.
+            health.Reset();
+            if (checkpointRetry != null) checkpointRetry();
+            else flight.RequestSpawn(spawn);
+        }
+
+        [SerializeField] private bool detectionEnabled;
+        public bool DetectionEnabled { get => detectionEnabled; set => detectionEnabled = value; }
+        private readonly List<PracticeEnemy> occupants = new List<PracticeEnemy>();
+        private PracticeEnemy observer;
+        private int warned, alert;
+
+        private bool Engaged(PracticeEnemy enemy) => !detectionEnabled || enemy.Awareness.Alert;
+
+        private void Observe(float dt)
+        {
+            observer = null;
+            warned = alert = 0;
+            if (!detectionEnabled) return;
+            float scale = health.Progress?.DetectionScale ?? 1;
+            foreach (var target in Targetable.Active)
+            {
+                if (target.gameObject.scene != gameObject.scene ||
+                    !target.TryGetComponent<PracticeEnemy>(out var member) || !member.isActiveAndEnabled ||
+                    !member.TrainsWith(flight) || (group != null && !group.Contains(member))) continue;
+                var awareness = member.Awareness;
+                if (ring != null && (!arena.Contains(transform.position) || !arena.Contains(member.transform.position)))
+                {
+                    awareness.Reset();
+                    continue;
+                }
+                var eye = target.Aim.position;
+                bool cover = Physics.Linecast(eye, transform.position, 1 << 6, QueryTriggerInteraction.Ignore);
+                awareness.Step(EnemyAwareness.Sense(Point(transform.position - eye), Point(member.transform.forward),
+                    flight.Velocity.magnitude, cover, scale, member.Lookout ? EnemyAwareness.LookoutSight : EnemyAwareness.Sight), dt);
+                if (awareness.Cue == DetectionCue.None) continue;
+                if (awareness.Alert) { alert++; continue; }
+                warned++;
+                if (observer == null || observer.Awareness.WarningFraction < awareness.WarningFraction)
+                    observer = member;
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (detectionEnabled && (observer != null || alert > 0))
+            {
+                string hint = observer == null ? "" :
+                    $"  {observer.name}  {observer.Awareness.Cue}  {observer.Awareness.WarningFraction:P0}";
+                GUI.Box(new Rect((Screen.width - 500) / 2f, Screen.height * .21f, 500, 32),
+                    $"Warning  {warned}    Alert  {alert}{hint}");
+            }
+            if (healthEnabled)
+                GUI.Box(new Rect(Screen.width - 196, Screen.height - 54, 180, 34),
+                    $"Health   {health.Remaining:0.0} / {health.Maximum:0.0}");
+        }
+
         private readonly AttackWindow window = new AttackWindow();
         private readonly GuardWindow guard = new GuardWindow();
         [SerializeField] private bool pressureEnabled = true;
@@ -42,6 +135,9 @@ namespace Flyboyz.Runtime
                 return;
             }
         }
+
+        internal Vector3 ClampThrow(Vector3 from, Vector3 goal) =>
+            ring != null && arena.Contains(from) ? WorldPoint(ring.Clamp(Point(goal))) : goal;
 
         public void SetArena(Bounds room)
         {
@@ -80,6 +176,7 @@ namespace Flyboyz.Runtime
         private void MoveRing(Targetable incoming, float dt)
         {
             roster.Clear();
+            occupants.Clear();
             lead = null;
             foreach (var target in Targetable.Active)
             {
@@ -87,7 +184,11 @@ namespace Flyboyz.Runtime
                     !target.TryGetComponent<PracticeEnemy>(out var member) || !member.isActiveAndEnabled ||
                     !member.TrainsWith(flight)) continue;
                 member.Velocity = Vector3.zero;
-                if ((group == null || group.Contains(member)) && arena.Contains(member.transform.position)) roster.Add(member);
+                if ((group == null || group.Contains(member)) && arena.Contains(member.transform.position))
+                {
+                    occupants.Add(member);
+                    if (Engaged(member) && !(TryGetComponent(out SquadSupport support) && support.Restrained(target))) roster.Add(member);
+                }
             }
             if (!pressureEnabled || !arena.Contains(transform.position) || roster.Count == 0) return;
             int count = roster.Count;
@@ -131,8 +232,8 @@ namespace Flyboyz.Runtime
 
         private bool CanMove(PracticeEnemy member, V from, V to, V player)
         {
-            if (!SparringRing.Clear(from, to, player, 1.18f)) return false;
-            foreach (var other in roster)
+            if (!SparringRing.Clear(from, to, player, SparringRing.PilotSpacing)) return false;
+            foreach (var other in occupants)
                 if (other != member && !SparringRing.Clear(from, to, Point(other.transform.position),
                     SparringRing.Separation)) return false;
             Vector3 delta = WorldPoint(to - from);
@@ -164,6 +265,7 @@ namespace Flyboyz.Runtime
 
         private void OnEnable()
         {
+            health ??= new PilotHealth(hitCapacity, recoveryDelay, recoveryRate);
             flight = GetComponent<FlightController>();
             flight.PoseReset += ResetBout;
             ResetBout();
@@ -179,12 +281,16 @@ namespace Flyboyz.Runtime
         {
             ring?.Reset();
             HitsTaken = 0;
+            spawn = transform.position;
+            health.Reset();
             Suspend();
         }
 
         public void Suspend()
         {
             helper = null;
+            observer = null;
+            warned = alert = 0;
             foreach (var member in roster)
                 if (member != null) member.Velocity = Vector3.zero;
             var old = attacker;
@@ -204,7 +310,8 @@ namespace Flyboyz.Runtime
         {
             if (target == null || !target.isActiveAndEnabled || target.gameObject.scene != gameObject.scene ||
                 !target.TryGetComponent<PracticeEnemy>(out var enemy) || !enemy.isActiveAndEnabled ||
-                !enemy.TrainsWith(flight) || enemy.IsStaggered || enemy.IsKnockedOut) return false;
+                !enemy.TrainsWith(flight) || !Engaged(enemy) || enemy.IsSnared || enemy.IsStaggered || enemy.IsKnockedOut) return false;
+            if (TryGetComponent(out SquadSupport support) && support.Restrained(target)) return false;
             if (group != null && (!group.Contains(enemy) || !arena.Contains(transform.position))) return false;
             Vector3 aim = target.Aim.position;
             return Vector3.Distance(transform.position, aim) <= 1.25f + target.Radius &&
@@ -239,7 +346,7 @@ namespace Flyboyz.Runtime
             {
                 if (other == busy || other.gameObject.scene != gameObject.scene ||
                     !other.TryGetComponent<PracticeEnemy>(out var partner) || !partner.isActiveAndEnabled ||
-                    !partner.TrainsWith(flight) || partner.State != EnemyState.Open || partner.IsStaggered) continue;
+                    !partner.TrainsWith(flight) || !Engaged(partner) || partner.State != EnemyState.Open || partner.IsStaggered) continue;
                 float distance = Vector3.Distance(other.Aim.position, transform.position);
                 if (distance >= nearest || Physics.Linecast(other.Aim.position, transform.position,
                     1 << 6, QueryTriggerInteraction.Ignore)) continue;
@@ -253,9 +360,10 @@ namespace Flyboyz.Runtime
             if (helper == null) return;
             var actor = helper;
             helper = null;
+            if (TryGetComponent(out SquadSupport support) && support.Restrained(actor)) return;
             if (!actor.isActiveAndEnabled || actor == incoming ||
                 !actor.TryGetComponent<PracticeEnemy>(out var partner) || !partner.isActiveAndEnabled ||
-                !partner.TrainsWith(flight) || partner.State != EnemyState.Open || partner.IsStaggered) return;
+                !partner.TrainsWith(flight) || !Engaged(partner) || partner.State != EnemyState.Open || partner.IsStaggered) return;
             Vector3 at = actor.Aim.position;
             Vector3 delta = transform.position - at;
             float gap = delta.magnitude - actor.Radius - 1.1f;
@@ -283,6 +391,7 @@ namespace Flyboyz.Runtime
         public void ReadInput(TargetLock targeting, Vector3 dodge, bool counter, bool held, bool evade)
         {
             if (!isActiveAndEnabled) return;
+            Observe(Time.deltaTime * EnemyRate);
             double now = Time.timeAsDouble;
             // At a missed frame boundary, sample the previous input at contact.
             // A new press after the deadline cannot undo a hit.
@@ -312,7 +421,10 @@ namespace Flyboyz.Runtime
         private void Resolve(TargetLock targeting, double now, GuardState defense, bool dodging)
         {
             var source = window.Pending ? attacker : Nearest(targeting.ActiveRecipient);
-            var outcome = window.Step(flight.EnemyTime, CanAttack(source), source == guarded ? defense : GuardState.None, dodging);
+            double recovery = group?.IsSwarm == true && roster.Count >= FruitSwarm.PressureCount
+                ? FruitSwarm.Handoff : AttackWindow.Recovery;
+            var outcome = window.Step(flight.EnemyTime, CanAttack(source),
+                source == guarded ? defense : GuardState.None, dodging, recovery);
             if (outcome == AttackOutcome.None) return;
             if (outcome == AttackOutcome.Warning)
             {
@@ -327,7 +439,10 @@ namespace Flyboyz.Runtime
             bool countered = outcome == AttackOutcome.Countered;
             if (countered) guard.RewardParry();
             if (source != null) source.GetComponent<PracticeEnemy>()?.FinishAttack(true, countered);
+            if (outcome == AttackOutcome.Hit && TryGetComponent(out SquadSupport support) && support.Absorb(source))
+                outcome = AttackOutcome.Blocked;
             if (outcome == AttackOutcome.Hit) HitsTaken++;
+            if (healthEnabled) health.Resolve(outcome);
             Resolved?.Invoke(source, outcome);
         }
     }

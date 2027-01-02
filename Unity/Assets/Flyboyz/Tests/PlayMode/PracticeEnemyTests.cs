@@ -10,6 +10,30 @@ namespace Flyboyz.Tests.PlayMode
     public sealed partial class BootstrapFlightTests
     {
         [UnityTest, Timeout(30000)]
+        public IEnumerator PracticeCoverChangesWithTheLastAimedHit()
+        {
+            var where = Spawn + Vector3.forward * 3;
+            var target = Creature(where);
+            var enemy = target.gameObject.AddComponent<PracticeEnemy>();
+            enemy.Configure(flight, where);
+            var receive = typeof(Targetable).GetMethod("Receive",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            void Aim(StrikeZone zone) => receive.Invoke(target,
+                new object[] { StrikeKind.Punch, Spawn, zone, StrikeWeight.Light });
+            Aim(StrikeZone.Low);
+            Assert.That(enemy.CoveredZone, Is.EqualTo(StrikeZone.Low));
+            Aim(StrikeZone.Low);
+            Assert.That(enemy.Health, Is.EqualTo(2));
+            receive.Invoke(target, new object[] { StrikeKind.Punch, Spawn, StrikeZone.Low, StrikeWeight.Heavy });
+            Assert.That(enemy.CoveredZone, Is.EqualTo(StrikeZone.None));
+            Assert.That(enemy.IsStaggered, Is.True);
+            Assert.That(enemy.Health, Is.EqualTo(2), "guard break leaves the follow-up for damage");
+            Aim(StrikeZone.High);
+            Assert.That(enemy.IsKnockedOut, Is.True);
+            yield return null;
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator ApproachUsesSweptBody([Values(false, true)] bool obstructed)
         {
             Vector3 where = Spawn + Vector3.forward * 7;
@@ -38,6 +62,83 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(Vector3.Distance(flight.transform.position, where), Is.EqualTo(1.3f).Within(.05f));
                 Assert.That(enemy.Health, Is.EqualTo(3));
             }
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator RapidDashStopsAtPartnerBeforeLockedTarget()
+        {
+            var target = Creature(Spawn + Vector3.forward * 8);
+            var enemy = target.gameObject.AddComponent<PracticeEnemy>();
+            enemy.Configure(flight, target.transform.position);
+            yield return PressLock();
+            Assert.That(driver.Targeting.Current, Is.SameAs(target));
+            var at = Spawn + Vector3.forward * 3;
+            var partner = Creature(at).gameObject.AddComponent<PracticeEnemy>();
+            partner.Configure(flight, at);
+            for (int i = 0; i < 8; i++)
+            {
+                yield return Click();
+                yield return Hold(.06f);
+                Assert.That(flight.transform.position.z, Is.LessThanOrEqualTo(at.z - SparringRing.PilotSpacing + .002f));
+            }
+            Assert.That(flight.transform.position.z, Is.GreaterThan(1.7f), "dash never approached");
+            Assert.That(enemy.Health, Is.EqualTo(PracticeHealth.Maximum));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BoostStopsAtPartnerAndCanBackAway()
+        {
+            var at = Spawn + Vector3.forward * 4;
+            var partner = Creature(at).gameObject.AddComponent<PracticeEnemy>();
+            partner.Configure(flight, at);
+            yield return Hold(.45f, UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift);
+            Assert.That(flight.transform.position.z, Is.EqualTo(at.z - SparringRing.PilotSpacing).Within(.02f));
+            yield return Hold(.15f, UnityEngine.InputSystem.Key.S);
+            Assert.That(flight.transform.position.z, Is.LessThan(at.z - 2));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BoostGrazesPartnerWithoutStalling()
+        {
+            var at = Spawn + new Vector3(1.15f, 0, 6);
+            var partner = Creature(at).gameObject.AddComponent<PracticeEnemy>();
+            partner.Configure(flight, at);
+            Press(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift);
+            yield return null;
+            for (int i = 0; i < 30 && flight.transform.position.z < 7; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                Assert.That(Vector3.Distance(flight.transform.position, at),
+                    Is.GreaterThanOrEqualTo(SparringRing.PilotSpacing - .002f));
+                if (flight.transform.position.z >= 5.7f)
+                    Assert.That(flight.Velocity.z, Is.GreaterThan(36), "lost over 10% of boost speed");
+            }
+            Assert.That(flight.transform.position.z, Is.GreaterThanOrEqualTo(7));
+            Assert.That(flight.transform.position.x, Is.LessThan(-.01f), "missed graze");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator StandingDodgeEscapesTwelveFruitFlies()
+        {
+            flight.gameObject.AddComponent<SparringDefense>();
+            var ring = new Vector3[12];
+            for (int i = 0; i < ring.Length; i++)
+            {
+                float angle = (i + .5f) * Mathf.PI / 6;
+                ring[i] = Spawn + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * 3.84f;
+                var partner = Creature(ring[i]).gameObject.AddComponent<PracticeEnemy>();
+                partner.IsLightweight = true;
+                partner.Configure(flight, ring[i]);
+            }
+            Press(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.Space);
+            yield return null;
+            Assert.That(flight.IsEvading, Is.True);
+            Press();
+            while (flight.IsEvading) yield return new WaitForFixedUpdate();
+            Assert.That(flight.transform.position.z, Is.GreaterThan(3.84f));
+            foreach (var at in ring)
+                Assert.That(Vector3.Distance(flight.transform.position, at),
+                    Is.GreaterThanOrEqualTo(SparringRing.PilotSpacing));
         }
 
         [UnityTest, Timeout(30000)]

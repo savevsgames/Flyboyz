@@ -34,7 +34,7 @@ namespace Flyboyz.Editor.Build
             player.transform.SetPositionAndRotation(start.position, start.rotation);
 
             Light(place, "light.hut", 4000f, 260f);
-            Light(place, "light.shaft", 250f, 90f);
+            Light(place, "light.shaft", 100f, 90f);
             Light(place, "light.link", 40f, 40f);
             Light(place, "light.arena.0", 240f, 60f);
             Light(place, "light.arena.1", 240f, 60f);

@@ -127,6 +127,8 @@ namespace Flyboyz.Core
     {
         public const double Recovery = .13;
         private T active, queued;
+        // Remains the original recipient through the last contact, even after Tab.
+        public T ActiveRecipient => active;
         private double contact, second, ready;
         public double FirstContact { get; private set; }
         public string Clip { get; private set; }

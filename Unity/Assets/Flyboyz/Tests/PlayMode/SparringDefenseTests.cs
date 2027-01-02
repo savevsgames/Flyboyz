@@ -12,6 +12,27 @@ namespace Flyboyz.Tests.PlayMode
     public sealed partial class BootstrapFlightTests
     {
         [UnityTest, Timeout(30000)]
+        public IEnumerator OpeningDashLandsOnActivePartner()
+        {
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            var target = Creature(Spawn + Vector3.forward * 8f);
+            var enemy = target.gameObject.AddComponent<PracticeEnemy>();
+            enemy.Configure(flight, target.transform.position);
+            int initialHealth = enemy.Health;
+            int warnings = 0;
+            defense.AttackCue += (actor, deadline) =>
+            {
+                if (enemy.Health == initialHealth) warnings++;
+            };
+            yield return null;
+            yield return Click();
+            Assert.That(driver.Targeting.StrikeClip, Is.EqualTo("StrikeDashPunch"));
+            yield return Hold(.40f);
+            Assert.That(enemy.Health, Is.LessThan(initialHealth));
+            Assert.That(warnings, Is.Zero);
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator GuardDoesNotCoverAnotherPartner()
         {
             var defense = flight.gameObject.AddComponent<SparringDefense>();

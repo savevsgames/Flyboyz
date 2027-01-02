@@ -114,6 +114,8 @@ Until they are decided, E interacts, F grabs and throws, Q is the launching kick
 **What the serum gives him.** Greg, January 2: the kid is stronger and faster than before, or he couldn't fight adult bugs.
 
 - One fruit fly is now easy for him. Many at once are still a challenge, and can need a special move or a gadget. So can the other insects who joined Mantis.
+- A heavy attack has to be charged, set by Greg on January 2. He holds the button, hovers in place and pulls back his fist, weapon or leg while the speed lines build up around him. After 1 to 1.5 seconds, depending on the weapon, the attack is ready and hits properly. If he's hit while charging, he takes the damage and the attack is lost.
+- Fable's reading: letting go too early is a miss as well.
 - By the end, his heavy punch sends many things flying, and it costs stamina. He never carries a shield.
 - Dad's weapon of choice was his fists, but he could use anything.
 

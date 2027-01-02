@@ -238,6 +238,7 @@ namespace Flyboyz.Presentation.Flight
             if (flight.TryGetComponent(out ClubFinale finale) && finale.isActiveAndEnabled) finale.Read(map);
             if (opening == null && flight.TryGetComponent(out ClubWorks club) && club.isActiveAndEnabled)
                 SetStart(club.Read(map));
+            if (opening == null && flight.TryGetComponent(out MountainLift lift) && lift.isActiveAndEnabled) lift.Read(map);
             if (opening == null && flight.TryGetComponent(out MarketMill mill)) mill.Read(map);
             if (opening == null && flight.TryGetComponent(out PracticeMenu practice)) practice.Read(map);
 

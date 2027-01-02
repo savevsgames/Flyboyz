@@ -69,6 +69,35 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator HandoffChangesFloorAndCeilingTogether()
+        {
+            Time.captureFramerate = 50;
+            Box(Vector3.down * .5f, new Vector3(40, 1, 40));
+            Box(Vector3.up * 4.5f, new Vector3(40, 1, 40));
+            MakePlayer(FlightController.Profile.Precise, Vector3.up * FlightGround.Sole);
+            var body = root.GetComponent<CharacterController>();
+            foreach (var build in new[] { FlightBuild.Adult, FlightBuild.Kid })
+            {
+                bool adult = build == FlightBuild.Adult;
+                Vector3 spawn = Vector3.up * (adult ? .762f : .504f);
+                flight.RequestSpawn(spawn, build);
+                yield return Ticks(2);
+                Assert.That(flight.Build, Is.EqualTo(build));
+                Assert.That(body.radius, Is.EqualTo(adult ? .50f : .35f));
+                Assert.That(flight.GroundDistance, Is.LessThan(.01f));
+                Assert.That(flight.IsGrounded, Is.True);
+                Fly(Vector2.zero, 1, false);
+                yield return Ticks(50);
+                Assert.That(root.position.y, Is.EqualTo(4f - (adult ? .878f : .676f)).Within(.025f));
+                Fly(Vector2.zero, 0, false);
+                flight.RequestSpawn(spawn);
+                yield return Ticks(2);
+                Assert.That(flight.Build, Is.EqualTo(build));
+                Assert.That(flight.IsGrounded, Is.True);
+            }
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator HeldBoostExhaustsAtCruiseAndRefillsOnRespawn()
         {
             Time.captureFramerate = 50;

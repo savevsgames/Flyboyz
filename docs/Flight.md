@@ -57,3 +57,14 @@ P1-FLIGHT-01 covers the original FlightStamina code and tests. No imported asset
 In free flight, sweep the upright capsule against World before moving. The query radius includes the skin minus 0.002 U so the cast can start close to a wall. Reserve 0.010 U outside the skin and clip only the inward displacement. Look ahead up to three tick lengths plus 0.02 U to detect shallow approaches. The second cast handles another wall. CharacterController.Move still checks the entire final path. Slopes, floor, ceiling and nonvertical bore facets use the existing controller response.
 
 Run WallSlideKeepsSpeedAndStaysOutside in both profiles, cruise and boost, at 14 wall angles with level travel and ±10° / ±20° along the face. Keep at least 95% tangent speed and less than 0.01 U drift from the intended line. Failure reports include position and both sweep normals. Run SlideRetryStopsAtRealCorner and the round and box tube tests as well. The cloud harness simulates analytic planes. Only Unity can verify the actual triangle seam.
+
+## Collision at handoff
+
+Choose Actor Build per controller. Existing scenes default to Kid. Adult uses Dad’s provisional standing sole measurement from Fable’s Blender check on PR #35. Verify in Unity. FlightCapsule accepts a separate adultSole for each veteran when the individual floor exports arrive. Ignore wings and scarf. The 0.04 skin is already included below.
+
+| Build | Width | Height | Sole below root | Top above root | Centre Y |
+|---|---:|---:|---:|---:|---:|
+| Kid | 0.78 | 1.18 | 0.504 | 0.676 | +0.086 |
+| Adult | 1.08 | 1.64 | 0.762 | 0.878 | +0.058 |
+
+Use `RequestSpawn(clearRootPosition, FlightBuild.Adult)` for Dad and `FlightBuild.Kid` for his son. The fixed tick applies size and position together before sampling support and notifying PoseReset. A position-only reset retains the current build. Position the root one sole offset above a flat floor. Test HandoffChangesFloorAndCeilingTogether in PlayMode. A 1.65 × 2.1 opening admits both builds geometrically. Mission state and actor ID control the bypass.

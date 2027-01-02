@@ -26,6 +26,20 @@ internal static class Program
 
     static void Main()
     {
+        foreach (var build in new[] { FlightBuild.Kid, FlightBuild.Adult })
+        {
+            var body = new FlightCapsule(build);
+            bool adult = build == FlightBuild.Adult;
+            float half = body.Height * .5f + FlightCapsule.Skin;
+            float radius = body.Radius + FlightCapsule.Skin;
+            Check(Math.Abs(body.CenterY - half + (adult ? .762f : .504f)) < .0001f, "sole plane");
+            Check(Math.Abs(body.CenterY + half - (adult ? .878f : .676f)) < .0001f, "helmet plane");
+            Check(Math.Abs(radius - (adult ? .54f : .39f)) < .0001f, "inflated radius");
+            Check(body.Height > 2 * body.Radius && body.CenterY + half < 2, "4 unit tube");
+        }
+        var veteran = new FlightCapsule(FlightBuild.Adult, .65f);
+        Check(Math.Abs(veteran.CenterY - .17f) < .0001f, "independent adult sole");
+        Reject(() => new FlightCapsule(FlightBuild.Adult, float.NaN));
         CheckStamina();
         CheckWallSweep();
         Near(FlightMotor.Heading(Vector3.UnitY, Vector3.UnitX), Vector3.UnitX, "vertical view");

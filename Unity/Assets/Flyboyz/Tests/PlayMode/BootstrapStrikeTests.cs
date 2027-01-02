@@ -40,7 +40,12 @@ namespace Flyboyz.Tests.PlayMode
                 "ThrowRight", "Grabbed", "EvadeRollLeft", "EvadeBackflip", "EvadeForward", "Block", "BlockHit",
                 "Parry", "Parried", "AttackPunch", "AttackKick", "HeavyHold",
                 "HeavyPunch", "HeavyKick", "GuardBroken", "StrikeHookLeft", "StrikeHookRight", "StrikeHighPunch",
-                "StrikeLowPunch", "StrikeLowKick")]
+                "StrikeLowPunch", "StrikeLowKick",
+                "NeedleGuard", "NeedleSlash", "NeedleThrust", "NeedleCharge", "NeedleCleave",
+                "NunchuckGuard", "NunchuckWhip", "NunchuckFlurry", "NunchuckCharge", "NunchuckSmash",
+                "StaffGuard", "StaffSweep", "StaffJab", "StaffCharge", "StaffSlam",
+                "PebbleGuard", "PebbleThrow", "PebbleCharge", "PebbleSlam", "ReelGuard",
+                "ReelFire", "ReelPull", "ReelTow", "ReelPayOut", "ReelHook")]
             string clip)
         {
             yield return StartAt(12f, 0f);

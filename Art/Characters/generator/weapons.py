@@ -277,6 +277,81 @@ def poses_matrix(rig, bone):
     return rig.pose.bones[bone].matrix @ rig.data.bones[bone].matrix_local.inverted()
 
 
+def props(rig, name):
+    """The parts a character carries into Unity as plain meshes on a bone, hidden until needed. Names start with Prop_."""
+    out = []
+
+    def hang(module, bone, at, size=1):
+        module.verts = [V(v) * size for v in module.verts]
+        holder, ob = make(module)
+        bpy.data.objects.remove(holder)
+        ob.name = ob.data.name = "Prop_" + module.name
+        ob.parent, ob.parent_type, ob.parent_bone = rig, "BONE", bone
+        bpy.context.view_layer.update()
+        ob.matrix_world = rig.matrix_world @ at
+        out.append(ob)
+
+    poses.apply(rig, {})
+    bpy.context.view_layer.update()
+    if name == "kid":
+        grip = rig.data.bones["Socket_Hand_R"].matrix_local
+        for weapon, parts in WEAPONS.items():
+            anchor = Matrix.Translation(ANCHOR.get(weapon, (0, 0, 0)))
+            if weapon == "reel":                     # loaded: pointing out of the barrel
+                anchor = anchor @ Matrix.Rotation(math.radians(-90), 4, "X")
+            for i, module in enumerate(parts()):
+                if module:
+                    hang(module, "Socket_Hand_R", grip @ anchor if i else grip)
+    if name == "sparring_partner":
+        hang(snare(), "Hips", Matrix.Identity(4), rig["body_length"])
+    return out
+
+
+STRETCH = {"PebbleThrow": .75, "PebbleSlam": 1.4, "ReelFire": .10}     # past this length, the line reaches for the real target
+
+
+def unity_tracks():
+    """LooseTracks.cs: the same tracks for the game, where x is right, y up and z forward."""
+    num = lambda v: f"{v:.4g}f"
+    rows = []
+    for clip, track in FREE.items():
+        if callable(track):
+            a = track.__closure__
+            c = dict(zip(track.__code__.co_freevars, (q.cell_contents for q in a)))
+            body = f"Spin({num(c['turns'])}, {num(c['elevation'])}, {num(c['side'])}, {num(c['length'] or 0)}, {str(c['level']).lower()})"
+        else:
+            keys = []
+            for k in track:
+                d = V((k[1][0], k[1][2], k[1][1])).normalized()
+                keys.append(f"                new Key({num(k[0])}, {num(d.x)}, {num(d.y)}, {num(d.z)}, {num(k[2] if len(k) > 2 else 0)})")
+            body = f"Keys({num(STRETCH.get(clip, 99))},\n" + ",\n".join(keys) + ")"
+        rows.append(f'            {{ "{clip}", {body} }}')
+    return """// Written by Art/Characters/generator/build.py from weapons.FREE. Change it there and export the kid again.
+using System.Collections.Generic;
+
+namespace Flyboyz.Presentation.Combat
+{
+    public sealed partial class LooseTrack
+    {
+        private static readonly Dictionary<string, LooseTrack> Tracks = new Dictionary<string, LooseTrack>
+        {
+""" + ",\n".join(rows) + """
+        };
+    }
+}
+"""
+
+
+def moves(rig, clips):
+    """Weapon attacks in the same form as check.contacts, for the strikes table."""
+    out, found = {}, hits(rig)
+    for clip, (_, times) in HITS.items():
+        at, off = found[clip, times[0]]
+        out[clip] = {"weapon": weapon_of(clip), "toward": (0, 0, 1), "contact": at, "reach": at[2], "aim_error_deg": off,
+                     "contact_times": times, "length": clips[clip][1][-1][0]}
+    return out
+
+
 def slack(rig):
     """Furthest his left fist falls short of a weapon it should hold, over every key pose."""
     return max(poses.second_hand(rig, poses.solve(rig, ps), ps["second"], 1) for ps in poses.P.values() if ps.get("second") is not None)

@@ -479,8 +479,8 @@ CLIPS = {
     "AttackKick": (False, [(0, "guard"), (.20, "attack_kick_wind"), (.55, "attack_kick_wind"), (.70, "attack_kick_hit"), (.95, "attack_kick_hit"), (1.2, "guard")]),
 }
 
-# Weapon clips, drafts until Greg has seen them. Staff, pebble and reel land on the contact times in Astra's WeaponRow.
-DRAFTS = {
+# Found weapons. Staff, pebble and reel land on the contact times in Astra's WeaponRow. Snared is for whoever is caught.
+WEAPON_CLIPS = {
     "NeedleGuard": (True, [(0, "needle_guard"), (1, "needle_guard")]),
     "NeedleSlash": (False, [(0, "needle_guard"), (.09, "needle_slash_wind"), (.18, "needle_slash_hit"), (.27, "needle_slash_follow"), (.34, "needle_slash_follow"), (.58, "needle_guard")]),
     "NeedleThrust": (False, [(0, "needle_guard"), (.11, "needle_thrust_wind"), (.20, "needle_thrust_hit"), (.32, "needle_thrust_hit"), (.58, "needle_guard")]),
@@ -508,7 +508,10 @@ DRAFTS = {
     "ReelHook": (False, [(0, "reel_guard"), (.14, "reel_hook_wind"), (.30, "reel_hook_hit"), (.44, "reel_hook_hit"), (.75, "reel_guard")]),
     "Snared": (True, [(0, "snared_a"), (.25, "snared_b"), (.5, "snared_a")]),
 }
-CLIPS.update(DRAFTS)
+CLIPS.update(WEAPON_CLIPS)
+
+# Posed and checked, but not exported until they are agreed.
+DRAFTS = set()
 
 # Travel for gameplay to apply. The clips stay in place: whoever owns PlayerRoot moves it.
 # toward: direction of the target from him, as (right, up, forward). tip: bone that lands the blow.

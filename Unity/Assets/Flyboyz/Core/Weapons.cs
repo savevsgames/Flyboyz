@@ -28,14 +28,14 @@ namespace Flyboyz.Core
             HeavyClip = heavyClip;
         }
 
-        // Unarmed inherits the existing chain and stance table. Weapon clips are
-        // temporary project clips until the equipment-specific exports arrive.
+        // Unarmed inherits the existing chain and stance table. Each weapon clip lands
+        // at its row's Contact, so change the two together.
         private static readonly WeaponRow[] Rows =
         {
             new WeaponRow(Weapon.Unarmed, null, 1.25f, 0, 0, 0, 0, HeavyStrike.Distance, HeavyStrike.Cost, null, null),
-            new WeaponRow(Weapon.Staff, "event.jackpot.staff", 3.8f, .24, .20, 0, 3.8f, 6, .25f, "StrikeSpinKick", "HeavyKick"),
-            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .34, 1, 3, 8, .30f, "ThrowAhead", "HeavyPunch"),
-            new WeaponRow(Weapon.Reel, "event.jackpot.reel", 18, .22, .28, 0, 0, 0, .18f, "GrabReach", "HeavyPunch")
+            new WeaponRow(Weapon.Staff, "event.jackpot.staff", 3.8f, .24, .20, 0, 3.8f, 6, .25f, "StaffSweep", "StaffSlam"),
+            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .34, 1, 3, 8, .30f, "PebbleThrow", "PebbleSlam"),
+            new WeaponRow(Weapon.Reel, "event.jackpot.reel", 18, .22, .28, 0, 0, 0, .18f, "ReelFire", "ReelFire")
         };
 
         public static WeaponRow For(Weapon id) => Rows[(int)id - 1];

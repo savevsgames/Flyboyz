@@ -19,6 +19,13 @@ namespace Flyboyz.Presentation.Combat
         private FlightInputDriver driver;
         private TargetLock targeting;
         private Targetable charging;
+        private WeaponAnimator weapons;
+        private string chargeClip = Charge;
+
+        /// <summary>Who the latest strike goes for.</summary>
+        internal Targetable Target { get; private set; }
+
+        internal bool IsCharging => !ReferenceEquals(charging, null);
 
         /// <summary>
         /// The same strike with the other arm for the second punch of a chain. A clip swapped in here must land its
@@ -31,6 +38,10 @@ namespace Flyboyz.Presentation.Combat
         {
             animator = GetComponent<FlightAnimator>();
             driver = GetComponent<FlightInputDriver>();
+            if (!TryGetComponent(out weapons))
+            {
+                weapons = gameObject.AddComponent<WeaponAnimator>();
+            }
         }
 
         private void OnDisable()
@@ -57,16 +68,16 @@ namespace Flyboyz.Presentation.Combat
             {
                 StopCharge();
             }
-            else if (animator.Held == null || animator.Held == Charge) // a raised guard shows over the charge
+            else if (animator.Held == null || animator.Held == chargeClip) // a raised guard shows over the charge
             {
-                animator.HoldMove(Charge, charging.Aim.position - transform.position);
+                animator.HoldMove(chargeClip, charging.Aim.position - transform.position);
             }
         }
 
         private void StopCharge()
         {
             charging = null;
-            animator.EndMove(Charge);
+            animator.EndMove(chargeClip);
         }
 
         private void Listen(TargetLock source)
@@ -91,11 +102,17 @@ namespace Flyboyz.Presentation.Combat
                 return;
             }
 
+            Target = target;
             Vector3 facing = target.Aim.position - transform.position;
             if (targeting.StrikeClip == Charge)
             {
                 charging = target;
-                animator.HoldMove(Charge, facing);
+                chargeClip = weapons.ChargeClip ?? Charge;
+                if (!animator.HoldMove(chargeClip, facing))
+                {
+                    chargeClip = Charge;
+                    animator.HoldMove(Charge, facing);
+                }
             }
             else
             {

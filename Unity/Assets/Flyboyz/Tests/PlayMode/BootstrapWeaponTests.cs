@@ -1,0 +1,149 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Linq;
+using Flyboyz.Core;
+using Flyboyz.Presentation.Combat;
+using Flyboyz.Runtime;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+
+namespace Flyboyz.Tests.PlayMode
+{
+    /// <summary>The weapons as they look: the right one in his hand, its loose parts, and the fly paper.</summary>
+    public sealed partial class BootstrapFlightTests
+    {
+        [UnityTest, Timeout(30000)]
+        public IEnumerator HeHoldsTheSelectedWeapon(
+            [Values(Weapon.Staff, Weapon.Pebble, Weapon.Reel)] Weapon weapon)
+        {
+            yield return StartAt(12f, 0f);
+            PilotWeaponry gear = Armed(weapon);
+            yield return Hold(0.3f);
+            Assert.That(flight.GetComponent<WeaponAnimator>().Shown, Is.EqualTo(weapon.ToString()));
+            string held = weapon == Weapon.Staff ? "Prop_Staff"
+                : weapon == Weapon.Pebble ? "Prop_PebbleGrip" : "Prop_FlyPaperReel";
+            Assert.That(Prop(held).gameObject.activeInHierarchy, Is.True);
+            Assert.That(Prop(weapon.ToString()).gameObject.activeSelf, Is.False, "the plain shape");
+            Capture("Weapon" + weapon);
+
+            gear.Select(Weapon.Unarmed);
+            yield return Hold(0.1f);
+            Assert.That(Prop(held).gameObject.activeInHierarchy, Is.False);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator HeChargesAndStrikesWithTheWeapon(
+            [Values(Weapon.Staff, Weapon.Pebble)] Weapon weapon)
+        {
+            yield return StartAt(12f, 0f);
+            Armed(weapon);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 2.5f));
+            WeaponRow row = WeaponRow.For(weapon);
+            var targeting = flight.GetComponent<TargetLock>();
+            try
+            {
+                yield return Hold(0.1f);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                targeting.SetCombatInput(false, true, StrikeZone.None);
+                yield return WaitFor(() => flightAnimator.Clip == weapon + "Charge", 0.6f);
+                yield return Hold(0.15f);
+                AssertPlaying(weapon + "Charge");
+                Capture(weapon + "Charge");
+                yield return Hold(0.3f);
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                targeting.SetCombatInput(false, false, StrikeZone.None);
+                yield return WaitFor(() => flightAnimator.Clip == row.HeavyClip, 0.5f);
+                Assert.That(flightAnimator.Clip, Is.EqualTo(row.HeavyClip));
+                yield return Hold((float)row.Contact);
+                Capture(row.HeavyClip + "Contact");
+            }
+            finally
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ThePebbleReachesItsTarget()
+        {
+            yield return StartAt(12f, 0f);
+            Armed(Weapon.Pebble);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 6f));
+            Targetable target = partner.GetComponent<Targetable>();
+            try
+            {
+                yield return Hold(0.1f);
+                yield return Click();
+                float nearest = float.PositiveInfinity;
+                for (float t = 0f; t < 0.45f; t += Time.deltaTime)
+                {
+                    yield return new WaitForEndOfFrame();
+                    nearest = Mathf.Min(nearest, Vector3.Distance(Prop("Prop_PebbleFree").position, target.Aim.position));
+                }
+
+                Assert.That(nearest, Is.LessThan(target.Radius + 1f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator TheFlyPaperWrapsAndPulls()
+        {
+            yield return StartAt(12f, 0f);
+            Armed(Weapon.Reel);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 7f));
+            var enemy = partner.GetComponent<PracticeEnemy>();
+            try
+            {
+                yield return Hold(0.1f);
+                yield return Click();
+                yield return WaitFor(() => enemy.IsSnared, 1f);
+                Assert.That(enemy.IsSnared, Is.True);
+                yield return WaitFor(() => flightAnimator.Clip == "ReelPull" && partner.Clip == "Snared", 0.4f);
+                yield return Hold(0.1f);
+                AssertPlaying("ReelPull");
+                Assert.That(partner.Clip, Is.EqualTo("Snared"));
+                Transform paper = flight.transform.Find("Prop_FlyPaperLine");
+                Assert.That(paper != null && paper.gameObject.activeSelf, Is.True);
+                Assert.That(flight.GetComponent<FlyPaperLine>().Strip.activeSelf, Is.False);
+                Capture("FlyPaperPull");
+
+                flight.GetComponent<FlyPaperLine>().Release();
+                yield return Hold(0.3f);
+                Assert.That(flight.transform.Find("Prop_FlyPaperLine"), Is.Null);
+                Assert.That(partner.Clip, Is.Not.EqualTo("Snared"));
+                Assert.That(flightAnimator.Clip, Is.Not.EqualTo("ReelPull"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        private PilotWeaponry Armed(Weapon weapon)
+        {
+            if (!flight.TryGetComponent(out PilotWeaponry gear))
+            {
+                gear = flight.gameObject.AddComponent<PilotWeaponry>();
+            }
+
+            gear.Bind(new CampaignProgress(), null);
+            gear.Teach(Weapon.Staff);
+            gear.Teach(Weapon.Pebble);
+            gear.Teach(Weapon.Reel);
+            Assert.That(gear.Select(weapon), Is.True);
+            return gear;
+        }
+
+        private Transform Prop(string name) =>
+            flight.GetComponentsInChildren<Transform>(true).First(part => part.name == name);
+    }
+}
+#endif

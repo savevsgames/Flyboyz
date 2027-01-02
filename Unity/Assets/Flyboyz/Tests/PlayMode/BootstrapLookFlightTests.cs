@@ -44,7 +44,8 @@ namespace Flyboyz.Tests.PlayMode
             bool up = sign * pitch > 0f;
             AssertPlaying(Mathf.Abs(pitch) < 60f ? FlightClipSelector.FlyForward
                 : up ? FlightClipSelector.Climb : FlightClipSelector.Dive);
-            AssertTilt(Mathf.Abs(pitch) < 60f ? sign * pitch : 0f);
+            // At normal speed his pose leans head-up, so he tilts less on a climb and more on a dive.
+            AssertTilt(Mathf.Abs(pitch) < 60f ? sign * pitch * (up ? 0.6f : 1.25f) : 0f);
             if (key == Key.W)
             {
                 Capture("Look" + pitch);

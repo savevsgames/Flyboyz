@@ -116,6 +116,7 @@ namespace Flyboyz.Presentation.Flight
 
         /// <summary>Moves the place R returns to, such as a checkpoint. His first heading stays.</summary>
         public void SetStart(Vector3 position) => startPosition = position;
+        public void SetStart(Vector3 position, float yaw) { startPosition = position; startYaw = yaw; }
 
         private void OnDisable()
         {
@@ -208,6 +209,7 @@ namespace Flyboyz.Presentation.Flight
                 return;
             }
 
+            if (flight.TryGetComponent(out ClubFinale finale) && finale.isActiveAndEnabled) finale.Read(map);
             if (opening == null && flight.TryGetComponent(out ClubWorks club) && club.isActiveAndEnabled)
                 SetStart(club.Read(map));
             if (opening == null && flight.TryGetComponent(out MarketMill mill)) mill.Read(map);
@@ -250,6 +252,9 @@ namespace Flyboyz.Presentation.Flight
                 defense.ReadInput(Targeting, dodge, !resume && counter.WasPressedThisFrame(),
                     !resume && block.IsPressed(), !resume && evade.WasPressedThisFrame());
             }
+
+            if (flight.TryGetComponent(out MantisEncounter mantis) && mantis.isActiveAndEnabled)
+                mantis.Read(Targeting);
 
             // The click that recaptures the cursor must never also attack.
             Targeting.ReadInput(rig.transform, move.ReadValue<Vector2>(),

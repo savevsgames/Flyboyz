@@ -41,6 +41,9 @@ namespace Flyboyz.Editor.Build
         [MenuItem("Flyboyz/Build Windows story")]
         public static void BuildStory() => Build(StoryScenes.Paths, "Builds/Story/Flyboyz.exe");
 
+        [MenuItem("Flyboyz/Build Windows club finale")]
+        public static void BuildFinale() => Build(new[] { ClubFinaleScene.Path }, "Builds/ClubFinale/Flyboyz.exe");
+
         private static void Build(string[] scenes, string output)
         {
             string missing = scenes.FirstOrDefault(scene => !File.Exists(scene));

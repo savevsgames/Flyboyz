@@ -41,15 +41,12 @@ namespace Flyboyz.Runtime
 
         private static Transform Trim(Transform parent, string label, Vector3 at, Vector3 size, Color color)
         {
-            var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var part = FlightPrimitive.Make(PrimitiveType.Cube, color);
             part.name = label;
             part.GetComponent<Collider>().enabled = false;
             part.transform.SetParent(parent,false);
             part.transform.localPosition = at;
             part.transform.localScale = size;
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor",color);
-            part.GetComponent<Renderer>().SetPropertyBlock(block);
             return part.transform;
         }
 

@@ -90,7 +90,7 @@ namespace Flyboyz.Runtime
             // The second stream runs throughout, including while the primary carts stop.
             for (int i = 0; i < cargo.Length; ++i)
             {
-                var grain = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var grain = FlightPrimitive.Make(PrimitiveType.Cube);
                 grain.name = "Bypass load " + i;
                 grain.GetComponent<Collider>().enabled = false;
                 grain.transform.SetParent(room, false);

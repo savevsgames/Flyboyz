@@ -410,16 +410,12 @@ namespace Flyboyz.Runtime
 
         private static GameObject Block(string label, Vector3 at, Vector3 size, Color color, bool solid = false)
         {
-            var obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var obj = FlightPrimitive.Make(PrimitiveType.Cube, color);
             obj.name = label;
             obj.transform.SetPositionAndRotation(at, Quaternion.identity);
             obj.transform.localScale = size;
             obj.GetComponent<Collider>().enabled = solid;
             if (solid) obj.layer = 6;
-            var paint = new MaterialPropertyBlock();
-            paint.SetColor("_BaseColor",color);
-            paint.SetColor("_Color",color);
-            obj.GetComponent<Renderer>().SetPropertyBlock(paint);
             return obj;
         }
 

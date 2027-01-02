@@ -84,3 +84,7 @@ P6-BREACH-01 · ASTRA · Original runtime Unity cube overlays, blue jet, red poi
 ### P2-REEL-01 · ASTRA · January 2, 2027
 
 Original temporary fly paper reel and line by ASTRA with ChatGPT/Codex. Unity 6000.7.1f1 runtime primitives in PilotWeaponry.Display and FlyPaperLine.Draw. A flat tip and spool use one cube and one cylinder. Each yellow strip is a collider-disabled cube with a property block and the project render pipeline's default material. Deterministic geometry, no external inputs, saved meshes, audio or fees. Reuses temporary project clips GrabReach and HeavyPunch. Replace with the kid team's launcher when available. Prototype only, pending Unity and release review. Disclose AI assistance.
+
+### P2-PRIMITIVE-01 · ASTRA · January 2, 2027
+
+Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Generated/Survey/deck.mat, using the existing Unity URP Lit shader. Original project setup by ASTRA with Codex for Unity 6000.7.1f1. FlightPrimitive.Make shares this resource and uses per-renderer tint. No new package, imported artwork or shader source. Keep the material in Resources for player builds. Project, game and trailer use under existing Unity terms. Disclose AI assistance.

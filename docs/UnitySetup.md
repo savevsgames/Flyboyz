@@ -49,7 +49,7 @@ The project setup was also checked in a fresh clone of `901d692`.
 
 On the floor `Walk` plays at his real speed divided by 1.056, so the boots hold their place. Climbing out of a walk starts `WalkTakeOff` near its push off, because the movement leaves the floor at once. Touching down at a run plays `WalkLanding`. The stance clips play only within 0.2 of the floor, and higher up he uses the normal flight clips.
 
-`SpeedEffectDriver` on the Main Camera blurs the scene along the flight path and draws comic speed lines above about 13 units per second, so cruising is clear and boosting shows it. It follows real speed, not the key. The kid, the camera's track target and anything added to `Focus` stay sharp. `Strength` is the player comfort setting, from 0 (off) to 1. While the blur is strong this camera also draws at lower detail, which saves time only on models that have an LOD Group or Mesh LOD.
+`SpeedEffectDriver` on the Main Camera blurs the scene along the flight path and draws comic speed lines above about 13 units per second, so cruising is clear and boosting shows it. It follows real speed, not the key. The kid, the locked target, the next target and anything added to `Focus` stay sharp. `Strength` is the player comfort setting, from 0 (off) to 1. While the blur is strong this camera also draws at lower detail, which saves time only on models that have an LOD Group or Mesh LOD.
 
 The practice course is under the scene root `Course`, on layer `World`: a 4-unit tube straight ahead of the start, then a tall hall with platforms, an 8-unit landing ring and three markers to fly through.
 

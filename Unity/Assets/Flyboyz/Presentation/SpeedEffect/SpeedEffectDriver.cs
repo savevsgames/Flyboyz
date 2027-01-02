@@ -9,7 +9,7 @@ namespace Flyboyz.Presentation.SpeedEffect
 {
     /// <summary>
     /// Blurs the scene along the direction of travel and draws comic speed lines while the actor flies fast.
-    /// The area around the actor, the camera's track target and every <see cref="Focus"/> entry stays sharp.
+    /// The areas around the actor, the locked and next targets and every <see cref="Focus"/> entry stay sharp.
     /// While the blur is strong, this camera also draws objects at lower detail. Objects need an LOD Group or
     /// Mesh LOD for that to change anything.
     /// </summary>
@@ -52,6 +52,7 @@ namespace Flyboyz.Presentation.SpeedEffect
         private readonly Vector4[] sharp = new Vector4[SharpAreas];
         private Camera view;
         private FlightCameraRig rig;
+        private TargetLock targeting;
         private Material material;
         private SpeedEffectPass pass;
         private Vector3 travel;
@@ -174,6 +175,21 @@ namespace Flyboyz.Presentation.SpeedEffect
             int count = 0;
             AddSharp(ref count, subject, tall);
             AddSharp(ref count, rig != null ? rig.TrackTarget : null, tall);
+
+            // FlightInputDriver can add the lock after this component is enabled.
+            if (targeting == null)
+            {
+                targeting = flight.GetComponent<TargetLock>();
+            }
+
+            if (targeting != null)
+            {
+                Targetable current = targeting.Current;
+                Transform aim = current != null ? current.Aim : null;
+                AddSharp(ref count, rig != null && rig.TrackTarget == aim ? null : aim, tall);
+                AddSharp(ref count, targeting.Candidate != null ? targeting.Candidate.Aim : null, tall);
+            }
+
             foreach (Transform target in Focus)
             {
                 AddSharp(ref count, target, tall);

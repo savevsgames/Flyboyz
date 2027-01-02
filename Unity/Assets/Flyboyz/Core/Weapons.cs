@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace Flyboyz.Core
 {
-    public enum Weapon { Unarmed = 1, Staff, Pebble, Grapple }
+    public enum Weapon { Unarmed = 1, Staff, Pebble, Reel }
 
     public sealed class WeaponRow
     {
@@ -34,15 +34,16 @@ namespace Flyboyz.Core
         {
             new WeaponRow(Weapon.Unarmed, null, 1.25f, 0, 0, 0, 0, HeavyStrike.Distance, HeavyStrike.Cost, null, null),
             new WeaponRow(Weapon.Staff, "event.jackpot.staff", 3.8f, .24, .20, 0, 3.8f, 6, .25f, "StrikeSpinKick", "HeavyKick"),
-            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .34, 1, 3, 8, .30f, "ThrowAhead", "HeavyPunch"),
-            new WeaponRow(Weapon.Grapple, "event.jackpot.grapple", 18, .22, .28, 0, 0, 7, .18f, "GrabReach", "HeavyPunch")
+            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .55, 0, 1.25f, 8, .30f, "ThrowAhead", "HeavyPunch"),
+            new WeaponRow(Weapon.Reel, "event.jackpot.reel", 18, .22, .28, 0, 0, 0, .18f, "GrabReach", "HeavyPunch")
         };
 
         public static WeaponRow For(Weapon id) => Rows[(int)id - 1];
         public bool Sweeps(Vector3 pilot, Vector3 focus, Vector3 other, float radius) =>
             Sweep > 0 && Vector3.Distance(Id == Weapon.Staff ? pilot : focus, other) <= Sweep + radius;
+        public int DamageBonus(StrikeKind kind, bool heavy) => Bonus +
+            (heavy && Id == Weapon.Unarmed ? HeavyStrike.Bonus - (kind == StrikeKind.Kick ? 1 : 0) : 0);
         public float Push(bool heavy) => heavy ? Throw : Id == Weapon.Pebble ? Throw * .5f : 0;
-        public float Pull(float range) => Math.Max(0, Math.Min(range, Reach) - 1.85f);
     }
 
     public sealed class WeaponKit
@@ -52,10 +53,10 @@ namespace Flyboyz.Core
         public WeaponKit(CampaignProgress progress) => this.progress = progress ?? throw new ArgumentNullException(nameof(progress));
 
         public bool Learned(Weapon id) => id == Weapon.Unarmed ||
-            (id >= Weapon.Staff && id <= Weapon.Grapple && progress.HasSeen(WeaponRow.For(id).Lesson));
+            (id >= Weapon.Staff && id <= Weapon.Reel && progress.HasSeen(WeaponRow.For(id).Lesson));
 
         // Each story beat supplies its exact lesson. Replays cannot unlock later gear.
-        public bool Teach(Weapon id) => id >= Weapon.Staff && id <= Weapon.Grapple &&
+        public bool Teach(Weapon id) => id >= Weapon.Staff && id <= Weapon.Reel &&
             Learned(id - 1) && progress.MarkOnce(WeaponRow.For(id).Lesson);
 
         public bool Select(Weapon id)

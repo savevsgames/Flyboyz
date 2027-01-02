@@ -23,7 +23,8 @@ namespace Flyboyz.Runtime
         private Bounds room;
         private bool shown = true, visible, won;
         private int mode;
-        private static readonly string[] Names = { "Partners", "Fruit flies", "Moth Assassins", "Squad vs Banditos" };
+        private PracticeWalker walker;
+        private static readonly string[] Names = { "Partners", "Fruit flies", "Moth Assassins", "Squad vs Banditos", "Stiltz" };
 
         public void Bind(Bounds bounds, Vector3 entry, PracticeEnemy[] originals)
         {
@@ -38,7 +39,7 @@ namespace Flyboyz.Runtime
             gear.Bind(sandbox, null);
             gear.Teach(Weapon.Staff);
             gear.Teach(Weapon.Pebble);
-            gear.Teach(Weapon.Grapple);
+            gear.Teach(Weapon.Reel);
             combat = gameObject.AddComponent<BanditoEncounter>();
             moths = gameObject.AddComponent<MothEncounter>();
             support = gameObject.AddComponent<SquadSupport>();
@@ -48,12 +49,8 @@ namespace Flyboyz.Runtime
             centre = new GameObject("Practice curtain").transform;
             centre.position = room.center;
             centre.rotation = Quaternion.Euler(0, 180, 0);
-            var hook = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            hook.name = "Practice tether";
-            hook.GetComponent<Collider>().enabled = false;
-            hook.transform.SetParent(centre, false);
-            hook.transform.position = room.center + new Vector3(6, 5, -4);
-            hook.AddComponent<GrappleAnchor>();
+            for (int i = 0; i < partners.Length; i++)
+                partners[i].ReelWeight = (ReelWeight)(i % 3);
             for (int i = 0; i < team.Length; i++)
             {
                 var ally = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -92,6 +89,16 @@ namespace Flyboyz.Runtime
             moths.StopFight();
             support.enabled = follow.enabled = false;
             mode = choice;
+            if (walker) { walker.gameObject.SetActive(false); Destroy(walker.gameObject); }
+            if (mode == 4)
+            {
+                gear.Select(Weapon.Reel);
+                var root = new GameObject("Stiltz practice");
+                root.transform.SetParent(centre,true);
+                walker = root.AddComponent<PracticeWalker>();
+                walker.Begin(pilot,room);
+                walker.Cleared += Win;
+            }
             won = false;
             foreach (var ally in team) ally.gameObject.SetActive(mode == 3);
             foreach (var partner in partners) partner.gameObject.SetActive(mode == 0);
@@ -113,6 +120,12 @@ namespace Flyboyz.Runtime
         {
             if (!visible && !room.Contains(transform.position)) return;
             visible = true;
+            if (mode == 0 && partners.Length > 0)
+            {
+                won = true;
+                foreach (var partner in partners)
+                    if (!partner.IsKnockedOut) { won = false; break; }
+            }
             gear.Read(gameplay);
             var k = Keyboard.current;
             if (k == null) return;
@@ -121,6 +134,7 @@ namespace Flyboyz.Runtime
             else if (k.f3Key.wasPressedThisFrame) StartRound(1);
             else if (k.f4Key.wasPressedThisFrame) StartRound(2);
             else if (k.f5Key.wasPressedThisFrame) StartRound(3);
+            else if (k.f8Key.wasPressedThisFrame) StartRound(4);
             else if (k.rKey.wasPressedThisFrame && won) StartRound(mode);
             if (k.f6Key.wasPressedThisFrame) defense.PracticeHealth(!defense.HealthEnabled, () => StartRound(mode));
             if (k.f7Key.wasPressedThisFrame) defense.DetectionEnabled = !defense.DetectionEnabled;
@@ -131,13 +145,13 @@ namespace Flyboyz.Runtime
         private void OnGUI()
         {
             if (!visible) return;
-            var box = new Rect(14, Screen.height - (shown ? 178 : 46), 365, shown ? 164 : 32);
+            var box = new Rect(14, Screen.height - (shown ? 218 : 46), 365, shown ? 204 : 32);
             GUI.Box(box, "");
             string title = $"F1   PRACTICE    /    {Names[mode]}    /    {(won ? "Clear!" : gear.Selected.ToString())}";
             string text = shown ? title + "\nF2   Partners            F3   Fruit flies\nF4   Moth Assassins    F5   Fight with squad" +
                 $"\nF6   Health {(defense.HealthEnabled ? "on" : "off")}           F7   Detection {(defense.DetectionEnabled ? "on" : "off")}" +
-                "\n1   Fists     2   Staff     3   Pebble     4   Grapple\nLeft click   Strike / hold for heavy    Space   Dodge" +
-                "\nRight click   Lock / call squad     R   Retry\nLock + left Ctrl   Break moth formation" : title;
+                "\n1   Fists     2   Staff     3   Pebble     4   Fly paper\nReel   Click enemy, then wall or other foe\nPartners   Light / equal / heavy\nLeft click   Strike / hold for heavy    Space   Dodge" +
+                "\nRight click   Lock / call squad     R   Retry\nLock + left Ctrl   Break moths    F8   Stiltz" : title;
             GUI.Label(new Rect(box.x + 10, box.y + 5, box.width - 12, box.height - 5), text);
         }
     }

@@ -72,6 +72,80 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator DrillThenEngineeringWithoutRetry()
+        {
+            const string path = "Assets/Flyboyz/Scenes/Opening.unity";
+            if (!File.Exists(path)) Assert.Ignore("Generate Opening.unity first.");
+            string slot = Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid().ToString("N") + ".sav");
+            string previous = OpeningDirector.TestSavePath;
+            float oldScale = Time.timeScale;
+            try
+            {
+                var ledger = new CampaignProgress();
+                Assert.That(ledger.Advance((int)OpeningStep.Training, RescueCheckpoint.BeforeSeal), Is.True);
+                ledger.MarkOnce(OpeningMission.Briefing);
+                ProgressFile.Save(slot, ledger);
+                OpeningDirector.TestSavePath = slot;
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var owner = Object.FindAnyObjectByType<OpeningDirector>();
+                // Drive only the two fight entry points. Skip traversal, retain the same
+                // mission, pilot, fight component, KO callbacks and wave transitions.
+                owner.enabled = false;
+                Time.timeScale = 1;
+                var pilot = owner.GetComponent<FlightController>();
+                var fight = owner.GetComponent<BanditoEncounter>();
+                var mission = owner.Mission;
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic;
+                var centre = new Vector3(6, -78, 53);
+                pilot.RequestSpawn(centre);
+                yield return new WaitForFixedUpdate();
+                typeof(OpeningDirector).GetMethod("Drill", flags).Invoke(owner, new object[] { centre });
+                yield return null;
+                var receive = typeof(Targetable).GetMethod("Receive", flags);
+                void Defeat(string id)
+                {
+                    var target = GameObject.Find("Mosquito Bandito " + id).GetComponent<Targetable>();
+                    var hit = new object[] { StrikeKind.Kick, centre, StrikeZone.None, StrikeWeight.Light };
+                    receive.Invoke(target, hit);
+                    receive.Invoke(target, hit);
+                }
+                Defeat("1-1");
+                yield return null;
+                Defeat("2-1");
+                Defeat("2-2");
+                yield return null;
+                Assert.That(fight.Wave, Is.Zero, "drill must release the encounter");
+                Assert.That(mission.Complete(OpeningMission.Training, RescueMission.Dad), Is.True);
+                Assert.That(mission.Complete(OpeningMission.Ceremony, RescueMission.Dad), Is.True);
+                Assert.That(mission.Passage.Seal(RescueMission.Dad, RescueMission.KidPod), Is.True);
+                Assert.That(mission.Passage.Rescue(RescueMission.KidPod), Is.True);
+                Assert.That(mission.Passage.Cross(RescueMission.Kid, true), Is.True);
+                Assert.That(mission.Passage.UseFarFork(RescueMission.Kid), Is.True);
+                Assert.That(RescuePassage.Occupancy(mission.Passage, 31), Is.True);
+                // Move directly without RequestSpawn or a reset between the encounters.
+                owner.GetComponent<CharacterController>().enabled = false;
+                pilot.transform.position = new Vector3(48, -100, -31);
+                owner.GetComponent<CharacterController>().enabled = true;
+                typeof(OpeningDirector).GetMethod("Stage", flags).Invoke(owner,
+                    new object[] { RescueCheckpoint.Regrouped, false });
+                typeof(OpeningDirector).GetMethod("Engineering", flags).Invoke(owner, null);
+                Assert.That(fight.Wave, Is.EqualTo(1));
+                Assert.That(fight.Remaining, Is.EqualTo(3));
+                yield return null;
+                Assert.That(GameObject.Find("Mosquito Bandito 1-3"), Is.Not.Null);
+            }
+            finally
+            {
+                Time.timeScale = oldScale;
+                OpeningDirector.TestSavePath = previous;
+                File.Delete(slot);
+                File.Delete(slot + ".bak");
+            }
+        }
+
         private static IEnumerator Press(Keyboard keyboard, Key key)
         {
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));

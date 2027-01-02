@@ -160,6 +160,32 @@ namespace Flyboyz.Editor.Generation
             return new Vector3(p[0],p[1],p[2]);
         }
 
+        [MenuItem("Flyboyz/P3/Generate barracks, I8 and training")]
+        public static void GenerateBranches()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || LayerMask.NameToLayer("World") != 6)
+                throw new InvalidOperationException("Generate outside Play with World on layer 6.");
+            const string path = "Assets/Flyboyz/Editor/Generation/BranchRooms.json";
+            var source = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
+            if (!source) throw new FileNotFoundException(path);
+            var rooms = JsonUtility.FromJson<Layout>(source.text).rooms;
+            string[] ids = { "room.shiter.barracks", "room.shiter.i8_command", "room.shiter.training" };
+            string[] folders = { "Barracks", "I8Command", "Training" };
+            if (rooms.Length != ids.Length) throw new InvalidDataException(path);
+            for (int i = 0; i < rooms.Length; ++i)
+            {
+                if (rooms[i].key != ids[i]) throw new InvalidDataException(ids[i]);
+                Validate(rooms[i]);
+            }
+            EnsureFolder("Assets/Flyboyz", "Generated");
+            EnsureFolder("Assets/Flyboyz/Generated", "Survey");
+            var palette = new Dictionary<string,Material>();
+            foreach (var entry in Palette) palette.Add(entry.Key, Surface(entry.Key,entry.Value));
+            for (int i = 0; i < rooms.Length; ++i)
+                GenerateRoom(rooms[i],folders[i],palette);
+            Debug.Log("P3 BRANCHES PASS: barracks, command and training verified.");
+        }
+
         private static Material Surface(string key, string html)
         {
             string path = Output + "/" + key + ".mat";

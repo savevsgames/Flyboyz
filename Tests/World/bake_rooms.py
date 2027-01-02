@@ -10,13 +10,27 @@ BAKE = Path(__file__).resolve().parents[2] / "Unity/Assets/Flyboyz/Editor/Genera
 WALL = .5
 
 
-def gallery(rooms, links):
-    """Boundary of the union of arrival's clear cells, clipped between wall exteriors."""
-    cells = list(links["arrival"].cells())
-    low, high = rooms[H].high[0]+WALL, rooms[A].low[0]-WALL
+def gallery(rooms, links, name="arrival"):
+    """Boundary of a level passage between opposing room faces, in either X or Z."""
+    link = links[name]
+    axis = next(i for i,d in enumerate(next(link.terminals())[1]) if d)
+    if axis not in (0,2):
+        raise ValueError("Expected horizontal departure")
+    def orient(box):
+        if axis == 0:
+            return box
+        return Box(box.low[::-1],box.high[::-1])
+    cells = [orient(c) for c in link.cells()]
+    first,second = sorted((orient(rooms[n]) for n in (link.source,link.destination)),
+                          key=lambda box:box.low[0])
+    for panel in gallery_panels(cells,first.high[0]+WALL,second.low[0]-WALL):
+        yield orient(panel)
+
+
+def gallery_panels(cells, low, high):
     floor, roof = cells[0].low[1], cells[0].high[1]
     if low >= high or any((c.low[1], c.high[1]) != (floor, roof) for c in cells):
-        raise ValueError("Arrival needs a positive gap and level floor")
+        raise ValueError("Gallery needs a positive gap and level floor")
     xs = sorted({low, high} | {p[0] for c in cells for p in (c.low,c.high) if low < p[0] < high})
     zs = sorted({p[2] for c in cells for p in (c.low,c.high)})
     tiles = {(i,j) for i,(x,X) in enumerate(pairwise(xs)) for j,(z,Z) in enumerate(pairwise(zs))

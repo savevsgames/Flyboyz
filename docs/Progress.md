@@ -1,6 +1,6 @@
 # P9 · Campaign progress
 
-Proposed next step for the whole story, with checkpoints and stats: [story progress](StoryProgress.md).
+Next step for the whole story, with checkpoints and stats: [story progress](StoryProgress.md).
 
 Use one `CampaignProgress` per local slot. The first pass grants one point for finishing training (Ceremony), one when the squad frees the kid (Rescued), and one for regrouping (Regrouped). The total comes from the furthest safe mission state. Retries cannot farm points. A rank costs one point. The provisional effect per rank is 10% of the base value, up to two ranks each.
 

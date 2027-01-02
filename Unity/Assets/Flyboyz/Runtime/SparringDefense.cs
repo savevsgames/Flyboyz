@@ -67,13 +67,14 @@ namespace Flyboyz.Runtime
                 !Physics.Linecast(transform.position, aim, 1 << 6, QueryTriggerInteraction.Ignore);
         }
 
-        private Targetable Nearest()
+        private Targetable Nearest(Targetable incoming)
         {
             Targetable best = null;
             float nearest = float.PositiveInfinity;
             foreach (var target in Targetable.Active)
             {
-                if (!CanAttack(target)) continue;
+                // Do not turn a dash into a guaranteed block on the last approach tick.
+                if (target == incoming || !CanAttack(target)) continue;
                 float distance = (target.Aim.position - transform.position).sqrMagnitude;
                 if (distance >= nearest) continue;
                 nearest = distance;
@@ -96,7 +97,7 @@ namespace Flyboyz.Runtime
             // At a missed frame boundary, sample the previous input at contact.
             // A new press after the deadline cannot undo a hit.
             if (window.Pending && now > window.Contact)
-                Resolve(now, guarded == targeting.Current ? guard.At(window.Contact) : GuardState.None,
+                Resolve(targeting, now, guarded == targeting.Current ? guard.At(window.Contact) : GuardState.None,
                     window.Contact < dodgeUntil);
             if (evade && now >= dodgeReady)
             {
@@ -113,12 +114,12 @@ namespace Flyboyz.Runtime
             SetGuard(guard.Step(now, guarding, counter, held));
             if (!guarding) guarded = null;
 
-            Resolve(now, Guard, now < dodgeUntil);
+            Resolve(targeting, now, Guard, now < dodgeUntil);
         }
 
-        private void Resolve(double now, GuardState defense, bool dodging)
+        private void Resolve(TargetLock targeting, double now, GuardState defense, bool dodging)
         {
-            var source = window.Pending ? attacker : Nearest();
+            var source = window.Pending ? attacker : Nearest(targeting.ActiveRecipient);
             var outcome = window.Step(now, CanAttack(source), source == guarded ? defense : GuardState.None, dodging);
             if (outcome == AttackOutcome.None) return;
             if (outcome == AttackOutcome.Warning)

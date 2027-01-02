@@ -153,7 +153,7 @@ namespace Flyboyz.Tests.PlayMode
         {
             foreach (float side in new[] { 1f, -1f })
             {
-                flight.RequestSpawn(Spawn + Vector3.up * 3f);
+                flight.RequestSpawn(Spawn + Vector3.up * 10f); // the turn is 13 units across and has to clear the tube
                 yield return Hold(0.5f);
                 yield return Hold(0.5f, Key.W);
 

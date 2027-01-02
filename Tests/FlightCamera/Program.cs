@@ -214,12 +214,12 @@ internal static class Program
             solver.Snap(Vector3.Zero, 0f, 0f, null);
             for (int i = 1; i <= 90; i++)
             {
-                Vector3 pivot = direction * (26f * i / 60f);
+                Vector3 pivot = direction * (52f * i / 60f);
                 edge = MathF.Max(edge, Edge(solver.Step(new FlightCameraInput { Pivot = pivot }, null, 1f / 60f), pivot));
             }
         }
 
-        Check($"Speed: 26 units/s, the fastest flight profile, in any direction keeps the whole body in frame, pivot at {edge:0.00}", edge < 0.85f);
+        Check($"Speed: 52 units/s, the fastest flight profile, in any direction keeps the whole body in frame, pivot at {edge:0.00}", edge < 0.85f);
     }
 
     private static void CheckTracking()

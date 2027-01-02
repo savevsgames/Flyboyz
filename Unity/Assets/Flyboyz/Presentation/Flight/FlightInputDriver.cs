@@ -231,7 +231,8 @@ namespace Flyboyz.Presentation.Flight
                 flight.GroundDistance);
             LookFlight.Command command = LookFlight.Steer(
                 planar.x, planar.y, climb.ReadValue<float>(), pitch, boost.IsPressed() && flight.CanBoost,
-                flight.IsGrounded || stance, flight.GroundDistance, flight.CruiseSpeed);
+                flight.IsGrounded || stance, flight.GroundDistance, flight.CruiseSpeed,
+                flight.LiveResponse.boost);
             flight.SetIntent(new Vector2(command.Strafe, command.Forward), command.Climb, boost.IsPressed());
             flight.SetLowHover(stance);
         }

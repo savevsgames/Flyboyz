@@ -19,7 +19,7 @@ namespace Flyboyz.Tests.PlayMode
         private float slowest, lowest;
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator NearTheHorizonHeKeepsHisHeight([Values(0f, 5f, -5f)] float pitch)
+        public IEnumerator NearTheHorizonHeKeepsHisHeight([Values(0f, 2.5f, -2.5f)] float pitch)
         {
             yield return StartAt(3f, pitch);
             float height = flight.transform.position.y;

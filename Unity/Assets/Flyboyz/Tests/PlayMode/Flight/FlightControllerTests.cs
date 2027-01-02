@@ -550,13 +550,13 @@ namespace Flyboyz.Tests.PlayMode
             yield return Ticks(30);
             Fly(Vector2.zero, 0f, false);
             yield return Ticks(30);
-            Debug.Log($"FLIGHT smooth {(framesPerSecond == 0 ? "real time" : framesPerSecond + " fps")}: {frames} frames at 10 units/s, " +
+            Debug.Log($"FLIGHT smooth {(framesPerSecond == 0 ? "real time" : framesPerSecond + " fps")}: {frames} frames at 20 units/s, " +
                 $"drawn speed {slowest:0.000} to {fastest:0.000}, frames without motion {still}, fastest in turn and stop {probe.Fastest:0.000}");
             Assert.That(frames, Is.GreaterThan(20));
             Assert.That(still, Is.Zero);
-            Assert.That(slowest, Is.GreaterThan(9.8f));
-            Assert.That(fastest, Is.LessThan(10.2f));
-            Assert.That(probe.Fastest, Is.LessThan(20.4f));
+            Assert.That(slowest, Is.GreaterThan(19.6f));
+            Assert.That(fastest, Is.LessThan(20.4f));
+            Assert.That(probe.Fastest, Is.LessThan(40.8f));
         }
 
         [UnityTest]

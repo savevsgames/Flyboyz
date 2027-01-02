@@ -21,9 +21,9 @@ namespace Flyboyz.Tests.EditMode
         public void ItFadesInsteadOfJumping()
         {
             var amount = new SpeedEffectAmount();
-            Assert.That(amount.Step(20f, Frame), Is.InRange(0.01f, 0.2f));
+            Assert.That(amount.Step(20f, true, Frame), Is.InRange(0.01f, 0.2f));
             Hold(amount, 20f, 1f);
-            Assert.That(amount.Step(0f, Frame), Is.InRange(0.8f, 0.99f));
+            Assert.That(amount.Step(0f, false, Frame), Is.InRange(0.8f, 0.99f));
             Assert.That(Hold(amount, 0f, 0.5f), Is.Zero);
         }
 
@@ -36,11 +36,20 @@ namespace Flyboyz.Tests.EditMode
             Assert.That(amount.Value, Is.Zero);
         }
 
-        private static float Hold(SpeedEffectAmount amount, float speed, float seconds)
+        [Test]
+        public void ADodgeDoesNotShowItButALongDashDoes()
+        {
+            var amount = new SpeedEffectAmount();
+            Assert.That(Hold(amount, 17.5f, 0.2f, false), Is.Zero, "3.5 units in 0.2 s");
+            Assert.That(Hold(amount, 0f, 0.1f, false), Is.Zero);
+            Assert.That(Hold(amount, 20f, 0.6f, false), Is.EqualTo(1f));
+        }
+
+        private static float Hold(SpeedEffectAmount amount, float speed, float seconds, bool boosting = true)
         {
             for (float t = 0f; t < seconds; t += Frame)
             {
-                amount.Step(speed, Frame);
+                amount.Step(speed, boosting, Frame);
             }
 
             return amount.Value;

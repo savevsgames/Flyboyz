@@ -10,6 +10,9 @@ namespace Flyboyz.Runtime
     {
         private readonly AttackWindow window = new AttackWindow();
         private readonly GuardWindow guard = new GuardWindow();
+        [SerializeField] private bool pressureEnabled = true;
+        public bool PressureEnabled => pressureEnabled;
+        private Targetable helper;
         private Targetable guarded;
         private double dodgeReady, dodgeUntil;
         public GuardState Guard { get; private set; }
@@ -19,7 +22,9 @@ namespace Flyboyz.Runtime
         private Targetable attacker;
         public int HitsTaken { get; private set; }
         public Targetable Attacker => attacker;
-        public double ContactTime => window.Contact;
+        public double ContactTime => flight.Clock.PlayerDeadline(Time.timeAsDouble, window.Contact);
+        public double SecondsToContact => window.Pending ? System.Math.Max(0, ContactTime - Time.timeAsDouble) : 0;
+        public float EnemyRate => flight.Clock.EnemyRate;
         public event Action<Targetable, double> AttackCue;
         public event Action<Targetable, AttackOutcome> Resolved;
 
@@ -44,6 +49,7 @@ namespace Flyboyz.Runtime
 
         public void Suspend()
         {
+            helper = null;
             var old = attacker;
             attacker = null;
             bool pending = window.Pending;
@@ -74,13 +80,56 @@ namespace Flyboyz.Runtime
             foreach (var target in Targetable.Active)
             {
                 // Do not turn a dash into a guaranteed block on the last approach tick.
-                if (target == incoming || !CanAttack(target)) continue;
+                if (!CanAttack(target)) continue;
+                if (target == incoming && !target.GetComponent<PracticeEnemy>().BreakingOut) continue;
                 float distance = (target.Aim.position - transform.position).sqrMagnitude;
                 if (distance >= nearest) continue;
                 nearest = distance;
                 best = target;
             }
             return best;
+        }
+
+        internal void CallPartner(Targetable busy)
+        {
+            if (helper != null) return;
+            float nearest = PartnerPressure.AssistRange;
+            foreach (var other in Targetable.Active)
+            {
+                if (other == busy || other.gameObject.scene != gameObject.scene ||
+                    !other.TryGetComponent<PracticeEnemy>(out var partner) || !partner.isActiveAndEnabled ||
+                    !partner.TrainsWith(flight) || partner.State != EnemyState.Open || partner.IsStaggered) continue;
+                float distance = Vector3.Distance(other.Aim.position, transform.position);
+                if (distance >= nearest || Physics.Linecast(other.Aim.position, transform.position,
+                    1 << 6, QueryTriggerInteraction.Ignore)) continue;
+                helper = other;
+                nearest = distance;
+            }
+        }
+
+        private void CloseIn(Targetable incoming)
+        {
+            if (helper == null) return;
+            var actor = helper;
+            helper = null;
+            if (!actor.isActiveAndEnabled || actor == incoming ||
+                !actor.TryGetComponent<PracticeEnemy>(out var partner) || !partner.isActiveAndEnabled ||
+                !partner.TrainsWith(flight) || partner.State != EnemyState.Open || partner.IsStaggered) return;
+            Vector3 at = actor.Aim.position;
+            Vector3 delta = transform.position - at;
+            float gap = delta.magnitude - actor.Radius - 1.1f;
+            if (gap <= 0 || delta.magnitude > PartnerPressure.AssistRange) return;
+            float step = Mathf.Min(gap, PartnerPressure.CloseSpeed * Time.deltaTime * EnemyRate);
+            Vector3 direction = delta.normalized;
+            const int world = 1 << 6;
+            if (Physics.CheckSphere(at, actor.Radius, world, QueryTriggerInteraction.Ignore) ||
+                Physics.SphereCast(at, actor.Radius, direction, out _, step, world, QueryTriggerInteraction.Ignore)) return;
+            Vector3 next = at + direction * step;
+            foreach (var other in Targetable.Active)
+                if (other != actor && other.gameObject.scene == gameObject.scene &&
+                    Vector3.Distance(next, other.Aim.position) < actor.Radius + other.Radius) return;
+            actor.transform.position += direction * step;
+            helper = actor;
         }
 
         private void SetGuard(GuardState value)
@@ -96,9 +145,9 @@ namespace Flyboyz.Runtime
             double now = Time.timeAsDouble;
             // At a missed frame boundary, sample the previous input at contact.
             // A new press after the deadline cannot undo a hit.
-            if (window.Pending && now > window.Contact)
-                Resolve(targeting, now, guarded == targeting.Current ? guard.At(window.Contact) : GuardState.None,
-                    window.Contact < dodgeUntil);
+            if (window.Pending && now > ContactTime)
+                Resolve(targeting, now, guarded == targeting.Current ? guard.At(ContactTime) : GuardState.None,
+                    ContactTime < dodgeUntil);
             if (evade && now >= dodgeReady)
             {
                 dodgeReady = now + .45;
@@ -114,19 +163,20 @@ namespace Flyboyz.Runtime
             SetGuard(guard.Step(now, guarding, counter, held));
             if (!guarding) guarded = null;
 
+            CloseIn(targeting.ActiveRecipient);
             Resolve(targeting, now, Guard, now < dodgeUntil);
         }
 
         private void Resolve(TargetLock targeting, double now, GuardState defense, bool dodging)
         {
             var source = window.Pending ? attacker : Nearest(targeting.ActiveRecipient);
-            var outcome = window.Step(now, CanAttack(source), source == guarded ? defense : GuardState.None, dodging);
+            var outcome = window.Step(flight.EnemyTime, CanAttack(source), source == guarded ? defense : GuardState.None, dodging);
             if (outcome == AttackOutcome.None) return;
             if (outcome == AttackOutcome.Warning)
             {
                 attacker = source;
                 source.GetComponent<PracticeEnemy>().WindUp();
-                AttackCue?.Invoke(source, window.Contact);
+                AttackCue?.Invoke(source, ContactTime);
                 return;
             }
 

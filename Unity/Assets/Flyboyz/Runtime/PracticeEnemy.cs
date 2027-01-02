@@ -55,7 +55,7 @@ namespace Flyboyz.Runtime
         private void Update()
         {
             if (State != EnemyState.Attacking && !IsKnockedOut)
-                Change(BreakingOut ? EnemyState.Blocking : AttackWindow.RecoveryState(Now - resolvedAt, countered));
+                Change(AttackWindow.AfterSwing(Now, resolvedAt, countered, brokenUntil, BreakingOut));
         }
 
         internal bool Defends(StrikeKind kind, StrikeZone zone, StrikeWeight weight)

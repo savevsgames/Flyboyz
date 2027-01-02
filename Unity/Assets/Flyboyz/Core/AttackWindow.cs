@@ -68,6 +68,15 @@ namespace Flyboyz.Core
             return guard == GuardState.Block ? AttackOutcome.Blocked : AttackOutcome.Hit;
         }
 
+        // Resolution of an interrupted swing starts a recovery clock of its own.
+        // It must never shorten an existing guard break on the same enemy clock.
+        public static EnemyState AfterSwing(double now, double resolvedAt, bool countered,
+            double brokenUntil, bool pressured)
+        {
+            if (now < brokenUntil) return EnemyState.Open;
+            return pressured ? EnemyState.Blocking : RecoveryState(now - resolvedAt, countered);
+        }
+
         public static EnemyState RecoveryState(double elapsed, bool countered = false)
         {
             if (elapsed < (countered ? .95 : .60) || elapsed >= Duration(countered)) return EnemyState.Open;

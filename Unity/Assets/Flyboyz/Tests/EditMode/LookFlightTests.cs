@@ -14,13 +14,13 @@ namespace Flyboyz.Tests.EditMode
         [Test]
         public void TheHorizonIsExactlyLevelAndSteepAnglesAreTrue()
         {
-            for (float pitch = -6f; pitch <= 6f; pitch += 0.5f)
+            for (float pitch = -3f; pitch <= 3f; pitch += 0.5f)
             {
                 Assert.That(Forward(pitch).Climb, Is.EqualTo(0f));
                 Assert.That(Forward(pitch).Forward, Is.EqualTo(1f));
             }
 
-            foreach (float pitch in new[] { 15f, 20f, 45f, 80f })
+            foreach (float pitch in new[] { 8f, 20f, 45f, 80f })
             {
                 Assert.That(LookFlight.Angle(pitch), Is.EqualTo(pitch).Within(1e-3f));
                 Assert.That(LookFlight.Angle(-pitch), Is.EqualTo(-pitch).Within(1e-3f));
@@ -31,7 +31,7 @@ namespace Flyboyz.Tests.EditMode
         public void TheAngleEasesInWithoutAJumpOrATurnBack()
         {
             float last = 0f;
-            for (float pitch = 5f; pitch <= 17f; pitch += 0.01f)
+            for (float pitch = 2f; pitch <= 10f; pitch += 0.01f)
             {
                 float angle = LookFlight.Angle(pitch);
                 Assert.That(angle - last, Is.InRange(0f, 0.03f), "at " + pitch);
@@ -118,7 +118,7 @@ namespace Flyboyz.Tests.EditMode
             for (float t = 0f; t < seconds; t += Tick)
             {
                 bool was = ground.IsGrounded;
-                LookFlight.Command command = LookFlight.Steer(0f, 1f, 0f, pitch, boost, was, flight.Gap, tuning.Cruise);
+                LookFlight.Command command = LookFlight.Steer(0f, 1f, 0f, pitch, boost, was, flight.Gap, tuning.Cruise, tuning.Boost);
                 Vector3 wish = FlightMotor.Wish(
                     new Vector3(command.Strafe, command.Climb, command.Forward), Vector3.UnitZ);
                 ground.Observe(flight.Gap, flight.Velocity, false);

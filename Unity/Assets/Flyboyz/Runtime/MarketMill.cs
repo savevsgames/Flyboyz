@@ -128,7 +128,7 @@ namespace Flyboyz.Runtime
             gear.Read(map);
             interact ??= map.FindAction("Interact", true);
             Vector3 at = transform.position;
-            bool aim = Mission.Step == MillStep.Aim;
+            bool aim = Mission.Step == MillStep.Reveal || Mission.Step == MillStep.Aim;
             var mark = World(aim ? Mission.Bypass : Mission.Switch);
             const int world = 1 << 6;
             bool clear = !Physics.Linecast(at, mark, world, QueryTriggerInteraction.Ignore) &&

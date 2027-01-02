@@ -41,6 +41,39 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator RapidDashStopsAtPartnerBeforeLockedTarget()
+        {
+            var target = Creature(Spawn + Vector3.forward * 8);
+            var enemy = target.gameObject.AddComponent<PracticeEnemy>();
+            enemy.Configure(flight, target.transform.position);
+            yield return PressLock();
+            Assert.That(driver.Targeting.Current, Is.SameAs(target));
+            var at = Spawn + Vector3.forward * 3;
+            var partner = Creature(at).gameObject.AddComponent<PracticeEnemy>();
+            partner.Configure(flight, at);
+            for (int i = 0; i < 8; i++)
+            {
+                yield return Click();
+                yield return Hold(.06f);
+                Assert.That(flight.transform.position.z, Is.LessThanOrEqualTo(at.z - SparringRing.PilotSpacing + .002f));
+            }
+            Assert.That(flight.transform.position.z, Is.GreaterThan(1.7f), "dash never approached");
+            Assert.That(enemy.Health, Is.EqualTo(PracticeHealth.Maximum));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BoostStopsAtPartnerAndCanBackAway()
+        {
+            var at = Spawn + Vector3.forward * 4;
+            var partner = Creature(at).gameObject.AddComponent<PracticeEnemy>();
+            partner.Configure(flight, at);
+            yield return Hold(.45f, UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift);
+            Assert.That(flight.transform.position.z, Is.EqualTo(at.z - SparringRing.PilotSpacing).Within(.02f));
+            yield return Hold(.15f, UnityEngine.InputSystem.Key.S);
+            Assert.That(flight.transform.position.z, Is.LessThan(at.z - 2));
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator MarksShowWhatAStrikeReaches()
         {
             rig.GetComponent<Camera>().aspect = 16f / 9f;

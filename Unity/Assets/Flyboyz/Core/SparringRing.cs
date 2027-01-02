@@ -8,7 +8,25 @@ namespace Flyboyz.Core
     {
         private readonly Vector3 low, high;
         private static readonly Vector3 Margin = new Vector3(.64f, .92f, .64f);
-        public const float Separation = 1.85f;
+        public const float Separation = 1.85f, PilotSpacing = 1.18f;
+
+        // Entry fraction against a stationary partner during this pilot substep.
+        // Even a sweep with two clear endpoints can cross the whole body.
+        public static float PilotFraction(Vector3 from, Vector3 travel, Vector3 partner)
+        {
+            Vector3 offset = partner - from;
+            float ahead = Vector3.Dot(offset, travel);
+            if (ahead <= 0) return 1; // tangential, stationary or already separating
+            float lengthSquared = travel.LengthSquared();
+            float room = offset.LengthSquared() - PilotSpacing * PilotSpacing;
+            if (room <= 0) return 0;
+            double discriminant = (double)ahead * ahead - (double)lengthSquared * room;
+            if (discriminant <= 0) return 1;
+            // Use the conjugate root to avoid cancellation near contact.
+            double entry = room / (ahead + Math.Sqrt(discriminant));
+            return entry >= 1 ? 1 : (float)Math.Max(0, entry - .0001 / Math.Sqrt(lengthSquared));
+        }
+
         public int Turn { get; private set; }
         private double phase;
         private float pursuit;

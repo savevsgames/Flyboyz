@@ -131,7 +131,7 @@ namespace Flyboyz.Runtime
 
         private bool CanMove(PracticeEnemy member, V from, V to, V player)
         {
-            if (!SparringRing.Clear(from, to, player, 1.18f)) return false;
+            if (!SparringRing.Clear(from, to, player, SparringRing.PilotSpacing)) return false;
             foreach (var other in roster)
                 if (other != member && !SparringRing.Clear(from, to, Point(other.transform.position),
                     SparringRing.Separation)) return false;

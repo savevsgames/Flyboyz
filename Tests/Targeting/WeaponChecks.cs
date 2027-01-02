@@ -7,6 +7,8 @@ internal static partial class Program
 {
     private static void WeaponChecks()
     {
+        foreach (Weapon slot in Enum.GetValues(typeof(Weapon)))
+            Check(WeaponRow.For(slot).Id == slot, "equipment slot " + slot);
         var progress = new CampaignProgress();
         var kit = new WeaponKit(progress);
         Check(kit.Current == Weapon.Unarmed && !kit.Select(Weapon.Staff), "starts empty");

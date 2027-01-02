@@ -41,12 +41,12 @@ namespace Flyboyz.Core
         {
             new WeaponRow(Weapon.Unarmed, null, 1.25f, 0, 0, 0, 0, HeavyStrike.Distance, HeavyStrike.Cost, null, null),
             new WeaponRow(Weapon.Staff, "event.jackpot.staff", 3.8f, .24, .20, 0, 3.8f, 6, .25f, "StrikeSpinKick", "HeavyKick"),
+            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .55, 0, 1.25f, 8, .30f, "ThrowAhead", "HeavyPunch"),
             new WeaponRow(Weapon.Reel, "event.jackpot.reel", 18, .22, .28, 0, 0, 0, .18f, "ReelFire", "ReelFire"),
             new WeaponRow(Weapon.Needle, "event.jackpot.needle", 2.4f, .18, .15, 0, 0, 5, .22f,
                 "NeedleSlash", "NeedleCleave", .20, "NeedleThrust", .20),
             new WeaponRow(Weapon.Nunchucks, "event.jackpot.nunchucks", 2, .16, .13, 0, 0, 5, .24f,
                 "NunchuckWhip", "NunchuckSmash", .20, "NunchuckFlurry", .16, .30, .44)
-            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .55, 0, 1.25f, 8, .30f, "ThrowAhead", "HeavyPunch"),
         };
 
         public static WeaponRow For(Weapon id) => Rows[(int)id - 1];

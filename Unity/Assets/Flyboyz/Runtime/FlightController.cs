@@ -123,30 +123,35 @@ namespace Flyboyz.Runtime
             pendingBuild = build;
         }
 
-        private Vector3 evadeDirection;
+        private Vector3 evadeVelocity, resumeVelocity;
         private float evadeLeft;
         public bool IsEvading => evadeLeft > 0;
 
         internal void BeginEvade(Vector3 direction)
         {
             CancelApproach();
-            evadeDirection = direction.normalized;
+            resumeVelocity = Velocity;
+            evadeVelocity = direction.normalized * Mathf.Max(17.5f, Velocity.magnitude);
+            Velocity = evadeVelocity;
             evadeLeft = .20f;
         }
 
-        internal void EndEvade() => evadeLeft = 0;
+        internal void EndEvade()
+        {
+            if (IsEvading) Velocity = resumeVelocity;
+            evadeLeft = 0;
+        }
 
         private void StepEvade()
         {
             float duration = Mathf.Min(Time.fixedDeltaTime, evadeLeft);
-            evadeLeft = Mathf.Max(0, evadeLeft - duration);
-            if (evadeLeft < .00001f) EndEvade();
-            Vector3 delta = evadeDirection * (10f * duration);
+            Vector3 delta = evadeVelocity * duration;
             body.Move(delta);
             current = transform.position;
-            if ((current - previous - delta).sqrMagnitude > .0004f) EndEvade();
-            Velocity = Vector3.zero;
-            ground.Observe(SampleFloor(), NVec.Zero, lowHover);
+            if ((current - previous - delta).sqrMagnitude > .0004f || evadeLeft - duration < .00001f)
+                EndEvade();
+            else evadeLeft -= duration;
+            ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
             stamina.Step(false, boostTuning, Time.fixedDeltaTime);
         }
 

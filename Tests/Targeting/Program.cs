@@ -159,6 +159,17 @@ internal static class Program
         guard.Step(4, true, true, true);
         Check(guard.Step(4.1, false, false, true) == GuardState.None &&
             guard.Step(5, true, false, true) == GuardState.None, "switch disarms");
+        guard.Reset();
+        guard.Step(6, true, true, true);
+        guard.Step(6.2, true, true, true);
+        Check(guard.Step(6.26, true, true, true) == GuardState.Block, "spam cannot extend parry");
+        guard.Step(6.3, false, false, false);
+        Check(guard.Step(6.4, true, true, false) == GuardState.None, "switch cannot bypass cooldown");
+        Check(guard.Step(6.5, true, true, true) == GuardState.Parry, "fresh parry on boundary");
+        guard.RewardParry();
+        Check(guard.Step(6.8, true, true, true) == GuardState.Parry, "successful parry refunds cooldown");
+        Check(AttackWindow.RecoveryState(.8, true) == EnemyState.Open &&
+            AttackWindow.RecoveryState(.95, true) == EnemyState.Parrying, "parry buys extra time");
         var window = new AttackWindow();
         foreach (var outcome in new[] { AttackOutcome.Countered, AttackOutcome.Evaded,
             AttackOutcome.Interrupted, AttackOutcome.Hit, AttackOutcome.Blocked })

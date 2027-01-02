@@ -184,6 +184,8 @@ namespace Flyboyz.Presentation.Flight
             }
 
             if (opening == null && flight.TryGetComponent(out PracticeMenu practice)) practice.Read(map);
+            else if (opening == null && flight.TryGetComponent(out JackpotLesson lesson) && lesson.isActiveAndEnabled)
+                lesson.Read(map);
 
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.
             if (opening == null && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)

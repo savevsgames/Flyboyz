@@ -41,7 +41,30 @@ def build():
             next(p for p in r["parts"] if p["key"]=="bowl").update(size=(w,6,w),centre=(48,y,64))
         else:
             block(r,f"rim.{i}",(48,y,64),(w,2 if i==1 else 6,w),"brass")
-    block(r,"jam",(48,32.1,64),(30,.2,30),"red",False)
+    # Keep the old local surface key for existing prefabs. This is dry grain.
+    block(r,"jam",(48,32.1,64),(30,.2,30),"amber",False)
+    for i in range(4):
+        for j in range(3):
+            block(r,f"grain.{i}.{j}",(38+6*i+j,32.65,55+7*j),(2.5,.9,1.25),
+                  "brass" if (i+j)%2 else "amber",False)
+    # Two fluted rollers above the receiving bin. Grain runs down the near face.
+    block(r,"bin",(67,4,40),(20,8,13),"deck")
+    for i,x in enumerate((62,72)):
+        block(r,f"roller.{i}",(x,13,40),(8,8,10),"steel")
+        block(r,f"axle.{i}",(x,13,40),(2,2,15),"brass")
+        for j,z in enumerate((36,38,40,42,44)):
+            block(r,f"flute.{i}.{j}",(x,17.4,z),(7,.8,.8),"brass",False)
+        block(r,f"shaft.{i}",(x,21,45.5),(1.6,26,1),"steel")
+        mark(r,f"ant.{i}",(x,10,30),(0,0,1))
+        mark(r,f"thief.{i}",(48,10,19+67*i),(0,0,1))
+    block(r,"spout",(67,23,40),(4,10,4),"brass")
+    block(r,"mouth",(67,31,40),(12,6,10),"steel")
+    block(r,"feed",(67,36,40),(16,4,12),"brass")
+    block(r,"feed.bridge",(63,36,51),(6,3,10),"brass")
+    block(r,"feed.drop",(63,34.2,56),(3,4,2),"amber",False)
+    for j in range(4):
+        block(r,f"meal.{j}",(67,10+j*2,36+j),(1,1,1),"amber",False)
+    mark(r,"grind",(67,13,29),(0,0,1))
     for i,z in enumerate((19,40,86)):
         block(r,f"trolley.{i}",(48,3,z),(10,6,12),"deck")
         for j,x in enumerate((42,54)):
@@ -83,6 +106,18 @@ class Mill(unittest.TestCase):
         clear(self,r,[SAFE[9],(53,38,88),SAFE[10]])
         for a,b in [(SAFE[9],(76,27,77)),(SAFE[6],(22,33,61.9)),(SAFE[9],(53,39.9,87))]:
             self.assertFalse(any(swept_hit(a,b,s,(0,0,0)) for s in solids([r])),(a,b))
+
+    def test_grind(self):
+        r = build()
+        marks = {m["key"]:m["centre"] for m in r["markers"]}
+        for i in range(2):
+            clear(self,r,[marks[f"ant.{i}"],marks["grind"]])
+            clear(self,r,[marks[f"thief.{i}"]]*2)
+        clear(self,r,[(46,12,44),SAFE[6]])
+        self.assertFalse(any(swept_hit(marks["grind"],(67,13,39),s,(0,0,0))
+                             for s in solids([r])))
+        grain = [p for p in r["parts"] if p["key"].startswith("grain.")]
+        self.assertEqual(len(grain),12)
 
     def test_guards(self):
         r = build()

@@ -47,7 +47,26 @@ def payload():
         block(r,f"wedge.{i}",(x,2.5,z),(6,5,6),"steel")
     for i,x in enumerate((7,26)):
         block(r,f"lift.{i}",(x,34,101),(2,68,2),"steel")
-        block(r,f"carrier.{i}",(x,14+i*30,101),(12,12,12),"brass")
+    # A stationary ski chair above and behind both insect teams. No tie to it.
+    block(r,"ski.line",(46,62,105),(92,1,1),"steel")
+    block(r,"ski.saddle",(16.5,65,103),(3,4,8),"steel")
+    block(r,"ski.hanger",(61,53,105),(1,17,1),"steel")
+    block(r,"ski.back",(61,42,105),(37,8,2),"deck")
+    block(r,"ski.seat",(61,37,101),(37,2,10),"brass")
+    for side in (-1,1):
+        block(r,f"ski.rail.{side}",(61+side*18,41,100),(1,1,8),"steel")
+    for i,(x,y) in enumerate(((42,16),(66,22))):
+        # Reuse the carrier IDs for flasks. Each flies under its own short yoke.
+        block(r,f"carrier.{i}",(x,y,95),(6,7,6),"ice")
+        block(r,f"neck.{i}",(x,y+4.5,95),(3,2,3),"steel")
+        block(r,f"stopper.{i}",(x,y+6,95),(4,1,4),"amber")
+        block(r,f"line.{i}",(x,y+8,95),(13,.4,.4),"brass")
+        mark(r,f"flask.{i}",(x,y,95),(1,0,0))
+        for j,side in enumerate((-1,1)):
+            block(r,f"sling.{i}.{j}",(x+side*2.5,y+3.9,95),(.4,7.8,.4),"brass")
+            block(r,f"tow.{i}.{j}",(x+side*6,y+9,95),(.4,1.6,.4),"brass")
+            mark(r,f"crew.{i}.{j}",(x+side*6,y+11,95),(1,0,0))
+    mark(r,"second",(68,21,79),(0,0,1))
     block(r,"beam",(16.5,68,101),(31,2,3),"steel")
     mark(r,"approach",(46,8,6))
     mark(r,"lap",EXIT[0])
@@ -71,6 +90,22 @@ class Lift(unittest.TestCase):
             for y in (4,16):
                 clear(self,r,[polar(radius,a,y) for a in range(361)])
         self.assertLess(40*.1/16,math.pi/2)
+
+    def test_teams(self):
+        r = payload()["rooms"][0]
+        marks = {m["key"]:m["centre"] for m in r["markers"]}
+        ski = list(solids([dict(parts=[p for p in r["parts"] if p["key"].startswith("ski.")])]))
+        for i in range(2):
+            for j in range(2):
+                p = marks[f"crew.{i}.{j}"]
+                clear(self,r,[p,p])
+                self.assertFalse(any(b.contains(p) for b in ski))
+            x,y,z = marks[f"flask.{i}"]
+            self.assertLess(y+12,36)
+            self.assertLess(z+3,105)
+        clear(self,r,[EXIT[1],marks["second"],EXIT[-1]])
+        self.assertFalse(any(swept_hit(marks["second"],(66,22,91.9),s,(0,0,0))
+                             for s in solids([r])))
 
     def test_fall(self):
         r = payload()["rooms"][0]

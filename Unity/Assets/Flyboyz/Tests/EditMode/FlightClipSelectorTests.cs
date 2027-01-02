@@ -38,16 +38,45 @@ namespace Flyboyz.Tests.EditMode
         [TestCase(20f)]
         public void StoppingFromSpeedBrakesOnceThenHovers(float speed)
         {
-            Hold(speed, 0f, 0.5f);
-            for (float v = speed; v > 0f; v -= 80f * Frame)
-            {
-                selector.Step(v, 0f, 0f, Frame);
-            }
-
+            Hold(speed, 0f, 2f);
+            SlowDown(speed);
             Assert.That(Hold(0f, 0f, 0.2f), Is.EqualTo(FlightClipSelector.BrakeToHover));
             Assert.That(Hold(0f, 0f, 0.4f), Is.EqualTo(FlightClipSelector.BrakeToHover));
             Assert.That(Hold(0f, 0f, 0.3f), Is.EqualTo(FlightClipSelector.Hover));
             Assert.That(Hold(0f, 0f, 2f), Is.EqualTo(FlightClipSelector.Hover));
+        }
+
+        [TestCase(10f, 0.3f, FlightClipSelector.Hover)]
+        [TestCase(10f, 1.2f, FlightClipSelector.Hover)]
+        [TestCase(10f, 1.7f, FlightClipSelector.BrakeToHover)]
+        [TestCase(20f, 0.4f, FlightClipSelector.Hover)]
+        [TestCase(20f, 1f, FlightClipSelector.BrakeToHover)]
+        public void OnlyALongEnoughFlightEndsInAFullStop(float speed, float seconds, string clip)
+        {
+            Hold(0f, 0f, 1f);
+            Hold(speed, 0f, seconds);
+            SlowDown(speed);
+            Assert.That(Hold(0f, 0f, 0.2f), Is.EqualTo(clip));
+        }
+
+        [Test]
+        public void ShortHopsDoNotAddUpToAFullStop()
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                Hold(10f, 0f, 0.5f);
+                SlowDown(10f);
+                Assert.That(Hold(0f, 0f, 0.4f), Is.EqualTo(FlightClipSelector.Hover));
+            }
+        }
+
+        [Test]
+        public void TheFullStopDistanceCanBeTuned()
+        {
+            selector.FullStopDistance = 3f;
+            Hold(10f, 0f, 0.5f);
+            SlowDown(10f);
+            Assert.That(Hold(0f, 0f, 0.2f), Is.EqualTo(FlightClipSelector.BrakeToHover));
         }
 
         [Test]
@@ -226,6 +255,14 @@ namespace Flyboyz.Tests.EditMode
             for (int i = 0; i < 240; i++)
             {
                 Assert.That(Near(1.728f, 0f, 0.04f, Frame, (i & 15) < 8 ? 42f : 50f), Is.EqualTo(FlightClipSelector.GroundForward));
+            }
+        }
+
+        private void SlowDown(float speed)
+        {
+            for (float v = speed; v > 0f; v -= 80f * Frame)
+            {
+                selector.Step(v, 0f, 0f, Frame);
             }
         }
 

@@ -164,6 +164,29 @@ P["punch_L_hit"] = flipped(P["punch_hit"])
 P["knee_hit"] = pose(P["guard"], hips=(-14, 20, 0), chest=(8, 0, 0), head=(6, -18, 0), lid=20, world=("leg_R",),
                      leg_R=((-.05, .97, .22), (.0, -.25, -.97)), leg_L=((.15, -.15, -.98), (.05, -.45, -.89)), arm=((.45, .55, -.70), (-.15, .95, -.1)))
 
+# ---- Block, parry and attacks slow enough to read ---------------------------
+CURLED = ((.25, .95, -.15), (.05, -.30, -.95))
+P["block"] = pose(P["guard"], hips=(2, 0, 0), chest=(8, 0, 0), head=(4, 0, 0), lid=26, world=("arm_L", "arm_R"),
+                  arm_L=((.42, .86, .30), (-.72, .22, .66)), arm_R=((.42, .80, .18), (-.72, .38, .58)), leg=CURLED, stroke=(4, 34), scarf=(0, .3, -.9))
+P["block_hit"] = pose(P["block"], hips=(-24, 0, 0), chest=(14, 0, 0), head=(16, 0, 0), lid=44, leg=((.30, .90, .28), (.08, .20, -.97)),
+                      stroke=(20, 30), sweep=-10, scarf=(0, -.5, .35))
+P["parry_in"] = pose(P["guard"], hips=(8, -30, 0), chest=(2, -12, 0), head=(-4, 40, 0), lid=20, world=("arm_L",),
+                     arm_L=((-.05, .95, .20), (-.60, .35, .72)))
+P["parry_out"] = pose(P["guard"], hips=(6, 34, -6), chest=(0, 16, 0), head=(-2, -46, 4), lid=18, world=("arm_L",),
+                      arm_L=((.86, .48, .18), (.62, .42, .66)), arm_R=((.55, -.60, -.58), (.05, .85, .50)),
+                      leg_L=((.50, .70, -.50), (.15, -.20, -.96)), stroke=(10, 46), scarf=(-.8, .4, -.3))
+P["parried"] = pose(P["hurt"], hips=(-30, 30, 12), chest=(-14, 10, 0), head=(6, -26, 0), lid=40, world=("arm_L", "arm_R"),
+                    arm_R=((.88, -.30, .36), (.70, -.35, .62)), arm_L=((.90, .05, -.42), (.75, .30, -.58)),
+                    leg_L=((.48, .78, -.40), (.25, .10, -.96)), leg_R=((.52, .30, -.80), (.25, -.45, -.86)))
+P["attack_punch_wind"] = pose(P["guard"], hips=(-10, -58, 0), chest=(-8, -20, 0), head=(8, 74, 0), lid=12, world=("arm_L", "arm_R"),
+                              arm_R=((.62, -.62, .48), (-.05, -.25, .97)), arm_L=((.28, .95, .05), (.02, 1, .08)),
+                              leg_L=((.20, .95, -.24), (.05, .10, -1)), leg_R=((.35, -.40, -.85), (.05, -.60, -.80)), stroke=(30, 20), scarf=(0, .6, .1))
+P["attack_kick_wind"] = pose(P["guard"], hips=(-24, 16, 0), chest=(4, 0, 0), head=(18, -16, 0), lid=12, world=("leg_R", "arm_L", "arm_R"),
+                             leg_R=((.10, .80, .60), (.05, -.10, -.99)), leg_L=((.20, -.10, -.97), (.05, -.55, -.83)),
+                             arm=((.90, -.10, .42), (.55, .20, .81)), stroke=(30, 20), scarf=(0, .5, -.4))
+P["attack_kick_hit"] = pose(P["attack_kick_wind"], hips=(-34, 10, 0), head=(26, -10, 0), foot=5, leg_R=((.02, 1, .04), (.0, 1, .04)),
+                            arm=((.80, -.50, -.30), (.50, .20, -.84)), stroke=(6, 44), scarf=(0, .9, -.1))
+
 # ---- Perch on a surface, then launch off it ---------------------------------
 P["reach_ahead"] = pose(P["guard"], hips=(-40, 0, 0), chest=(4, 0, 0), head=(34, 0, 0), flat=-90, world=("leg_L", "leg_R"),
                         leg=((.20, .97, .10), (.02, .99, .05)), arm=((.85, .15, -.45), (.40, .70, .55)), stroke=(0, 50), plane=20, scarf=(0, -.5, .3))
@@ -336,6 +359,12 @@ CLIPS = {
     "Knockback": (True, [(0, "flung_-60"), (.12, "flung_-150"), (.24, "flung_-240"), (.36, "flung_-330"), (.5, "flung_-60")]),
     "KnockbackImpact": (False, [(0, "flung_-60"), (.06, "splat"), (.45, "splat"), (.9, "stun_a")]),
     "Hurt": (False, [(0, "hover"), (.08, "hurt"), (.30, "hurt"), (.70, "hover")]),
+    "Block": (True, [(0, "block"), (1, "block")]),
+    "BlockHit": (False, [(0, "block"), (.06, "block_hit"), (.14, "block_hit"), (.35, "block")]),
+    "Parry": (False, [(0, "guard"), (.05, "parry_in"), (.12, "parry_out"), (.25, "parry_out"), (.50, "guard")]),
+    "Parried": (False, [(0, "guard"), (.08, "parried"), (.60, "parried"), (.90, "guard")]),
+    "AttackPunch": (False, [(0, "guard"), (.20, "attack_punch_wind"), (.55, "attack_punch_wind"), (.70, "punch_hit"), (.95, "punch_hit"), (1.2, "guard")]),
+    "AttackKick": (False, [(0, "guard"), (.20, "attack_kick_wind"), (.55, "attack_kick_wind"), (.70, "attack_kick_hit"), (.95, "attack_kick_hit"), (1.2, "guard")]),
 }
 
 # Travel for gameplay to apply. The clips stay in place: whoever owns PlayerRoot moves it.
@@ -346,6 +375,8 @@ CLIPS = {
 # Times are at normal playback speed.
 _UP, _DOWN = (0, .94, .34), (0, -.91, .42)
 MOVES = {
+    "AttackPunch": dict(toward=(0, 0, 1), tip="Hand_R", contacts=[.70], travel=[(.55, 0), (.70, 1)], lift=0, past=0),
+    "AttackKick": dict(toward=(0, 0, 1), tip="Foot_R", contacts=[.70], travel=[(.55, 0), (.70, 1)], lift=0, past=0),
     "StrikeDashPunch": dict(toward=(0, 0, 1), tip="Hand_R", contacts=[.34], travel=[(.10, 0), (.34, 1)], lift=0, past=0),
     "StrikeFlyingKick": dict(toward=(0, 0, 1), tip="Foot_R", contacts=[.36], travel=[(.10, 0), (.36, 1)], lift=.10, past=0),
     "StrikeSpinKick": dict(toward=(0, 0, 1), tip="Foot_R", contacts=[.40], travel=[(.10, 0), (.36, 1)], lift=0, past=0),

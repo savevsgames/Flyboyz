@@ -25,6 +25,7 @@ namespace Flyboyz.Runtime
         private KidFollow escort;
         private BanditoEncounter fight;
         private SquadSupport support;
+        private BasketChase chase;
         private GameObject batteryGate;
         private PilotWeaponry weapons;
         private SparringDefense defense;
@@ -173,6 +174,7 @@ namespace Flyboyz.Runtime
             waitingAt = null;
             drillWon = false;
             var at = World(run.Retry());
+            if (chase != null) chase.Refresh();
             beat.Restore(Mission.Save.Assembled);
             pilot.CurrentDrift = Vector3.zero;
             SpawnYaw = Mission.Step == OpeningStep.Arrival || Mission.Step >= OpeningStep.Sealed ? 90 :
@@ -294,7 +296,17 @@ namespace Flyboyz.Runtime
                 if (keys.enterKey.wasPressedThisFrame) { run.Dialogue.Advance(); return; }
                 if (keys.backspaceKey.wasPressedThisFrame) { run.Dialogue.Skip(); return; }
             }
-            if (run.Paused || run.Finished) return;
+            if (run.Paused) return;
+            if (run.Finished)
+            {
+                if (chase == null)
+                {
+                    chase = pilot.gameObject.AddComponent<BasketChase>();
+                    chase.Begin(run);
+                }
+                chase.Tick(map.FindAction("Interact", true).WasPressedThisFrame());
+                return;
+            }
             if (beat.Step(Mission.Objective == Seal, false, keys != null &&
                 keys.backspaceKey.wasPressedThisFrame, Time.unscaledDeltaTime)) return;
             if (Mission.Step == OpeningStep.Sealed)
@@ -416,7 +428,7 @@ namespace Flyboyz.Runtime
         private string Objective()
         {
             if (beat.Playing) return "Breach above the lab!     Backspace   Skip";
-            if (run.Finished) return "All five made it back to the diamond.";
+            if (run.Finished) return chase != null ? chase.Objective : "All five made it back to the diamond.";
             if (run.NeedsAmbush) return fight.Remaining == 0 ? "Take the squad to Engineering." :
                 $"Clear Engineering with the squad. Right click to call a target.   {fight.Remaining} left";
             return Mission.Objective switch
@@ -489,8 +501,9 @@ namespace Flyboyz.Runtime
                     Panel(new Rect(16,Screen.height-style.fontSize*6-16,width,style.fontSize*6),
                         $"{speaker.ToUpperInvariant()}     Enter   Next     Backspace   Skip\n{line.Value.Text}");
                 }
-                if (run.Finished || path == null || Mission.Pilot == null || Camera.main == null) return;
-                Vector3 aim = path[waypoint];
+                if (Mission.Pilot == null || Camera.main == null) return;
+                if (run.Finished ? chase == null || chase.Complete : path == null) return;
+                Vector3 aim = run.Finished ? chase.Target : path[waypoint];
                 Vector3 local = Camera.main.transform.InverseTransformPoint(aim);
                 var point = Camera.main.WorldToScreenPoint(aim);
                 float x = point.z <= 0 ? (local.x < 0 ? 0 : Screen.width) : point.x;

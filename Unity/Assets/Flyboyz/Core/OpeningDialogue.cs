@@ -38,7 +38,14 @@ namespace Flyboyz.Core
             new OpeningLine(Extract, "actor.veteran_01", "DRAFT | That was the Commander's pod. Who's leading us out?", true),
             new OpeningLine(Extract, Scout, "DRAFT | Stick with me, little brother. See that gap?", true),
             new OpeningLine(Release, Kid, "DRAFT | Got it! Come through!", false),
-            new OpeningLine(Reunion, Scout, "DRAFT | Five of us. Stay low. I'll slip ahead and check the vent.", true)
+            new OpeningLine(Reunion, Scout, "DRAFT | Five of us. Stay low. I'll slip ahead and check the vent.", true),
+            new OpeningLine("event.basket.questions", Kid, "DRAFT | Who sent you to strip the fruit trees?", true),
+            new OpeningLine("event.basket.questions", "actor.fruit_fly", "DRAFT | Mantis. He wants to know how far we can get before the farmers notice.", true),
+            new OpeningLine("event.basket.questions", Kid, "DRAFT | Where do you report back?", true),
+            new OpeningLine("event.basket.questions", "actor.fruit_fly", "DRAFT | That old club past the last house. The sign's missing a few letters.", true),
+            new OpeningLine("event.basket.questions", Kid, "DRAFT | What's in those loads heading there?", true),
+            new OpeningLine("event.basket.questions", "actor.fruit_fly", "DRAFT | Food for the ranks. Supplies for Longlegs. He needs more antidote before we ship out.", true),
+            new OpeningLine("event.basket.questions", Kid, "DRAFT | Scout, follow the next load. We can cut off his supplies.", true)
         });
     }
 

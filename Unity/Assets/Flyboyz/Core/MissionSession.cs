@@ -32,6 +32,14 @@ namespace Flyboyz.Core
             Flood = new FloodEscape(Mission.Passage, survey);
         }
 
+        public BasketMission Basket { get; private set; }
+
+        public BasketMission BeginBasket(Vector3[] route = null)
+        {
+            if (!Finished) throw new InvalidOperationException("Reach the surface before starting the chase.");
+            return Basket ??= new BasketMission(this, route, Record);
+        }
+
         private void Record(string id)
         {
             if (!Progress.Advance((int)Mission.Step, Mission.Passage.Checkpoint))
@@ -73,6 +81,7 @@ namespace Flyboyz.Core
         public Vector3 Retry()
         {
             Dialogue = new OpeningDialogue();
+            Basket?.Retry();
             var pocket = Flood.Retry();
             if (Finished) return Return;
             return Mission.Objective switch

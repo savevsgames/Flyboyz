@@ -22,7 +22,7 @@ namespace Flyboyz.Runtime
         private bool spawning;
         public int Wave => waves == null ? 0 : waves.Index + 1;
         public int Remaining => waves?.Remaining ?? 0;
-        public bool Cleared => waves != null && waves.Cleared;
+        public bool Cleared => !spawning && waves != null && waves.Cleared;
         public event Action FightCleared;
 
         private static V Point(Vector3 p) => new V(p.x, p.y, p.z);
@@ -74,6 +74,10 @@ namespace Flyboyz.Runtime
             if (!spawning) return;
             if (waves.Remaining == 0)
             {
+                // Score KOs immediately. Give the last thrown bodies time to finish
+                // their sweeps before clearing the room or exposing a new wave.
+                foreach (var enemy in enemies)
+                    if (enemy != null && enemy.IsThrown) return;
                 RemoveEnemies();
                 group.Reset();
                 if (!waves.Advance())
@@ -108,7 +112,7 @@ namespace Flyboyz.Runtime
             enemy.Hit += (_, __) => group.Hurt(enemy, pilot.EnemyTime);
             enemy.KnockedOut += () =>
             {
-                if (waves.KnockOut(wave, slot)) root.SetActive(false);
+                if (waves.KnockOut(wave, slot)) enemy.HideWhenLanded();
             };
         }
 

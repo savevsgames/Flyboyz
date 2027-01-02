@@ -1,65 +1,45 @@
 using System.Collections.Generic;
 using Flyboyz.Core;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using V = System.Numerics.Vector3;
 
 namespace Flyboyz.Runtime
 {
-    // Damage may already have retired the target. In that case a short-lived
-    // primitive carries the same momentum without restoring its lock or HP.
-    internal sealed class EnemyThrow : MonoBehaviour
+    // Owned by the enemy. Knockout removes targetability, not the moving body.
+    internal sealed class EnemyThrow
     {
         private readonly HashSet<PracticeEnemy> struck = new HashSet<PracticeEnemy>();
-        private FlightController pilot;
-        private PracticeEnemy actor;
-        private Vector3 direction;
+        private readonly FlightController pilot;
+        private readonly PracticeEnemy actor;
+        private readonly Vector3 direction;
         private float remaining;
         private double last;
         private const int World = 1 << 6;
 
-        internal static EnemyThrow StartFlight(FlightController pilot, PracticeEnemy enemy, Vector3 direction, float distance)
+        internal EnemyThrow(FlightController pilot, PracticeEnemy actor, Vector3 direction, float distance)
         {
-            bool retired = enemy.IsKnockedOut;
-            var root = retired ? GameObject.CreatePrimitive(PrimitiveType.Sphere) : new GameObject();
-            if (retired)
-            {
-                root.GetComponent<Collider>().enabled = false;
-                root.transform.localScale = Vector3.one * .72f;
-            }
-            root.name = "Thrown body";
-            SceneManager.MoveGameObjectToScene(root, pilot.gameObject.scene);
-            root.transform.position = enemy.transform.position;
-            var flight = root.AddComponent<EnemyThrow>();
-            flight.pilot = pilot;
-            if (!retired) flight.actor = enemy;
-            flight.direction = direction;
-            flight.remaining = distance;
-            flight.last = pilot.EnemyTime;
-            pilot.PoseReset += flight.Stop;
-            return flight;
+            this.pilot = pilot;
+            this.actor = actor;
+            this.direction = direction;
+            remaining = distance;
+            last = pilot.EnemyTime;
         }
 
         private static V Point(Vector3 p) => new V(p.x,p.y,p.z);
 
-        private void LateUpdate()
+        internal bool Step()
         {
-            if (pilot == null || !pilot.isActiveAndEnabled ||
-                (!ReferenceEquals(actor, null) && (actor == null || !actor.isActiveAndEnabled || actor.IsKnockedOut)))
-            {
-                Stop();
-                return;
-            }
+            if (pilot == null || !pilot.isActiveAndEnabled) return false;
             double now = pilot.EnemyTime;
             float dt = (float)(now - last);
             last = now;
-            if (dt <= 0) return;
-            Vector3 from = transform.position;
+            if (dt <= 0) return true;
+            Vector3 from = actor.transform.position;
             float step = HeavyStrike.Travel(remaining, dt);
             var a = from - Vector3.up * .175f;
             var b = from + Vector3.up * .385f;
             const QueryTriggerInteraction ignore = QueryTriggerInteraction.Ignore;
-            if (Physics.CheckCapsule(a, b, HeavyStrike.Radius, World, ignore)) { Stop(); return; }
+            if (Physics.CheckCapsule(a, b, HeavyStrike.Radius, World, ignore)) return false;
             bool wall = Physics.CapsuleCast(a, b, HeavyStrike.Radius, direction, out var hit,
                 step + HeavyStrike.Skin, World, ignore);
             if (wall) step = HeavyStrike.Travel(remaining, dt, hit.distance);
@@ -74,8 +54,7 @@ namespace Flyboyz.Runtime
                     next = from;
                 }
             }
-            transform.position = next;
-            if (actor != null) actor.transform.position = next;
+            actor.transform.position = next;
             for (int i = Targetable.Active.Count - 1; i >= 0; --i)
             {
                 var target = Targetable.Active[i];
@@ -90,18 +69,7 @@ namespace Flyboyz.Runtime
                 }
             }
             remaining -= step;
-            if (remaining <= .0001f || wall) Stop();
-        }
-
-        internal void Stop()
-        {
-            enabled = false;
-            Destroy(gameObject);
-        }
-
-        private void OnDisable()
-        {
-            if (pilot != null) pilot.PoseReset -= Stop;
+            return remaining > .0001f && !wall;
         }
     }
 }

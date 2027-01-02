@@ -30,6 +30,7 @@ namespace Flyboyz.Presentation.Combat
         private const float FallAcceleration = 18f;
         private const float DeepestFall = 40f;
         private const float WallGap = 0.6f;
+        private const float TravelSpeed = 1.5f; // slower than this he hovers
         private const float SplatSeconds = 0.3f; // into KnockbackImpact, flat with arms and legs out
 
         [SerializeField, Tooltip("Holds the character. Only this turns and slides, never the root.")]
@@ -75,6 +76,7 @@ namespace Flyboyz.Presentation.Combat
         private int step;
         private float stepLeft;
         private Vector3 offset, offsetGoal;
+        private Vector3 travel; // smoothed, in combat seconds like PracticeEnemy.Velocity
         private Vector3 away = Vector3.forward; // level direction of the last blow
         private float fallSpeed;
 
@@ -93,6 +95,29 @@ namespace Flyboyz.Presentation.Combat
         /// <summary>The one place that decides what a hit it survives looks like.</summary>
         public static HitReaction Choose(StrikeKind kind) =>
             kind == StrikeKind.Kick ? HitReaction.Launched : HitReaction.Flinch;
+
+        /// <summary>
+        /// The clip for flying at a world velocity while facing the opponent. Null when a hover fits: slow, or backing off.
+        /// </summary>
+        public static string TravelClip(Vector3 velocity, Vector3 facing)
+        {
+            float speed = velocity.magnitude;
+            if (speed < TravelSpeed)
+            {
+                return null;
+            }
+
+            if (Mathf.Abs(velocity.y) > 0.7f * speed)
+            {
+                return velocity.y > 0f ? "Climb" : "Dive";
+            }
+
+            velocity.y = facing.y = 0f;
+            float angle = Vector3.SignedAngle(facing, velocity, Vector3.up);
+            return Mathf.Abs(angle) <= 50f ? "FlyForward"
+                : Mathf.Abs(angle) >= 130f ? null
+                : angle > 0f ? "BankRight" : "BankLeft";
+        }
 
         /// <summary>Starts a reaction from its beginning, cutting into the current one.</summary>
         public void React(HitReaction reaction)
@@ -200,9 +225,9 @@ namespace Flyboyz.Presentation.Combat
             {
                 Begin(Parried);
             }
-            else if (outcome == AttackOutcome.Interrupted)
+            else if (outcome == AttackOutcome.Interrupted && System.Array.IndexOf(Attacks, playing) >= 0)
             {
-                Rest();
+                Rest(); // a strike that interrupts him has already started its own reaction, which plays on
             }
         }
 
@@ -240,7 +265,7 @@ namespace Flyboyz.Presentation.Combat
         {
             playing = null;
             IsDown = HasLanded = false;
-            offset = offsetGoal = Vector3.zero;
+            offset = offsetGoal = travel = Vector3.zero;
             visual.position = transform.position;
             visual.rotation = Quaternion.LookRotation(Facing());
             animator.speed = 1f;
@@ -277,7 +302,10 @@ namespace Flyboyz.Presentation.Combat
                 }
             }
 
-            string idle = enemy.State == EnemyState.Blocking ? "Block" : IdleClip();
+            travel = Vector3.Lerp(travel, enemy.Velocity, Blend(0.1f, deltaTime));
+            string moving = TravelClip(travel, Facing());
+            string idle = enemy.State == EnemyState.Blocking ? "Block"
+                : moving != null && clipLengths.ContainsKey(moving) ? moving : IdleClip();
             if (playing == null && Clip != idle)
             {
                 Play(idle, idle == "Block" ? GuardFadeSeconds : IdleFadeSeconds);

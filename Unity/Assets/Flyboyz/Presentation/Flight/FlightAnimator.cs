@@ -43,6 +43,8 @@ namespace Flyboyz.Presentation.Flight
         private string move;
         private float moveLeft, moveYaw;
 
+        public bool InStance => selector.InStance;
+
         /// <summary>The clip playing or fading in.</summary>
         public string Clip => move ?? selector.Clip;
 

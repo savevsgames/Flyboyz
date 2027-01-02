@@ -53,6 +53,12 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(enemy.Health, Is.EqualTo(2));
             Assert.That(defense.Attacker, Is.SameAs(front));
             Assert.That(side.transform.position.x, Is.LessThan(start.x));
+            for (int i = 0; i < 8 && defense.HitsTaken == 0; ++i)
+            {
+                yield return Click();
+                yield return Hold(.11f);
+            }
+            Assert.That(defense.HitsTaken, Is.EqualTo(1), "the warning survives continuing light attacks");
             flight.RequestSpawn(Spawn);
             yield return new WaitForFixedUpdate();
             Assert.That(side.transform.position, Is.EqualTo(start));
@@ -129,14 +135,19 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
-        public IEnumerator DodgeStopsAtWorld()
+        public IEnumerator DodgeStopsAtWorld([Values(false, true)] bool fromBoost)
         {
             flight.gameObject.AddComponent<SparringDefense>();
+            if (fromBoost)
+            {
+                yield return Hold(.5f, Key.W, Key.LeftShift);
+                Assert.That(flight.Velocity.magnitude, Is.EqualTo(40f).Within(.1f));
+            }
             var cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
             creatures.Add(cover);
             cover.layer = 6;
-            cover.transform.position = Spawn + Vector3.right * 1.4f;
-            cover.transform.localScale = new Vector3(.1f, 4, 4);
+            cover.transform.position = flight.transform.position + Vector3.right * 1.4f;
+            cover.transform.localScale = new Vector3(.02f, 4, 24);
             Physics.SyncTransforms();
             Press(Key.D, Key.Space);
             yield return null;

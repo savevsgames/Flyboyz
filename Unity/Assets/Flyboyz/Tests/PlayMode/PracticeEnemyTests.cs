@@ -41,6 +41,27 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator MarksShowWhatAStrikeReaches()
+        {
+            rig.GetComponent<Camera>().aspect = 16f / 9f;
+            yield return StartAt(12f, 0f);
+            Vector3 from = flight.transform.position, where = from + Vector3.forward * 13.4f;
+            Targetable target = Creature(where);
+            target.gameObject.AddComponent<PracticeEnemy>().Configure(flight, where);
+            yield return Hold(.3f);
+            Assert.That(driver.Targeting.Lockable, Is.SameAs(target));
+            Assert.That(driver.Targeting.CanReach(target), Is.False);
+            Capture("ReachReticleFar");
+            yield return PressLock();
+            yield return Hold(.5f);
+            Capture("ReachLockFar");
+            target.transform.position = from + Vector3.forward * 9;
+            yield return Hold(.3f);
+            Assert.That(driver.Targeting.CanReach(target), Is.True);
+            Capture("ReachLockNear");
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator ThreePartnersKnockOutAndReturnOnRespawn()
         {
             var enemies = new PracticeEnemy[3];

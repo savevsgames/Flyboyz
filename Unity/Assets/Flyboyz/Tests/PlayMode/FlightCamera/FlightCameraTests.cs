@@ -312,7 +312,7 @@ namespace Flyboyz.Tests.PlayMode
             FlightCameraRig rig = Rig(out Transform root);
             Camera view = rig.GetComponent<Camera>();
             view.clearFlags = CameraClearFlags.SolidColor;
-            view.backgroundColor = Color.blue;
+            view.backgroundColor = Color.red;
             view.aspect = 16f / 9f;
             TargetMarker marker = rig.gameObject.AddComponent<TargetMarker>();
             Transform near = Spawn("Near").transform;
@@ -330,12 +330,29 @@ namespace Flyboyz.Tests.PlayMode
             Vector3 middle = view.WorldToViewportPoint(rig.transform.TransformPoint(drawn.bounds.center));
             Vector3 expected = view.WorldToViewportPoint(near.position);
             Assert.That(Vector2.Distance(middle, expected), Is.LessThan(0.01f));
-            AssertOrange(view, expected, "Marker-locked");
+            AssertMarked(view, expected, "Marker-locked");
+
+            float FillAlpha()
+            {
+                float strongest = 0f;
+                foreach (Color color in drawn.colors)
+                {
+                    strongest = Mathf.Max(strongest, color.g > 0.5f ? color.a : 0f);
+                }
+
+                return strongest;
+            }
+
+            Assert.That(FillAlpha(), Is.EqualTo(1f).Within(0.02f));
+            marker.SetLocked(near, 0.5f, inReach: false);
+            yield return null;
+            Assert.That(FillAlpha(), Is.InRange(0.3f, 0.8f), "fainter when a strike cannot reach");
+            Capture(view, "Marker-far");
 
             marker.SetLocked(behind);
             marker.SetCandidate(near);
             yield return Wait(0.3f);
-            AssertOrange(view, new Vector2(0.07f, 0.47f), "Marker-arrow");
+            AssertMarked(view, new Vector2(0.07f, 0.47f), "Marker-arrow");
 
             marker.SetCandidate(null);
             rig.TrackTarget = behind;
@@ -349,6 +366,26 @@ namespace Flyboyz.Tests.PlayMode
             yield return null;
             yield return null;
             Assert.That(drawn.vertexCount, Is.Zero, "A destroyed target leaves no marker");
+
+            // Four arrowheads close in on an attacker in view, and two point to one out of view. Each is an
+            // outline and a fill of four corners.
+            near.position = rig.transform.TransformPoint(0f, 0f, 6f);
+            marker.SetThreat(near, 0.5f, 1f);
+            yield return null;
+            Assert.That(drawn.vertexCount, Is.EqualTo(32));
+            drawn.RecalculateBounds();
+            float wide = drawn.bounds.size.x;
+            Capture(view, "Marker-threat-far");
+            marker.SetThreat(near, 0.5f, 0f, parryNow: true);
+            yield return null;
+            drawn.RecalculateBounds();
+            Assert.That(drawn.bounds.size.x, Is.LessThan(wide), "the warning closes in");
+            Capture(view, "Marker-threat-parry");
+            near.position = rig.transform.TransformPoint(-3f, 1f, -2f);
+            marker.SetThreat(near, 0.5f, 0.5f);
+            yield return null;
+            Assert.That(drawn.vertexCount, Is.EqualTo(16));
+            Capture(view, "Marker-threat-away");
         }
 
         [UnityTest, Timeout(60000)]
@@ -420,7 +457,7 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
-        private static void AssertOrange(Camera view, Vector2 expected, string name)
+        private static void AssertMarked(Camera view, Vector2 expected, string name)
         {
             Texture2D picture = Capture(view, name, keep: true);
             if (picture == null)
@@ -428,7 +465,7 @@ namespace Flyboyz.Tests.PlayMode
                 return;
             }
 
-            // The background is blue, so orange can only be the marker, and its middle must sit on the target.
+            // The background is red, so cyan can only be the marker, and its middle must sit on the target.
             var sum = Vector2.zero;
             int count = 0;
             for (int y = 0; y < picture.height; y++)
@@ -436,7 +473,7 @@ namespace Flyboyz.Tests.PlayMode
                 for (int x = 0; x < picture.width; x++)
                 {
                     Color c = picture.GetPixel(x, y);
-                    if (c.r > 0.6f && c.g > 0.3f && c.b < 0.5f)
+                    if (c.r < 0.5f && c.g > 0.6f && c.b > 0.6f)
                     {
                         sum += new Vector2(x, y);
                         count++;

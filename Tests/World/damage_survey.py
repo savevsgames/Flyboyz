@@ -1,6 +1,6 @@
 """Static damage fixtures for P3. No callbacks, timers, Unity or gameplay reader."""
 from dataclasses import dataclass
-from headquarters import A,H,BODIES,Box,room,platforms,swept_hit
+from headquarters import A,H,L,HOLD,LINKS,ROOMS,BODIES,Box,room,platforms,swept_hit
 
 CHECKPOINTS = {
     "BeforeSeal": ("Dry","intact"),
@@ -86,7 +86,12 @@ def marks(x,y,z):
 
 WAIT = {A: marks(-15,-71,5), H: marks(-56,-66,15)}
 # P4 owns pod occupancy. These are dry post-rescue restore fixtures only.
-RESTORE = {"rescue":marks(28,-108,-46), "released":marks(43,-108,-44),
+# Exactly the lab wall socket from the staging link, facing +X. Hold order
+# follows the four veteran IDs. No second set of pre-release positions.
+KID_STAGE = (ROOMS[L].high[0], *LINKS["staging"].points[0][1:])
+RESCUE_SOCKETS = dict(zip(SQUAD, ("staging","hold.1","hold.2","hold.3","hold.4")))
+RESCUE_MARKS = dict(zip(SQUAD, (KID_STAGE,*HOLD)))
+RESTORE = {"rescue":RESCUE_MARKS, "released":marks(43,-108,-44),
            "crossed":WAIT[A], "ring":WAIT[H], "ruin":WAIT[H]}
 
 

@@ -15,3 +15,9 @@ The plate, rock, hoist, watch and guard each have start and settled boxes. Only 
 The survey distinguishes requested and settled pieces. Before movement, check the whole sweep against the five distinct bodies including root offsets. Missing actors invalidate the sample. On occupancy keep the previous pose and the dry approach, hold flood escalation, then sample again after clearance. Keep the guard shut while the hoist is pending. Both settled flags and a late phase are required for access. Stable restore records contain the phase, settled IDs and five dry positions. Restore the final boxes directly, without playing a fall or reopening a prior route. Protected restore remains in the sealed pods under P4.
 
 The conservative adult envelope stands in for each veteran until measured. The checks cover each actor blocking each sweep, body overlap without root penetration, the dry waiting positions, closure of both old routes, passage through the hook and fan, and a JSON round trip of stable fixtures. They do not simulate a moving character, effects or water physics.
+
+## One dry staging set
+
+For Rescued, use the lab’s existing socket.staging exclusively for actor.kid. It faces +X at (25, −108, −46), derived from the lab east wall and staging link. Veterans 01–04 take socket.hold.1 through socket.hold.4 in order. The five root positions are at least 2 U apart. Discard the old kid position (28, −108, −46). Slide toward +Z by 2 U before advancing along +X to the crack, keeping clear of the veterans. The name map in damage_survey.py uses the short keys from RescueRooms.json. The generator adds the socket. prefix. Do not create a duplicate transform.
+
+Run python Tests/World/check_rescue_marks.py. The second check uses the actual rescue JSON from #63 when present. The separate Released and Regrouped mission checkpoints still share a geometric pose. Save the checkpoint independently of geometry.

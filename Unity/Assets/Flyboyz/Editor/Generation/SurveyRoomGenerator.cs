@@ -40,6 +40,36 @@ namespace Flyboyz.Editor.Generation
         }
 #pragma warning restore 0649
 
+        [MenuItem("Flyboyz/P3/Generate intact headquarters")]
+        public static void GenerateOpening()
+        {
+            GenerateInspection("OpeningRooms", "Opening",
+                "hangar", "atrium", "barracks", "training", "engineering", "i8_command", "serum_lab");
+        }
+
+        internal static void GenerateInspection(string file, string prefix, params string[] suffixes)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || LayerMask.NameToLayer("World") != 6)
+                throw new InvalidOperationException("Generate outside Play with World on layer 6.");
+            var path = "Assets/Flyboyz/Editor/Generation/" + file + ".json";
+            var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
+            if (!asset) throw new FileNotFoundException(path);
+            var rooms = JsonUtility.FromJson<Layout>(asset.text).rooms;
+            if (rooms.Length != suffixes.Length) throw new InvalidDataException(path);
+            for (int i = 0; i < rooms.Length; ++i)
+            {
+                if (rooms[i].key != "room.shiter." + suffixes[i]) throw new InvalidDataException(path);
+                Validate(rooms[i]);
+            }
+            EnsureFolder("Assets/Flyboyz", "Generated");
+            EnsureFolder("Assets/Flyboyz/Generated", "Survey");
+            var palette = new Dictionary<string,Material>();
+            foreach (var entry in Palette) palette.Add(entry.Key, Surface(entry.Key,entry.Value));
+            for (int i = 0; i < rooms.Length; ++i)
+                GenerateRoom(rooms[i], prefix + "_" + suffixes[i], palette);
+            Debug.Log($"P3 {prefix} PASS: {rooms.Length} inspection prefabs verified.");
+        }
+
         [MenuItem("Flyboyz/P3/Generate hangar and atrium")]
         public static void Generate()
         {

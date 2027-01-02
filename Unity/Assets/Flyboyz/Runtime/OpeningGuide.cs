@@ -9,6 +9,7 @@ namespace Flyboyz.Runtime
         internal static Vector3[] Route(string id) => id switch
         {
             Arrival => new[] {
+                new Vector3(-410f,17f,-126f),
                 new Vector3(-205f,22f,-40f),
                 new Vector3(-118f,26f,-40f),
                 new Vector3(-80f,26f,-40f),

@@ -43,7 +43,7 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(owner, Is.SameAs(pilot.GetComponent<OpeningDirector>()));
                 Assert.That(pilot.GetComponent<SparringDefense>().PressureEnabled, Is.True);
                 Assert.That(owner.Mission.Step, Is.EqualTo(OpeningStep.Arrival));
-                Assert.That(Vector3.Distance(pilot.transform.position, new Vector3(-205, 22, -40)), Is.LessThan(0.2f));
+                Assert.That(Vector3.Distance(pilot.transform.position, new Vector3(-410, 17, -126)), Is.LessThan(0.2f));
                 Assert.That(Camera.main, Is.Not.Null);
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 yield return null;

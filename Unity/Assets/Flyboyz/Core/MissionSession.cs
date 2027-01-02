@@ -17,7 +17,7 @@ namespace Flyboyz.Core
         public event Action Changed;
         public const string Surface = "event.opening.surface";
         public bool Finished => Progress.HasSeen(Surface);
-        public static readonly Vector3 Start = new Vector3(-205,22,-40);
+        public static readonly Vector3 Start = new Vector3(-410,17,-126);
         public static readonly Vector3 Return = new Vector3(-166,14,74);
 
         public MissionSession(CampaignProgress progress, OpeningRooms rooms, FloodSurvey survey)

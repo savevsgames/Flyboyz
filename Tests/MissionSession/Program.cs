@@ -56,7 +56,7 @@ void Run(OpeningRooms rooms, string slot)
         Check(s.Dialogue.Current == null && !s.Paused, "replayed dialogue");
     }
 
-    Check(s.Retry() == MissionSession.Start && s.Mission.Pilot == RescueMission.Dad, "diamond start");
+    Check(s.Retry() == new System.Numerics.Vector3(-410,17,-126) && s.Mission.Pilot == RescueMission.Dad, "diamond start");
     s.ReachSurface(MissionSession.Return);
     Check(!s.Finished && writes == 0, "premature ending");
     var arrival = Center(Arrival);

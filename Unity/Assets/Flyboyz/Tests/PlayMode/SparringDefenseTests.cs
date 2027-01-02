@@ -1,0 +1,137 @@
+using System.Collections;
+using Flyboyz.Core;
+using Flyboyz.Runtime;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+
+namespace Flyboyz.Tests.PlayMode
+{
+    public sealed partial class BootstrapFlightTests
+    {
+        [UnityTest, Timeout(30000)]
+        public IEnumerator GuardDoesNotCoverAnotherPartner()
+        {
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            var front = Creature(Spawn + Vector3.forward * 1.8f);
+            var side = Creature(Spawn + Vector3.right * 1.4f);
+            side.gameObject.AddComponent<PracticeEnemy>().Configure(flight, side.transform.position);
+            var right = new MouseState().WithButton(MouseButton.Right);
+            InputSystem.QueueStateEvent(mouse, right);
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+            Assert.That(driver.Targeting.Current, Is.SameAs(front));
+            Assert.That(defense.Attacker, Is.SameAs(side));
+            InputSystem.QueueStateEvent(mouse, right);
+            yield return Hold(.8f);
+            Assert.That(defense.Guard, Is.EqualTo(GuardState.Block));
+            Assert.That(defense.HitsTaken, Is.EqualTo(1));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BoostSurvivesDodge()
+        {
+            flight.gameObject.AddComponent<SparringDefense>();
+            yield return Hold(.45f, Key.W, Key.LeftShift);
+            Assert.That(flight.Velocity.magnitude, Is.GreaterThan(flight.CruiseSpeed));
+            Press(Key.W, Key.LeftShift, Key.Space);
+            yield return null;
+            Assert.That(flight.IsEvading, Is.True);
+            Assert.That(flight.Velocity.magnitude, Is.GreaterThanOrEqualTo(17.5f));
+            Press(Key.W, Key.LeftShift);
+            while (flight.IsEvading) yield return new WaitForFixedUpdate();
+            Assert.That(flight.Velocity.magnitude, Is.GreaterThan(flight.CruiseSpeed));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator DodgeStopsAtWorld()
+        {
+            flight.gameObject.AddComponent<SparringDefense>();
+            var cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            creatures.Add(cover);
+            cover.layer = 6;
+            cover.transform.position = Spawn + Vector3.right * 1.4f;
+            cover.transform.localScale = new Vector3(.1f, 4, 4);
+            Physics.SyncTransforms();
+            Press(Key.D, Key.Space);
+            yield return null;
+            Press();
+            yield return Hold(.35f);
+            Assert.That(flight.transform.position.x, Is.InRange(.1f, 1.35f));
+            Assert.That(flight.IsEvading, Is.False);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator AnswerOneAttack([Values(AttackOutcome.Hit, AttackOutcome.Countered,
+            AttackOutcome.Blocked, AttackOutcome.Evaded, AttackOutcome.Interrupted)] AttackOutcome expected)
+        {
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            Vector3 at = Spawn + Vector3.forward * 1.5f;
+            var target = Creature(at);
+            var enemy = target.gameObject.AddComponent<PracticeEnemy>();
+            enemy.Configure(flight, at);
+            int cues = 0, answers = 0;
+            double due = 0;
+            AttackOutcome actual = AttackOutcome.None;
+            defense.AttackCue += (actor, deadline) =>
+            {
+                Assert.That(actor, Is.SameAs(target));
+                cues++;
+                due = deadline;
+            };
+            defense.Resolved += (_, result) =>
+            {
+                actual = result;
+                answers++;
+            };
+            yield return null;
+            yield return null;
+            Assert.That(cues, Is.EqualTo(1));
+            Assert.That(enemy.State, Is.EqualTo(EnemyState.Attacking));
+            var right = new MouseState().WithButton(MouseButton.Right);
+            InputSystem.QueueStateEvent(mouse, right);
+            yield return null;
+            Assert.That(flight.GetComponent<TargetLock>().Current, Is.SameAs(target));
+            Assert.That(defense.Guard, Is.EqualTo(GuardState.None));
+            if (expected != AttackOutcome.Hit)
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return null;
+            }
+            if (expected == AttackOutcome.Blocked)
+                InputSystem.QueueStateEvent(mouse, right);
+            while (Time.timeAsDouble < due - .14) yield return null;
+            if (expected == AttackOutcome.Countered)
+                InputSystem.QueueStateEvent(mouse, right);
+            if (expected == AttackOutcome.Evaded) Press(Key.Space);
+            if (expected == AttackOutcome.Interrupted)
+            {
+                var cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                creatures.Add(cover);
+                cover.layer = 6;
+                cover.transform.position = Spawn + Vector3.forward * .8f;
+                cover.transform.localScale = new Vector3(4, 4, .1f);
+                Physics.SyncTransforms();
+            }
+            yield return null;
+            if (expected == AttackOutcome.Countered)
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+            Press();
+            yield return Hold(.4f);
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            Assert.That(actual, Is.EqualTo(expected));
+            Assert.That(answers, Is.EqualTo(1));
+            Assert.That(defense.HitsTaken, Is.EqualTo(expected == AttackOutcome.Hit ? 1 : 0));
+            Assert.That(enemy.Health, Is.EqualTo(4));
+            Assert.That(enemy.State, Is.EqualTo(EnemyState.Open));
+            if (expected == AttackOutcome.Evaded)
+                Assert.That(Vector3.Distance(flight.transform.position, Spawn), Is.EqualTo(3.5f).Within(.05f));
+            flight.RequestSpawn(Spawn);
+            yield return new WaitForFixedUpdate();
+            Assert.That(defense.HitsTaken, Is.Zero);
+        }
+    }
+}

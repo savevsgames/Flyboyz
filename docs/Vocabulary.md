@@ -31,8 +31,10 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | Gameplay/SwitchTarget | Tab changes the lock without attacking | TargetLock.Current is the lock. Candidate previews the next strike. TargetChanged sends the new Targetable or null. Aim and Radius drive the marker. |
 | Gameplay/LaunchKick and Gameplay/GrabThrow | Q requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
 | Gameplay/Equipment1 through Gameplay/Equipment4 | Number keys 1–4 select equipment slots | No equipment assigned yet |
-| Gameplay/Strike | Left click selects and requests a punch or kick. Direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
-| Gameplay/Counter or Gameplay/Evade | With a lock, a right click tap parries (action Counter) and holding it blocks. Space dodges. See the fighting controls in the [game design](GameDesign.md#flight-and-combat) | Clip Counter or EvadeRoll |
+| Gameplay/LockTarget | Right click without a lock locks the creature at the reticle | TargetLock.Lockable is what it would lock now, and lights the reticle. |
+| Gameplay/Strike | Left click requests a punch or kick on the locked creature, or without a lock on the one at the reticle. Under a lock, direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
+| Gameplay/Block | Right click held under a lock blocks that enemy's attacks | Reserved for the combat executor |
+| Gameplay/Counter or Gameplay/Evade | Right click tapped under a lock parries (action Counter). Space dodges in the held direction. See the fighting controls in the [game design](GameDesign.md#flight-and-combat) | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
 | Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
 

@@ -100,6 +100,8 @@ Sheet: [block and parry](review/block_and_parry.jpg). Agreed with Astra on issue
 | `Parried` | The attacker, arm knocked wide and chest open | Starts at contact. Open from 0.10 to 0.60 of 0.90 s |
 | `AttackPunch`, `AttackKick` | A slow attack. Listed in `moves` like a strike | Wind-up held from 0.20 to 0.55, contact 0.70, open until 1.00 of 1.20 s |
 
+In Unity, `DefenseAnimator` on PlayerRoot plays them for the kid from `SparringDefense`, and `HitReactions` plays them for a partner from `PracticeEnemy`. `FlightAnimator.HoldMove` keeps a looping clip such as `Block` until `EndMove`, and a `PlayMove` in between returns to it.
+
 `StrikeHighPunch`, `StrikeLowPunch` and `StrikeLowKick` are posed in the generator for a later aim trial. `DRAFTS` keeps them out of the exports and the name registry.
 
 ## Perching and launching

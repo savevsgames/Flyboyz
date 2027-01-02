@@ -17,10 +17,12 @@ namespace Flyboyz.Presentation.Flight
         private FlightAnimator pose;
         private InputActionMap map;
         private InputAction move, look, climb, boost, lowHover, strike, pause;
-        private InputAction switchTarget;
+        private InputAction switchTarget, counter, evade, block;
+        private SparringDefense defense;
         public TargetLock Targeting { get; private set; }
         private Vector3 startPosition;
         private float startYaw;
+        private InputAction lockTarget;
 
         /// <summary>True while the cursor is free and the player's input is ignored. The world keeps running.</summary>
         public bool Paused { get; private set; }
@@ -35,11 +37,15 @@ namespace Flyboyz.Presentation.Flight
             lowHover = map.FindAction("LowHover", true);
             strike = map.FindAction("Strike", true);
             switchTarget = map.FindAction("SwitchTarget", true);
+            block = map.FindAction("Block", true);
+            counter = map.FindAction("Counter", true);
+            evade = map.FindAction("Evade", true);
             pose = flight.GetComponent<FlightAnimator>();
             Targeting = flight.GetComponent<TargetLock>();
             if (Targeting == null) Targeting = flight.gameObject.AddComponent<TargetLock>();
             RegisterCourseTargets();
             pause = map.FindAction("Pause", true);
+            lockTarget = map.FindAction("LockTarget", true);
             map.Enable();
 
             startPosition = flight.transform.position;
@@ -93,7 +99,15 @@ namespace Flyboyz.Presentation.Flight
             bool resume = Paused && strike.WasPressedThisFrame();
             if (pause.WasPressedThisFrame())
             {
-                SetPaused(true);
+                // The lock button defends while locked, so Escape lets go first and pauses on the next press.
+                if (!Paused && Targeting.Current != null)
+                {
+                    Targeting.Clear();
+                }
+                else
+                {
+                    SetPaused(true);
+                }
             }
             else if (resume)
             {
@@ -114,11 +128,22 @@ namespace Flyboyz.Presentation.Flight
                 flight.RequestSpawn(startPosition);
             }
 
+            if (defense == null) flight.TryGetComponent(out defense);
+            if (defense != null && defense.isActiveAndEnabled)
+            {
+                Vector2 held = move.ReadValue<Vector2>();
+                if (held.sqrMagnitude < .04f) held = Vector2.down;
+                Vector3 dodge = Quaternion.Euler(0, rig.transform.eulerAngles.y, 0) * new Vector3(held.x, 0, held.y);
+                defense.ReadInput(Targeting, dodge, !resume && counter.WasPressedThisFrame(),
+                    !resume && block.IsPressed(), !resume && evade.WasPressedThisFrame());
+            }
+
             // The click that recaptures the cursor must never also attack.
             Targeting.ReadInput(rig.transform, move.ReadValue<Vector2>(),
-                !resume && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame(),
+                !resume && !flight.IsEvading && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame(),
                 freeAim: rig.TrackTarget == null, groundStance: flight.IsGrounded ||
-                    (flight.IsLowHover && pose != null && pose.InStance));
+                    (flight.IsLowHover && pose != null && pose.InStance),
+                lockOn: lockTarget.WasPressedThisFrame());
 
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
@@ -142,6 +167,7 @@ namespace Flyboyz.Presentation.Flight
 
         private void SetPaused(bool paused)
         {
+            if (paused && defense != null && defense.isActiveAndEnabled) defense.Suspend();
             if (paused && Targeting != null) Targeting.Clear();
             Paused = paused;
             Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;

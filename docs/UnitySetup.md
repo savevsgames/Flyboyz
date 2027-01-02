@@ -34,9 +34,10 @@ The project setup was also checked in a fresh clone of `901d692`.
 | W A S D on the floor | Walk. Release to stand |
 | On the floor, look up more than 25° and W, or press Shift | Take off |
 | Look down more than 30° and W near the floor | Land and walk. Shallower skims over the floor at full speed |
-| Left click | Lock the centre candidate and request a strike. Click again to chain. Hold a direction to redirect |
+| Right click | Lock the creature at the reticle. Under a lock, hold to block and tap to parry (not built yet) |
+| Left click | Strike the locked creature, or the one at the reticle. Click again to chain. With a lock, hold a direction to redirect |
 | Tab | Switch without attacking. Hold a direction to choose a side |
-| Escape, left click | Release the lock and cursor, then recapture without striking |
+| Escape | Release the lock. Without a lock, pause and free the cursor. Left click then resumes without striking |
 | R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
 
 `PlayerRoot` starts with three gameplay components. FlightInputDriver adds TargetLock to PlayerRoot and Targetable to the three course markers at runtime. See [the targeting trial](Targeting.md) for current limitations. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns and tilts `Visual` along the flight path, keeps him upright above about 70 degrees, where `Climb` and `Dive` take over, and plays the clip that `FlightClipSelector` picks from the speed, `IsGrounded`, `IsLowHover` and `GroundDistance`. Thresholds are constants in `FlightClipSelector.cs`.

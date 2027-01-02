@@ -51,6 +51,7 @@
   "clips": [],
   "soft_face": false,
   "bob": 0,
+  "womans_build": false,
   "antenna_length": 1.0,
   "muzzle": 1.0
 }

@@ -41,7 +41,24 @@ Third-person single-player action. The player controls Dad for the introduction 
 
 **Proposed first bindings.** Mouse look. W flies where the player looks, S reverses it, A and D strafe level. Hold Shift to boost. Left Alt holds the near-ground stance, and E interacts. Left Ctrl stays free. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
 
-**Fighting controls.** Greg chose a Batman-style layout on January 1: one button carries the chain, and the left hand stays on the movement keys. Left click locks on and attacks in one press, and clicking again chains punches and kicks. Holding a direction while clicking moves the chain to the creature that way. Right click counters. Proposed keys for the rest: Q launching kick, F grab and throw in the held direction, Space evade, 1 to 4 equipment, Tab switch target without attacking. Equipment is not designed yet.
+**Fighting controls.** Greg wants the chaining to feel like the Batman games. Greg set this layout on January 1, after playing the strike build, and it replaces the earlier key lists.
+
+| Key | Action |
+| --- | --- |
+| Right click, no lock | Lock onto the enemy at the reticle |
+| Right click held, locked | Block that enemy's attacks |
+| Right click tapped, locked | Parry, with good timing |
+| Left click | Attack. Keep clicking to chain. Hold a direction to send the chain to the enemy that way |
+| Space | Dodge: a short flight burst in the held direction |
+| Tab | Switch target |
+| Escape | Release the lock. With no lock, pause (proposed) |
+| Number keys | Change fighting style and gear, which changes the attacks (trial) |
+
+Until they are decided, E interacts, F grabs and throws, Q is the launching kick and R restarts for testing, as now.
+
+**Timing matters, like martial arts.** In Greg's words, "you have to left click at the right time to connect well while they are not blocking/parrying/attacking you." So each enemy must clearly show when it is open, blocking, parrying or attacking. Proposed: a badly timed click costs damage or time but does not end the chain, so that chaining stays easy.
+
+**Trial in the training room: aim chooses the strike.** Greg asked whether the part of the enemy he clicks on, together with the style on the number keys, could choose between punches, kicks and weapons. The trial starts with three zones (high, middle and low) and one style, kept as data so that more styles can be added. A centred click must still chain easily. Greg decides after playing it.
 
 **Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Ordinary flight, hovering, walking and fighting are free. Moving under boost spends a full stamina bar in 6 seconds. At empty, ease to cruise. After 0.75 seconds without boosting, refill over 3 seconds. Held Shift resumes at 25%. Respawn starts full. Let the player fly around a challenge when the route genuinely permits it.
 

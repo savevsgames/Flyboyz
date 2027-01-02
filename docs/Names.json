@@ -21,7 +21,8 @@
     "StrikeGroundJab", "StrikeGroundSweep", "StrikeGroundKick", "StrikeGroundSlide", "StrikeGroundLauncher",
     "Stunned", "Knockback", "KnockbackImpact",
     "StrikePunchLeft", "StrikeLaunchKick", "EvadeRollLeft", "EvadeBackflip",
-    "GrabReach", "GrabHold", "ThrowAhead", "ThrowBack", "ThrowLeft", "ThrowRight", "Grabbed"
+    "GrabReach", "GrabHold", "ThrowAhead", "ThrowBack", "ThrowLeft", "ThrowRight", "Grabbed",
+    "Block", "BlockHit", "Parry", "Parried", "AttackPunch", "AttackKick", "EvadeForward"
   ],
   "sockets": ["Socket_Helmet", "Socket_Back", "Socket_Hand_L", "Socket_Hand_R"]
 }

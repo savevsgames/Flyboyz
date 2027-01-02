@@ -110,10 +110,11 @@ def squad():
     sheet(cells, len(names), ["Dad", "Kid", "Heavy", "Officer", "Scout", "Engineer", "Sparring partner"], "squad.jpg")
 
 
+DEFENCE = ("block", "block_hit", "parry_in", "parry_out", "parried", "attack_punch_wind", "punch_hit", "attack_kick_wind", "attack_kick_hit", "fronttuck_100", "fronttuck_200", "fronttuck_300")
 SHEETS = {"turnaround": turnaround, "flight": lambda: pose_sheet(FLIGHT, "flight_poses.jpg"),
           "fight": lambda: pose_sheet(FIGHT, "fly_kwan_do_poses.jpg"), 
           "strikes": lambda: pose_sheet(STRIKES, "travelling_strikes.jpg"), "surface": lambda: pose_sheet(SURFACE, "perch_and_launch.jpg"),
-          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "grab": lambda: pose_sheet(GRAB, "grab_and_throw.jpg"), "walking": walking, "readability": readability, "squad": squad}
+          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "grab": lambda: pose_sheet(GRAB, "grab_and_throw.jpg"), "walking": walking, "readability": readability, "squad": squad, "defence": lambda: pose_sheet(DEFENCE, "block_and_parry.jpg")}
 
 if __name__ == "__main__":
     for s in sys.argv[1:] or SHEETS:

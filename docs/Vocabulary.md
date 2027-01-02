@@ -32,7 +32,7 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | Gameplay/LaunchKick and Gameplay/GrabThrow | Q requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
 | Gameplay/Equipment1 through Gameplay/Equipment4 | Number keys 1–4 select equipment slots | No equipment assigned yet |
 | Gameplay/Strike | Left click selects and requests a punch or kick. Direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
-| Gameplay/Counter or Gameplay/Evade | Right click counters, Space dodges | Clip Counter or EvadeRoll |
+| Gameplay/Counter or Gameplay/Evade | With a lock, a right click tap parries (action Counter) and holding it blocks. Space dodges. See the fighting controls in the [game design](GameDesign.md#flight-and-combat) | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
 | Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
 
@@ -55,6 +55,7 @@ The action path includes the map. Clip names are case-sensitive within a rig. Re
 - **Walk** is stepping on the floor with the wings folded. It is slower than flight. **WalkTakeOff** and **WalkLanding** connect it to forward flight without stopping. Fable exports the speed at which the boots stand still in `Kid.json` under `walk`. Astra's movement code owns the speed and when he changes between walking, near-ground hover and flight.
 - **Stunned**, **Knockback** and **KnockbackImpact** are clip names. They show a state that Astra's combat code starts, moves and ends. Knockback is thrown travel and KnockbackImpact is striking a surface.
 - **Sparring partner** is an adult housefly from the base in training pads. It is a practice target, neither a faction nor one of the veterans. A **hit reaction** is what a target shows when struck: flinch, launched, dazed or knocked out. `HitReactions` is presentation. Fable owns it. Health and the knocked out state are Astra's `PracticeEnemy`.
+- **Block** is a held guard. **Parry** is a timed deflection that leaves the attacker open. **Parried** is the clip of that opening. **AttackPunch** and **AttackKick** are an opponent's slow attacks. Its `Strike*` clips are quick. Fable exports the clips. Astra's combat code decides what was blocked or parried.
 - **Grab** is taking hold of an actor or object. A **throw** sends it away, and its **release** is when the hands let go. `GrabReach`, `GrabHold` and `Throw*` are the grabber's clips. `Grabbed` is the held actor's. Fable exports the hands' path, release time and direction in `Kid.json` under `throws`. Astra's combat code decides what can be grabbed, carries it and applies the throw.
 
 ## Stable identifiers

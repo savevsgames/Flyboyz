@@ -287,8 +287,10 @@ namespace Flyboyz.Tests.PlayMode
             Transform pivot = flight.transform.Find("PresentationRoot/CameraTarget");
             yield return null;
 
-            // The tube's axis is at the spawn height, and its bore is 4 units.
-            foreach (var (name, height, look) in new[] { ("Tube-ceiling-level", 3.4f, 0f), ("Tube-down", 2f, -80f) })
+            // The tube's floor is at 1 and its roof at 5. Start just clear of the roof.
+            var capsule = flight.GetComponent<CharacterController>();
+            float underRoof = 5f - capsule.center.y - capsule.height * .5f - capsule.skinWidth - .005f;
+            foreach (var (name, height, look) in new[] { ("Tube-ceiling-level", underRoof, 0f), ("Tube-down", 2f, -80f) })
             {
                 flight.RequestSpawn(new Vector3(0f, height, 30f));
                 yield return Wait(0.3f);

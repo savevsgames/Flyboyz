@@ -142,9 +142,50 @@ internal static class Program
                 Check(Math.Abs(remaining - 1.3f) < .001f, "within reach on contact");
             }
         }
-        foreach (float z in new[] { 0, 1.8f, 10.1f, float.PositiveInfinity, float.NaN })
+        foreach (float z in new[] { 0, 1.8f, 10.2f, float.PositiveInfinity, float.NaN })
             Check(!StrikeApproach.TryPlan(new Vector3(0, 0, z), .75f, "StrikeDashPunch", 0, .34, .02f, out _),
                 "no unsafe dash");
+        Check(StrikeApproach.TryPlan(new Vector3(0, 0, 10.06f), .75f, "StrikeDashPunch", 0, .34, .02f, out _),
+            "first partner near nominal range");
+        var guard = new GuardWindow();
+        Check(guard.Step(0, false, true, true) == GuardState.None, "lock click");
+        Check(guard.Step(.1, true, false, true) == GuardState.None, "holding acquisition");
+        Check(guard.Step(1, true, true, false) == GuardState.Parry, "tap within a frame");
+        Check(guard.Step(1.249, true, false, false) == GuardState.Parry, "tap persists");
+        Check(guard.Step(1.25, true, false, false) == GuardState.None, "tap expires");
+        Check(guard.Step(2, true, true, true) == GuardState.Parry, "press before release");
+        Check(guard.Step(2.25, true, false, true) == GuardState.Block, "hold boundary");
+        Check(guard.Step(3, true, false, false) == GuardState.None, "release");
+        guard.Step(4, true, true, true);
+        Check(guard.Step(4.1, false, false, true) == GuardState.None &&
+            guard.Step(5, true, false, true) == GuardState.None, "switch disarms");
+        var window = new AttackWindow();
+        foreach (var outcome in new[] { AttackOutcome.Countered, AttackOutcome.Evaded,
+            AttackOutcome.Interrupted, AttackOutcome.Hit, AttackOutcome.Blocked })
+        {
+            window.Reset();
+            Check(window.Step(0, false, GuardState.None, false) == AttackOutcome.None, "no distant cue");
+            Check(window.Step(.5, true, GuardState.None, true) == AttackOutcome.None, "no cue during dodge");
+            Check(window.Step(1, true, GuardState.None, false) == AttackOutcome.Warning, "one warning");
+            double contact = window.Contact;
+            Check(window.Step(contact - .01, true, GuardState.Parry, false) == AttackOutcome.None, "wait for contact");
+            var defense = outcome == AttackOutcome.Countered ? GuardState.Parry :
+                outcome == AttackOutcome.Blocked ? GuardState.Block : GuardState.None;
+            Check(window.Step(contact, outcome != AttackOutcome.Interrupted, defense, outcome == AttackOutcome.Evaded)
+                == outcome, "resolve " + outcome);
+            Check(window.Step(contact + 1, true, GuardState.None, false) == AttackOutcome.None, "cooldown");
+            Check(window.Step(contact + AttackWindow.Recovery, true, GuardState.None, false) == AttackOutcome.Warning, "rearm");
+        }
+        window.Reset();
+        Check(!window.Pending && window.Contact == 0, "cancel");
+        Check(AttackWindow.RecoveryState(.59) == EnemyState.Open &&
+            AttackWindow.RecoveryState(.60) == EnemyState.Blocking &&
+            AttackWindow.RecoveryState(.95) == EnemyState.Parrying &&
+            AttackWindow.RecoveryState(1.20) == EnemyState.Open, "readable recovery");
+        Check(AttackWindow.Defend(EnemyState.Open) == AttackOutcome.Hit &&
+            AttackWindow.Defend(EnemyState.Attacking) == AttackOutcome.Blocked &&
+            AttackWindow.Defend(EnemyState.Blocking) == AttackOutcome.Blocked &&
+            AttackWindow.Defend(EnemyState.Parrying) == AttackOutcome.Parried, "enemy guard");
         var partners = new[] { new PracticeHealth(), new PracticeHealth(), new PracticeHealth() };
         foreach (var partner in partners)
         {

@@ -13,11 +13,46 @@ namespace Flyboyz.Runtime
         private Vector3 spawn;
         private Quaternion facing;
 
+        internal bool TrainsWith(FlightController pilot) => player == pilot;
         public int Health => state.Remaining;
         public bool IsStaggered => state.IsStaggered(Time.timeAsDouble);
         public bool IsKnockedOut => state.KnockedOut;
 
+        public EnemyState State { get; private set; }
+        public event Action<EnemyState> StateChanged;
+        public event Action<StrikeKind, AttackOutcome> StrikeDefended;
         public event Action<StrikeKind, Vector3> Hit;
+        private double resolvedAt = double.NegativeInfinity;
+
+        private void Change(EnemyState next)
+        {
+            if (State == next) return;
+            State = next;
+            StateChanged?.Invoke(next);
+        }
+
+        internal void WindUp() => Change(EnemyState.Attacking);
+
+        internal void FinishAttack(bool recover)
+        {
+            resolvedAt = recover ? Time.timeAsDouble : double.NegativeInfinity;
+            Change(EnemyState.Open);
+        }
+
+        private void Update()
+        {
+            if (State != EnemyState.Attacking && !IsKnockedOut)
+                Change(AttackWindow.RecoveryState(Time.timeAsDouble - resolvedAt));
+        }
+
+        internal bool Defends(StrikeKind kind)
+        {
+            var outcome = AttackWindow.Defend(State);
+            if (outcome == AttackOutcome.Hit) return false;
+            StrikeDefended?.Invoke(kind, outcome);
+            return true;
+        }
+
         public event Action Staggered;
         public event Action KnockedOut;
         public event Action ResetPerformed;
@@ -46,6 +81,7 @@ namespace Flyboyz.Runtime
         private void Restore()
         {
             state.Reset();
+            FinishAttack(false);
             transform.SetPositionAndRotation(spawn, facing);
             target.enabled = true;
             ResetPerformed?.Invoke();
@@ -54,6 +90,7 @@ namespace Flyboyz.Runtime
         private void OnImpact(StrikeKind kind, Vector3 direction)
         {
             if (!isActiveAndEnabled || !state.Apply(kind, Time.timeAsDouble)) return;
+            FinishAttack(false);
             if (state.KnockedOut) target.enabled = false;
             Hit?.Invoke(kind, direction);
             if (state.KnockedOut) KnockedOut?.Invoke();

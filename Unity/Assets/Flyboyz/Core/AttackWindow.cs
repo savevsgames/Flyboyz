@@ -1,0 +1,74 @@
+namespace Flyboyz.Core
+{
+    public enum AttackOutcome { None, Warning, Interrupted, Countered, Evaded, Hit, Blocked, Parried }
+    public enum EnemyState { Open, Blocking, Parrying, Attacking }
+    public enum GuardState { None, Parry, Block }
+
+    public sealed class GuardWindow
+    {
+        private double parryUntil;
+        private bool held;
+        public void Reset() { held = false; parryUntil = 0; }
+
+        // Read before acquisition. Changing targets while held requires a fresh press.
+        public GuardState Step(double now, bool sameLock, bool press, bool down)
+        {
+            if (!sameLock) Reset();
+            else if (press)
+            {
+                parryUntil = now + AttackWindow.CounterTime;
+                held = down;
+            }
+            else held &= down;
+            return At(now);
+        }
+
+        public GuardState At(double now)
+        {
+            return now < parryUntil ? GuardState.Parry : held ? GuardState.Block : GuardState.None;
+        }
+    }
+
+    // One attacker owns the warning until it resolves.
+    public sealed class AttackWindow
+    {
+        public const double Windup = .70, Recovery = 1.20, CounterTime = .25;
+        public bool Pending { get; private set; }
+        public double Contact { get; private set; }
+        private double next;
+
+        public void Reset()
+        {
+            Pending = false;
+            Contact = next = 0;
+        }
+
+        public AttackOutcome Step(double now, bool eligible, GuardState guard, bool evading)
+        {
+            if (!Pending)
+            {
+                if (!eligible || now < next || evading) return AttackOutcome.None;
+                Pending = true;
+                Contact = now + Windup;
+                return AttackOutcome.Warning;
+            }
+            if (eligible && now < Contact) return AttackOutcome.None;
+            Pending = false;
+            next = now + Recovery;
+            if (evading) return AttackOutcome.Evaded;
+            if (!eligible) return AttackOutcome.Interrupted;
+            if (guard == GuardState.Parry) return AttackOutcome.Countered;
+            return guard == GuardState.Block ? AttackOutcome.Blocked : AttackOutcome.Hit;
+        }
+
+        public static EnemyState RecoveryState(double elapsed)
+        {
+            if (elapsed < .60 || elapsed >= Recovery) return EnemyState.Open;
+            return elapsed < .95 ? EnemyState.Blocking : EnemyState.Parrying;
+        }
+
+        public static AttackOutcome Defend(EnemyState state) =>
+            state == EnemyState.Open ? AttackOutcome.Hit :
+            state == EnemyState.Parrying ? AttackOutcome.Parried : AttackOutcome.Blocked;
+    }
+}

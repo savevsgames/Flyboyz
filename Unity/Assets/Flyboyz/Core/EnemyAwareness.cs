@@ -8,7 +8,7 @@ namespace Flyboyz.Core
     // One observer owns one warning. Losing all cues stops pursuit immediately.
     public sealed class EnemyAwareness
     {
-        public const float Sight = 14, Hearing = 18, LoudSpeed = 40, CoverFactor = .35f;
+        public const float Sight = 14, LookoutSight = 44, Hearing = 18, LoudSpeed = 40, CoverFactor = .35f;
         public const float HalfAngleCos = .5f, WarningSeconds = .8f, ImpactSeconds = 1.5f;
         private double elapsed, impact;
         public DetectionCue Cue { get; private set; }
@@ -23,10 +23,10 @@ namespace Flyboyz.Core
 
         public void Struck() => impact = ImpactSeconds;
 
-        public static DetectionCue Sense(Vector3 offset, Vector3 facing, float speed, bool covered, float scale)
+        public static DetectionCue Sense(Vector3 offset, Vector3 facing, float speed, bool covered, float scale, float sight = Sight)
         {
             float distance = offset.Length();
-            if (!covered && distance <= Sight * scale &&
+            if (!covered && distance <= sight * scale &&
                 Vector3.Dot(offset, facing) >= HalfAngleCos * distance * facing.Length())
                 return DetectionCue.Sight;
             float noise = Hearing * Math.Clamp(speed / LoudSpeed, 0, 1) * scale;

@@ -9,3 +9,5 @@ Each active opponent has an independent warning. The generated opening enables *
 - Losing all cues immediately ends pursuit. Quiet opponents still occupy space. Retry clears each warning.
 
 Tune the constants in EnemyAwareness. Run `dotnet run --project Tests/Detection`. In Unity enter the drill, stop behind cover during the warning, then boost past the same enemy. Confirm that hearing through cover never lets the attack hit through a wall. Check the warning again in Fly Time.
+
+For Atlas’s #131 watch points, enable Lookout on PracticeEnemy and align Targetable.Aim to the survey eye and the actor to its forward vector. LookoutSight is 44 units so the three exposed samples (about 22–40 units away) are visible at base stealth. Hearing, cover, warning and speed rules stay the same. This is an optional setting for guards when those levels are populated. It does not place enemies in the opening.

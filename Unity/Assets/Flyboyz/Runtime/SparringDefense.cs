@@ -71,7 +71,7 @@ namespace Flyboyz.Runtime
                 var eye = target.Aim.position;
                 bool cover = Physics.Linecast(eye, transform.position, 1 << 6, QueryTriggerInteraction.Ignore);
                 awareness.Step(EnemyAwareness.Sense(Point(transform.position - eye), Point(member.transform.forward),
-                    flight.Velocity.magnitude, cover, scale), dt);
+                    flight.Velocity.magnitude, cover, scale, member.Lookout ? EnemyAwareness.LookoutSight : EnemyAwareness.Sight), dt);
                 if (awareness.Cue == DetectionCue.None) continue;
                 if (awareness.Alert) { alert++; continue; }
                 warned++;

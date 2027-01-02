@@ -46,3 +46,17 @@ flank.Reset();
 flank.Step(DetectionCue.None, .02);
 Check(!flank.Alert && flank.Cue == DetectionCue.None, "retry retained noise");
 Console.WriteLine("Observer range, cover, noise, stealth, warnings, escape and retry passed.");
+
+// Atlas #131, exposed positions relative to each watch point.
+foreach (var (offset, forward) in new[]
+{
+    (new Vector3(26,-1,-12), new Vector3(18,-1,0)),
+    (new Vector3(-22,-5,-1), new Vector3(-51,-8,0)),
+    (new Vector3(25,8,-30), new Vector3(0,-4,-42))
+})
+{
+    Check(EnemyAwareness.Sense(offset, forward, 0, false, 1, EnemyAwareness.LookoutSight)
+        == DetectionCue.Sight, "lookout misses exposed route");
+    Check(EnemyAwareness.Sense(offset, forward, 40, true, 1, EnemyAwareness.LookoutSight)
+        == DetectionCue.None, "lookout senses through distant cover");
+}

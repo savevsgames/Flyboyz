@@ -7,6 +7,8 @@ namespace Flyboyz.Runtime
     [DisallowMultipleComponent, RequireComponent(typeof(Targetable))]
     public sealed class PracticeEnemy : MonoBehaviour
     {
+        [SerializeField] private bool lookout;
+        public bool Lookout { get => lookout; set => lookout = value; }
         public EnemyAwareness Awareness { get; } = new EnemyAwareness();
         private readonly PracticeHealth state = new PracticeHealth();
         private readonly PartnerPressure pressure = new PartnerPressure();

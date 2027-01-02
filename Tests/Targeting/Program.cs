@@ -77,8 +77,10 @@ internal static class Program
                 .GetProperty("contact_times")[0].GetDouble();
             sequence.Queue("b");
             sequence.Queue("c");
+            Check(sequence.ActiveRecipient == "a", "queue does not shield another partner");
             Check(sequence.TakeContact(when - .001) == null && sequence.TakeReady(when) == null, "no interruption");
             Check(sequence.TakeContact(when) == "a" && sequence.Kind == kind, "export contact");
+            Check(sequence.ActiveRecipient == null, "release recipient at final contact");
             Check(sequence.TakeContact(when + .1) == null && sequence.TakeReady(when + .129) == null, "recover");
             Check(sequence.TakeReady(when + .13) == "b" && sequence.TakeReady(2) == null, "one buffered click");
         }
@@ -107,7 +109,7 @@ internal static class Program
             Check(sequence.TakeReady(last + .129) == null && sequence.TakeReady(last + .13) == "b", "final recovery");
         }
         sequence.Start("a", StrikeKind.Punch, true, 1, 0, true);
-        Check(sequence.TakeContact(2) == "a" && sequence.TakeContact(2) == "a" && sequence.TakeContact(2) == null,
+        Check(sequence.TakeContact(2) == "a" && sequence.ActiveRecipient == "a" && sequence.TakeContact(2) == "a" && sequence.TakeContact(2) == null,
             "slow frame drains jab once per mark");
         sequence.Start("a", StrikeKind.Kick, false, 2);
         sequence.Queue("b");
@@ -116,7 +118,7 @@ internal static class Program
         sequence.Start("a", StrikeKind.Punch, true, 3);
         sequence.Queue("b");
         sequence.Reset();
-        Check(sequence.TakeContact(4) == null && sequence.TakeReady(4) == null, "clear cancels both");
+        Check(sequence.ActiveRecipient == null && sequence.TakeContact(4) == null && sequence.TakeReady(4) == null, "clear cancels both");
         foreach (var (angle, floor) in new[] { (0, false), (70, false), (-70, false), (0, true) })
         foreach (var kind in new[] { StrikeKind.Punch, StrikeKind.Kick })
         {
@@ -169,7 +171,11 @@ internal static class Program
         guard.RewardParry();
         Check(guard.Step(6.8, true, true, true) == GuardState.Parry, "successful parry refunds cooldown");
         Check(AttackWindow.RecoveryState(.8, true) == EnemyState.Open &&
-            AttackWindow.RecoveryState(.95, true) == EnemyState.Parrying, "parry buys extra time");
+            AttackWindow.RecoveryState(.95, true) == EnemyState.Blocking &&
+            AttackWindow.RecoveryState(1.299, true) == EnemyState.Blocking &&
+            AttackWindow.RecoveryState(1.30, true) == EnemyState.Parrying &&
+            AttackWindow.RecoveryState(1.549, true) == EnemyState.Parrying &&
+            AttackWindow.RecoveryState(1.55, true) == EnemyState.Open, "full defense after rewarded opening");
         var window = new AttackWindow();
         foreach (var outcome in new[] { AttackOutcome.Countered, AttackOutcome.Evaded,
             AttackOutcome.Interrupted, AttackOutcome.Hit, AttackOutcome.Blocked })
@@ -185,7 +191,9 @@ internal static class Program
             Check(window.Step(contact, outcome != AttackOutcome.Interrupted, defense, outcome == AttackOutcome.Evaded)
                 == outcome, "resolve " + outcome);
             Check(window.Step(contact + 1, true, GuardState.None, false) == AttackOutcome.None, "cooldown");
-            Check(window.Step(contact + AttackWindow.Recovery, true, GuardState.None, false) == AttackOutcome.Warning, "rearm");
+            double rearm = contact + (outcome == AttackOutcome.Countered ? 1.55 : 1.20);
+            Check(window.Step(rearm - .001, true, GuardState.None, false) == AttackOutcome.None, "finish parry");
+            Check(window.Step(rearm, true, GuardState.None, false) == AttackOutcome.Warning, "rearm");
         }
         window.Reset();
         Check(!window.Pending && window.Contact == 0, "cancel");

@@ -133,7 +133,9 @@ class Training:
             line = face+4*i
             if line >= far-.1:
                 break
-            box(f"grid.cross.{i}","ice",-rw/2,rw/2,floor,floor+.016,line-.03,line+.03,False)
+            # The last three lines subtend the smallest angle on the approach.
+            half = .05 if far-line <= 12 else .03
+            box(f"grid.cross.{i}","ice",-rw/2,rw/2,floor,floor+.016,line-half,line+half,False)
         # The screen and the runway share three gold bars. The last bar is
         # directly below a hover point inside strike range of all three roots.
         self.strike_point = (0, y, face+9)

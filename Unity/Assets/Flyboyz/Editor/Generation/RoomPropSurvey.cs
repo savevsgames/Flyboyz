@@ -123,6 +123,78 @@ namespace Flyboyz.Editor.Generation
             return renderer;
         }
 
+        [MenuItem("Flyboyz/P3/Generate second room props")]
+        public static void GenerateTrim()
+        {
+            const string source = "Assets/Flyboyz/Editor/Generation/RoomTrim.json";
+            if (EditorApplication.isPlayingOrWillChangePlaymode || LayerMask.NameToLayer("World") != 6)
+                throw new InvalidOperationException("Run outside Play with World on layer 6.");
+            var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(source);
+            if (!asset) throw new FileNotFoundException(source);
+            var data = JsonUtility.FromJson<Layout>(asset.text);
+            if (data.sets.Length != 2 || data.sets[0].state == data.sets[1].state)
+                throw new InvalidDataException(source);
+            foreach (var set in data.sets)
+            {
+                if ((set.state != "Opening" && set.state != "Settled") || set.rooms.Length != 7)
+                    throw new InvalidDataException(set.state);
+                foreach (var room in set.rooms) BuildTrim(set.state, room);
+            }
+            Debug.Log("P3 ROOM TRIM PASS: verified 14 visual overlays");
+        }
+
+        private static void BuildTrim(string state, Room room)
+        {
+            if (!room.key.StartsWith("room.shiter.", StringComparison.Ordinal))
+                throw new InvalidDataException(room.key);
+            string suffix = state + "_" + room.key.Substring("room.shiter.".Length);
+            string path = Folder + "/Dressed" + suffix + "/GeneratedBlockout.prefab";
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(path))
+                throw new FileNotFoundException("Generate first room props first", path);
+            string output = "Trim" + suffix;
+            var scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var root = new GameObject(output);
+                SceneManager.MoveGameObjectToScene(root, scene);
+                foreach (var group in room.groups)
+                {
+                    var detail = new GameObject(room.code + "." + group.host);
+                    SceneManager.MoveGameObjectToScene(detail, scene);
+                    detail.transform.SetParent(root.transform, false);
+                    detail.transform.localPosition = V(group.centre);
+                    var near = new Renderer[group.pieces.Length];
+                    for (int i = 0; i < near.Length; ++i)
+                        near[i] = Shape(group.pieces[i], detail.transform, scene);
+                    var lod = detail.AddComponent<LODGroup>();
+                    lod.SetLODs(new[] { new LOD(.04f, near) });
+                    lod.RecalculateBounds();
+                }
+                if (!AssetDatabase.IsValidFolder(Folder + "/" + output) &&
+                    string.IsNullOrEmpty(AssetDatabase.CreateFolder(Folder, output)))
+                    throw new IOException(output);
+                var saved = PrefabUtility.SaveAsPrefabAsset(root,
+                    Folder + "/" + output + "/GeneratedBlockout.prefab", out bool ok);
+                if (!ok || !saved) throw new IOException(output);
+                if (saved.GetComponentsInChildren<Collider>(true).Length != 0 ||
+                    saved.transform.childCount != room.groups.Length)
+                    throw new InvalidDataException(output);
+                foreach (var group in room.groups)
+                {
+                    var t = saved.transform.Find(room.code + "." + group.host);
+                    if (!t || t.localPosition != V(group.centre) || t.childCount != group.pieces.Length)
+                        throw new InvalidDataException(group.host);
+                    var levels = t.GetComponent<LODGroup>().GetLODs();
+                    if (levels.Length != 1 || levels[0].renderers.Length != group.pieces.Length)
+                        throw new InvalidDataException(group.host);
+                    foreach (var renderer in levels[0].renderers)
+                        if (!renderer || !renderer.sharedMaterial || renderer.transform.parent != t)
+                            throw new InvalidDataException(group.host);
+                }
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
         private static void Verify(GameObject saved, GameObject basis, Room room)
         {
             var joined = saved.transform.Find(basis.name);

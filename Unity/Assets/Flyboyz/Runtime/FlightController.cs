@@ -40,7 +40,7 @@ namespace Flyboyz.Runtime
             presentationRoot = transform.Find("PresentationRoot");
             var capsule = GetComponent<CharacterController>();
             capsule.radius = 0.35f;
-            capsule.height = 0.9f;
+            capsule.height = FlightGround.CapsuleHeight;
             capsule.skinWidth = 0.04f;
             capsule.center = Vector3.up * FlightGround.CenterY(capsule.height, capsule.skinWidth);
             capsule.stepOffset = 0;
@@ -58,6 +58,7 @@ namespace Flyboyz.Runtime
                 return;
             }
             // Also migrate capsules serialized by the flight-only preview before walking.
+            if (body.height < FlightGround.CapsuleHeight) body.height = FlightGround.CapsuleHeight;
             var center = body.center;
             center.y = FlightGround.CenterY(body.height, body.skinWidth);
             if (body.center != center) body.center = center;

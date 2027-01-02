@@ -8,6 +8,8 @@ namespace Flyboyz.Core
     {
         // Kid.json (df684cd). Playback scales with planar speed / WalkSpeed.
         public const float Sole = .504f, WalkSpeed = 1.056f, RunSpeed = 1.728f;
+        // Adult-length units. Keep the soles fixed when adding clearance over the helmet.
+        public const float CapsuleHeight = 1.10f;
         public const float Range = 3f, Enter = .025f, Leave = .085f, HoverHeight = .32f;
         private const float RunTime = .25f, MaxLandingSpeed = 2f;
         private float runRemaining;

@@ -286,7 +286,9 @@ namespace Flyboyz.Tests.PlayMode
             yield return null;
 
             // The tube's axis is at the spawn height, and its bore is 4 units.
-            foreach (var (name, height, look) in new[] { ("Tube-ceiling-level", 3.4f, 0f), ("Tube-down", 2f, -80f) })
+            var capsule = flight.GetComponent<CharacterController>();
+            float underRoof = 4f - capsule.center.y - capsule.height * .5f - capsule.skinWidth - .005f;
+            foreach (var (name, height, look) in new[] { ("Tube-ceiling-level", underRoof, 0f), ("Tube-down", 2f, -80f) })
             {
                 flight.RequestSpawn(new Vector3(0f, height, 30f));
                 yield return Wait(0.3f);

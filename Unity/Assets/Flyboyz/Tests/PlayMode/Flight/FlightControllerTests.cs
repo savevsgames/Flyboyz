@@ -21,7 +21,6 @@ namespace Flyboyz.Tests.PlayMode
         private const int WorldLayer = 6;
         private const int World = 1 << WorldLayer;
         private const float BodyRadius = 0.35f;
-        private const float BodyHalfHeight = 0.45f;
 
         private readonly List<Object> spawned = new List<Object>();
         private FlightController flight;
@@ -61,7 +60,7 @@ namespace Flyboyz.Tests.PlayMode
             MakePlayer(FlightController.Profile.Precise, Vector3.zero);
             var body = root.GetComponent<CharacterController>();
             Assert.That(body.height * .5f + body.skinWidth - body.center.y, Is.EqualTo(FlightGround.Sole).Within(.0001f));
-            Assert.That(body.height, Is.EqualTo(0.9f));
+            Assert.That(body.height, Is.EqualTo(FlightGround.CapsuleHeight));
             Assert.That(body.radius, Is.EqualTo(0.35f));
             Assert.That(body.stepOffset, Is.Zero);
             Assert.That(body.slopeLimit, Is.EqualTo(90f));
@@ -323,7 +322,8 @@ namespace Flyboyz.Tests.PlayMode
             Fly(Vector2.zero, 1f, boost);
             yield return Ticks(110);
             var body = root.GetComponent<CharacterController>();
-            float gap = ceiling - (BodyHalfHeight + body.center.y + body.skinWidth) - root.position.y;
+            float gap = ceiling - (body.height * .5f + body.center.y + body.skinWidth) - root.position.y;
+            Assert.That(ceiling - root.position.y, Is.GreaterThan(.658f), "Hover body crossed the ceiling");
             float upward = flight.Velocity.y;
             Vector3 start = root.position;
 

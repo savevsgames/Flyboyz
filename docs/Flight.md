@@ -16,7 +16,7 @@ One length equals one adult body. Rates use seconds. Test Precise first for duct
 ## Unity handoff
 
 1. Use a disposable scene with the Input System active, 0.02 s fixed step, and no preview driver. Give a unit-scale PlayerRoot a direct child PresentationRoot at local zero. Add Visual and CameraTarget under that child. Use a primitive without an extra collider as Visual.
-2. Add FlightController to PlayerRoot in the editor. Check its CharacterController has centre Y −0.014, height 0.90, radius 0.35, step offset 0, slope limit 90, skin 0.04 and minimum move 0. Assign Presentation Root and the camera transform to View. No Rigidbody, gravity script or animation root motion.
+2. Add FlightController to PlayerRoot in the editor. Check its CharacterController has centre Y +0.086, height 1.10, radius 0.35, step offset 0, slope limit 90, skin 0.04 and minimum move 0. Assign Presentation Root and the camera transform to View. No Rigidbody, gravity script or animation root motion.
 3. Follow CameraTarget in LateUpdate. Fable's FlightCameraRig can follow the same pivot. Keep look input in the presentation driver. Connect PoseReset to camera snap on respawn. The motor translates only. Facing and banking belong on Visual.
 4. Preview keys are WASD, Space up, left Ctrl down and left Shift boost. For action-map input, turn off Use Preview Keyboard and call SetIntent(move, climb, boost) every Update, including zero when input is released. Heading comes from the view's horizontal forward.
 5. Test a 4-unit tube, an 8-unit landing ring and a solid wall. Check braking from boost, vertical reversal, diagonal wall slide, a ceiling hit and immediate release away from contact. RequestSpawn at a verified clear position and confirm no interpolation streak. Compare both profiles using the same course. Record the tested commit, editor, observations and any overshoot.
@@ -24,6 +24,10 @@ One length equals one adult body. Rates use seconds. Test Precise first for duct
 ## Provenance P1-FLIGHT-01
 
 January 1, 2027. Astra with ChatGPT/Codex, original project implementation for Flyboyz. Scope is Core/FlightMotor.cs, Runtime/FlightController.cs and corresponding metadata under Unity/Assets/Flyboyz, Tests/Flight and Tests/.gitignore. No imported art, sound or third-party source. Metadata generated using Fable's check_meta.py at 2503b2b. Build-only tools are Microsoft .NET SDK 10.0.405 and NETStandard.Library.Ref 2.1.0, neither redistributed. Unity and Input System follow the foundation package manifest. Record AI coding assistance for the jam. Unity acceptance pending.
+
+## Ceiling clearance
+
+With 0.04 skin the effective top is 0.676 above the root and the bottom remains 0.504 below. In Blender 4.3.2 the sampled Hover helmet reached 0.623 and the solid body 0.658. Decorative wings and scarf are outside this clearance check. P1-FLIGHT-01 covers the new geometry checks. The cloud harness constrains the motor against ideal box and circular bores and a plane. In Unity rerun SolidBodyFitsBelowCeiling, all 16 TubeDoesNotSnag cases and all four CeilingStopsClimbAndReleasesAtOnce cases to verify the imported poses, PhysX and camera together.
 
 ## Wall contact regression
 
@@ -35,7 +39,7 @@ P1-FLIGHT-01 also covers the original Flyboyz PlayMode suite from Fable at 25e63
 
 P1-FLIGHT-01 includes FlightGround.cs and the movement tests. Original project code, no external assets. Speeds and sole offset come from [#12 at df684cd](https://github.com/savevsgames/Flyboyz/blob/df684cd/Art/Characters/export/Kid.json). The motor does not load the art manifest at runtime.
 
-- Place the root 0.504 above a level World floor to start walking. Radius and height stay unchanged. On enable the controller adjusts centre Y so the outer skin meets the soles. Support uses radius plus skin on grades. A grounded stride follows the slope at planar walk speed. Minor contact losses up to 5% preserve momentum. Larger losses use resolved travel, including stopping against a wall. The character must remain upright at unit scale.
+- Place the root 0.504 above a level World floor to start walking. Radius stays 0.35. Height is now 1.10 to clear the helmet. On enable the controller raises older capsules to at least 1.10 and adjusts centre Y so the outer skin meets the soles. Support uses radius plus skin on grades. A grounded stride follows the slope at planar walk speed. Minor contact losses up to 5% preserve momentum. Larger losses use resolved travel, including stopping against a wall. The character must remain upright at unit scale.
 - Read FlightController.IsGrounded, IsLowHover, GroundDistance and Velocity after the physics tick. GroundDistance is the vertical gap from the standing soles to the first World hit, capped at 3 including a miss. Triggers are ignored. Support uses a centre ray, a 45 degree slope limit and a rounded capsule correction. Enter within 0.025 at planar speed up to 1.728 and downward speed up to 2. Leave beyond 0.085 or on takeoff, lost support or combat glide.
 - Walk at 1.056. Scale Walk playback by planar speed divided by 1.056. Moving climb lifts immediately and reaches 1.728 planar speed after 0.25 s at full input. Boost skips the ramp. Blend out of WalkTakeOff on physical release. Waiting for its 0.44 s marker would delay control. WalkLanding touches at 0.16 s and slows from 1.728 to 1.056 over 0.29 s.
 - Tap Space or Boost to lift into low hover. Release vertical input to brake and hold altitude. Descend with left Ctrl to settle. A fast skim remains flight. Low hover describes airborne motion within 0.5 of support, including takeoff and landing. The wings can stay active even at zero sole gap.

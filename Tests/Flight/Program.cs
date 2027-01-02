@@ -41,6 +41,7 @@ internal static class Program
         {
             CheckGround(tuning);
             CheckSupport(tuning);
+            CheckBores(tuning);
             foreach (bool boost in new[] { false, true })
             foreach (int degrees in new[] { 15, 45, 75, 90 })
             {
@@ -96,7 +97,7 @@ internal static class Program
         foreach (float skin in new[] { .04f, .06f })
         foreach (int angle in new[] { 0, 5, 10, 20, 30, -30 })
         {
-            const float radius = .35f, height = .9f;
+            const float radius = .35f, height = FlightGround.CapsuleHeight;
             float normalY = MathF.Cos(angle * MathF.PI / 180);
             float center = FlightGround.CenterY(height, skin);
             // Resting height from the distance between the lower sphere centre and plane.
@@ -110,6 +111,59 @@ internal static class Program
             var actual = step.Displacement - Forward * .0003f;
             actual.Y = actual.Z * MathF.Tan(angle * MathF.PI / 180);
             Near(FlightGround.WalkVelocity(step, actual), step.Velocity, "slope contact");
+        }
+    }
+
+    // Analytic clearance checks. The Unity suite separately exercises triangle seams and camera.
+    static void CheckBores(FlightTuning tuning)
+    {
+        const float skin = .04f, radius = .35f + skin, half = FlightGround.CapsuleHeight * .5f;
+        float center = FlightGround.CenterY(2 * half, skin);
+        float top = center + half + skin;
+        Check(top > .658f && Math.Abs(half + skin - center - .504f) < .00001f, "helmet and soles");
+        foreach (bool boost in new[] { false, true })
+        {
+            Vector3 v = default, p = default;
+            for (int tick = 0; tick < 110; tick++)
+            {
+                var step = FlightMotor.Step(v, Vector3.UnitY, boost, tuning, Dt);
+                float y = Math.Min(10 - top, p.Y + step.Displacement.Y);
+                v = FlightMotor.AfterContact(step, Vector3.UnitY * (y - p.Y), Dt);
+                p.Y = y;
+            }
+            Check(Math.Abs(p.Y + top - 10) < .00001f && Math.Abs(v.Y) < .01f, "ceiling stop");
+            Check(FlightMotor.Step(v, -Vector3.UnitY, boost, tuning, Dt).Displacement.Y < -.005f, "release");
+            foreach (bool round in new[] { false, true })
+            foreach (bool scrape in new[] { false, true })
+            {
+                p = v = default;
+                var wish = scrape ? Vector3.Normalize(new Vector3(.25f, .15f, 1)) : Forward;
+                float expected = (boost ? tuning.Boost : tuning.Cruise) * wish.Z;
+                bool cruising = false;
+                float slowest = float.MaxValue;
+                for (int tick = 0; tick < 400 && p.Z < 52; tick++)
+                {
+                    var step = FlightMotor.Step(v, wish, boost, tuning, Dt);
+                    var next = p + step.Displacement;
+                    // Project both ends of the capsule axis into the bore's free cross-section.
+                    foreach (int sign in new[] { 1, -1 })
+                    {
+                        float offset = center + sign * (half - .35f);
+                        var point = new Vector2(next.X, next.Y + offset);
+                        var edge = new Vector2(2 - radius);
+                        var inside = round ? point / Math.Max(1, point.Length() / edge.X)
+                                           : Vector2.Clamp(point, -edge, edge);
+                        next.X = inside.X;
+                        next.Y = inside.Y - offset;
+                    }
+                    v = FlightMotor.AfterContact(step, next - p, Dt);
+                    float speed = (next.Z - p.Z) / Dt;
+                    cruising |= speed >= .98f * expected;
+                    if (cruising) slowest = Math.Min(slowest, speed);
+                    p = next;
+                }
+                Check(cruising && slowest > .95f * expected && p.Z >= 52, "4-unit bore");
+            }
         }
     }
 

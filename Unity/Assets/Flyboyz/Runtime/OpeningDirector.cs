@@ -15,7 +15,10 @@ namespace Flyboyz.Runtime
         [SerializeField] private FlightController pilot;
         [SerializeField] private Transform kid, intact, damaged, closed;
         [SerializeField] private Transform[] veterans;
-        [SerializeField] private TextAsset opening, flood;
+        [SerializeField] private TextAsset opening, flood, attack;
+        [SerializeField, Min(.1f)] private float attackSeconds = 1.6f;
+        [SerializeField, Range(0,.2f)] private float shake = .08f;
+        private BreachBeat beat;
         [SerializeField] private int[] drillWaves = { 1, 2 };
         private MissionSession run;
         private RescueLevel level;
@@ -35,14 +38,14 @@ namespace Flyboyz.Runtime
         private float oldScale;
         public static string TestSavePath { get; set; }
         public OpeningMission Mission => run?.Mission;
-        public bool BlockInput => !ready || spawning || failure != null || menu || run.Paused || Mission.Pilot == null;
+        public bool BlockInput => !ready || spawning || failure != null || menu || run.Paused || beat.Playing || Mission.Pilot == null;
         public float SpawnYaw { get; private set; } = 90;
         private static V Point(Vector3 p) => new V(p.x,p.y,p.z);
         private static Vector3 World(V p) => new Vector3(p.X,p.Y,p.Z);
         private static Vector3 World(float[] p) => new Vector3(p[0],p[1],p[2]);
 
         public void Configure(FlightController pilot, Transform kid, Transform[] veterans, Transform intact,
-            Transform damaged, TextAsset opening, TextAsset flood, Transform closed)
+            Transform damaged, TextAsset opening, TextAsset flood, Transform closed, TextAsset attack)
         {
             this.pilot = pilot;
             this.kid = kid;
@@ -52,6 +55,7 @@ namespace Flyboyz.Runtime
             this.opening = opening;
             this.flood = flood;
             this.closed = closed;
+            this.attack = attack;
         }
 
         private Transform Mark(string id)
@@ -71,6 +75,8 @@ namespace Flyboyz.Runtime
             fight = pilot.gameObject.AddComponent<BanditoEncounter>();
             fight.FightCleared += () => drillWon = true;
             pilot.PoseReset += Placed;
+            beat = new BreachBeat(attackSeconds);
+            if (attack != null) gameObject.AddComponent<BreachView>().Bind(intact,attack,beat,shake);
             MakeHazards();
             Load();
         }
@@ -153,6 +159,7 @@ namespace Flyboyz.Runtime
             waitingAt = null;
             drillWon = false;
             var at = World(run.Retry());
+            beat.Restore(Mission.Save.Assembled);
             pilot.CurrentDrift = Vector3.zero;
             SpawnYaw = Mission.Step == OpeningStep.Arrival || Mission.Step >= OpeningStep.Sealed ? 90 :
                 Mission.Step == OpeningStep.Ceremony ? 180 : Mission.Objective == Training ? 0 : -90;
@@ -247,6 +254,8 @@ namespace Flyboyz.Runtime
                 if (keys.backspaceKey.wasPressedThisFrame) { run.Dialogue.Skip(); return; }
             }
             if (run.Paused || run.Finished) return;
+            if (beat.Step(Mission.Objective == Seal, false, keys != null &&
+                keys.backspaceKey.wasPressedThisFrame, Time.unscaledDeltaTime)) return;
             if (Mission.Step == OpeningStep.Sealed)
             {
                 if (map.FindAction("Interact", true).WasPressedThisFrame()) level.Rescue(RescueMission.KidPod);
@@ -287,7 +296,7 @@ namespace Flyboyz.Runtime
 
         private void LateUpdate()
         {
-            bool stop = failure != null || paused || menu || (ready && run.Dialogue.HazardsPaused && !spawning);
+            bool stop = failure != null || paused || menu || (ready && beat.Playing) || (ready && run.Dialogue.HazardsPaused && !spawning);
             if (stop && !suspended) { oldScale = menu ? 1 : Time.timeScale; suspended = true; }
             if (stop) Time.timeScale = 0;
             else if (suspended) { Time.timeScale = oldScale; suspended = false; }
@@ -360,6 +369,7 @@ namespace Flyboyz.Runtime
 
         private string Objective()
         {
+            if (beat.Playing) return "Breach above the lab!     Backspace   Skip";
             if (run.Finished) return "All five made it back to the diamond.";
             return Mission.Objective switch
             {

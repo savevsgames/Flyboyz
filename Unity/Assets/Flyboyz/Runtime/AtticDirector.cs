@@ -87,6 +87,7 @@ namespace Flyboyz.Runtime
             }
             if (before == AtticStep.Warning && Step == AtticStep.Rest)
             {
+                StoryPlayer.Active?.Stats.Retry();
                 Cleanup();
                 pilot.RequestSpawn(bed.position);
             }
@@ -142,7 +143,7 @@ namespace Flyboyz.Runtime
         {
             group = new EnemyGroup<PracticeEnemy>(Point(room.min), Point(room.max), MothEclipse.RetreatSeconds);
             defense.EnterGroup(group, room);
-            defense.BindHealth(StoryPlayer.Active?.Ledger, () => pilot.RequestSpawn(bed.position));
+            defense.BindHealth(StoryPlayer.Active?.Ledger, () => { StoryPlayer.Active?.Stats.Retry(); pilot.RequestSpawn(bed.position); });
             for (int i=0; i<bodies.Length; i++)
             {
                 var body = bodies[i];

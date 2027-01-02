@@ -134,7 +134,7 @@ namespace Flyboyz.Runtime
             defense.BindHealth(run.Progress, Retry);
             defense.DetectionEnabled = true;
             ready = true;
-            Retry();
+            RestoreRun();
         }
 
         private void Save()
@@ -190,6 +190,12 @@ namespace Flyboyz.Runtime
         }
 
         public void Retry()
+        {
+            StoryPlayer.Active?.Stats.Retry();
+            RestoreRun();
+        }
+
+        private void RestoreRun()
         {
             if (!ready) return;
             shots.Finish();
@@ -345,7 +351,7 @@ namespace Flyboyz.Runtime
             if (paused || spawning) return;
             if (shots.Ending)
             {
-                if (shots.AdvanceEnding(keys != null && keys.backspaceKey.wasPressedThisFrame)) Retry();
+                if (shots.AdvanceEnding(keys != null && keys.backspaceKey.wasPressedThisFrame)) RestoreRun();
                 return;
             }
             if (keys != null && keys.rKey.wasPressedThisFrame) { Retry(); return; }
@@ -425,6 +431,7 @@ namespace Flyboyz.Runtime
             pilot.CurrentDrift = World(run.Flood.Drift);
             if (hit == EscapeHit.Fan && !run.AtEntrance && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped)
             {
+                StoryPlayer.Active?.Stats.Retry();
                 Vector3 here = World(run.Flood.RetryFan());
                 pilot.CurrentDrift = Vector3.zero;
                 spawning = true;

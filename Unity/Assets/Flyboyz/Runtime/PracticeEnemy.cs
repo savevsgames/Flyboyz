@@ -15,6 +15,7 @@ namespace Flyboyz.Runtime
         private readonly PartnerPressure pressure = new PartnerPressure();
         private Targetable target;
         private FlightController player;
+        private PlayRecordListener record;
         private Vector3 spawn;
         private Quaternion facing;
 
@@ -144,13 +145,31 @@ namespace Flyboyz.Runtime
             player = pilot;
             spawn = worldPosition;
             facing = transform.rotation;
+            record = StoryPlayer.Active?.GetComponent<PlayRecordListener>();
+            if (record)
+            {
+                Hit += RecordHit;
+                KnockedOut += RecordWin;
+            }
             target.Impact += OnImpact;
             player.PoseReset += Restore;
             Restore();
         }
 
+        private void RecordHit(StrikeKind kind, Vector3 direction)
+        {
+            if (record) record.EnemyHit(player, target.LastWeapon);
+        }
+        private void RecordWin()
+        {
+            if (record) record.EnemyDown(player);
+        }
+
         private void Unbind()
         {
+            Hit -= RecordHit;
+            KnockedOut -= RecordWin;
+            record = null;
             if (target != null) target.Impact -= OnImpact;
             if (player != null) player.PoseReset -= Restore;
         }

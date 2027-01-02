@@ -24,6 +24,7 @@ namespace Flyboyz.Runtime
         public string Chapter => route.Chapter;
         public bool Replaying => route.Replaying;
         public StoryRow Current => route.Current;
+        public PlayRecordListener Stats { get; private set; }
         private bool confirmNew;
         public void NewGame()
         {
@@ -35,6 +36,7 @@ namespace Flyboyz.Runtime
         {
             if (Active != null) { Destroy(gameObject); return; }
             Active = this;
+            Stats = gameObject.AddComponent<PlayRecordListener>();
             DontDestroyOnLoad(gameObject);
             slot = TestSavePath ?? Path.Combine(Application.persistentDataPath, "story-v1.save");
             Read();
@@ -54,6 +56,7 @@ namespace Flyboyz.Runtime
             try
             {
                 route = new StoryRoute(ProgressFile.Load(slot));
+                Stats.Open(slot);
                 error = null;
                 choice = Math.Max(0, route.Rows.TakeWhile(row => row.Done(route.Save)).Count() - (route.Current == null ? 1 : 0));
             }
@@ -63,7 +66,7 @@ namespace Flyboyz.Runtime
         public void Save()
         {
             if (route.Replaying) return;
-            try { ProgressFile.Save(slot, route.Save); error = null; }
+            try { ProgressFile.Save(slot, route.Save); Stats.Checkpoint(); error = null; }
             catch (Exception e) when (Storage(e)) { error = e.Message; }
         }
 
@@ -78,6 +81,8 @@ namespace Flyboyz.Runtime
         public void Finish(string chapter)
         {
             if (menu || loading || pending != null || !route.Complete(chapter)) return;
+            Stats.Finish();
+            if (Current != null) Stats.Begin(Chapter, Replaying, Ledger);
             Travel();
         }
 
@@ -147,11 +152,16 @@ namespace Flyboyz.Runtime
                 if (keys.upArrowKey.wasPressedThisFrame) choice = (choice + count - 1) % count;
                 if (keys.downArrowKey.wasPressedThisFrame) choice = (choice + 1) % count;
                 if (keys.enterKey.wasPressedThisFrame && route.Select(route.Rows[choice].Id))
+                {
+                    Stats.Begin(Chapter, Replaying, Ledger);
                     Load(Destination());
+                }
                 return;
             }
             if (keys.f10Key.wasPressedThisFrame)
             {
+                Stats.Quit();
+                pending = Menu;
                 Save();
                 if (error == null) Load(Menu);
             }

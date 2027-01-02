@@ -32,3 +32,9 @@ The archive control retains socket.clue as a local alias. There is no packaging 
 Keep the worn TV sightline through the missing bar. On the lab bench use pale liner sheets against steel, with the existing ice swatch standing in for white paper. Leave the instruments ordinary. Mantis bound three scraps into a dojo mat. A pin and crossbar make the practice dummy. On the opposite side, three pebbles face his folded meditation cushion. The two marks point away from each other so he can sit without looking at the exercise rack.
 
 Extends P3-JANUARY-01 with the same original procedural recipe and materials. ATLAS with ChatGPT/Codex, January 2. Check the view from both new sockets in the January bench.
+
+## From the queue to the tanks
+
+After passing the two doormen, cross the checkerboard below a crossed-out sign. At the centre, bank left between the tubs. Three empty glasses are on the near edge of the counter. The four bottles behind them form a staircase of necks. Turn back from socket.bar toward the mat and head through the missing section of the mirror. The checkered pattern gives way to ranks of trays. Follow the overhead strap to the paper cups and twin tanks.
+
+Original ATLAS procedural geometry with ChatGPT/Codex for Greg, January 2, 2027. Extends P3-JANUARY-01 using the same generator and palette. The bottle labels and sign have no lettering or marks from real businesses. Check the direct line and bar detour at both speeds.

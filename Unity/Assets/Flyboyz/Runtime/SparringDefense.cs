@@ -130,7 +130,9 @@ namespace Flyboyz.Runtime
             }
 
             attacker = null;
-            if (source != null) source.GetComponent<PracticeEnemy>()?.FinishAttack(true);
+            bool countered = outcome == AttackOutcome.Countered;
+            if (countered) guard.RewardParry();
+            if (source != null) source.GetComponent<PracticeEnemy>()?.FinishAttack(true, countered);
             if (outcome == AttackOutcome.Hit) HitsTaken++;
             Resolved?.Invoke(source, outcome);
         }

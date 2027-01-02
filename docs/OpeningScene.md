@@ -1,0 +1,19 @@
+# Opening scene verification
+
+Use a clean checkout of the integrated branch with the Unity version in `Unity/ProjectSettings/ProjectVersion.txt`. Save open work first. The builder opens Bootstrap, replaces its practice course in memory and writes a separate `Assets/Flyboyz/Scenes/Opening.unity`. It leaves Training and the build list alone.
+
+1. Outside Play, run **Flyboyz → Make opening scene** twice. Batch entry point is `Flyboyz.Editor.Build.OpeningScene.Generate`. Each run regenerates Atlas's joined sets and copies the selected opening JSON and flood survey to `Assets/Flyboyz/Generated/Survey/`. Expect one pilot, camera and director, seven intact interiors and the park lids active, with Closed and Damaged inactive. Verify scene references survive closing and reopening.
+2. Run PlayMode `OpeningSceneTests.ArrivalThenInteractAtScanGate` and verify it **passes**. A skip means the scene was never generated. It uses an isolated temporary save and the real pilot, teleports from the park to the dry sleeve and scanner marks, then sends E. Expect Arrival → Clearance → Training. Run the full EditMode and PlayMode suites afterwards.
+3. Manually check the skipped flight on a fresh slot. Start facing east on the diamond side, take the loose plank, climb to Y 92 and dive through the seat at X 58. Turn west above the blue liquid at Y −14. Fly between the amber bars at Z 0. Use E at the scanner. Enter advances dialogue and Backspace skips. Check the camera and the kid's clearance in the sleeve.
+4. Follow the objectives to the lab. Confirm only the closed rescue geometry is active during the bypass, the far switch leads to the settled layout and the park grates are uncovered. Check retry on both sides of the handoff. Repeat with `Flyboyz.Editor.Build.OpeningScene.GenerateOriginal` for the original seams, then restore the joined default. For a standalone check use Opening as the only scene in a temporary build profile.
+
+The kid and four enlarged veteran stand-ins reuse the project's Kid prefab. Room lights use the existing survey sockets. All geometry, palette and input assets come from the integrated project. No third-party content is added.
+
+## Checkpoint walk-through
+
+Follow the distance marker through the sleeve. Land at the command table before pressing E. Fight two waves of simulated Banditos in the training room. Clear the drill, return to its centre, fly to the lab and wait for the kid before pressing E at 05. Enter advances a line and Backspace skips one exchange. Once the glass goes blue, use E to signal the rescue. Cross the narrow crack, use E at the far fork and wait at the lift with all four veterans. Follow the markers through the fan during its open window, then return to the park. The guide takes the reserve route.
+
+- Check R in every phase. Verify the escort also resets, the scanner stays open after clearance, the pilot changes once, and no crossing or part of a reunion leaks across retry. Try R when blocked on the way to the seal.
+- M opens skills. Check that the flight, water, fan, warnings and dialogue stay still. Spend with 1, 2 or 3 and reopen the save. Ranks are persisted. The opening has no detection or pilot health system yet and uses the standard drill damage.
+- Campaign data is opening-v1.save in Application.persistentDataPath. The opening uses one file with backup, never the isolated rescue PlayerPrefs. For a fresh manual run move both files aside with Play stopped. Corruption without a usable backup offers N to archive the files first.
+- Run dotnet run --project Tests/MissionSession and python Tests/World/check_opening_guide.py. These cover both data sets, the save ledger, retry, input edges using a fixture, and segment clearance using surveyed bodies. Unity still owns actual controller physics, rendering, scene serialization, camera and PlayMode evidence.

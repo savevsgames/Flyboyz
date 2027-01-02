@@ -74,3 +74,7 @@ P3-TRAINING-01 · ATLAS with ChatGPT/Codex, January 1, 2027. Original procedural
 ## P8 Mosquito Banditos
 
 P8-BANDITO-01 · ASTRA with ChatGPT/Codex, January 2, 2027. Original procedural placeholders for project prototype use. Unity 6000.7.1f1 runtime recipe v1 in Unity/Assets/Flyboyz/Runtime/BanditoEncounter.cs, Body method. Five scaled built-in spheres with the default material form the head, abdomen, proboscis and paired wings. Fixed transforms, no seed, imported inputs or saved model. Only original generator code is committed. Disclose AI assistance. Unity appearance and release review pending.
+
+### P6-OPENING-SCENE-01 · ASTRA · January 2, 2027
+
+Original Unity editor assembly and runtime blockout by ASTRA with ChatGPT/Codex. OpeningScene.Generate reuses the internal Bootstrap pilot and Kid prefab as stand-ins for Dad, his son and four veterans. It instantiates existing survey shapes from Atlas's opening, panels, park, rescue, beacons and settled recipes. Runtime uses built-in Unity cubes for gate, ring guard, water and fan sweep, plain GUI text, and the P8-BANDITO-01 shapes. OpeningGuide coordinates come from the repository's check_park, check_opening and check_escape survey routes. DRAFT dialogue is original placeholder text based on Greg's Flyboyz story. Generated outputs are Opening.unity, survey prefab and palette folders, selected opening and flood JSON copies and their Unity metadata. No external assets, audio, new dependencies or fees.

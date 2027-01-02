@@ -1,26 +1,171 @@
 {
   "sites": {
-    "park": [260,500,"Diamond / S.H.I.T.E.R.","Fence and floodlights",200,350,220],
-    "lab": [405,232,"Research lab","Twin roof vents",160,72,116],
-    "home": [516,406,"Household crossing","Striped kitchen blind",80,36,96],
-    "club": [760,324,"Booty Upskirts","Broken crown sign",84,42,96],
-    "annex": [926,526,"Army room option B","Crate loading ramp",144,64,112],
-    "crops": [562,630,"Food crops","Irrigation wheels",200,64,120],
-    "ferry": [156,298,"Ferry landing","Orange life ring",72,30,88],
-    "drain": [1006,211,"Rim culvert","Split drain grille",44,26,112]
+    "park": [
+      260,
+      500,
+      "Diamond / S.H.I.T.E.R.",
+      "Fence and floodlights",
+      200,
+      350,
+      220
+    ],
+    "lab": [
+      405,
+      232,
+      "Research lab",
+      "Twin roof vents",
+      160,
+      72,
+      116
+    ],
+    "home": [
+      550,
+      427,
+      "Household crossing",
+      "Striped kitchen blind",
+      80,
+      36,
+      96
+    ],
+    "club": [
+      805,
+      296,
+      "Booty Upskirts",
+      "Painted-over sign",
+      84,
+      42,
+      96
+    ],
+    "crops": [
+      562,
+      630,
+      "Food crops",
+      "Irrigation wheels",
+      200,
+      64,
+      120
+    ],
+    "ferry": [
+      156,
+      298,
+      "Ferry landing",
+      "Orange life ring",
+      72,
+      30,
+      88
+    ],
+    "drain": [
+      1006,
+      211,
+      "Rim culvert",
+      "Split drain grille",
+      44,
+      26,
+      112
+    ],
+    "safehouse": [
+      336,
+      370,
+      "Safehouse",
+      "Catcher’s mitt",
+      42,
+      22,
+      68
+    ],
+    "army": [
+      805,
+      397,
+      "Army room",
+      "Inside the club",
+      144,
+      64,
+      112
+    ]
   },
   "routes": [
-    ["park","home","main","Chalk edge",162],
-    ["home","club","main","Awning seam",188],
-    ["park","lab","clue","Sprinkler line",205],
-    ["lab","home","clue","Dryer vents",148],
-    ["lab","club","clue","Power line",216],
-    ["club","annex","option","Crate rail",132],
-    ["annex","crops","option","Dispatch lane",186],
-    ["club","crops","main","Produce awning",174],
-    ["park","ferry","option","Reed tops",128],
-    ["ferry","lab","option","Mooring rope",158],
-    ["club","drain","option","Spillway",145],
-    ["drain","annex","option","Return pipe",176]
-  ]
+    [
+      "park",
+      "safehouse",
+      "main",
+      "Bleacher shadow",
+      128
+    ],
+    [
+      "safehouse",
+      "lab",
+      "main",
+      "Sprinkler line",
+      205
+    ],
+    [
+      "lab",
+      "home",
+      "main",
+      "Dryer vents",
+      148
+    ],
+    [
+      "home",
+      "club",
+      "main",
+      "Awning seam",
+      188
+    ],
+    [
+      "lab",
+      "club",
+      "option",
+      "Power line",
+      216
+    ],
+    [
+      "club",
+      "army",
+      "clue",
+      "Backstage threshold",
+      12
+    ],
+    [
+      "army",
+      "crops",
+      "main",
+      "Dispatch shutter",
+      174
+    ],
+    [
+      "safehouse",
+      "ferry",
+      "option",
+      "Reed tops",
+      128
+    ],
+    [
+      "ferry",
+      "lab",
+      "option",
+      "Mooring rope",
+      158
+    ],
+    [
+      "club",
+      "drain",
+      "option",
+      "Spillway",
+      145
+    ]
+  ],
+  "ids": {
+    "park": "01",
+    "safehouse": "01S",
+    "lab": "02",
+    "home": "03",
+    "club": "04",
+    "army": "05",
+    "crops": "06",
+    "ferry": "07",
+    "drain": "08"
+  },
+  "inside": {
+    "army": "club"
+  }
 }

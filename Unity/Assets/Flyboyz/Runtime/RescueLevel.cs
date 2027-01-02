@@ -17,6 +17,7 @@ namespace Flyboyz.Runtime
         private SquadFollow squad;
         private Transform[] veterans;
         private string key;
+        public bool Pending => waiting;
         private bool waiting;
         public RescueMission Mission { get; private set; }
         public event Action<RescueCheckpoint, bool> Applied;
@@ -25,9 +26,12 @@ namespace Flyboyz.Runtime
         private static V Point(Vector3 p) => new V(p.x, p.y, p.z);
         private V Offset => Point(kid.transform.position - crossing.position);
 
-        public void Bind(Transform lab, FlightController pilot, Transform[] team, string saveKey)
+        public void Bind(Transform lab, FlightController pilot, Transform[] team, string saveKey) =>
+            Bind(lab, pilot, team, saveKey, null);
+
+        public void Bind(Transform lab, FlightController pilot, Transform[] team, string saveKey, RescueMission shared)
         {
-            if (Mission != null || lab == null || pilot == null || string.IsNullOrWhiteSpace(saveKey) ||
+            if (Mission != null || lab == null || pilot == null || (shared == null && string.IsNullOrWhiteSpace(saveKey)) ||
                 lab.rotation != Quaternion.identity || lab.lossyScale != Vector3.one)
                 throw new ArgumentException("Bind once with a unit survey root, kid and distinct save key.");
             var marks = new Dictionary<string, Transform>();
@@ -53,6 +57,12 @@ namespace Flyboyz.Runtime
             veterans = (Transform[])team.Clone();
             squad.Permission = Allowed;
             kid.PoseReset += Placed;
+            if (shared != null)
+            {
+                key = null;
+                Mission = shared;
+                return;
+            }
             int saved = PlayerPrefs.GetInt(key, 0);
             Mission = new RescueMission(saved >= 0 && saved <= (int)RescueCheckpoint.Regrouped ?
                 (RescueCheckpoint)saved : RescueCheckpoint.BeforeSeal);
@@ -78,6 +88,8 @@ namespace Flyboyz.Runtime
             passage.Reset(Offset);
         }
 
+        public void RestorePlacement() => Apply(true);
+
         public void Retry()
         {
             Mission.Retry();
@@ -92,8 +104,11 @@ namespace Flyboyz.Runtime
         private bool Commit(bool changed)
         {
             if (!changed) return false;
-            PlayerPrefs.SetInt(key, (int)Mission.Checkpoint);
-            PlayerPrefs.Save();
+            if (key != null)
+            {
+                PlayerPrefs.SetInt(key, (int)Mission.Checkpoint);
+                PlayerPrefs.Save();
+            }
             Apply(false);
             return true;
         }

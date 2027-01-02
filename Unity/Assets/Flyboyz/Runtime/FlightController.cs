@@ -233,6 +233,7 @@ namespace Flyboyz.Runtime
             return true;
         }
 
+        public Vector3 CurrentDrift { get; set; }
         private void FixedUpdate()
         {
             if (pendingSpawn.HasValue)
@@ -261,6 +262,12 @@ namespace Flyboyz.Runtime
             }
 
             previous = current;
+            if (CurrentDrift.sqrMagnitude > 0)
+            {
+                body.Move(CurrentDrift);
+                previous = current = transform.position;
+                CurrentDrift = Vector3.zero;
+            }
             if (IsEvading)
             {
                 StepEvade();
@@ -297,7 +304,8 @@ namespace Flyboyz.Runtime
                 Velocity = ToUnity(FlightGround.WalkVelocity(step, actual));
             else
                 Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
-                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime));
+                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime,
+                        ToCore(WallNormal), ToCore(SecondWallNormal)));
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
             Spend(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
                 actual.LengthSquared() > 1e-8f);

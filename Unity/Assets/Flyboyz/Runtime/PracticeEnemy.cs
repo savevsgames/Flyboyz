@@ -40,7 +40,7 @@ namespace Flyboyz.Runtime
 
         internal void WindUp()
         {
-            pressure.Reset();
+            state.CommitAttack(pressure);
             Change(EnemyState.Attacking);
         }
 

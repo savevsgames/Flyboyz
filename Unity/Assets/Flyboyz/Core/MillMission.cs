@@ -87,7 +87,7 @@ namespace Flyboyz.Core
 
         public string Line => Step switch
         {
-            MillStep.Divert => "DRAFT  Conquer   Cut the feed. Starve the army.",
+            MillStep.Divert => "DRAFT  Conquer   Fruit flies are stealing the ants' grain! Cut the feed. Starve the army.",
             MillStep.Hold => "DRAFT  Kid   I've got the switch. Keep them off me!",
             MillStep.Climb or MillStep.Handle => "DRAFT  Jackpot   Every cart's stopped. Go check the funnel.",
             MillStep.Reveal or MillStep.Aim => "DRAFT  Kid   Then what's that sound?",

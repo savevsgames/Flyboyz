@@ -11,7 +11,6 @@ namespace Flyboyz.Runtime
     public sealed class MarketMill : MonoBehaviour
     {
         [SerializeField] private Transform room;
-        [SerializeField] private GameObject guardPrefab;
         private FlightController pilot;
         private SparringDefense defense;
         private PilotWeaponry gear;
@@ -26,11 +25,7 @@ namespace Flyboyz.Runtime
         public MillMission Mission { get; private set; }
         public event Action Escaped;
 
-        public void Configure(Transform shell, GameObject guard)
-        {
-            room = shell;
-            guardPrefab = guard;
-        }
+        public void Configure(Transform shell) => room = shell;
 
         private static V Point(Vector3 v) => new V(v.x,v.y,v.z);
         private static Vector3 World(V v) => new Vector3(v.X,v.Y,v.Z);
@@ -65,9 +60,11 @@ namespace Flyboyz.Runtime
             for (int i = 0; i < guards.Length; ++i)
             {
                 Transform watch = Mark("watch." + i);
-                var guard = Instantiate(guardPrefab, watch.position, watch.rotation);
-                guard.name = i == 0 ? "Mill guard" : "Yard guard";
-                if (!guard.TryGetComponent(out PracticeEnemy enemy)) enemy = guard.AddComponent<PracticeEnemy>();
+                var guard = new GameObject(i == 0 ? "Mill guard" : "Yard guard");
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(guard, gameObject.scene);
+                guard.transform.SetPositionAndRotation(watch.position, watch.rotation);
+                BanditoEncounter.FruitFly(guard.transform);
+                var enemy = guard.AddComponent<PracticeEnemy>();
                 enemy.Lookout = false;
                 enemy.ReelWeight = MillMission.GuardWeight(i);
                 enemy.Configure(pilot, watch.position);

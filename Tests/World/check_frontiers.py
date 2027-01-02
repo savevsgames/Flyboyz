@@ -38,16 +38,25 @@ def payload():
     for i,x in enumerate((SWAT.low[0],SWAT.high[0])):
         block(home,f"danger.edge.{i}",(x,.05,44.5),(.3,.1,23),"red",False)
     block(home,"cup",(23,9,70),(12,18,12),"ice")
+    # Quarryton 03. Keep a low exit to the awning and a high return to the lab.
+    for i in range(4):
+        block(home,f"blind.{i}",(0,19+i*4,94),(80,2,.6),"amber" if i%2 else "deck")
+    home["markers"].extend([dict(key="vent",centre=(-32,27,84),forward=(-1,0,0)),
+                            dict(key="awning",centre=LURE[-1],forward=(0,0,1))])
     club = space("proposal_club",dict(start=BLOCKED,flank=CLEAR,door=DOOR))
     for side in (-1,1):
         block(club,f"front.{side}",(24*side,21,90),(32,42,4),"brass")
         block(club,f"lamp.{side}",(9*side,10,87),(1,19,1),"amber",False)
     block(club,"marquee",(0,29,90),(16,22,4),"deck")
     block(club,"sign",(0,23,87),(24,4,1),"red",False)
+    # Quarryton 04. Leave the second tooth missing on the freight side.
+    for i in (-2,-1,0,2):
+        h = 8 if i==0 else 5
+        block(club,f"crown.{i}",(i*5,25+h/2,87),(3,h,1),"amber",False)
     block(club,"hoarding",(0,14,52),(28,28,4),"steel")
     block(club,"foot",(-10,3,48),(5,6,4),"deck")
     block(club,"lift",(-24,4,40),(12,8,18),"brass")
-    return dict(rooms=[home,club],proposal=True,swat=dict(low=SWAT.low,high=SWAT.high),
+    return dict(rooms=[home,club],proposal=True,sites=["home","club"],swat=dict(low=SWAT.low,high=SWAT.high),
                 lure=LURE,sneak=SNEAK,flank=FLANK)
 
 
@@ -58,6 +67,14 @@ class Frontiers(unittest.TestCase):
             for a,b in pairwise(route):
                 for body in BODIES.values():
                     self.assertFalse(any(swept_hit(a,b,s,body) for s in solids([r])))
+
+    def test_connections(self):
+        home,club = payload()["rooms"]
+        for end in ((-32,27,84),(0,8,97)):
+            for body in BODIES.values():
+                self.assertFalse(any(swept_hit(LURE[-1],end,s,body) for s in solids([home])))
+        for body in BODIES.values():
+            self.assertFalse(any(swept_hit(DOOR,(0,10,95),s,body) for s in solids([club])))
 
     def test_choice(self):
         home,club = payload()["rooms"]

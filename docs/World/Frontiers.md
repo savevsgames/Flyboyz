@@ -9,3 +9,7 @@ Greg has not reviewed these. Use one prefab at a time, both at origin. The two g
 Run python Tests/World/check_frontiers.py --write followed by check_frontiers.py. Run FrontierSurvey.Generate twice. Check the hidden middle lane, lure escape, direct and offset views in Unity at cruise.
 
 P3-PROPOSALS-01 · Original ATLAS geometry with ChatGPT/Codex, January 2, 2027. Python 3.12, no seed, Frontiers.json and FrontierSurvey.cs. Reuses #90 cube generator and P3-ROOMS-01 palette. Outputs Generated/Survey/Proposals_proposal_{home,club}/GeneratedBlockout.prefab and metadata. No external art.
+
+## Quarryton #104
+
+The 80 × 36 × 96 kitchen is site 03 (home). Follow the low opening under the striped blind to the awning toward site 04. The high vent mark at (−32,27,84) is a transition point for the alternative lab visit before the club. Do not cut a second route through the side wall. Site 04 (club) is the 84 × 42 × 96 frontage. One tooth is missing on the right side of the crown. Commit to the offset view, then cross the lit opening below it. The later freight door, army address and outcome are intentionally absent from both surveys.

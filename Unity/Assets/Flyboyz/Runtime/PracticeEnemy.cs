@@ -113,7 +113,8 @@ namespace Flyboyz.Runtime
         {
             if (player == null || direction.sqrMagnitude < 1e-8f || !(distance > 0)) return;
             KnockDown();
-            thrown = new EnemyThrow(player, this, direction.normalized, distance);
+            thrown = new EnemyThrow(player, this, direction.normalized, distance,
+                target != null && target.LastWeight == StrikeWeight.Heavy);
         }
 
         // Only encounter-owned bodies retire. Training leaves its partner on the floor.

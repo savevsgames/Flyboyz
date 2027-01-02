@@ -10,6 +10,43 @@ namespace Flyboyz.Tests.PlayMode
     public sealed class SquadFollowTests
     {
         [UnityTest, Timeout(30000)]
+        public IEnumerator VeteransLiftFromTheirSoles()
+        {
+            var group = new GameObject("Grounded squad");
+            try
+            {
+                const float floorY = 500;
+                var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                floor.transform.SetParent(group.transform);
+                floor.layer = 6;
+                floor.transform.position = Vector3.up * (floorY - .5f);
+                floor.transform.localScale = new Vector3(30, 1, 30);
+                var leader = new GameObject("Pilot").transform;
+                leader.SetParent(group.transform);
+                leader.position = Vector3.up * (floorY + .762f);
+                var squad = leader.gameObject.AddComponent<SquadFollow>();
+                var roots = new Transform[4];
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    roots[i] = new GameObject(SquadFormation.Actor(i)).transform;
+                    roots[i].SetParent(group.transform);
+                    var slot = SquadFormation.Slot(i, default, System.Numerics.Vector3.UnitZ, false);
+                    float sole = i == 3 ? .705f : .762f;
+                    roots[i].position = new Vector3(slot.X, floorY + sole, slot.Z);
+                }
+                Physics.SyncTransforms();
+                squad.Configure(roots);
+                leader.position += Vector3.up * 3;
+                yield return new WaitForFixedUpdate();
+                foreach (var root in roots) Assert.That(root.position.y, Is.GreaterThan(floorY + .8f));
+                for (int i = 0; i < 18; i++) yield return new WaitForFixedUpdate();
+                foreach (var root in roots)
+                    Assert.That(root.position.y, Is.EqualTo(leader.position.y).Within(SquadFormation.Arrival));
+            }
+            finally { Object.DestroyImmediate(group); }
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator FourVeteransRespectGateAndRegroup()
         {
             var group = new GameObject("Squad test");

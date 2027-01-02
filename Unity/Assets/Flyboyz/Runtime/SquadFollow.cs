@@ -130,7 +130,10 @@ namespace Flyboyz.Runtime
             float radius = body.Radius + FlightCapsule.Skin;
             Vector3 center = World(from) + Vector3.up * body.CenterY;
             Vector3 axis = Vector3.up * (body.Height * .5f - body.Radius);
-            Vector3 a = center - axis, b = center + axis, move = World(delta);
+            // PhysX includes exact floor contact in CheckCapsule. Lift just the sole
+            // by the flight sweep inset, retaining full side and helmet clearance.
+            Vector3 a = center - axis + Vector3.up * FlightMotor.WallInset;
+            Vector3 b = center + axis, move = World(delta);
             const int world = 1 << 6;
             const QueryTriggerInteraction ignore = QueryTriggerInteraction.Ignore;
             return !Physics.CheckCapsule(a, b, radius, world, ignore) &&

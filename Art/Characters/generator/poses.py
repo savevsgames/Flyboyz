@@ -199,9 +199,9 @@ P["lowkick_hit"] = pose(P["guard"], hips=(-8, 46, -22), chest=(6, -16, 8), head=
                         arm_R=((.75, -.10, -.66), (.50, .45, .74)), arm_L=((.35, .70, -.62), (-.40, .60, .69)), scarf=(.2, .7, -.5))
 
 # ---- Heavy attacks that break a guard, and hooks that go around it ----------
-P["heavy_hold"] = pose(P["guard"], hips=(22, -52, 16), chest=(4, -22, 6), head=(-14, 70, -18), lid=24, world=("arm_L", "arm_R"),
-                       arm_R=((.98, -.20, .02), (.58, -.34, .74)), arm_L=((.30, .94, .10), (-.30, .80, .52)),
-                       leg_L=((.24, .96, -.14), (.05, -.50, -.86)), leg_R=((.50, -.30, -.81), (.15, -.80, -.58)), stroke=(36, 12), sweep=10, scarf=(-.3, .8, .2))
+P["heavy_hold"] = pose(P["guard"], hips=(4, -30, 20), chest=(0, -14, 8), head=(-4, 42, -22), lid=24, world=("arm_L", "arm_R"),    # from behind, the fist is drawn back clear of him and his wings
+                       arm_R=((.76, -.63, .13), (.70, -.58, .42)), arm_L=((.62, .76, -.20), (.05, .95, .30)),
+                       leg_L=((.30, .94, -.14), (.05, -.50, -.86)), leg_R=((.50, -.10, -.86), (.15, -.70, -.68)), stroke=(44, 8), sweep=26, scarf=(-.3, .8, .2))
 P["heavypunch_hit"] = pose(P["guard"], hips=(62, 34, 0), chest=(10, 26, 0), head=(-50, -48, 0), lid=24, world=("arm_R",),
                            arm_R=((.06, 1, .0), (-.04, 1, .03)), arm_L=((.75, -.62, -.20), (.30, -.50, -.81)),
                            leg_L=((.24, .15, -.96), (.10, -.55, -.83)), leg_R=((.30, -.55, -.78), (.15, -.45, -.88)), stroke=(4, 20), plane=80, sweep=24, scarf=(0, 1, .05))

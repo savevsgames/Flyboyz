@@ -18,6 +18,37 @@ internal static partial class Program
     private static void SpacingChecks()
     {
         const float spacing = SparringRing.PilotSpacing;
+        var graze = new Vector3(1.15f, 0, .45f);
+        var boost = Vector3.UnitZ * 40 * .02f;
+        float fraction = SparringRing.PilotFraction(default, boost, graze);
+        var contact = boost * fraction;
+        var tangent = SparringRing.Slide(contact, boost - contact, graze);
+        Check(fraction > 0 && fraction < 1 && tangent.Length() > .95f * (boost - contact).Length(),
+            "boost lost tangent");
+        Check((contact + tangent).Z > .95f * boost.Z && SparringRing.Clear(contact, contact + tangent, graze, spacing),
+            "boost graze clipped partner or stalled");
+        Check(SparringRing.Slide(default, boost, Vector3.UnitZ).Length() < .0001f, "head-on leaked");
+        Check(SparringRing.Yields(false, true, false) && SparringRing.Yields(false, false, true) &&
+            !SparringRing.Yields(false, false, false), "wrong breakthrough state");
+        foreach (bool lightweight in new[] { false, true })
+        {
+            var ring = new Vector3[12];
+            var dodge = Vector3.UnitZ * SparringRing.EvadeDuration * SparringRing.EvadeSpeed(0, false);
+            float closest = 1;
+            for (int i = 0; i < ring.Length; i++)
+            {
+                float a = (i + .5f) * MathF.PI / 6;
+                ring[i] = new Vector3(MathF.Sin(a), 0, MathF.Cos(a)) * 3.84f;
+                closest = Math.Min(closest, SparringRing.PilotFraction(default, dodge, ring[i]));
+            }
+            Check(closest < 1, "standing dodge missed the ring");
+            bool push = SparringRing.Yields(lightweight, false, false);
+            var finish = push ? Vector3.UnitZ * SparringRing.EvadeDuration * SparringRing.EvadeSpeed(0, true)
+                : dodge * closest;
+            Check((finish.Z > 3.84f) == lightweight, "wrong dodge exit");
+            foreach (var actor in ring)
+                Check(Vector3.Distance(finish, actor) >= spacing, "dodge ended inside ring member");
+        }
         var forward = Vector3.UnitZ;
         var far = forward * 8;
         var near = forward * 3;

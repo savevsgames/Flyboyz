@@ -21,6 +21,8 @@ namespace Flyboyz.Runtime
         private double brokenUntil = double.NegativeInfinity;
         public StrikeZone GuardedZones => StrikeStyle.Guarded(State);
         internal bool BreakingOut => pressure.Guarding(Now);
+        public bool IsLightweight { get; set; }
+        public bool IsThrown { get; internal set; }
         public bool IsStaggered => Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
         public bool IsKnockedOut => state.KnockedOut;
 

@@ -51,8 +51,16 @@ namespace Flyboyz.Tests.EditMode
         {
             string[] clips = SparringPartnerImport.LoadClips().Select(clip => clip.name).ToArray();
             Assert.That(
-                new[] { "GroundGuard", "Hover", "Hurt", "Knockback", "KnockbackImpact", "Stunned" }, Is.SubsetOf(clips));
+                new[] { "GroundGuard", "Hover", "Hurt", "Knockback", "KnockbackImpact", "Stunned", "Snared" }, Is.SubsetOf(clips));
             Assert.That(clips, Has.Length.LessThan(KidImport.LoadClips().Length));
+        }
+
+        [Test]
+        public void TheFlyPaperIsHiddenUntilHeIsCaught()
+        {
+            Transform wrap = partner.GetComponentsInChildren<Transform>(true).First(part => part.name == "Prop_Snare");
+            Assert.That(wrap.gameObject.activeSelf, Is.False);
+            Assert.That(wrap.parent.name, Is.EqualTo("Hips"));
         }
 
         [TestCase(0f, 0f, 1f, null)]

@@ -39,7 +39,7 @@ namespace Flyboyz.Runtime
         private Transform[] water;
         private FloodSurvey survey;
         private string slot, failure, waitingAt, guidedObjective;
-        private bool drillWon, spawning, menu, paused, suspended, ready;
+        private bool noticed, drillWon, spawning, menu, paused, suspended, ready;
         private Vector3 previous, physicsPrevious;
         private Vector3[] path;
         private int waypoint;
@@ -103,7 +103,7 @@ namespace Flyboyz.Runtime
         {
             try
             {
-                run = new MissionSession(ProgressFile.Load(slot), JsonUtility.FromJson<OpeningRooms>(opening.text), survey);
+                run = new MissionSession(StoryPlayer.Active?.Ledger ?? ProgressFile.Load(slot), JsonUtility.FromJson<OpeningRooms>(opening.text), survey);
             }
             catch (Exception e) when (e is IOException || e is InvalidDataException ||
                 e is UnauthorizedAccessException || e is NotSupportedException || e is ArgumentException)
@@ -126,6 +126,7 @@ namespace Flyboyz.Runtime
 
         private void Save()
         {
+            if (StoryPlayer.Active != null) { StoryPlayer.Active.Save(); return; }
             try { ProgressFile.Save(slot, run.Progress); failure = null; }
             catch (Exception e) when (e is IOException || e is InvalidDataException ||
                 e is UnauthorizedAccessException || e is NotSupportedException) { failure = e.Message; }
@@ -182,7 +183,7 @@ namespace Flyboyz.Runtime
             fight.StopFight();
             if (support != null) support.enabled = false;
             waitingAt = null;
-            drillWon = false;
+            noticed = drillWon = false;
             var at = World(run.Retry());
             if (chase != null) chase.Refresh();
             beat.Restore(Mission.Save.Assembled);
@@ -236,10 +237,17 @@ namespace Flyboyz.Runtime
 
         private void Drill(Vector3 p)
         {
-            if (Mission.Objective != Training || fight.Wave != 0 || drillWon) return;
+            if (Mission.Objective != Training || drillWon) return;
+            if (fight.Wave != 0)
+            {
+                noticed |= fight.Wave > 1 || fight.NoticedPilot;
+                return;
+            }
             var centre = new Vector3(6,-78,53);
             var arena = new Bounds(centre, new Vector3(26,18,24));
             if (!arena.Contains(p)) return;
+            // The approach route ends inside the ring. Never send an early entrant back to the door.
+            waypoint = path.Length - 1;
             fight.Begin(arena, new[] { centre + Vector3.left * 6, centre + Vector3.right * 6,
                 centre + Vector3.forward * 7, centre - Vector3.forward * 7 }, drillWaves);
         }
@@ -285,7 +293,7 @@ namespace Flyboyz.Runtime
             var keys = Keyboard.current;
             if (failure != null)
             {
-                if (keys != null && keys.nKey.wasPressedThisFrame) Recover();
+                if (StoryPlayer.Active == null && keys != null && keys.nKey.wasPressedThisFrame) Recover();
                 else if (ready && keys != null && keys.rKey.wasPressedThisFrame) Save();
                 return;
             }
@@ -314,12 +322,18 @@ namespace Flyboyz.Runtime
             if (run.Paused) return;
             if (run.Finished)
             {
+                if (StoryPlayer.Active != null && StoryPlayer.Active.Chapter != StoryChapter.Crossing)
+                {
+                    StoryPlayer.Active.Finish(StoryChapter.Opening);
+                    return;
+                }
                 if (chase == null)
                 {
                     chase = pilot.gameObject.AddComponent<BasketChase>();
                     chase.Begin(run);
                 }
                 chase.Tick(map.FindAction("Interact", true).WasPressedThisFrame());
+                if (chase.Complete) StoryPlayer.Active?.Finish(StoryChapter.Crossing);
                 return;
             }
             if (beat.Step(Mission.Objective == Seal, false, keys != null &&
@@ -383,6 +397,9 @@ namespace Flyboyz.Runtime
             shots.Frozen = menu || paused;
             shots.Briefing = ready && run.Dialogue.Current is OpeningLine line &&
                 line.Trigger == Briefing && line.Speaker == "actor.general_fliesenhover";
+            // Only his own first line. The next one cuts to the chase view at staging.
+            shots.Waking = ready && Mission.Passage.Checkpoint == RescueCheckpoint.Rescued &&
+                run.Dialogue.Current is OpeningLine woken && woken.Trigger == Extract && woken.Speaker == RescueMission.Kid;
             bool stop = failure != null || paused || menu || (ready && beat.Playing) || (ready && run.Dialogue.HazardsPaused && !spawning);
             if (stop && !suspended) { oldScale = menu ? 1 : Time.timeScale; suspended = true; }
             if (stop) Time.timeScale = 0;
@@ -490,7 +507,7 @@ namespace Flyboyz.Runtime
                 Scan => "E   Scan both flies at the gate",
                 Briefing => "Land on the command deck. E   Talk to General Fliesenhover",
                 Training => drillWon ? "Return to the centre of the drill" :
-                    fight.Wave == 0 ? "Enter the training ring" : $"Bandito drill   Wave {fight.Wave}   {fight.Remaining} left",
+                    !noticed ? "Fly into the training ring" : $"Bandito drill   Wave {fight.Wave}   {fight.Remaining} left",
                 Ceremony => "Report to the serum lab. Assemble in front of pod 05.",
                 Seal => escort.AtMark ? "E   Get your son into pod 05!" : "Wait for your son beside pod 05.",
                 Extract => "E   Signal the squad to open the sealed pod",
@@ -555,7 +572,7 @@ namespace Flyboyz.Runtime
                     Panel(new Rect(16,Screen.height-style.fontSize*6-16,width,style.fontSize*6),
                         $"{speaker.ToUpperInvariant()}     Enter   Next     Backspace   Skip\n{line.Value.Text}");
                 }
-                if (shots.Sealing || shots.Briefing || Mission.Pilot == null || Camera.main == null) return;
+                if (shots.Sealing || shots.Briefing || shots.Waking || Mission.Pilot == null || Camera.main == null) return;
                 if (run.Finished ? chase == null || chase.Complete : path == null) return;
                 Vector3 aim = run.Finished ? chase.Target : path[waypoint];
                 Vector3 local = Camera.main.transform.InverseTransformPoint(aim);

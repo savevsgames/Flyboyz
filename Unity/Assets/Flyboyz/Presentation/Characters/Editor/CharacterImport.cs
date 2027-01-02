@@ -49,6 +49,14 @@ namespace Flyboyz.Presentation.Characters.Editor
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
             blur.gameObject.SetActive(false); // shown only for boost
+            foreach (Transform part in instance.GetComponentsInChildren<Transform>(true))
+            {
+                if (part.name.StartsWith("Prop_", StringComparison.Ordinal))
+                {
+                    part.gameObject.SetActive(false); // weapons and the like, shown by the component that uses them
+                }
+            }
+
             return instance;
         }
 

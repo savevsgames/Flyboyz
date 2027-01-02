@@ -85,7 +85,8 @@ namespace Flyboyz.Presentation.Flight
         /// again with the same clip to turn him: that does not restart it. Returns false when he has no such clip.
         /// </summary>
         /// <param name="facing">World direction, as in PlayMove.</param>
-        public bool HoldMove(string clip, Vector3 facing)
+        /// <param name="fade">Seconds to move into the pose.</param>
+        public bool HoldMove(string clip, Vector3 facing, float fade = HoldFadeSeconds)
         {
             if (!isActiveAndEnabled || clip == null || !clipLengths.ContainsKey(clip))
             {
@@ -96,7 +97,7 @@ namespace Flyboyz.Presentation.Flight
             if (held != clip)
             {
                 held = clip;
-                StartMove(clip, float.PositiveInfinity, heldYaw, HoldFadeSeconds);
+                StartMove(clip, float.PositiveInfinity, heldYaw, fade);
             }
             else if (move == clip)
             {

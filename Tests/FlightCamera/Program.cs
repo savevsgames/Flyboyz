@@ -30,6 +30,7 @@ internal static class Program
         CheckReversals();
         CheckNarrowPassage();
         CheckObstruction();
+        CheckZoom();
         CheckHover();
         CheckHighSpeed();
         CheckTracking();
@@ -130,6 +131,59 @@ internal static class Program
         var level = new BoxWorld(pillars.Boxes);
         Check("Control: without probing, the camera does enter walls",
             Run(pillars, 60f, probe: false).Any(f => level.Distance(f.Pose.Position) < 0f));
+    }
+
+    private static void CheckZoom()
+    {
+        var solver = new FlightCameraSolver(new FlightCameraTuning());
+        float normal = solver.Snap(Vector3.Zero, 0f, 0f, null).Distance;
+        solver.AddZoom(-20f);
+        float last = normal;
+        float step = 0f;
+        for (int i = 0; i < 60; i++)
+        {
+            float next = Hold(solver, Vector3.Zero, null, 1).Distance;
+            step = MathF.Max(step, MathF.Abs(next - last));
+            last = next;
+        }
+
+        Check($"Zoom out from {normal:0.0} to {last:0.0}, largest step {step:0.00}", MathF.Abs(last - 2f * normal) < 0.05f && step < 1f);
+        int notches = 0;
+        while (solver.Zoom > 0f && notches < 50)
+        {
+            solver.AddZoom(1f);
+            notches++;
+            float zoom = solver.Zoom;
+            FlightCameraPose at = Hold(solver, Vector3.Zero, null, 120);
+            if (zoom > 0f)
+            {
+                Check($"Notch {notches}: {at.Distance:0.00} back, body {at.SubjectVisibility:0.0}, edge {Edge(at, Vector3.Zero):0.00}",
+                    at.SubjectVisibility > 0.6f && Edge(at, Vector3.Zero) < 0.75f);
+            }
+        }
+
+        FlightCameraPose first = Hold(solver, Vector3.Zero, null, 120);
+        Check($"First person after {notches} notches, {first.Distance:0.00} from him", first.Distance < 0.1f && first.SubjectVisibility == 0f);
+        first = solver.Snap(new Vector3(50f, 0f, 0f), 0f, 0f, null);
+        Check("A respawn keeps first person", first.Distance < 0.1f);
+        solver.AddZoom(-1f);
+        Check("One notch out shows him again", Hold(solver, new Vector3(50f, 0f, 0f), null, 120).SubjectVisibility > 0.6f);
+
+        // Every station at the two ends: never in a wall, never a bad number.
+        foreach (float wheel in new[] { -20f, 9f, 50f })
+        {
+            foreach (CourseStation station in FlightCameraCourse.Stations)
+            {
+                List<Frame> frames = Run(station, 60f, notches: wheel);
+                var world = new BoxWorld(station.Boxes);
+                float wall = frames.Min(f => world.Distance(f.Pose.Position));
+                bool sight = frames.All(f => world.LineClear(f.Input.Pivot, f.Pose.Position));
+                bool sane = frames.All(f => float.IsFinite(f.Pose.Position.Length() + f.Pose.Pitch + f.Pose.Yaw + f.Pose.FieldOfView));
+                float pivotGap = frames.Min(f => world.Distance(f.Input.Pivot));
+                Check($"Zoom {wheel:0} {station.Name}: wall gap {wall:0.00}, his own {pivotGap:0.00}",
+                    wall >= MathF.Min(Radius, pivotGap) - 0.01f && sight && sane);
+            }
+        }
     }
 
     private static void CheckHover()
@@ -639,10 +693,12 @@ internal static class Program
         }
     }
 
-    private static List<Frame> Run(CourseStation station, float rate, bool probe = true)
+    private static List<Frame> Run(CourseStation station, float rate, bool probe = true, float notches = 0f)
     {
         BoxWorld world = probe ? new BoxWorld(station.Boxes) : null;
         var solver = new FlightCameraSolver(new FlightCameraTuning());
+        solver.AddZoom(notches);
+        if (notches >= 50f) solver.AddZoom(1f); // Past the nearest distance, into first person.
         var frames = new List<Frame>();
         solver.Snap(station.Sample(0f).Pivot, 0f, 0f, world);
         int count = (int)MathF.Round(station.Duration * rate);

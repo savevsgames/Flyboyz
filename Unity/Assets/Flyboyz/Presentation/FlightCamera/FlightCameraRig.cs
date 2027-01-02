@@ -98,6 +98,12 @@ namespace Flyboyz.Presentation.FlightCamera
             look += degrees;
         }
 
+        /// <summary>Wheel notches, positive to come closer, down to first person.</summary>
+        public void AddZoom(float notches)
+        {
+            Solver.AddZoom(notches);
+        }
+
         private void OnDisable()
         {
             Hide(false);

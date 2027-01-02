@@ -2,7 +2,7 @@
 
 Replace the #102 mitt for inspection. Keep its 42 × 22 × 68 pocket, torn wrist, lace, button and plan.0–4 sockets. The five stitched pads are squad places. Use the middle one for the kid. The veterans can change seats as the squad separates and returns.
 
-Duck under the wrist lace and circle the button. Jackpot coaches from the far side at (−7,9,46). Against the thumb seam, work left to right from a single punch pad through a staff sweep across three studs to an 18 U pebble throw. Look up for a brass-coloured grapple stop above the last lane. On the right fold pick out the tiny needle target and chain across three studs. The six stance sockets point along the practice lanes. Introduce the staff on the first visit and return for the later lessons as they unlock.
+Duck under the wrist lace and circle the button. Jackpot coaches from the far side at (−7,9,46). Against the thumb seam, work left to right from a single punch pad through a staff sweep across three studs to an 18 U pebble throw. Look up for the brass tie hook above the last lane. From the legacy grapple stance, secure the loose end of the fly paper reel to tie after snaring a moving practice target. The kid flies under his own power. On the right fold pick out the tiny needle target and chain across three studs. The six stance sockets point along the practice lanes. Introduce the staff on the first visit and return for the later lessons as they unlock.
 
 The two blue stitches frame a 12 U door to the lab route. Inspect the shoulder turn at Z 46, brake before the seam and leave through X 10. The header stays clear for the chase camera.
 

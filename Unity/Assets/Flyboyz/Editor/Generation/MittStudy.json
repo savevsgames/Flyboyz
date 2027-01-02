@@ -51,6 +51,8 @@
 {"key":"chain.hit.0","centre":[16.95,8,22.65],"size":[1.1,1.1,1.1],"tint":"red","solid":true},
 {"key":"chain.hit.1","centre":[16.95,8,24.0],"size":[1.1,1.1,1.1],"tint":"red","solid":true},
 {"key":"chain.hit.2","centre":[16.95,8,25.35],"size":[1.1,1.1,1.1],"tint":"red","solid":true},
+{"key":"tie.shank","centre":[0,17,63],"size":[1,1,2],"tint":"brass","solid":true},
+{"key":"tie.tip","centre":[0,17.75,62.25],"size":[1,1.5,0.5],"tint":"brass","solid":true},
 {"key":"jamb.0","centre":[3,11,67],"size":[2,22,2],"tint":"ice","solid":true},
 {"key":"jamb.1","centre":[17,11,67],"size":[2,22,2],"tint":"ice","solid":true}],"markers":[{"key":"plan.0","centre":[-6,6,31],"forward":[0,0,1]},
 {"key":"plan.1","centre":[-3,6,37],"forward":[0,0,-1]},
@@ -65,4 +67,5 @@
 {"key":"grapple","centre":[0,17,50],"forward":[0,0,1]},
 {"key":"needle","centre":[15,8,47],"forward":[1,0,0]},
 {"key":"chain","centre":[14,8,24],"forward":[1,0,0]},
+{"key":"tie","centre":[0,17,61.95],"forward":[0,0,-1]},
 {"key":"next","centre":[10,12,72],"forward":[0,0,1]}]}]}

@@ -200,7 +200,18 @@ namespace Flyboyz.Runtime
         private Targetable destination;
         private Vector3 approachOrigin;
 
-        internal void CancelApproach() => destination = null;
+        private GrappleAnchor tether;
+        internal void CancelApproach() { destination = null; tether = null; }
+
+        internal bool Grapple(GrappleAnchor anchor)
+        {
+            if (IsEvading || anchor == null || destination != null || tether != null ||
+                !StrikeApproach.TryGrapple(ToCore(anchor.transform.position - current),
+                    Time.timeAsDouble, out approach)) return false;
+            approachOrigin = current;
+            tether = anchor;
+            return true;
+        }
 
         internal void Approach(Targetable target, string clip, double now, double contact)
         {
@@ -215,9 +226,10 @@ namespace Flyboyz.Runtime
 
         private bool StepApproach()
         {
-            if (destination == null) return false;
-            if (!destination.isActiveAndEnabled ||
-                Physics.Linecast(current, destination.Aim.position, 1 << 6, QueryTriggerInteraction.Ignore))
+            if (destination == null && tether == null) return false;
+            var goalPoint = tether != null ? tether.transform.position : destination.Aim.position;
+            if (!(tether != null ? tether.isActiveAndEnabled : destination.isActiveAndEnabled) ||
+                Physics.Linecast(current, goalPoint, 1 << 6, QueryTriggerInteraction.Ignore))
             {
                 CancelApproach();
                 return false;
@@ -225,7 +237,7 @@ namespace Flyboyz.Runtime
             Vector3 goal = approachOrigin + ToUnity(approach.Offset(Time.fixedTimeAsDouble));
             Vector3 travel = goal - current;
             // Stop if a partner moves away. A blocked sweep never retries through or around cover.
-            if (Vector3.Distance(goal, destination.Aim.position) > Vector3.Distance(current, destination.Aim.position) + .001f)
+            if (Vector3.Distance(goal, goalPoint) > Vector3.Distance(current, goalPoint) + .001f)
             {
                 CancelApproach();
                 return false;

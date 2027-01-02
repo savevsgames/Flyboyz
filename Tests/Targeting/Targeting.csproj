@@ -10,6 +10,10 @@
     <Compile Include="../../Unity/Assets/Flyboyz/Core/PracticeHealth.cs" Link="PracticeHealth.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/FlightStamina.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/HeavyStrike.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/Weapons.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/CampaignProgress.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/RescueMission.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/ProgressFile.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/FlyTime.cs" Link="FlyTime.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/SparringRing.cs" Link="SparringRing.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/AttackWindow.cs" Link="AttackWindow.cs" />

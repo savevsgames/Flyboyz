@@ -147,6 +147,7 @@ internal static partial class Program
         RingChecks();
         PressureChecks();
         HeavyChecks();
+        WeaponChecks();
         var right = Vector2.UnitX;
         var up = Vector2.UnitY;
         int Pick(int current, Vector2 held = default, bool click = true) =>

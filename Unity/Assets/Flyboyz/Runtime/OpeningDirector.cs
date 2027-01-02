@@ -21,6 +21,7 @@ namespace Flyboyz.Runtime
         private RescueLevel level;
         private KidFollow escort;
         private BanditoEncounter fight;
+        private PilotWeaponry weapons;
         private OpeningInput input;
         private InputActionMap map;
         private Transform trainingWait, kidWait;
@@ -91,6 +92,8 @@ namespace Flyboyz.Runtime
             level.Bind(closed.Find("SerumLab/room.shiter.serum_lab"), pilot, veterans, null, Mission.Passage);
             level.Applied += Stage;
             run.Changed += Changed;
+            weapons = pilot.gameObject.AddComponent<PilotWeaponry>();
+            weapons.Bind(run.Progress, Save);
             ready = true;
             Retry();
         }
@@ -215,6 +218,7 @@ namespace Flyboyz.Runtime
         {
             menu = menuOpen;
             paused = cursorFree;
+            if (!paused && !BlockInput) weapons.Read(gameplay);
             if (map == gameplay) return;
             map = gameplay;
             input = null;

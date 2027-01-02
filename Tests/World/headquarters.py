@@ -45,7 +45,7 @@ HOLD = ((27,-108,-48),(29,-108,-48),(27,-108,-46),(29,-108,-46))
 CROSSING = Box((32.7,-109.05,-44.825),(33.3,-106.95,-43.175))
 FORK = (37,-108,-44)
 REUNION = (43,-108,-44)
-HOOK = ((-17,-68,11),(-9,-78,4),(0,-89,-5),(11,-80,-8),(17,-76,4))
+HOOK = ((-17,-68,11),(-9,-78,4),(0,-89,-5),(11,-80,-8),(14,-75,-2),(17,-76,4))
 
 
 @dataclass(frozen=True)
@@ -137,3 +137,63 @@ def follow(start, keys, phase, body, links=LINKS):
                 raise ValueError("submerged " + key)
         node = link.destination if node == link.source else link.source
     return node
+
+
+def shell(key, phase, rooms=ROOMS, links=LINKS, thickness=.5):
+    """Cloud-only wall solids. Split faces at active corridor intersections."""
+    room_box = rooms[key]
+    apertures = [cell for link in links.values()
+                 if key in (link.source,link.destination) and phase in link.phases
+                 for cell in link.cells()]
+    for axis in range(3):
+        u,v = (axis+1)%3,(axis+2)%3
+        for sign in (-1,1):
+            low,high = list(room_box.low),list(room_box.high)
+            if sign < 0:
+                low[axis],high[axis] = low[axis]-thickness,low[axis]
+            else:
+                low[axis],high[axis] = high[axis],high[axis]+thickness
+            slab = Box(tuple(low),tuple(high))
+            cuts = [c for c in apertures if c.intersects(slab)]
+            def spans(i):
+                edges = {low[i],high[i]}
+                for c in cuts:
+                    edges.update((max(low[i],c.low[i]),min(high[i],c.high[i])))
+                return pairwise(sorted(edges))
+            for x0,x1 in spans(u):
+                for y0,y1 in spans(v):
+                    a,b = low.copy(),high.copy()
+                    a[u],b[u],a[v],b[v] = x0,x1,y0,y1
+                    tile = Box(tuple(a),tuple(b))
+                    if not any(tile.intersects(c) for c in cuts):
+                        yield tile
+
+
+def platforms():
+    """Proposed flight obstacles, separate from the water hazard."""
+    x,y,z = HOOK[-1]
+    return {
+        "arrival_pad": room(-54,10,8,8,-69,-68),
+        "bay_divider": room(-59,-1,2,14,-77,-61),
+        "watch": room(-2,-5,6,2,-84,-78),
+        "star": room(x,z,8,8,y-2,y-1),
+        "balcony": room(-20,14,8,6,-71,-70),
+    }
+
+
+def swept_hit(a,b,box,body):
+    """Segment versus solid expanded about the actor root, including skin."""
+    r,below,above = body
+    enter,leave = 0.,1.
+    for i,(x,y) in enumerate(zip(a,b)):
+        low = box.low[i] - (above if i == 1 else r)
+        high = box.high[i] + (below if i == 1 else r)
+        if x == y:
+            if not low <= x <= high:
+                return False
+        else:
+            t,u = (low-x)/(y-x),(high-x)/(y-x)
+            enter,leave = max(enter,min(t,u)),min(leave,max(t,u))
+            if enter > leave:
+                return False
+    return True

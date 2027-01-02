@@ -23,3 +23,9 @@ No state transition is executed here. P4/P7 own the handoff, direction and eligi
 Using (radius, below root, above root) in U gives Kid (0.39, 0.504, 0.676) and provisional Adult (0.54, 0.700, 0.940) from #35. The older 1.60 tall proxy is also tested. A 0.9 bore passes Kid and rejects Adult. A 0.6 bore fails both without changing graph connectivity. Flood hazard boxes are derived separately from clear structure. The post-drain stages are planning heights, not fluid simulation.
 
 This proves reserved clearance along corridor axes, room endpoint containment, waterline separation and the listed connections. Rooms are empty convex volumes in this study. Future meshes, wall thickness, trim, the watch swing, occupancy by several actors, hazard timing, rounded bends, stopping distance and camera behaviour require separate geometry and Unity checks. The slot and main opening share a station and are alternative permissions, not a game-ready door mesh.
+
+## Hangar and atrium wall proof
+
+Run `python Tests/World/check_shells.py` as well. The same link IDs cut openings in half-unit box walls. Wall sections close when a connection is unavailable. Sweep each body through the active mouths and verify closed mouths stop the same route across all five phases. Recheck a 50, 52 and 54 U atrium width without moving the hub doors. The first solid pass exposed a balcony blocking the dive and a collision with the front of the star pad. Moving the launch edge behind Dad and adding a rising approach before the pad clears both. The watch remains solid and the negative control hits it.
+
+This additional fixture includes the arrival pad, bay divider, launch balcony, watch and star. Only the two surveyed shells have solid walls here. These are Python bounds for testing and never written into Unity.

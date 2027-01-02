@@ -18,7 +18,7 @@
             "event.lab.breakout", "event.mill.stopped", "event.lift.stiltz", "event.story.lift_exit",
             "event.story.call", "event.club.entered", "event.club.escaped", "event.story.mantis_retreat", "event.story.complete",
             "event.attic.home", "event.attic.leave",
-            "event.story.rail_leak", "event.story.archive", "event.story.mill_exit", "event.story.title", "event.story.farm_lost",
+            "event.story.rail_leak", "event.story.archive", "event.story.mill_exit", "event.story.title", "event.story.farm_lost", "event.story.ward",
             "event.rally.veteran_01", "event.rally.veteran_02", "event.rally.veteran_03", "event.rally.veteran_04"],
   "Gameplay": {
     "Move": "Vector2", "Look": "Vector2", "Zoom": "Axis", "Climb": "Axis", "Boost": "Button",

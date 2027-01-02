@@ -7,7 +7,7 @@ namespace Flyboyz.Presentation.Rendering
     /// <summary>
     /// The finished look of a scene: glow on bright things, film-like contrast, and light from above
     /// that leaves undersides darker. Add it to the camera. Turning it off gives the plain picture back.
-    /// Lamp shadows and corner shading are in the lights and the URP assets.
+    /// Lamp shadows are in the lights and the URP asset.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Camera))]
@@ -61,10 +61,6 @@ namespace Flyboyz.Presentation.Rendering
             grade.contrast.Override(contrast);
             grade.saturation.Override(saturation);
             profile.Add<Vignette>().intensity.Override(vignette);
-
-            // Corner shading takes its settings from volumes. The ones on the renderer feature do nothing in URP 17.7.
-            // All overridden, so the rest stays at URP's defaults, with fewer samples.
-            profile.Add<ScreenSpaceAmbientOcclusionVolumeOverride>(true).quality = ScreenSpaceAmbientOcclusionQuality.Low;
 
             holder = new GameObject("SceneLookVolume") { layer = gameObject.layer, hideFlags = HideFlags.DontSave };
             holder.transform.SetParent(transform, false);

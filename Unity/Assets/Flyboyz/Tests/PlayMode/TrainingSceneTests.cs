@@ -106,7 +106,6 @@ namespace Flyboyz.Tests.PlayMode
             Transform entry = place.Find("anchor.shiter.training_entry");
             var view = look.GetComponent<Camera>().GetUniversalAdditionalCameraData();
             Assert.That(view.renderPostProcessing, Is.True);
-            Assert.That(CornerShading().isActive, Is.True);
 
             var spots = new[]
             {
@@ -114,36 +113,22 @@ namespace Flyboyz.Tests.PlayMode
                 ("Room", entry.position + entry.forward * 2f),
                 ("Partner", room.Partners[1].transform.position - entry.forward * 2.5f)
             };
-            try
+            foreach (var (name, where) in spots)
             {
-                foreach (var (name, where) in spots)
-                {
-                    flight.RequestSpawn(where);
-                    yield return new WaitForSeconds(0.5f);
-                    Color after = Look(true, look, name + "-after");
-                    Color before = Look(false, look, name + "-before");
-                    Debug.Log($"LOOK {name}: mean before {before}, after {after}");
-                    Assert.That(after.grayscale, Is.InRange(0.03f, 0.9f), name + " must not be black or washed out");
-                }
-
-                Assert.That(view.renderPostProcessing, Is.False, "turning it off gives the plain picture back");
+                flight.RequestSpawn(where);
+                yield return new WaitForSeconds(0.5f);
+                Color after = Look(true, look, name + "-after");
+                Color before = Look(false, look, name + "-before");
+                Debug.Log($"LOOK {name}: mean before {before}, after {after}");
+                Assert.That(after.grayscale, Is.InRange(0.03f, 0.9f), name + " must not be black or washed out");
             }
-            finally
-            {
-                CornerShading().SetActive(true); // It is an asset, so it would stay off.
-            }
-        }
 
-        private static ScriptableRendererFeature CornerShading()
-        {
-            var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
-            return pipeline.rendererDataList[0].rendererFeatures[0];
+            Assert.That(view.renderPostProcessing, Is.False, "turning it off gives the plain picture back");
         }
 
         private static Color Look(bool finished, SceneLook look, string name)
         {
             look.enabled = finished;
-            CornerShading().SetActive(finished);
             GameObject.Find("/light.arena.0").GetComponent<Light>().shadows = finished ? LightShadows.Soft : LightShadows.None;
 
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Flyboyz.Presentation.Flight;
@@ -116,18 +117,69 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(boosted.g, Is.GreaterThan(boosted.r), "lower detail behind the blur");
         }
 
+        // A camera that draws to a texture uses the texture's sample count, not the pipeline's, so this asks for it.
+        [UnityTest, Timeout(60000)]
+        public IEnumerator KeepsHimSharpWithTheGamesMsaa()
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                Assert.Ignore("Needs a graphics device");
+            }
+
+            Assert.That(GameSamples(), Is.GreaterThan(1), "the game uses MSAA");
+            yield return Fly(0.8f, 1f, true);
+            Assert.That(effect.Amount, Is.GreaterThan(0.95f));
+
+            Camera view = Camera.main;
+            var target = new RenderTexture(960, 540, 24) { antiAliasing = GameSamples() };
+            view.targetTexture = target;
+            Vector3 middle = view.WorldToScreenPoint(GameObject.Find("/PlayerRoot/PresentationRoot/CameraTarget").transform.position);
+            Texture2D on = Picture(view, target);
+            effect.Strength = 0f;
+            Texture2D off = Picture(view, target);
+            view.targetTexture = null;
+
+            string folder = Path.Combine(Application.dataPath, "../Artifacts/BootstrapFlight");
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder, "SpeedMsaa.png"), on.EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(folder, "SpeedMsaaOff.png"), off.EncodeToPNG());
+
+            float near = 0f, all = 0f;
+            for (int y = 0; y < on.height; y++)
+            {
+                for (int x = 0; x < on.width; x++)
+                {
+                    Color a = on.GetPixel(x, y), b = off.GetPixel(x, y);
+                    float change = Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b));
+                    all = Mathf.Max(all, change);
+                    if (Mathf.Abs(x - middle.x) < 25f && Mathf.Abs(y - middle.y) < 25f)
+                    {
+                        near = Mathf.Max(near, change);
+                    }
+                }
+            }
+
+            Object.Destroy(on);
+            Object.Destroy(off);
+            Object.Destroy(target);
+            Debug.Log($"SPEED MSAA {GameSamples()}x: largest change near him {near:0.000}, anywhere {all:0.000}");
+            Assert.That(all, Is.GreaterThan(0.2f), "the effect shows");
+            // The effect averages the samples before his wings draw over them, so wing edges differ by up to 0.055.
+            Assert.That(near, Is.LessThan(0.1f), "he looks the same with and without it");
+        }
+
         // Times whole frames drawn back to back at 1080p, waiting for the graphics card each time.
         [UnityTest, Explicit, Timeout(300000)]
         public IEnumerator MeasureCost()
         {
             yield return Fly(0.8f, 1f, true);
             Camera view = Camera.main;
-            var target = new RenderTexture(1920, 1080, 24);
+            var target = new RenderTexture(1920, 1080, 24) { antiAliasing = GameSamples() };
             view.targetTexture = target;
             var course = Compare(view, target);
             Debug.Log($"SPEED COST course 1080p ms: off {course[0]:0.000}, effect {course[1]:0.000}, effect with lower detail {course[2]:0.000}");
 
-            // A made-up heavy room: 300 balls of 39,800 triangles, each with a 528 triangle version.
+            // A made-up heavy room: 300 balls of 40,000 triangles, each with a 576 triangle version.
             var room = new GameObject("HeavyRoom");
             room.transform.SetParent(view.transform, false);
             Mesh fine = Sphere(200, 100), rough = Sphere(24, 12);
@@ -173,6 +225,20 @@ namespace Flyboyz.Tests.PlayMode
             scale.SetValue(effect, lower);
             effect.Strength = 1f;
             return times.Select(list => list.OrderBy(t => t).ElementAt(list.Count / 2)).ToArray();
+        }
+
+        // The pipeline copies its own setting here.
+        private static int GameSamples() => Mathf.Max(QualitySettings.antiAliasing, 1);
+
+        private static Texture2D Picture(Camera view, RenderTexture target)
+        {
+            view.Render();
+            RenderTexture.active = target;
+            var picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            picture.Apply();
+            RenderTexture.active = null;
+            return picture;
         }
 
         private static Color Middle(Camera view, RenderTexture target)

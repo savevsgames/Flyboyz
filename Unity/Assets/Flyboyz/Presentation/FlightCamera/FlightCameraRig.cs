@@ -31,12 +31,31 @@ namespace Flyboyz.Presentation.FlightCamera
         private FlightCameraSolver solver;
         private Camera view;
         private Vector2 look;
+        private Transform trackTarget;
+        private int trackTargetId;
 
-        /// <summary>Optional target to keep in frame. Set null to release.</summary>
-        public Transform TrackTarget { get; set; }
+        /// <summary>Optional target to keep in frame. Set null to release, or another target to switch.</summary>
+        public Transform TrackTarget
+        {
+            get => trackTarget;
+            set
+            {
+                if (trackTarget != value)
+                {
+                    trackTarget = value;
+                    trackTargetId++;
+                }
+            }
+        }
 
         /// <summary>Flat heading, always valid. Runtime can read the same yaw from the camera transform.</summary>
         public Vector3 PlanarForward => ToUnity(Solver.PlanarForward);
+
+        /// <summary>
+        /// Degrees above the horizon for flying "forward". Matches the view in free look and points along the line
+        /// to the target while tracking, so holding forward reaches it.
+        /// </summary>
+        public float AimPitch => Solver.Pose.AimPitch;
 
         /// <summary>1 when the character should be drawn, 0 when the camera is inside it.</summary>
         public float SubjectVisibility => Solver.Pose.SubjectVisibility;
@@ -96,7 +115,8 @@ namespace Flyboyz.Presentation.FlightCamera
                 Pivot = ToNumerics(cameraTarget.position),
                 LookYaw = look.x,
                 LookPitch = look.y,
-                TrackTarget = TrackTarget != null ? ToNumerics(TrackTarget.position) : (NVector3?)null
+                TrackTarget = trackTarget != null ? ToNumerics(trackTarget.position) : (NVector3?)null,
+                TrackTargetId = trackTargetId
             };
             look = Vector2.zero;
 

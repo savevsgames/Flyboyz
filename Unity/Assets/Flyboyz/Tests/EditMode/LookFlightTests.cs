@@ -118,7 +118,7 @@ namespace Flyboyz.Tests.EditMode
             for (float t = 0f; t < seconds; t += Tick)
             {
                 bool was = ground.IsGrounded;
-                LookFlight.Command command = LookFlight.Steer(0f, 1f, 0f, pitch, boost, was, flight.Gap);
+                LookFlight.Command command = LookFlight.Steer(0f, 1f, 0f, pitch, boost, was, flight.Gap, tuning.Cruise);
                 Vector3 wish = FlightMotor.Wish(
                     new Vector3(command.Strafe, command.Climb, command.Forward), Vector3.UnitZ);
                 ground.Observe(flight.Gap, flight.Velocity, false);

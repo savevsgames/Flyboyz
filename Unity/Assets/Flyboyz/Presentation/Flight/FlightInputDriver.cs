@@ -90,13 +90,13 @@ namespace Flyboyz.Presentation.Flight
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
 
-            // He flies where the picture points, so this reads the camera's real pitch.
-            float pitch = Mathf.Asin(Mathf.Clamp(rig.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+            // He flies where the picture points, or at the target while the camera tracks one.
+            float pitch = rig.AimPitch;
             Vector2 planar = move.ReadValue<Vector2>();
             bool stance = lowHover.IsPressed();
             LookFlight.Command command = LookFlight.Steer(
-                planar.x, planar.y, climb.ReadValue<float>(), pitch, boost.IsPressed(),
-                flight.IsGrounded || stance, flight.GroundDistance);
+                planar.x, planar.y, climb.ReadValue<float>(), pitch, boost.IsPressed() && flight.CanBoost,
+                flight.IsGrounded || stance, flight.GroundDistance, flight.CruiseSpeed);
             flight.SetIntent(new Vector2(command.Strafe, command.Forward), command.Climb, boost.IsPressed());
             flight.SetLowHover(stance);
         }

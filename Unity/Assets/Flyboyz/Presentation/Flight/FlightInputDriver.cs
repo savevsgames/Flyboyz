@@ -36,6 +36,9 @@ namespace Flyboyz.Presentation.Flight
         /// <summary>Where slow time aims, from -1 (low) to 1 (high).</summary>
         public float AimHeight => aim.Height;
 
+        // Share of cruise speed for sinking to the floor after C. FlightGround slows the last stretch.
+        private const float SinkInput = 0.4f;
+
         private FlightAnimator pose;
         private InputActionMap map;
         private InputAction move, look, climb, boost, lowHover, strike, pause;
@@ -95,6 +98,13 @@ namespace Flyboyz.Presentation.Flight
                     marker.gameObject.AddComponent<Targetable>();
             }
         }
+
+        /// <summary>Gap under the soles, further than FlightController.GroundDistance sees.</summary>
+        private float FloorGap() =>
+            Physics.Raycast(flight.transform.position, Vector3.down, out RaycastHit floor,
+                LowHoverToggle.Reach + FlightGround.Sole, 1 << 6, QueryTriggerInteraction.Ignore)
+                ? floor.distance - FlightGround.Sole
+                : LowHoverToggle.Reach;
 
         private void StopHover()
         {
@@ -246,9 +256,12 @@ namespace Flyboyz.Presentation.Flight
             Vector2 planar = move.ReadValue<Vector2>();
             bool stance = hover.Step(lowHover.WasPressedThisFrame(), (boost.IsPressed() && flight.CanBoost) ||
                 climb.ReadValue<float>() > 0f || (planar.y > 0f && LookFlight.Angle(pitch) > LookFlight.TakeOffAbove),
-                flight.GroundDistance);
+                FloorGap());
+
+            // FlightGround holds him at the floor from half a unit up. From higher, sink to there.
+            float rise = climb.ReadValue<float>() - (stance && flight.GroundDistance > 0.5f ? SinkInput : 0f);
             LookFlight.Command command = LookFlight.Steer(
-                planar.x, planar.y, climb.ReadValue<float>(), pitch, boost.IsPressed() && flight.CanBoost,
+                planar.x, planar.y, rise, pitch, boost.IsPressed() && flight.CanBoost,
                 flight.IsGrounded || stance, flight.GroundDistance, flight.CruiseSpeed,
                 flight.LiveResponse.boost);
             flight.SetIntent(new Vector2(command.Strafe, command.Forward), command.Climb, boost.IsPressed());

@@ -20,7 +20,7 @@ namespace Flyboyz.Core
 
     public static class TargetSelection
     {
-        public const float Acquire = 24, Retain = 30;
+        public const float Acquire = 24, Retain = 30, Nearby = 5;
         private const float ConeCos = .9063078f; // 25 degrees
         private const float DirectionCos = .7071067f; // 45 degrees either side
 
@@ -85,6 +85,19 @@ namespace Flyboyz.Core
             return best >= 0 ? best : current;
         }
 
+        // Forgives a loose aim up close: the nearest creature within 45 degrees of the view, or -1.
+        public static int Nearest(IReadOnlyList<TargetSample> samples)
+        {
+            int best = -1;
+            for (int i = 0; i < samples.Count; i++)
+            {
+                TargetSample s = samples[i];
+                if (Eligible(s, Nearby) && s.View.Z >= s.View.Length() * DirectionCos &&
+                    (best < 0 || Earlier(samples, i, best))) best = i;
+            }
+            return best;
+        }
+
         private static bool Earlier(IReadOnlyList<TargetSample> samples, int a, int b) =>
             samples[a].Distance < samples[b].Distance ||
             (samples[a].Distance == samples[b].Distance && a < b);
@@ -115,6 +128,7 @@ namespace Flyboyz.Core
         public const double Recovery = .13;
         private T active, queued;
         private double contact, second, ready;
+        public double FirstContact { get; private set; }
         public string Clip { get; private set; }
         public StrikeKind Kind { get; private set; }
 
@@ -167,7 +181,7 @@ namespace Flyboyz.Core
                 (Clip, delay) = punch ? ("StrikePunch", .18) : ("StrikeSide", .20);
             else
                 (Clip, delay) = punch ? ("StrikeDashPunch", .34) : ("StrikeFlyingKick", .36);
-            contact = now + delay;
+            FirstContact = contact = now + delay;
             second = groundStance && punch ? now + .25 : 0;
             ready = Math.Max(contact, second) + Recovery;
         }

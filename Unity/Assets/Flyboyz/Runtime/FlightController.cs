@@ -13,6 +13,10 @@ namespace Flyboyz.Runtime
 
         [SerializeField] private Transform presentationRoot;
         [SerializeField] private Transform view;
+        [SerializeField] private FlightBuild actorBuild;
+        private FlightBuild? pendingBuild;
+        private FlightCapsule capsule;
+        public FlightBuild Build => actorBuild;
         [SerializeField] private Profile profile = Profile.Precise;
         [SerializeField] private bool usePreviewKeyboard = true;
 
@@ -46,18 +50,24 @@ namespace Flyboyz.Runtime
         private void Reset()
         {
             presentationRoot = transform.Find("PresentationRoot");
-            var capsule = GetComponent<CharacterController>();
-            capsule.radius = 0.35f;
-            capsule.height = 0.9f;
-            capsule.skinWidth = 0.04f;
-            capsule.center = Vector3.up * FlightGround.CenterY(capsule.height, capsule.skinWidth);
-            capsule.stepOffset = 0;
-            capsule.slopeLimit = 90;
-            capsule.minMoveDistance = 0;
+            ConfigureBody(GetComponent<CharacterController>());
+        }
+
+        private void ConfigureBody(CharacterController controller)
+        {
+            capsule = new FlightCapsule(actorBuild);
+            controller.stepOffset = 0;
+            controller.height = capsule.Height;
+            controller.radius = capsule.Radius;
+            controller.skinWidth = FlightCapsule.Skin;
+            controller.center = Vector3.up * capsule.CenterY;
+            controller.slopeLimit = 90;
+            controller.minMoveDistance = 0;
         }
 
         private void OnEnable()
         {
+            CancelApproach();
             body = GetComponent<CharacterController>();
             if (!boostTuning.Valid) boostTuning = BoostTuning.Default;
             if (presentationRoot == null || presentationRoot.parent != transform || view == null)
@@ -66,10 +76,7 @@ namespace Flyboyz.Runtime
                 enabled = false;
                 return;
             }
-            // Also migrate capsules serialized by the flight-only preview before walking.
-            var center = body.center;
-            center.y = FlightGround.CenterY(body.height, body.skinWidth);
-            if (body.center != center) body.center = center;
+            ConfigureBody(body);
             previous = current = transform.position;
             presentationRoot.localPosition = Vector3.zero;
             heading = FlightMotor.Heading(ToCore(view.forward), NVec.UnitZ);
@@ -85,10 +92,10 @@ namespace Flyboyz.Runtime
             floorNormal = Vector3.up;
             GroundDistance = FlightGround.Range;
             if (!Physics.Raycast(current, Vector3.down, out var hit,
-                FlightGround.Range + FlightGround.Sole, 1 << 6, QueryTriggerInteraction.Ignore))
+                FlightGround.Range + capsule.Sole, 1 << 6, QueryTriggerInteraction.Ignore))
                 return FlightGround.Range;
 
-            GroundDistance = Mathf.Max(0, hit.distance - FlightGround.Sole);
+            GroundDistance = Mathf.Max(0, hit.distance - capsule.Sole);
             if (hit.normal.y < .707107f) return FlightGround.Range;
             floorNormal = hit.normal;
             return FlightGround.Clearance(GroundDistance, floorNormal.y, body.radius, body.skinWidth);
@@ -108,13 +115,70 @@ namespace Flyboyz.Runtime
         }
 
         // A checkpoint or handoff supplies a known clear spawn, in world space.
-        public void RequestSpawn(Vector3 position) => pendingSpawn = position;
+        public void RequestSpawn(Vector3 position) => RequestSpawn(position, actorBuild);
+
+        public void RequestSpawn(Vector3 position, FlightBuild build)
+        {
+            pendingSpawn = position;
+            pendingBuild = build;
+        }
+
+        private StrikeApproach approach;
+        private Targetable destination;
+        private Vector3 approachOrigin;
+
+        internal void CancelApproach() => destination = null;
+
+        internal void Approach(Targetable target, string clip, double now, double contact)
+        {
+            CancelApproach();
+            if (!isActiveAndEnabled || !target.TryGetComponent<PracticeEnemy>(out var partner) ||
+                !partner.isActiveAndEnabled || partner.IsKnockedOut) return;
+            if (!StrikeApproach.TryPlan(ToCore(target.Aim.position - current), target.Radius, clip,
+                now, contact, Time.fixedDeltaTime, out approach)) return;
+            destination = target;
+            approachOrigin = current;
+        }
+
+        private bool StepApproach()
+        {
+            if (destination == null) return false;
+            if (!destination.isActiveAndEnabled ||
+                Physics.Linecast(current, destination.Aim.position, 1 << 6, QueryTriggerInteraction.Ignore))
+            {
+                CancelApproach();
+                return false;
+            }
+            Vector3 goal = approachOrigin + ToUnity(approach.Offset(Time.fixedTimeAsDouble));
+            Vector3 travel = goal - current;
+            // Stop if a partner moves away. A blocked sweep never retries through or around cover.
+            if (Vector3.Distance(goal, destination.Aim.position) > Vector3.Distance(current, destination.Aim.position) + .001f)
+            {
+                CancelApproach();
+                return false;
+            }
+            if (travel.sqrMagnitude > 1e-10f) body.Move(travel);
+            current = transform.position;
+            Velocity = Vector3.zero;
+            ground.Observe(SampleFloor(), NVec.Zero, lowHover);
+            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+            if ((current - goal).sqrMagnitude > .0004f || Time.fixedTimeAsDouble >= approach.Contact)
+                CancelApproach();
+            return true;
+        }
 
         private void FixedUpdate()
         {
             if (pendingSpawn.HasValue)
             {
+                CancelApproach();
                 body.enabled = false;
+                if (pendingBuild.HasValue && pendingBuild.Value != actorBuild)
+                {
+                    actorBuild = pendingBuild.Value;
+                    ConfigureBody(body);
+                }
+                pendingBuild = null;
                 transform.position = pendingSpawn.Value;
                 body.enabled = true;
                 pendingSpawn = null;
@@ -129,6 +193,7 @@ namespace Flyboyz.Runtime
             }
 
             previous = current;
+            if (StepApproach()) return;
             bool fast = boost && CanBoost;
             float gap = SampleFloor();
             ground.Observe(gap, ToCore(Velocity), lowHover);
@@ -141,7 +206,10 @@ namespace Flyboyz.Runtime
                 // the skin, which would force a competing downhill correction.
                 travel.y = -(travel.x * floorNormal.x + travel.z * floorNormal.z) / floorNormal.y - gap;
             }
+            WallNormal = SecondWallNormal = Vector3.zero;
+            if (!walking) travel = SweepWalls(travel);
             var flags = body.Move(travel);
+            if (WallNormal != Vector3.zero) flags |= CollisionFlags.Sides;
             if ((flags & CollisionFlags.Above) != 0) ground.CancelLift();
             // A side sweep across a triangle seam can move the capsule vertically
             // even on a level pass. Sweep back safely, never teleport through geometry.
@@ -161,6 +229,46 @@ namespace Flyboyz.Runtime
             stamina.Step(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
                 actual.LengthSquared() > 1e-8f, boostTuning, Time.fixedDeltaTime);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
+        }
+
+        private readonly RaycastHit[] wallHits = new RaycastHit[12];
+        public Vector3 WallNormal { get; private set; }
+        public Vector3 SecondWallNormal { get; private set; }
+
+        // Project against at most two upright faces. Leave slopes, the curved
+        // bore, floor and ceiling to the existing CharacterController sweep.
+        private Vector3 SweepWalls(Vector3 travel)
+        {
+            Vector3 centre = current + body.center;
+            Vector3 half = Vector3.up * Mathf.Max(0, body.height * .5f - body.radius);
+            float radius = body.radius + body.skinWidth - FlightMotor.WallInset;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float length = travel.magnitude;
+                if (length < .00001f) break;
+                // Look beyond the tick so a shallow approach sees the wall before
+                // the skin touches it. ClipWall only trims this tick's movement.
+                int count = Physics.CapsuleCastNonAlloc(centre - half, centre + half, radius,
+                    travel / length, wallHits, length * 3 + .02f, 1 << 6, QueryTriggerInteraction.Ignore);
+                float nearest = float.PositiveInfinity;
+                Vector3 clipped = travel, normal = Vector3.zero;
+                for (int i = 0; i < count; i++)
+                {
+                    RaycastHit hit = wallHits[i];
+                    // Initial overlaps can report the opposite of travel as a synthetic normal.
+                    if (hit.distance <= 0 || hit.distance >= nearest) continue;
+                    Vector3 candidate = ToUnity(FlightMotor.ClipWall(ToCore(travel), ToCore(hit.normal), hit.distance));
+                    if ((travel - candidate).sqrMagnitude < 1e-12f) continue;
+                    nearest = hit.distance;
+                    clipped = candidate;
+                    normal = hit.normal;
+                }
+                if (normal == Vector3.zero) break;
+                if (pass == 0) WallNormal = normal;
+                else SecondWallNormal = normal;
+                travel = clipped;
+            }
+            return travel;
         }
 
         private void Update()

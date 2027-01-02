@@ -31,8 +31,10 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | Gameplay/SwitchTarget | Tab changes the lock without attacking | TargetLock.Current is the lock. Candidate previews the next strike. TargetChanged sends the new Targetable or null. Aim and Radius drive the marker. |
 | Gameplay/LaunchKick and Gameplay/GrabThrow | Q requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
 | Gameplay/Equipment1 through Gameplay/Equipment4 | Number keys 1–4 select equipment slots | No equipment assigned yet |
-| Gameplay/Strike | Left click selects and requests a punch or kick. Direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
-| Gameplay/Counter or Gameplay/Evade | Right click counters, Space dodges | Clip Counter or EvadeRoll |
+| Gameplay/LockTarget | Right click without a lock locks the creature at the reticle | TargetLock.Lockable is what it would lock now, and lights the reticle. |
+| Gameplay/Strike | Left click requests a punch or kick on the locked creature, or without a lock on the one at the reticle. Under a lock, direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
+| Gameplay/Block | Right click held under a lock blocks that enemy's attacks | Reserved for the combat executor |
+| Gameplay/Counter or Gameplay/Evade | Right click tapped under a lock parries (action Counter). Space dodges in the held direction. See the fighting controls in the [game design](GameDesign.md#flight-and-combat) | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
 | Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
 
@@ -54,6 +56,7 @@ The action path includes the map. Clip names are case-sensitive within a rig. Re
 - **Near-ground hover** is hovering low enough for boots to touch the floor, to slide and fight there. It is flight, with the wings going. `Ground*` and `StrikeGround*` clips present it. `grounded` in `Kid.json` says when the boots sit on the floor. Fable owns those. Astra's movement code owns when it starts and ends.
 - **Walk** is stepping on the floor with the wings folded. It is slower than flight. **WalkTakeOff** and **WalkLanding** connect it to forward flight without stopping. Fable exports the speed at which the boots stand still in `Kid.json` under `walk`. Astra's movement code owns the speed and when he changes between walking, near-ground hover and flight.
 - **Stunned**, **Knockback** and **KnockbackImpact** are clip names. They show a state that Astra's combat code starts, moves and ends. Knockback is thrown travel and KnockbackImpact is striking a surface.
+- **Sparring partner** is an adult housefly from the base in training pads. It is a practice target, neither a faction nor one of the veterans. A **hit reaction** is what a target shows when struck: flinch, launched, dazed or knocked out. `HitReactions` is presentation. Fable owns it. Health and the knocked out state are Astra's `PracticeEnemy`.
 - **Grab** is taking hold of an actor or object. A **throw** sends it away, and its **release** is when the hands let go. `GrabReach`, `GrabHold` and `Throw*` are the grabber's clips. `Grabbed` is the held actor's. Fable exports the hands' path, release time and direction in `Kid.json` under `throws`. Astra's combat code decides what can be grabbed, carries it and applies the throw.
 
 ## Stable identifiers

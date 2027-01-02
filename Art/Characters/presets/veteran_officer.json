@@ -1,0 +1,19 @@
+{
+  "name": "VeteranOfficer",
+  "body_length": 1.02,
+  "head_size": 0.98,
+  "torso_width": 1.22,
+  "limb_girth": 1.22,
+  "limb_length": 1.06,
+  "hand_size": 1.24,
+  "boot_size": 1.26,
+  "eye_size": 0.84,
+  "leg_length": 1.18,
+  "wing_length": 1.04,
+  "wing_width": 1.06,
+  "helmet": false,
+  "headwear": "beret",
+  "moustache": true,
+  "dog_tags": true,
+  "collar": true
+}

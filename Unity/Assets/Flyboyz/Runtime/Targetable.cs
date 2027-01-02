@@ -22,6 +22,13 @@ namespace Flyboyz.Runtime
         }
 
         private void OnDisable() => Active.Remove(this);
-        internal void Receive(StrikeKind kind) => Hit?.Invoke(kind);
+        internal event Action<StrikeKind, Vector3> Impact;
+
+        internal void Receive(StrikeKind kind, Vector3 origin)
+        {
+            Vector3 delta = Aim.position - origin;
+            Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward);
+            Hit?.Invoke(kind);
+        }
     }
 }

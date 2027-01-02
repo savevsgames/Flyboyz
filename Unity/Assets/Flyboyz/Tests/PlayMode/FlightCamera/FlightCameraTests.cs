@@ -351,6 +351,75 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(drawn.vertexCount, Is.Zero, "A destroyed target leaves no marker");
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator LockedAgainstAWallKeepsBothInView([Values(8f, 12f)] float high)
+        {
+            // A plain fighting room, 12 units across.
+            Box(new Vector3(0f, -0.5f, 0f), new Vector3(14f, 1f, 14f));
+            Box(new Vector3(0f, high + 0.5f, 0f), new Vector3(14f, 1f, 14f));
+            foreach (float side in new[] { -6.5f, 6.5f })
+            {
+                Box(new Vector3(side, high * 0.5f, 0f), new Vector3(1f, high, 14f));
+                Box(new Vector3(0f, high * 0.5f, side), new Vector3(14f, high, 1f));
+            }
+
+            var light = Spawn("Light").AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 30f;
+            light.intensity = 30f;
+            light.transform.position = new Vector3(0f, high - 1f, 0f);
+            FlightCameraRig rig = Rig(out Transform root);
+            Camera view = rig.GetComponent<Camera>();
+            view.nearClipPlane = 0.1f;
+            view.aspect = 16f / 9f;
+            TargetMarker marker = rig.gameObject.AddComponent<TargetMarker>();
+            Transform body = GameObject.CreatePrimitive(PrimitiveType.Cube).transform;
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.SetParent(root, false);
+            body.localScale = new Vector3(0.5f, 0.5f, 1f);
+            Transform target = GameObject.CreatePrimitive(PrimitiveType.Sphere).transform;
+            spawned.Add(target.gameObject);
+            Object.DestroyImmediate(target.GetComponent<Collider>());
+            marker.SetLocked(target);
+            body.GetComponent<Renderer>().material.color = new Color(0.2f, 0.45f, 0.9f);
+            target.GetComponent<Renderer>().material.color = new Color(0.8f, 0.2f, 0.15f);
+
+            int place = 0;
+            foreach (var (from, to, creature) in new[]
+            {
+                (new Vector3(0f, 2f, 0f), new Vector3(0f, 2f, -5.5f), new Vector3(0f, 2f, 1f)), // Back to the wall
+                (new Vector3(3f, 2f, -2f), new Vector3(5.5f, 2f, -2f), new Vector3(5f, 2.5f, 4f)), // Wall beside him
+                (new Vector3(3f, 3f, -3f), new Vector3(5.5f, 3f, -5.5f), new Vector3(1f, 2f, 0f)) // Corner
+            })
+            {
+                root.position = from;
+                target.position = creature;
+                Vector3 line = creature - from;
+                rig.Follow(root, root, Mathf.Atan2(line.x, line.z) * Mathf.Rad2Deg);
+                rig.TrackTarget = target;
+                yield return Wait(0.5f);
+                for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime)
+                {
+                    root.position = Vector3.MoveTowards(root.position, to, 10f * Time.unscaledDeltaTime);
+                    yield return null;
+                    Assert.That(Physics.CheckSphere(rig.transform.position, 0.2f, World), Is.False, "camera in a wall");
+                }
+
+                Capture(view, $"Wall-{high}-{place++}");
+                float back = Vector3.Distance(rig.transform.position, root.position);
+                Vector3 him = view.WorldToViewportPoint(root.position), it = view.WorldToViewportPoint(target.position);
+                Debug.Log($"Room {high} high, place {place}: camera {back:0.00} back, him {him}, creature {it}");
+                Assert.That(back, Is.GreaterThan(2.5f));
+                Assert.That(rig.SubjectVisibility, Is.EqualTo(1f));
+                foreach (Vector3 at in new[] { him, it })
+                {
+                    Assert.That(at.z, Is.GreaterThan(0f));
+                    Assert.That(at.x, Is.InRange(0.03f, 0.97f));
+                    Assert.That(at.y, Is.InRange(0.03f, 0.97f));
+                }
+            }
+        }
+
         private static void AssertOrange(Camera view, Vector2 expected, string name)
         {
             Texture2D picture = Capture(view, name, keep: true);

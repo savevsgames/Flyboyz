@@ -50,10 +50,12 @@ namespace Flyboyz.Core
         public bool HazardsPaused => Current?.Required == true;
 
         // Subscribe directly to Fired. Mandatory beats supersede ambient banter.
-        public void Begin(string trigger)
+        public void Begin(string trigger) => Begin(trigger, OpeningScript.Lines);
+
+        public void Begin(string trigger, IReadOnlyList<OpeningLine> lines)
         {
             if (seen.Contains(trigger)) return;
-            foreach (var line in OpeningScript.Lines)
+            foreach (var line in lines)
             {
                 if (line.Trigger != trigger) continue;
                 if (line.Required && !HazardsPaused) pending.Clear();

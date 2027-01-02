@@ -19,6 +19,7 @@ namespace Flyboyz.Presentation.Flight
 
         private InputAction slowTime, openMenu;
         private GameMenu menu;
+        private AtticDirector attic;
         private OpeningDirector opening;
         private readonly LowHoverToggle hover = new LowHoverToggle();
         private readonly ZoneAim aim = new ZoneAim();
@@ -45,6 +46,7 @@ namespace Flyboyz.Presentation.Flight
 
         private void OnEnable()
         {
+            attic = flight.GetComponent<AtticDirector>();
             opening = flight.GetComponent<OpeningDirector>();
             map = controls.FindActionMap("Gameplay", true);
             move = map.FindAction("Move", true);
@@ -148,6 +150,13 @@ namespace Flyboyz.Presentation.Flight
             else if (!Paused && openMenu.WasPressedThisFrame())
             {
                 menu.Open();
+            }
+
+            if (attic != null && attic.isActiveAndEnabled &&
+                attic.Controls(Paused || menu.IsOpen, evade.WasPressedThisFrame()))
+            {
+                flight.SetIntent(Vector2.zero, 0f, false);
+                return;
             }
 
             if (opening != null)

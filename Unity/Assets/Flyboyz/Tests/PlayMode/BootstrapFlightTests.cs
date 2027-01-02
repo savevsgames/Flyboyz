@@ -256,6 +256,29 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
+        public IEnumerator ASignShowsThatLowHoverIsOn()
+        {
+            var marker = rig.GetComponent<Flyboyz.Presentation.Targeting.TargetMarker>();
+            yield return StartAt(2f, 0f);
+            Assert.That(marker.HoverShown, Is.False);
+            yield return Hold(0.05f, Key.C);
+            yield return Hold(0.1f);
+            Assert.That(marker.HoverShown, Is.True, "on, though he is too high for the floor to hold him");
+            Assert.That(driver.IsHoverHeld, Is.False);
+            Capture("HoverSignHigh");
+            yield return Hold(0.05f, Key.C);
+            yield return Hold(0.1f);
+            Assert.That(marker.HoverShown, Is.False);
+
+            yield return StandOnTheFloor();
+            yield return Hold(0.05f, Key.C);
+            yield return Hold(0.4f);
+            Assert.That(marker.HoverShown, Is.True);
+            Assert.That(driver.IsHoverHeld, Is.True);
+            Capture("HoverSignHeld");
+        }
+
+        [UnityTest, Timeout(60000)]
         public IEnumerator EndingLowHoverRunsIntoAWalk()
         {
             yield return StandOnTheFloor();

@@ -30,7 +30,7 @@ The project setup was also checked in a fresh clone of `901d692`.
 | W, S | Fly where the camera points, up and down included, or straight back from it. Release to brake and hover |
 | A, D | Fly sideways, always level |
 | Left Shift, held | Boost while stamina lasts |
-| C | Near-ground stance on or off: he glides with his boots at the floor, facing the view. Taking off or boosting ends it |
+| C | Near-ground stance on or off: he glides with his boots at the floor, facing the view. An arrow over a line at the bottom of the screen shows that it is on. It turns cyan and rests on the line once the floor holds him, which happens from half a unit up. Taking off or boosting ends it |
 | Left Ctrl, held under a lock | Slow time while stamina lasts. Move the mouse up or down to aim high, middle or low. A yellow diamond is open, a white box is guarded and needs a heavy attack, a cross has no way through |
 | W A S D on the floor | Walk. Release to stand |
 | On the floor, look up more than 25° and W, or press Shift | Take off |

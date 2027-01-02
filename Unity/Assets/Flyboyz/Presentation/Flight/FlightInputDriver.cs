@@ -27,6 +27,12 @@ namespace Flyboyz.Presentation.Flight
         /// <summary>True while slow time runs.</summary>
         public bool IsSlowTime => flight.Clock.Active;
 
+        /// <summary>True while the near-ground hover key is on, at any height.</summary>
+        public bool IsHoverOn => hover.On;
+
+        /// <summary>True once the near-ground hover holds him at the floor.</summary>
+        public bool IsHoverHeld => hover.On && flight.IsLowHover;
+
         /// <summary>Where slow time aims, from -1 (low) to 1 (high).</summary>
         public float AimHeight => aim.Height;
 

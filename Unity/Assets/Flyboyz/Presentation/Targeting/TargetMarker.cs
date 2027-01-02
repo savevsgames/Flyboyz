@@ -12,6 +12,8 @@ namespace Flyboyz.Presentation.Targeting
     /// Marks are full on what a strike would reach from here, and small and faint on what is too far.
     /// In slow time three marks show where it is open: a diamond for open, a closed box for a guard that a heavy attack
     /// breaks, and a cross for no way through.
+    /// An arrow over a line at the bottom of the screen shows that near-ground hover is on. It rests on the line once the
+    /// floor holds him.
     /// Arrowheads close in on a creature about to attack, or point to it from the screen edge.
     /// Add it to the camera. It only draws: Combat decides what is targeted.
     /// </summary>
@@ -41,6 +43,11 @@ namespace Flyboyz.Presentation.Targeting
         private const float ZoneAimedScale = 1.4f;
         private const float ZoneSpread = 0.7f;
         private const float ZoneLeastSpread = 0.1f; // so that the three stay apart on a small or distant target
+
+        private const float HoverHeight = -0.86f;
+        private const float HoverWidth = 0.055f;
+        private const float HoverArrow = 0.024f;
+        private const float HoverGap = 0.05f;
 
         // Just past the near plane. The shader ignores depth, so nothing can cover it.
         private const float Depth = 1f;
@@ -72,6 +79,7 @@ namespace Flyboyz.Presentation.Targeting
         private float threatRadius;
         private float threatLeft;
         private float aimHeight;
+        private bool hoverHeld;
         private float halfHeight;
         private Camera view;
         private GameObject drawing;
@@ -156,6 +164,16 @@ namespace Flyboyz.Presentation.Targeting
             Guarded = Closed = Aimed = StrikeZone.None;
         }
 
+        /// <summary>True while the sign for near-ground hover shows.</summary>
+        public bool HoverShown { get; private set; }
+
+        /// <summary>Show that near-ground hover is on. Held is true once he is at the floor, and lights the sign.</summary>
+        public void SetHover(bool on, bool held)
+        {
+            HoverShown = on;
+            hoverHeld = on && held;
+        }
+
         private void OnEnable()
         {
             view = GetComponent<Camera>();
@@ -235,6 +253,11 @@ namespace Flyboyz.Presentation.Targeting
                 Reticle();
             }
 
+            if (HoverShown)
+            {
+                Hover();
+            }
+
             mesh.Clear();
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
@@ -298,6 +321,18 @@ namespace Flyboyz.Presentation.Targeting
             float aside = ZoneSize * ZoneAimedScale * 2f + PointerSize;
             Triangle(pointer + Vector2.left * aside, Vector2.right, PointerSize * 0.7f, lockColor);
             Triangle(pointer + Vector2.right * aside, Vector2.left, PointerSize * 0.7f, lockColor);
+        }
+
+        private void Hover()
+        {
+            // Fixed on screen, so it reads the same in first person and when the floor is out of view.
+            Color color = hoverHeld ? lockColor : candidateColor;
+            var middle = new Vector2(0f, HoverHeight);
+            var half = new Vector2(HoverWidth, Line);
+            Bar(middle - half - Vector2.one * Outline, middle + half + Vector2.one * Outline, outlineColor);
+            Bar(middle - half, middle + half, color);
+            float tip = Line + Outline * 2f + HoverArrow * 1.4f + (hoverHeld ? 0f : HoverGap);
+            Triangle(middle + Vector2.up * tip, Vector2.down, HoverArrow, color);
         }
 
         private void Diamond(Vector2 at, float size, Color color)

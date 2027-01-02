@@ -107,6 +107,12 @@ class Training:
         self.tunnel("arena",None,face,face+rd)
         far = face+rd
         box("arena.end","stone",-rw/2,rw/2,y-rh/2,y+rh/2,far,far+1)
+        # The screen and the runway share three gold bars. The last bar is
+        # directly below a hover point inside strike range of all three roots.
+        self.strike_point = (0, y, face+9)
+        for i in range(3):
+            line = self.strike_point[2] - (2-i)*3
+            box("arena.cue"+str(i),"gold",i-4,4-i,y-rh/2,y-rh/2+.05,line-.35,line+.35,False)
         # Recess-free sparring screen. Its bars and ceiling strips are visual only.
         box("screen","coal",-12,12,y-6,y+6,far-.12,far,False)
         for i in range(3):

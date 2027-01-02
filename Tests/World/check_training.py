@@ -85,6 +85,8 @@ class TrainingChecks(unittest.TestCase):
         self.assertEqual(size,(52,22,32))
         positions = [self.world.anchors[k][0] for k in ENEMIES]
         for p in positions:
+            self.assertLess(math.dist(p,self.world.strike_point),10)
+            self.assertIsNone(obstruction(self.data["parts"],self.world.strike_point,p))
             for x,c,d in zip(p,centre,size):
                 self.assertGreaterEqual(d/2-abs(x-c),6)
             self.assertIsNone(obstruction(self.data["parts"],p,p,PROFILES["adult"]))

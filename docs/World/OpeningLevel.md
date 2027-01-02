@@ -1,0 +1,9 @@
+# P3 · Opening flight · ATLAS
+
+Use python Tests/World/check_opening.py --write and python Tests/World/check_opening.py. Run SurveyRoomGenerator.GenerateOpening twice outside Play. Expect P3 Opening PASS. Inspect the seven Generated/Survey/Opening_* prefabs together at world zero in place of the survey set. Check ordering and metadata, including unchanged earlier bakes.
+
+The geometry begins at (36,−14,0) facing west. Cross arrival X 31. Brake before the scanner at X 5. Continue to X −88, bank north, dive at Z 18 and turn east at −64. The pipe bore stays 4, the scanner opens to 8. Visit the barracks and engineering, then land south of the I8 table, let the kid wait east of the drill, and approach pod 05 from +Z. The reproducible route in check_opening.py includes both directions through the spokes. See also the standing root approach at Y −97.22, with 0.018 U left to settle on the floor.
+
+OpeningRooms.json under Editor/Generation contains rooms, placements (key, centre, forward) and triggers (key, low, high). Positions are world XYZ. Six event.opening volumes are bounds only. Astra registers IDs and decides completion. Reuse pod_01–04 for veterans in order, kid_wait for the child, ceremony for Dad. The seal mark is the last approach before Dad places the kid at pod_05. Training shortcut coordinates belong to a different instance. Do not combine them. Level-specific quarters bend Z 30 accounts for both walls behind the hangar. Other inspection recipes stay frozen.
+
+P3-OPENING-01 · ATLAS with ChatGPT/Codex, January 2, 2027. Original deterministic survey_shapes.py and check_opening.py, Python 3.12, OpeningRooms.json and metadata. Reuses P3-ROOMS-01, P3-BRANCHES-01 and P3-RESCUE-01, shared Unity cube and palette. Outputs Opening_{hangar,atrium,barracks,training,engineering,i8_command,serum_lab}/GeneratedBlockout.prefab and metadata. No external inputs. Include this manifest in the asset register at Unity handoff.

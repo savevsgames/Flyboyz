@@ -134,12 +134,15 @@ var boss = new MantisDuel(key => Find(duel,"socket."+key));
 Check(approach.Handoff == mission.Start && mission.Lookout == boss.Entry, "shared sockets");
 Check(Clear(approach.Start, approach.Gap, body) && Clear(approach.Gap, approach.Aisle, body) &&
     Clear(approach.Aisle, approach.Handoff, body), "aisle clears floor furniture, doors, straps and cargo");
-for (int i=0; i<MothEclipse.Count; i++)
+for (int i=0; i<ClubApproach.Recruits; i++)
 {
-    var target = approach.Curtain + MothEclipse.Slot(i);
+    var target = approach.Recruit(i);
+    if (i>0) Check(target.Z < approach.Recruit(i-1).Z && Vector3.Distance(target,approach.Recruit(i-1))>=2,"ordered queue");
     Check(Vector3.Distance(target, approach.Start) < MothEclipse.Reach &&
         Clear(approach.Start, target, Vector3.One * .92f), "all six slots visible and in reach");
 }
+foreach (bool stick in new[]{false,true})
+    Check(Clear(approach.Post(stick),approach.Post(stick),Vector3.One*1.2f),"clear doorman post");
 approach.Move(approach.Handoff);
 Check(!approach.Through, "cannot bypass closed curtain");
 approach.Reveal();
@@ -166,4 +169,4 @@ foreach (bool call in new[] {true,false})
     approach.Move(approach.Handoff + Vector3.UnitZ*6);
     Check(approach.Step == ApproachStep.Inside, "swept handoff");
 }
-Console.WriteLine("Club finale passed both entrances, six moth slots, bypass rejection, swept transit and both handoffs.");
+Console.WriteLine("Club finale passed both entrances, six recruits and two doormen, bypass rejection, swept transit and both handoffs.");

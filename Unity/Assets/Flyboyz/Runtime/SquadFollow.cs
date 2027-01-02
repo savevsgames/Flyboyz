@@ -1,0 +1,141 @@
+using System;
+using Flyboyz.Core;
+using UnityEngine;
+using V = System.Numerics.Vector3;
+
+namespace Flyboyz.Runtime
+{
+    // Attach to the leader. This is the sole movement owner of four independent visual roots.
+    [DisallowMultipleComponent, DefaultExecutionOrder(50)]
+    public sealed class SquadFollow : MonoBehaviour
+    {
+        private readonly SquadFormation formation = new SquadFormation();
+        private readonly V[] positions = new V[SquadFormation.Count];
+        private readonly SquadMotion[] motion = new SquadMotion[SquadFormation.Count];
+        private Transform[] roots, holds;
+        private FlightController pilot;
+        private SquadClearance clear;
+        private V heading, previous;
+        private int checking;
+        public SquadClearance Permission { get; set; }
+        public bool Regroup { get; private set; }
+        public bool Regrouped { get; private set; }
+        public SquadMotion Motion(int slot) => motion[slot];
+
+        private static V CorePosition(Vector3 p) => new V(p.x, p.y, p.z);
+        private static Vector3 World(V p) => new Vector3(p.X, p.Y, p.Z);
+
+        private void OnEnable()
+        {
+            clear = Clear;
+            pilot = GetComponent<FlightController>();
+            if (pilot != null) pilot.PoseReset += ResetRoute;
+            ResetRoute();
+        }
+
+        private void OnDisable()
+        {
+            if (pilot != null) pilot.PoseReset -= ResetRoute;
+            Regrouped = false;
+        }
+
+        private void ResetRoute()
+        {
+            formation.Reset();
+            Array.Clear(motion, 0, motion.Length);
+            previous = CorePosition(transform.position);
+            heading = CorePosition(transform.forward);
+            Regrouped = false;
+        }
+
+        public void Configure(Transform[] veterans)
+        {
+            if (veterans == null || veterans.Length != SquadFormation.Count)
+                throw new ArgumentException("Expected four veterans in pod order.");
+            foreach (var root in veterans)
+            {
+                if (root == null || root.IsChildOf(transform) || transform.IsChildOf(root))
+                    throw new ArgumentException("Veterans must be independent of the leader.");
+                int ancestors = 0;
+                foreach (var other in veterans)
+                    if (other != null && root.IsChildOf(other)) ancestors++;
+                if (ancestors != 1) throw new ArgumentException("Veterans must be independent of each other.");
+            }
+            roots = (Transform[])veterans.Clone();
+            Follow(false);
+        }
+
+        public void Follow(bool regroup)
+        {
+            holds = null;
+            Regroup = regroup;
+            formation.Reset();
+            Regrouped = false;
+        }
+
+        public void HoldAt(Transform[] points)
+        {
+            if (points == null || points.Length != SquadFormation.Count || Array.Exists(points, t => t == null))
+                throw new ArgumentException("Expected four hold points.");
+            Follow(false);
+            holds = (Transform[])points.Clone();
+        }
+
+        private void FixedUpdate()
+        {
+            Regrouped = false;
+            if (roots == null) return;
+            var leader = CorePosition(transform.position);
+            V travel = leader - previous;
+            previous = leader;
+            travel.Y = 0;
+            if (travel.LengthSquared() > .000001f) heading = V.Normalize(travel);
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i] == null || (holds != null && holds[i] == null)) return;
+                positions[i] = CorePosition(roots[i].position);
+            }
+            for (int i = 0; i < roots.Length; i++)
+            {
+                checking = i;
+                var goal = holds == null ? SquadFormation.Slot(i, leader, heading, Regroup) :
+                    CorePosition(holds[i].position);
+                var step = formation.Step(i, positions[i], goal, Regroup, Time.fixedDeltaTime, clear);
+                motion[i] = step.Motion;
+                roots[i].position = World(step.Position);
+                positions[i] = CorePosition(roots[i].position);
+            }
+            Regrouped = Regroup && formation.Regrouped(positions, leader, heading);
+        }
+
+        // Conservative spheres enclose the adult capsules. Allow separation after a leader overlap.
+        private static bool Passes(V from, V delta, V actor, float clearance = 1.9f)
+        {
+            V offset = actor - from;
+            float ahead = V.Dot(offset, delta);
+            if (ahead <= 0) return true;
+            V nearest = delta * Math.Min(1, ahead / delta.LengthSquared());
+            return V.DistanceSquared(offset, nearest) >= clearance * clearance;
+        }
+
+        private bool Clear(string id, V from, V to)
+        {
+            if (Permission != null && !Permission(id, from, to)) return false;
+            V delta = to - from;
+            if (!Passes(from, delta, previous, pilot != null && pilot.Build == FlightBuild.Adult ? 1.9f : 1.65f)) return false;
+            for (int i = 0; i < positions.Length; i++)
+                if (i != checking && !Passes(from, delta, positions[i])) return false;
+
+            var body = new FlightCapsule(FlightBuild.Adult, id == SquadFormation.Scout ? .705f : .762f);
+            float radius = body.Radius + FlightCapsule.Skin;
+            Vector3 center = World(from) + Vector3.up * body.CenterY;
+            Vector3 axis = Vector3.up * (body.Height * .5f - body.Radius);
+            Vector3 a = center - axis, b = center + axis, move = World(delta);
+            const int world = 1 << 6;
+            const QueryTriggerInteraction ignore = QueryTriggerInteraction.Ignore;
+            return !Physics.CheckCapsule(a, b, radius, world, ignore) &&
+                !Physics.CapsuleCast(a, b, radius, move.normalized, move.magnitude, world, ignore) &&
+                !Physics.CheckCapsule(a + move, b + move, radius, world, ignore);
+        }
+    }
+}

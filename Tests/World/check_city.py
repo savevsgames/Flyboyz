@@ -47,23 +47,26 @@ def draw():
     label(38,55,"QUARRYTON",38,CREAM,"start")
     label(375,51,"I8   /   PROPOSED FLIGHT ROUTES",18,CREAM,"start")
     label(1160,51,"NORTH ↑    /    NOT TO SCALE",15,CREAM,"end")
+    for child,parent in DATA["inside"].items():
+        x,y = SITES[parent][:2]
+        rect(x-118,y-47,236,SITES[child][1]-y+94,"#c7bba4",20)
     for a,b,mode,_,_ in ROUTES:
         x,y = SITES[a][:2]
         u,v = SITES[b][:2]
         d = f"M{x} {y} L{u} {v}"
         path(d,CREAM,12)
         path(d,COLORS[mode],6,dict(main="none",clue="14 6",option="4 7")[mode])
-    for i,(key,(x,y,title,cue,*_)) in enumerate(SITES.items(),1):
+    for key,(x,y,title,cue,*_) in SITES.items():
         w = max(168,len(title)*10+45)
         rect(x-w/2,y-34,w,68,INK,9)
-        label(x,y-6,f"{i:02}  {title}",16,CREAM)
+        label(x,y-6,f"{DATA['ids'][key]}  {title}",16,CREAM)
         label(x,y+17,cue,14,"#a7d9d2",weight=400)
     rect(0,723,1200,77,INK)
     for i,(k,c) in enumerate(COLORS.items()):
         x=37+i*389
         rect(x,750,51,20,CREAM,3)
         path(f"M{x+5} 760 h41",c,5,["none","10 4","3 4"][i])
-        label(x+64,766,["Core route","Flexible lab visit","Optional connection"][i],17,CREAM,"start")
+        label(x+64,766,["Core route","Inside the club","Optional connection"][i],17,CREAM,"start")
     return "\n".join(items+["</svg>",""])
 
 
@@ -78,15 +81,17 @@ class City(unittest.TestCase):
             self.assertIn(a,SITES)
             self.assertIn(b,SITES)
             self.assertIn(kind,COLORS)
-            self.assertGreaterEqual(length,20*6)
+            self.assertGreaterEqual(length,12 if kind=="clue" else 120)
 
     def test_routes(self):
-        links = {frozenset((a,b)) for a,b,*_ in ROUTES}
-        for first in ("park home club","park lab home club","park home lab club"):
-            for last in (" crops"," annex crops"):
-                seq = (first+last).split()
-                for a,b in zip(seq,seq[1:]):
-                    self.assertIn(frozenset((a,b)),links)
+        core = [(a,b) for a,b,kind,_,_ in ROUTES if kind!="option"]
+        seq = "park safehouse lab home club army crops".split()
+        self.assertEqual(core,list(zip(seq,seq[1:])))
+        self.assertEqual(DATA["inside"],{"army":"club"})
+        self.assertEqual(set(SITES),set(DATA["ids"]))
+        self.assertEqual(len(set(DATA["ids"].values())),len(SITES))
+        self.assertEqual(SITES["safehouse"][4:],[42,22,68])
+        self.assertEqual(SITES["army"][4:],[144,64,112])
 
 
 if __name__=="__main__":

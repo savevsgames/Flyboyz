@@ -73,45 +73,39 @@
 <text x="38" y="55" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="38" fill="#fff3d6">QUARRYTON</text>
 <text x="375" y="51" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="18" fill="#fff3d6">I8   /   PROPOSED FLIGHT ROUTES</text>
 <text x="1160" y="51" text-anchor="end" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="15" fill="#fff3d6">NORTH ↑    /    NOT TO SCALE</text>
-<path d="M260 500 L516 406" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M260 500 L516 406" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M516 406 L760 324" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M516 406 L760 324" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M260 500 L405 232" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M260 500 L405 232" fill="none" stroke="#006378" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 6"/>
-<path d="M405 232 L516 406" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M405 232 L516 406" fill="none" stroke="#006378" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 6"/>
-<path d="M405 232 L760 324" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M405 232 L760 324" fill="none" stroke="#006378" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 6"/>
-<path d="M760 324 L926 526" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M760 324 L926 526" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
-<path d="M926 526 L562 630" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M926 526 L562 630" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
-<path d="M760 324 L562 630" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M760 324 L562 630" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M260 500 L156 298" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M260 500 L156 298" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<rect x="687" y="249" width="236" height="195" rx="20" fill="#c7bba4"/>
+<path d="M260 500 L336 370" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M260 500 L336 370" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M336 370 L405 232" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M336 370 L405 232" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M405 232 L550 427" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M405 232 L550 427" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M550 427 L805 296" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M550 427 L805 296" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M405 232 L805 296" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M405 232 L805 296" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<path d="M805 296 L805 397" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M805 296 L805 397" fill="none" stroke="#006378" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 6"/>
+<path d="M805 397 L562 630" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M805 397 L562 630" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M336 370 L156 298" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M336 370 L156 298" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
 <path d="M156 298 L405 232" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M156 298 L405 232" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
-<path d="M760 324 L1006 211" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M760 324 L1006 211" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
-<path d="M1006 211 L926 526" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M1006 211 L926 526" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<path d="M805 296 L1006 211" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M805 296 L1006 211" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
 <rect x="127.5" y="466" width="265" height="68" rx="9" fill="#102c35"/>
 <text x="260" y="494" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">01  Diamond / S.H.I.T.E.R.</text>
 <text x="260" y="517" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Fence and floodlights</text>
 <rect x="321.0" y="198" width="168" height="68" rx="9" fill="#102c35"/>
 <text x="405" y="226" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">02  Research lab</text>
 <text x="405" y="249" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Twin roof vents</text>
-<rect x="403.5" y="372" width="225" height="68" rx="9" fill="#102c35"/>
-<text x="516" y="400" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">03  Household crossing</text>
-<text x="516" y="423" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Striped kitchen blind</text>
-<rect x="667.5" y="290" width="185" height="68" rx="9" fill="#102c35"/>
-<text x="760" y="318" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">04  Booty Upskirts</text>
-<text x="760" y="341" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Broken crown sign</text>
-<rect x="813.5" y="492" width="225" height="68" rx="9" fill="#102c35"/>
-<text x="926" y="520" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">05  Army room option B</text>
-<text x="926" y="543" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Crate loading ramp</text>
+<rect x="437.5" y="393" width="225" height="68" rx="9" fill="#102c35"/>
+<text x="550" y="421" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">03  Household crossing</text>
+<text x="550" y="444" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Striped kitchen blind</text>
+<rect x="712.5" y="262" width="185" height="68" rx="9" fill="#102c35"/>
+<text x="805" y="290" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">04  Booty Upskirts</text>
+<text x="805" y="313" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Painted-over sign</text>
 <rect x="478.0" y="596" width="168" height="68" rx="9" fill="#102c35"/>
 <text x="562" y="624" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">06  Food crops</text>
 <text x="562" y="647" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Irrigation wheels</text>
@@ -121,13 +115,19 @@
 <rect x="922.0" y="177" width="168" height="68" rx="9" fill="#102c35"/>
 <text x="1006" y="205" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">08  Rim culvert</text>
 <text x="1006" y="228" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Split drain grille</text>
+<rect x="252.0" y="336" width="168" height="68" rx="9" fill="#102c35"/>
+<text x="336" y="364" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">01S  Safehouse</text>
+<text x="336" y="387" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Catcher’s mitt</text>
+<rect x="721.0" y="363" width="168" height="68" rx="9" fill="#102c35"/>
+<text x="805" y="391" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">05  Army room</text>
+<text x="805" y="414" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Inside the club</text>
 <rect x="0" y="723" width="1200" height="77" rx="0" fill="#102c35"/>
 <rect x="37" y="750" width="51" height="20" rx="3" fill="#fff3d6"/>
 <path d="M42 760 h41" fill="none" stroke="#c54823" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none"/>
 <text x="101" y="766" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="17" fill="#fff3d6">Core route</text>
 <rect x="426" y="750" width="51" height="20" rx="3" fill="#fff3d6"/>
 <path d="M431 760 h41" fill="none" stroke="#006378" stroke-width="5" stroke-linejoin="round" stroke-dasharray="10 4"/>
-<text x="490" y="766" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="17" fill="#fff3d6">Flexible lab visit</text>
+<text x="490" y="766" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="17" fill="#fff3d6">Inside the club</text>
 <rect x="815" y="750" width="51" height="20" rx="3" fill="#fff3d6"/>
 <path d="M820 760 h41" fill="none" stroke="#735768" stroke-width="5" stroke-linejoin="round" stroke-dasharray="3 4"/>
 <text x="879" y="766" text-anchor="start" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="17" fill="#fff3d6">Optional connection</text>

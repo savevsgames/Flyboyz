@@ -39,10 +39,10 @@ namespace Flyboyz.Core
 
         public bool IsStaggered(double now) => !KnockedOut && now < staggerUntil;
 
-        public bool Apply(StrikeKind kind, double now)
+        public bool Apply(StrikeKind kind, double now, int bonus = 0)
         {
             if (KnockedOut) return false;
-            Remaining = System.Math.Max(0, Remaining - (kind == StrikeKind.Kick ? 2 : 1));
+            Remaining = System.Math.Max(0, Remaining - System.Math.Max(0, bonus) - (kind == StrikeKind.Kick ? 2 : 1));
             staggerUntil = now + StaggerSeconds;
             return true;
         }

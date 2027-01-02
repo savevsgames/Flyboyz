@@ -22,7 +22,9 @@ namespace Flyboyz.Runtime
         private Targetable attacker;
         public int HitsTaken { get; private set; }
         public Targetable Attacker => attacker;
-        public double ContactTime => window.Contact;
+        public double ContactTime => flight.Clock.PlayerDeadline(Time.timeAsDouble, window.Contact);
+        public double SecondsToContact => window.Pending ? System.Math.Max(0, ContactTime - Time.timeAsDouble) : 0;
+        public float EnemyRate => flight.Clock.EnemyRate;
         public event Action<Targetable, double> AttackCue;
         public event Action<Targetable, AttackOutcome> Resolved;
 
@@ -117,7 +119,7 @@ namespace Flyboyz.Runtime
             Vector3 delta = transform.position - at;
             float gap = delta.magnitude - actor.Radius - 1.1f;
             if (gap <= 0 || delta.magnitude > PartnerPressure.AssistRange) return;
-            float step = Mathf.Min(gap, PartnerPressure.CloseSpeed * Time.deltaTime);
+            float step = Mathf.Min(gap, PartnerPressure.CloseSpeed * Time.deltaTime * EnemyRate);
             Vector3 direction = delta.normalized;
             const int world = 1 << 6;
             if (Physics.CheckSphere(at, actor.Radius, world, QueryTriggerInteraction.Ignore) ||
@@ -143,9 +145,9 @@ namespace Flyboyz.Runtime
             double now = Time.timeAsDouble;
             // At a missed frame boundary, sample the previous input at contact.
             // A new press after the deadline cannot undo a hit.
-            if (window.Pending && now > window.Contact)
-                Resolve(targeting, now, guarded == targeting.Current ? guard.At(window.Contact) : GuardState.None,
-                    window.Contact < dodgeUntil);
+            if (window.Pending && now > ContactTime)
+                Resolve(targeting, now, guarded == targeting.Current ? guard.At(ContactTime) : GuardState.None,
+                    ContactTime < dodgeUntil);
             if (evade && now >= dodgeReady)
             {
                 dodgeReady = now + .45;
@@ -168,13 +170,13 @@ namespace Flyboyz.Runtime
         private void Resolve(TargetLock targeting, double now, GuardState defense, bool dodging)
         {
             var source = window.Pending ? attacker : Nearest(targeting.ActiveRecipient);
-            var outcome = window.Step(now, CanAttack(source), source == guarded ? defense : GuardState.None, dodging);
+            var outcome = window.Step(flight.EnemyTime, CanAttack(source), source == guarded ? defense : GuardState.None, dodging);
             if (outcome == AttackOutcome.None) return;
             if (outcome == AttackOutcome.Warning)
             {
                 attacker = source;
                 source.GetComponent<PracticeEnemy>().WindUp();
-                AttackCue?.Invoke(source, window.Contact);
+                AttackCue?.Invoke(source, ContactTime);
                 return;
             }
 

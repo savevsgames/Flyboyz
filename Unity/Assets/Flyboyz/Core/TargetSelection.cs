@@ -134,13 +134,53 @@ namespace Flyboyz.Core
         public string Clip { get; private set; }
         public StrikeKind Kind { get; private set; }
 
-        public void Queue(T target) => queued ??= target;
+        private int queuedPress, currentPress, chainStep;
+        private StrikeZone queuedZone;
+        private double releaseAt;
+        public StrikeZone Zone { get; private set; }
+        public StrikeWeight Weight { get; private set; }
+        public bool Charging { get; private set; }
+
+        public void Queue(T target, int press = 0, StrikeZone zone = StrikeZone.None)
+        {
+            if (queued != null) return;
+            queued = target;
+            queuedPress = press;
+            queuedZone = zone;
+        }
+
+        // Advance before draining contacts. A missed frame still owes the first floor jab.
+        public bool Advance(double now, StrikeButton button)
+        {
+            if (active == null) return false;
+            if (Weight == StrikeWeight.Light && button.Heavy(currentPress, now))
+            {
+                if (second > 0 && now >= contact) return false;
+                Charging = true;
+                Weight = StrikeWeight.Heavy;
+                releaseAt = now + StrikeButton.Charge;
+                Clip = "HeavyHold";
+                contact = ready = double.PositiveInfinity;
+                second = 0;
+                return true;
+            }
+            if (!Charging || now < releaseAt || button.Held(currentPress)) return false;
+            Charging = false;
+            StrikeRow row = StrikeStyle.Select(Zone, Weight, chainStep);
+            Clip = row.Clip;
+            FirstContact = contact = now + row.Contact;
+            ready = contact + Recovery;
+            return true;
+        }
         public void CancelQueue() => queued = null;
 
         public void Reset()
         {
             active = queued = null;
             Clip = null;
+            Charging = false;
+            currentPress = queuedPress = 0;
+            queuedZone = Zone = StrikeZone.None;
             ready = 0;
         }
 
@@ -162,12 +202,17 @@ namespace Flyboyz.Core
             if (active != null || now < ready) return null;
             T target = queued;
             queued = null;
+            currentPress = queuedPress;
+            Zone = queuedZone;
             return target;
         }
 
         public void Start(T target, StrikeKind kind, bool near, double now,
-            float elevation = 0, bool groundStance = false)
+            float elevation = 0, bool groundStance = false, int count = 1)
         {
+            chainStep = count;
+            Charging = false;
+            Weight = StrikeWeight.Light;
             Kind = kind;
             active = target;
             bool punch = kind == StrikeKind.Punch;
@@ -179,6 +224,11 @@ namespace Flyboyz.Core
                 (Clip, delay) = punch ? ("StrikeUppercut", .38) : ("StrikeFlipKick", .34);
             else if (elevation < -50)
                 (Clip, delay) = punch ? ("StrikeHammer", .42) : ("StrikeDiveStomp", .40);
+            else if (near && Zone != StrikeZone.None)
+            {
+                var row = StrikeStyle.Select(Zone, Weight, count);
+                (Clip, delay) = (row.Clip, row.Contact);
+            }
             else if (near)
                 (Clip, delay) = punch ? ("StrikePunch", .18) : ("StrikeSide", .20);
             else

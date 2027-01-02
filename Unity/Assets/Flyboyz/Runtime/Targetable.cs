@@ -22,14 +22,14 @@ namespace Flyboyz.Runtime
         }
 
         private void OnDisable() => Active.Remove(this);
-        internal event Action<StrikeKind, Vector3> Impact;
+        internal event Action<StrikeKind, Vector3, int> Impact;
 
-        internal void Receive(StrikeKind kind, Vector3 origin)
+        internal void Receive(StrikeKind kind, Vector3 origin, StrikeZone zone, StrikeWeight weight)
         {
-            if (TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled && enemy.Defends(kind))
+            if (TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled && enemy.Defends(kind, zone, weight))
                 return;
             Vector3 delta = Aim.position - origin;
-            Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward);
+            Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward, zone == StrikeZone.None ? 0 : 1);
             Hit?.Invoke(kind);
         }
     }

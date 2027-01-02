@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Game>../../Unity/Assets/Flyboyz</Game>
+    <CoreDir Condition="'$(CoreDir)' == ''">$(Game)/Core</CoreDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(CoreDir)/*.cs" />
+    <None Include="$(Game)/Editor/Generation/TrainingLayout.json" Link="TrainingLayout.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

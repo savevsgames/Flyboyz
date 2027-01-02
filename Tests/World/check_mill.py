@@ -54,6 +54,8 @@ def build():
     for x in (2,94):
         block(r,f"upright.{x}",(x,22,88),(4,44,3))
     block(r,"ring",(53,42,88),(4,4,2),"amber")
+    mark(r,"tie.left",(22,33,61.9),(0,0,-1))
+    mark(r,"tie.high",(53,39.9,87),(0,-1,0))
     mark(r,"cross",(53,38,88),(0,1,0))
     mark(r,"reveal",SAFE[9],(1,0,0))
     for i,(x,y,z) in enumerate(GUARDS):

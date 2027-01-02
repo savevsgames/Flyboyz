@@ -116,6 +116,59 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator FirstPersonReplyAfterHurt([Values(0, 1, 2, 3)] int placement)
+        {
+            yield return StartAt(12f, 0f);
+            yield return Scroll(4);
+            var partner = Partner(flight.transform.position + Vector3.forward * 1.4f);
+            var enemy = partner.GetComponent<PracticeEnemy>();
+            var target = partner.GetComponent<Targetable>();
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            var show = flight.gameObject.AddComponent<DefenseAnimator>();
+            var targeting = driver.Targeting;
+            bool struck = false;
+            defense.Resolved += (_, result) => struck |= result == AttackOutcome.Hit;
+            void Place(float distance, float angle)
+            {
+                var point = flight.transform.position + Quaternion.Euler(0, angle, 0) * Vector3.forward * distance;
+                partner.transform.position += point - target.Aim.position;
+            }
+            void MoveAfterStart(Targetable recipient, StrikeKind kind, int count)
+            {
+                if (placement == 2) Place(1.2f, 35);
+                if (placement == 3) Place(6, 0);
+            }
+            try
+            {
+                yield return WaitFor(() => struck, 3f);
+                Assert.That(struck, Is.True);
+                Assert.That(flightAnimator.Clip, Is.EqualTo("Hurt"));
+                defense.enabled = false; // Isolate the reply from further ring movement.
+                if (placement == 1) Place(1.2f, 35);
+                else Place(1.9f, 0);
+                targeting.StrikeRequested += MoveAfterStart;
+                int drops = targeting.DroppedContacts;
+                yield return Click();
+                yield return Hold(.45f);
+                var sample = targeting.LastContact;
+                Assert.That(sample.Clip, Is.EqualTo(placement == 1 ? "StrikePunch" : "StrikeDashPunch"));
+                Assert.That(sample.Click, Is.EqualTo(placement == 1 ? 1.2f : 1.9f).Within(.06f));
+                Assert.That(sample.Start, Is.EqualTo(sample.Click).Within(.01f));
+                Assert.That(sample.Check, Is.EqualTo(placement == 3 ? ContactCheck.OutOfReach : ContactCheck.Delivered));
+                Assert.That(sample.Contact <= 1.55f, Is.EqualTo(placement != 3));
+                Assert.That(targeting.DroppedContacts - drops, Is.EqualTo(placement == 3 ? 1 : 0));
+                Assert.That(enemy.Health, Is.EqualTo(placement == 3 ? 4 : 3));
+            }
+            finally
+            {
+                targeting.StrikeRequested -= MoveAfterStart;
+                Object.DestroyImmediate(partner.gameObject);
+                Object.DestroyImmediate(show);
+                Object.DestroyImmediate(defense);
+            }
+        }
+
         /// <summary>He takes the blow, then charges into the block that follows it.</summary>
         [UnityTest, Timeout(60000)]
         public IEnumerator AHeavyAttackBreaksTheGuard()

@@ -7,6 +7,10 @@ namespace Flyboyz.Runtime
     [DisallowMultipleComponent, RequireComponent(typeof(Targetable))]
     public sealed class PracticeEnemy : MonoBehaviour
     {
+        [SerializeField] private bool lookout;
+        public bool Lookout { get => lookout; set => lookout = value; }
+        public EnemyAwareness Awareness { get; } = new EnemyAwareness();
+        internal int StartingHealth { get; set; } = PracticeHealth.Maximum;
         private readonly PracticeHealth state = new PracticeHealth();
         private readonly PartnerPressure pressure = new PartnerPressure();
         private Targetable target;
@@ -21,7 +25,13 @@ namespace Flyboyz.Runtime
         private double brokenUntil = double.NegativeInfinity;
         public StrikeZone GuardedZones => StrikeStyle.Guarded(State);
         internal bool BreakingOut => pressure.Guarding(Now);
-        public bool IsStaggered => Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
+        private double downUntil = double.NegativeInfinity;
+        private EnemyThrow thrown;
+        public bool IsLightweight { get; set; }
+        private bool hideWhenLanded;
+        public bool IsThrown => thrown != null;
+        private bool Down => IsThrown || Now < downUntil;
+        public bool IsStaggered => Down || Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
         public bool IsKnockedOut => state.KnockedOut;
 
         public EnemyState State { get; private set; }
@@ -54,8 +64,9 @@ namespace Flyboyz.Runtime
 
         private void Update()
         {
+            if (Down) { Change(EnemyState.Open); return; }
             if (State != EnemyState.Attacking && !IsKnockedOut)
-                Change(BreakingOut ? EnemyState.Blocking : AttackWindow.RecoveryState(Now - resolvedAt, countered));
+                Change(AttackWindow.AfterSwing(Now, resolvedAt, countered, brokenUntil, BreakingOut));
         }
 
         internal bool Defends(StrikeKind kind, StrikeZone zone, StrikeWeight weight)
@@ -70,6 +81,37 @@ namespace Flyboyz.Runtime
             if (outcome == AttackOutcome.Hit) return false;
             StrikeDefended?.Invoke(kind, outcome);
             return true;
+        }
+
+        public void KnockDown()
+        {
+            if (IsKnockedOut || !isActiveAndEnabled) return;
+            pressure.Reset();
+            FinishAttack(false);
+            downUntil = Now + HeavyStrike.DownSeconds;
+            Staggered?.Invoke();
+        }
+
+        public void Launch(Vector3 direction, float distance)
+        {
+            if (player == null || direction.sqrMagnitude < 1e-8f || !(distance > 0)) return;
+            KnockDown();
+            thrown = new EnemyThrow(player, this, direction.normalized, distance);
+        }
+
+        // Only encounter-owned bodies retire. Training leaves its partner on the floor.
+        public void HideWhenLanded()
+        {
+            if (!IsKnockedOut) return;
+            if (IsThrown) hideWhenLanded = true;
+            else gameObject.SetActive(false);
+        }
+
+        private void LateUpdate()
+        {
+            if (thrown == null || thrown.Step()) return;
+            thrown = null;
+            if (hideWhenLanded) gameObject.SetActive(false);
         }
 
         public event Action Staggered;
@@ -99,8 +141,12 @@ namespace Flyboyz.Runtime
 
         private void Restore()
         {
+            thrown = null;
+            hideWhenLanded = false;
+            downUntil = double.NegativeInfinity;
             Velocity = Vector3.zero;
-            state.Reset();
+            Awareness.Reset();
+            state.Reset(StartingHealth);
             brokenUntil = double.NegativeInfinity;
             pressure.Reset();
             FinishAttack(false);
@@ -109,9 +155,16 @@ namespace Flyboyz.Runtime
             ResetPerformed?.Invoke();
         }
 
-        private void OnImpact(StrikeKind kind, Vector3 direction, int bonus)
+        private void OnImpact(StrikeKind kind, Vector3 direction, int bonus, float throwDistance)
         {
-            if (!isActiveAndEnabled || !state.Apply(kind, Now, bonus)) return;
+            if (!isActiveAndEnabled || state.KnockedOut) return;
+            if (player != null && player.TryGetComponent<SparringDefense>(out var pilotDefense) &&
+                pilotDefense.isActiveAndEnabled)
+            {
+                bonus = pilotDefense.ImpactBonus(kind, bonus);
+                if (pilotDefense.DetectionEnabled) Awareness.Struck();
+            }
+            if (!state.Apply(kind, Now, bonus)) return;
             FinishAttack(false);
             if (state.KnockedOut) target.enabled = false;
             else if (Now >= brokenUntil && player != null && player.TryGetComponent<SparringDefense>(out var bout) &&
@@ -121,8 +174,10 @@ namespace Flyboyz.Runtime
                 bout.CallPartner(target);
             }
             Hit?.Invoke(kind, direction);
+            // Register the flight before KO listeners decide whether to retire this body.
+            if (throwDistance > 0) Launch(direction, throwDistance);
             if (state.KnockedOut) KnockedOut?.Invoke();
-            else if (!BreakingOut) Staggered?.Invoke();
+            else if (!IsThrown && !BreakingOut) Staggered?.Invoke();
         }
     }
 }

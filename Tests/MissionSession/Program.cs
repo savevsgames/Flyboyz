@@ -142,3 +142,14 @@ void Run(OpeningRooms rooms, string slot)
     Check(s.Finished && writes == 11 && s.Progress.Points == 2 &&
           s.Progress.Rank(Talent.Strength) == 1, "duplicate award, save or lost purchase");
 }
+
+var beat = new BreachBeat(1.6f);
+if (beat.Step(false,false,false,4) || !beat.Step(true,false,false,.4f) || !beat.Playing ||
+    beat.Step(true,true,true,1) || beat.Fraction != .25f || !beat.Step(true,false,true,0) ||
+    !beat.Ready || beat.Step(true,false,false,1)) throw new Exception("Attack timing or skip");
+beat.Restore(false);
+beat.Step(true,false,false,2);
+if (!beat.Ready) throw new Exception("Natural completion");
+beat.Restore(true);
+if (beat.Playing || !beat.Ready) throw new Exception("No alarm replay on retry");
+Console.WriteLine("Pre-seal attack, pause, skip and restore passed");

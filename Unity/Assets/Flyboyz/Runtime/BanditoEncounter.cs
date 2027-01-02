@@ -22,16 +22,25 @@ namespace Flyboyz.Runtime
         private bool spawning;
         public int Wave => waves == null ? 0 : waves.Index + 1;
         public int Remaining => waves?.Remaining ?? 0;
-        public bool Cleared => waves != null && waves.Cleared;
+        public bool Cleared => !spawning && waves != null && waves.Cleared;
         public event Action FightCleared;
 
         private static V Point(Vector3 p) => new V(p.x, p.y, p.z);
 
-        public void Begin(Bounds bounds, Vector3[] spawnPoints, params int[] waveSizes)
+        public void Begin(Bounds bounds, Vector3[] spawnPoints, params int[] waveSizes) =>
+            StartWaves(bounds, spawnPoints, waveSizes, false);
+
+        public void BeginSwarm(Bounds bounds, int count = FruitSwarm.DefaultCount)
+        {
+            var points = FruitSwarm.Anchors(Point(bounds.center), count);
+            StartWaves(bounds, Array.ConvertAll(points, p => new Vector3(p.X, p.Y, p.Z)), new[] { count }, true);
+        }
+
+        private void StartWaves(Bounds bounds, Vector3[] spawnPoints, int[] waveSizes, bool swarm)
         {
             if (!isActiveAndEnabled) throw new InvalidOperationException("Enable the encounter before starting");
             var plan = new EnemyWaves(waveSizes);
-            var brain = new EnemyGroup<PracticeEnemy>(Point(bounds.min), Point(bounds.max), retreatSeconds);
+            var brain = new EnemyGroup<PracticeEnemy>(Point(bounds.min), Point(bounds.max), retreatSeconds) { IsSwarm = swarm };
             if (spawnPoints == null || spawnPoints.Length <= plan.Capacity)
                 throw new ArgumentException("Provide a spare spawn point in case the pilot occupies one");
             for (int i = 0; i < spawnPoints.Length; ++i)
@@ -74,6 +83,10 @@ namespace Flyboyz.Runtime
             if (!spawning) return;
             if (waves.Remaining == 0)
             {
+                // Score KOs immediately. Give the last thrown bodies time to finish
+                // their sweeps before clearing the room or exposing a new wave.
+                foreach (var enemy in enemies)
+                    if (enemy != null && enemy.IsThrown) return;
                 RemoveEnemies();
                 group.Reset();
                 if (!waves.Advance())
@@ -96,19 +109,24 @@ namespace Flyboyz.Runtime
 
         private void Spawn(Vector3 at, int wave, int slot)
         {
-            var root = new GameObject($"Mosquito Bandito {wave + 1}-{slot + 1}");
+            var root = new GameObject(group.IsSwarm ? $"Fruit Fly {slot + 1}" : $"Mosquito Bandito {wave + 1}-{slot + 1}");
             SceneManager.MoveGameObjectToScene(root, gameObject.scene);
             root.transform.position = at;
             root.transform.LookAt(transform.position);
-            Body(root.transform);
+            Body(root.transform, group.IsSwarm);
             var enemy = root.AddComponent<PracticeEnemy>();
+            if (group.IsSwarm)
+            {
+                enemy.IsLightweight = true;
+                enemy.StartingHealth = FruitSwarm.Health(slot);
+            }
             enemy.Configure(pilot, at);
             enemies.Add(enemy);
             group.Join(enemy);
             enemy.Hit += (_, __) => group.Hurt(enemy, pilot.EnemyTime);
             enemy.KnockedOut += () =>
             {
-                if (waves.KnockOut(wave, slot)) root.SetActive(false);
+                if (waves.KnockOut(wave, slot)) enemy.HideWhenLanded();
             };
         }
 
@@ -135,7 +153,7 @@ namespace Flyboyz.Runtime
             group = null;
         }
 
-        private static void Body(Transform root)
+        private static void Body(Transform root, bool swarm)
         {
             void Part(string label, Vector3 position, Vector3 scale)
             {
@@ -148,7 +166,12 @@ namespace Flyboyz.Runtime
             }
             Part("Abdomen", new Vector3(0, -.12f, -.18f), new Vector3(.34f, .49f, .7f));
             Part("Head", new Vector3(0, .12f, .18f), Vector3.one * .46f);
-            Part("Proboscis", new Vector3(0, .1f, .57f), new Vector3(.045f, .045f, .61f));
+            if (swarm)
+            {
+                root.localScale = Vector3.one * .72f;
+                Part("Eyes", new Vector3(0, .16f, .32f), new Vector3(.56f, .3f, .26f));
+            }
+            else Part("Proboscis", new Vector3(0, .1f, .57f), new Vector3(.045f, .045f, .61f));
             for (int sign = -1; sign <= 1; sign += 2)
                 Part("Wing", new Vector3(sign * .32f, .25f, -.15f), new Vector3(.56f, .065f, .35f));
         }

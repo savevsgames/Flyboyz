@@ -4,12 +4,35 @@ using System.Numerics;
 
 namespace Flyboyz.Core
 {
+    public static class FruitSwarm
+    {
+        public const int DefaultCount = 12, PressureCount = 5;
+        public const double Handoff = .18;
+        public static int Health(int slot) => slot % 3 == 2 ? 2 : 1;
+        public static float Orbit(int count) => Math.Max(2.6f, count * .32f);
+
+        // One spare slot lets the pilot occupy a spawn. Keep a clear chord between neighbours.
+        public static Vector3[] Anchors(Vector3 centre, int count)
+        {
+            if (count < 1 || count > 32) throw new ArgumentOutOfRangeException(nameof(count));
+            var points = new Vector3[count + 1];
+            float radius = Math.Max(6, 1.3f / (float)Math.Sin(Math.PI / points.Length));
+            for (int i = 0; i < points.Length; i++)
+            {
+                double angle = 2 * Math.PI * i / points.Length;
+                points[i] = centre + radius * new Vector3((float)Math.Cos(angle), 0, (float)Math.Sin(angle));
+            }
+            return points;
+        }
+    }
+
     // T is the actor handle. Roster indices change on KO, injuries stay with the actor.
     public sealed class EnemyGroup<T>
     {
         private readonly Dictionary<T, double> retiring = new Dictionary<T, double>();
         private readonly double retreatSeconds;
         private int flank = -1;
+        public bool IsSwarm { get; set; }
         public SparringRing Ring { get; }
         public int Lead { get; private set; } = -1;
 
@@ -52,6 +75,7 @@ namespace Flyboyz.Core
         public Vector3 Goal(IReadOnlyList<T> actors, int slot, double now, Vector3 player,
             Vector3 forward, Vector3 at, float reach, float radius)
         {
+            if (IsSwarm) radius = FruitSwarm.Orbit(actors.Count);
             if (retiring[actors[slot]] > now)
             {
                 Vector3 away = at - player;

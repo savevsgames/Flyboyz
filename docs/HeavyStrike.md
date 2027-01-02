@@ -1,0 +1,11 @@
+# Heavy strikes
+
+A charge spends 20% once when the press qualifies, even if the player later cancels. An unfunded press remains a normal light. The same bar powers boost and Fly Time. Holding after a declined charge cannot retry payment. Tune HeavyStrike in Core.
+
+An unguarded heavy launches a partner up to 9 U at 26 U per enemy second. A swept body knocks down nearby opponents for 0.85 enemy seconds. World geometry stops movement, including thin walls. Arena limits also stop flight. A knockout removes the lock immediately. The same enemy root completes the throw at zero health. Training keeps the downed partner until reset. Encounter owners count the knockout immediately and call PracticeEnemy.HideWhenLanded to defer retirement until travel ends. A parry or guard break consumes the strike without a launch.
+
+Run Tests/Targeting in the cloud. In Unity run HeavyKnocksDownOnTheNearSideOnly, KnockoutMovesTheOriginalRootAndResetCancelsTravel and BanditoWaveWaitsForTheFinishingThrow. Verify actual charge and impact in the aimed build with the held strike input connected. Try an empty bar, a guarded hit and a throw across two actors in Fly Time. Unity verification is pending.
+
+## Test geometry
+
+HeavyStrikeTests.cs reuses the existing Creature sphere and the thin test wall from SparringRingTests.cs. Both use Unity 6000.7.1f1 built-in primitives. The runtime throw uses the original actor and creates no artwork or additional scene object.

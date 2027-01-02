@@ -41,11 +41,15 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(requests, Is.Zero, "cursor recapture attacked");
                 yield return Click();
                 Assert.That(selection.Current, Is.SameAs(centre));
-                Assert.That(hits, Is.EqualTo(1));
+                Assert.That(hits, Is.Zero, "click hit before contact");
+                Assert.That(selection.StrikeClip, Is.EqualTo("StrikePunch"));
                 Press(Key.D);
                 yield return Click();
                 Press();
+                yield return Hold(.4f);
                 Assert.That(selection.Current, Is.SameAs(right));
+                Assert.That(selection.StrikeClip, Is.EqualTo("StrikeDashPunch"));
+                yield return Hold(.4f);
                 Assert.That(requests, Is.EqualTo(2));
                 Assert.That(hits, Is.EqualTo(1), "remote melee damage");
                 yield return Hold(.05f, Key.Tab);
@@ -66,6 +70,43 @@ namespace Flyboyz.Tests.PlayMode
             {
                 Object.DestroyImmediate(root);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator StrikeRechecksReachAndResetCancelsBuffer()
+        {
+            Targetable target = Creature(Spawn + Vector3.forward * 1.4f);
+            int hits = 0, starts = 0;
+            target.Hit += _ => hits++;
+            driver.Targeting.StrikeRequested += (_, _, _) => starts++;
+            yield return Click();
+            target.transform.position = Spawn + Vector3.forward * 6;
+            yield return Hold(.4f);
+            Assert.That(starts, Is.EqualTo(1));
+            Assert.That(hits, Is.Zero);
+            target.transform.position = Spawn + Vector3.forward * 1.4f;
+            yield return Click();
+            yield return Click();
+            driver.Targeting.Clear();
+            yield return Hold(.65f);
+            Assert.That(starts, Is.EqualTo(2));
+            Assert.That(hits, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator GroundJabSignalsTwoContactsFromOneStart()
+        {
+            yield return StandOnTheFloor();
+            Targetable target = Creature(flight.transform.position + Vector3.forward * 1.4f);
+            int hits = 0, starts = 0;
+            target.Hit += _ => hits++;
+            driver.Targeting.StrikeRequested += (_, _, _) => starts++;
+            yield return LockWithTab(target);
+            yield return Click();
+            yield return Hold(.4f);
+            Assert.That(driver.Targeting.StrikeClip, Is.EqualTo("StrikeGroundJab"));
+            Assert.That(starts, Is.EqualTo(1));
+            Assert.That(hits, Is.EqualTo(2));
         }
 
         [UnityTest]

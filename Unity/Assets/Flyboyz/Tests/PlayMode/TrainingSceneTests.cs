@@ -44,6 +44,18 @@ namespace Flyboyz.Tests.PlayMode
             yield return new WaitForSeconds(0.2f);
             Assert.That(room.Entered, Is.True);
         }
+
+        /// <summary>The flight and camera tests need a world without colliders.</summary>
+        [UnityTearDown]
+        public IEnumerator LeaveTraining()
+        {
+            Scene training = SceneManager.GetSceneByName("Training");
+            if (training.isLoaded)
+            {
+                SceneManager.SetActiveScene(SceneManager.CreateScene("TrainingSceneTests"));
+                yield return SceneManager.UnloadSceneAsync(training);
+            }
+        }
 #endif
     }
 }

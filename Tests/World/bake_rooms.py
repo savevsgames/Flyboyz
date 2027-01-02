@@ -96,6 +96,30 @@ def build(key, rooms=ROOMS, links=LINKS):
                 paint("hour."+str(sign),(x+.7*sign,y,face+sign*.05),(1.4,.18,.04),"amber")
                 length = bounds.high[1]-box.high[1]
                 paint("cable."+str(sign),(x+sign*2,box.high[1]+length/2,z),(.14,length,.14),"brass")
+    if key == A:
+        # Three large visual references at different elevations. Stay flush with the walls.
+        east = bounds.high[0]-.12
+        crest_y = bounds.high[1]-14
+        paint("landmark.crest",(east,crest_y,origin[2]),(.2,6,3),"amber")
+        for side in (-1,1):
+            for tier in range(3):
+                span = 8-2*tier
+                paint(f"landmark.wing.{side}.{tier}",
+                      (east,crest_y+2-2*tier,origin[2]+side*(2.2+span/2)),(.2,1.1,span),"amber")
+        # A vertical gauge on the west return wall. Longer ticks every 20 U.
+        west = bounds.low[0]+.12
+        for i in range(1,int((bounds.high[1]-bounds.low[1])/10)+1):
+            level = bounds.low[1]+10*i
+            if level >= bounds.high[1]-.5:
+                break
+            paint(f"landmark.gauge.{i}",(west,level,bounds.low[2]+7),
+                  (.2,.8,8 if i%2==0 else 4),"ice")
+        # Outline the lowest dry edge of the sump so a steep dive has a floor reference.
+        x,z = origin[0],origin[2]
+        level = bounds.low[1]+.12
+        for side in (-1,1):
+            paint(f"landmark.sump.x.{side}",(x+side*9,level,z),(1,.2,17),"red")
+            paint(f"landmark.sump.z.{side}",(x,level,z+side*9),(19,.2,1),"red")
     for i,sign in enumerate((-1,1)):
         x = origin[0]+sign*(bounds.high[0]-origin[0])/2
         paint(f"lamp.{i}",(x,bounds.high[1]-.07,origin[2]),(1,.12,8),"ice")

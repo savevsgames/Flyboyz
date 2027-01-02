@@ -48,6 +48,10 @@ Expect exit 0 and P3 SURVEY PASS. Run twice to verify stable assets and GUIDs. C
 | Under Unity/Assets/Flyboyz/Generated/Survey | Parts | Solids | Sockets | Room centre |
 |---|---:|---:|---:|---|
 | Hangar/GeneratedBlockout.prefab | 52 | 44 | 6 | −59, −65, 9 |
-| Atrium/GeneratedBlockout.prefab | 75 | 55 | 8 | 0, −89, 0 |
+| Atrium/GeneratedBlockout.prefab | 93 | 55 | 8 | 0, −89, 0 |
 
 For a disposable inspection use both instances at world zero, identity rotation and unit scale. Keep the training shortcut and its scene separate. Enter from (−72, −64, 18), pass above the striped pad, turn through the gallery and dive from the balcony below the suspended watch to the star pad. Check both bodies, camera shortening in the offset link, and closed fan and bunk panels. No new player spawn or controller is installed.
+
+### Distance references
+
+The east wall carries a broad amber wing badge opposite the hangar. Turn back from the I8 doorway for a cyan depth gauge on the west wall. Short and long marks alternate every 10 U from the sump floor. The watch intentionally occludes some ticks while crossing the middle. A red square outlines the bottom of the sump for downward looks. These three landmarks use the existing palette and have no colliders. Run python Tests/World/check_distance_cues.py and inspect from arrival, I8 and the low turn in Unity.

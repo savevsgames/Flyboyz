@@ -11,7 +11,7 @@ namespace Flyboyz.Presentation.Targeting
     /// edge when either is out of view. The reticle at the centre opens when a creature can be locked.
     /// Marks are full on what a strike would reach from here, and small and faint on what is too far.
     /// In slow time three marks show where it is open: a diamond for open, a closed box for a guard that a heavy attack
-    /// breaks, and a small cross for no way through.
+    /// breaks, and a cross for no way through.
     /// Arrowheads close in on a creature about to attack, or point to it from the screen edge.
     /// Add it to the camera. It only draws: Combat decides what is targeted.
     /// </summary>
@@ -280,7 +280,7 @@ namespace Flyboyz.Presentation.Targeting
                 float size = ZoneSize * (zone == Aimed ? ZoneAimedScale : 1f);
                 if ((Closed & zone) != 0)
                 {
-                    Cross(at, size * 0.7f, Faded(guardColor, false));
+                    Cross(at, size * 1.15f, guardColor);
                 }
                 else if ((Guarded & zone) != 0)
                 {
@@ -315,7 +315,7 @@ namespace Flyboyz.Presentation.Targeting
                 for (int i = -1; i <= 1; i += 2)
                 {
                     Vector2 along = new Vector2(i, 1f).normalized;
-                    Vector2 across = new Vector2(-along.y, along.x) * (Line * 0.6f + grow);
+                    Vector2 across = new Vector2(-along.y, along.x) * (Line * 1.1f + grow);
                     along *= size + grow;
                     Quad(at - along - across, at - along + across, at + along + across, at + along - across, fill);
                 }

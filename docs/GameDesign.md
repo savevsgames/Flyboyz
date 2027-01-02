@@ -23,28 +23,32 @@ Play the military stakes straight. A decorated officer can give a solemn briefin
 - **Flyboyz.** American airborne squad identity, olive field gear, winged star, improvised equipment. The kid's oversized star helmet and red scarf make him readable from behind. Scarf origin and names of the five are open.
 - **The kid.** About 15 or 16 in human terms, a scrawny version of his father.
 - **The Scout.** One of the four professionals, and female. She is a stealth master, about 18 in human terms, and the youngest member of the squad other than the kid. She is like a big sister to him on the team, and as he grows up they might become good friends who can relate to one another. He has an innocent crush on her that he keeps to himself. She treats him as a little brother, and nothing romantic happens between them in this game. Greg may explore a romance in a later story, once both are adults. Give her anthropomorphic feminine qualities and a practical look. Name open.
-- **The enemy.** Evil Mantis is a patient martial arts master who rescued Dr. Longlegs from the lab. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters occupies the abandoned Booty Upskirts club.
+- **The enemy.** Evil Mantis is a patient martial arts master and a natural leader. He broke out of his cage first and then freed Dr. Longlegs and the others. In Greg's words he is "like magneto - powerful and wants to protect insect kind over humanity". The I8 wants to live in harmony with humans. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters is an abandoned, "infested" club. Its old name, Boony Outskirts, is crossed out, and Booty Upskirts is spray painted over it.
 - **The fruit fly army.** Bred immune to pesticide. They fill a whole room in formation, like a legion, practically foaming at the mouth to get out and ruin food crops all over the world.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
 
 ## Backstory: the cage, the serum and the army
 
-Greg set this on January 2.
+Greg set this on January 2, and answered the open questions the same night.
 
-- **The cage.** Evil Mantis was caught as a youngster and trapped in a laboratory for experiments. One of the scientists loved Bruce Lee and watched his films all the time. From inside the cage the young mantis copied his hero and taught himself martial arts. He vowed to escape one day.
+- **The cage.** Evil Mantis was caught as a youngster and trapped in a laboratory for experiments. One of the scientists loved a martial arts film star and watched the films all the time. From inside the cage the young mantis copied his hero and taught himself martial arts. He vowed to escape one day.
+- **The film star is invented.** The working name is **Bruce Deez**. Greg may pick a better one, so keep the name in one place in the data and out of pictures, signs and file names. Use our own flickering silhouettes, with no real person's name, face, voice or films.
 - **The serum** came from that lab. The housefly scientists and Dr. Longlegs did different things with it. The good side made super soldiers. The bad side made fruit flies immune to pesticide, to build an army.
+- **The escape.** They escaped together. After the serum gave him super strength, Mantis broke his own cage first. With karate and that strength he freed Dr. Longlegs, Smitty the dung beetle, Stiltz the walking stick and about half a dozen others. This happened before the game starts.
+- **The video feeds.** At the lab the flies can watch recordings of that escape.
 - **The stakes.** The army travels in crates. Wherever the crates are delivered, all over the world, the fruit flies ruin the food crops.
-- **The lab as a scene.** The flies probably go there to pick up Mantis's trail and find clues about how to stop him.
+- **Why the base is attacked.** Mantis's side has its breakthrough and needs to test it. Destroying S.H.I.T.E.R. delays the I8 while they do.
+- **The spy ladybug.** The player sees glimpses of Mantis's progress as short cutscenes, through the eyes of a spy ladybug.
 
-**Places Greg wants as scenes:** S.H.I.T.E.R., the Booty Upskirts headquarters, the lab with the cage, and the room that holds the army. The rest of the city is being planned on [#28](https://github.com/savevsgames/Flyboyz/issues/28).
+**The story order:** the base falls, the five reunite in the sunshine, and then they regroup at a **safehouse** where they can lie low, talk and plan. They don't know where he is and are tired of waiting for scouts to return, so they go to the **lab** for clues. The trail leads on to the club.
 
-**Open, for Greg:**
+**Places Greg wants as scenes:** S.H.I.T.E.R., the safehouse, the lab with the cage and the video feeds, the Booty Upskirts headquarters, and inside it the room that holds the army. The rest of the city is in the proposed [city plan](World/City.md).
 
-- This page says that Mantis rescued Dr. Longlegs from the lab. Did Mantis break out first and then free Longlegs, or did they escape together?
-- Where does the lab visit come in the story? Fable suggests after the surface reunion and before the household crossing, so that what the kid learns there helps in the final fight.
-- Is the army's room inside Booty Upskirts, or a place of its own?
-- This page has the heroes stop the first shipment before it leaves Quarryton. Have any crates already been delivered?
-- Bruce Lee's name, face, voice and films belong to others and would need permission in a released game. Fable suggests an invented film star in the same spirit, shown only as our own flickering silhouettes.
+**Fable's reading, not Greg's words:**
+
+- No crate has been delivered when the base falls, because the breakthrough is still being tested. That keeps the goal of stopping the first shipment.
+- "He", whose whereabouts the flies don't know, is Mantis.
+- The household crossing comes after the lab, on the way to the club.
 
 ## Flight and combat
 
@@ -133,9 +137,9 @@ Proposed sequence: arrival → clearance → training → ceremony → sealed po
 
 ## From survivor to leader
 
-**Enemy cutaway.** Smitty the stink bug and Stiltz the walking stick report the I8 destroyed and Fliesenhover drowned. This is their report. Leave any independent confirmation and Dad's ultimate fate to Greg. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
+**Enemy cutaway.** Seen through the spy ladybug's eyes. Smitty the dung beetle and Stiltz the walking stick report the I8 destroyed and Fliesenhover drowned. This is their report. Leave any independent confirmation and Dad's ultimate fate to Greg. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
 
-**First contribution.** Back at the diamond the kid spots a flaw in the veterans' assault plan. Tie it to something the player learned in training. They laugh because his father would have caught it too. After arguing over sending him home, they agree he can stay. He wants to make Dad proud.
+**First contribution.** At the safehouse, after the diamond, the kid spots a flaw in the veterans' assault plan. Tie it to something the player learned in training. They laugh because his father would have caught it too. After arguing over sending him home, they agree he can stay. He wants to make Dad proud.
 
 **Trust changes the controls.** Dad could command. The kid initially follows. After a successful rescue he can request help. When the squad accepts his judgment, hold a command input to slow time, choose a teammate and direct a strike, distraction or regroup. Test one command first. The four veterans remain distinct through their actions and dialogue.
 
@@ -145,6 +149,8 @@ Proposed sequence: arrival → clearance → training → ceremony → sealed po
 
 | Encounter | New decision | Completion |
 | --- | --- | --- |
+| Safehouse | Rest, talk and plan with the squad | Decide to search the lab |
+| The lab | Find the cage and watch the escape on the video feeds | Learn who Mantis is and where to look next |
 | Household crossing | Lure the Mosquito Banditos into a swat or sneak through cover | Reach the route to the club |
 | Club perimeter | Break the Moth Assassins' eclipse formation using Fly Time or squad support | Restore a sightline to the entrance |
 | Booty Upskirts | Redirect durable cockroaches near their improvised hot tubs, then interrupt Longlegs's machinery | Stop the launch sequence and expose the final threat |

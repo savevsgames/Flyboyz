@@ -23,6 +23,15 @@ namespace Flyboyz.Runtime
         public int Wave => waves == null ? 0 : waves.Index + 1;
         public int Remaining => waves?.Remaining ?? 0;
         public bool Cleared => !spawning && waves != null && waves.Cleared;
+        internal bool NoticedPilot
+        {
+            get
+            {
+                foreach (var enemy in enemies)
+                    if (enemy != null && (enemy.Awareness.Alert || enemy.IsKnockedOut)) return true;
+                return false;
+            }
+        }
         public event Action FightCleared;
 
         private static V Point(Vector3 p) => new V(p.x, p.y, p.z);

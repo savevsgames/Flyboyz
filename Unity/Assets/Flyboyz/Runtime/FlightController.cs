@@ -48,7 +48,7 @@ namespace Flyboyz.Runtime
             presentationRoot = transform.Find("PresentationRoot");
             var capsule = GetComponent<CharacterController>();
             capsule.radius = 0.35f;
-            capsule.height = 0.9f;
+            capsule.height = FlightGround.CapsuleHeight;
             capsule.skinWidth = 0.04f;
             capsule.center = Vector3.up * FlightGround.CenterY(capsule.height, capsule.skinWidth);
             capsule.stepOffset = 0;
@@ -67,6 +67,7 @@ namespace Flyboyz.Runtime
                 return;
             }
             // Also migrate capsules serialized by the flight-only preview before walking.
+            if (body.height < FlightGround.CapsuleHeight) body.height = FlightGround.CapsuleHeight;
             var center = body.center;
             center.y = FlightGround.CenterY(body.height, body.skinWidth);
             if (body.center != center) body.center = center;
@@ -141,7 +142,10 @@ namespace Flyboyz.Runtime
                 // the skin, which would force a competing downhill correction.
                 travel.y = -(travel.x * floorNormal.x + travel.z * floorNormal.z) / floorNormal.y - gap;
             }
+            WallNormal = SecondWallNormal = Vector3.zero;
+            if (!walking) travel = SweepWalls(travel);
             var flags = body.Move(travel);
+            if (WallNormal != Vector3.zero) flags |= CollisionFlags.Sides;
             if ((flags & CollisionFlags.Above) != 0) ground.CancelLift();
             // A side sweep across a triangle seam can move the capsule vertically
             // even on a level pass. Sweep back safely, never teleport through geometry.
@@ -161,6 +165,46 @@ namespace Flyboyz.Runtime
             stamina.Step(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
                 actual.LengthSquared() > 1e-8f, boostTuning, Time.fixedDeltaTime);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
+        }
+
+        private readonly RaycastHit[] wallHits = new RaycastHit[12];
+        public Vector3 WallNormal { get; private set; }
+        public Vector3 SecondWallNormal { get; private set; }
+
+        // Project against at most two upright faces. Leave slopes, the curved
+        // bore, floor and ceiling to the existing CharacterController sweep.
+        private Vector3 SweepWalls(Vector3 travel)
+        {
+            Vector3 centre = current + body.center;
+            Vector3 half = Vector3.up * Mathf.Max(0, body.height * .5f - body.radius);
+            float radius = body.radius + body.skinWidth - FlightMotor.WallInset;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float length = travel.magnitude;
+                if (length < .00001f) break;
+                // Look beyond the tick so a shallow approach sees the wall before
+                // the skin touches it. ClipWall only trims this tick's movement.
+                int count = Physics.CapsuleCastNonAlloc(centre - half, centre + half, radius,
+                    travel / length, wallHits, length * 3 + .02f, 1 << 6, QueryTriggerInteraction.Ignore);
+                float nearest = float.PositiveInfinity;
+                Vector3 clipped = travel, normal = Vector3.zero;
+                for (int i = 0; i < count; i++)
+                {
+                    RaycastHit hit = wallHits[i];
+                    // Initial overlaps can report the opposite of travel as a synthetic normal.
+                    if (hit.distance <= 0 || hit.distance >= nearest) continue;
+                    Vector3 candidate = ToUnity(FlightMotor.ClipWall(ToCore(travel), ToCore(hit.normal), hit.distance));
+                    if ((travel - candidate).sqrMagnitude < 1e-12f) continue;
+                    nearest = hit.distance;
+                    clipped = candidate;
+                    normal = hit.normal;
+                }
+                if (normal == Vector3.zero) break;
+                if (pass == 0) WallNormal = normal;
+                else SecondWallNormal = normal;
+                travel = clipped;
+            }
+            return travel;
         }
 
         private void Update()

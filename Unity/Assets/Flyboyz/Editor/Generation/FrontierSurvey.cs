@@ -7,7 +7,7 @@ namespace Flyboyz.Editor.Generation
         [MenuItem("Flyboyz/P3/Generate Proposals")]
         public static void Generate()
         {
-            SurveyRoomGenerator.GenerateInspection("Frontiers", "Proposals", "proposal_home", "proposal_club");
+            SurveyRoomGenerator.GenerateInspection("Frontiers", "Proposals", "proposal_home", "proposal_club", "proposal_mitt");
         }
     }
 }

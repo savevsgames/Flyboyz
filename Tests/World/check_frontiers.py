@@ -1,5 +1,6 @@
 """Two isolated proposal spaces. No actors, swat triggers or scripted encounters."""
-from itertools import pairwise
+from itertools import pairwise, combinations
+import math
 import json
 import sys
 import unittest
@@ -22,6 +23,32 @@ def space(name,marks):
     r = dict(key="room.shiter."+name,origin=[0,0,0],parts=[],
              markers=[dict(key=k,centre=p,forward=(0,0,1)) for k,p in marks.items()])
     block(r,"ground",(0,-1,48),(84,2,96),"deck")
+    return r
+
+
+MEET = [(-6,6,31),(-3,6,37),(0,6,39),(3,6,37),(6,6,31)]
+THUMB = [(0,8,-3),(0,8,13),(0,8,26),(0,12,46),(10,12,63),(10,12,72)]
+SIGN = dict(old="BOONY OUTSKIRTS",crossedOut=True,paint="BOOTY UPSKIRTS")
+
+
+def mitt():
+    r = dict(key="room.shiter.proposal_mitt",origin=(0,11,34),parts=[],markers=[])
+    block(r,"palm",(0,-1,34),(42,2,68),"brass")
+    block(r,"lining",(0,23,34),(42,2,68),"deck")
+    for sign in (-1,1):
+        block(r,f"fold.{sign}",(22*sign,11,34),(2,22,68),"brass")
+        for i in range(5):
+            block(r,f"thread.{sign}.{i}",(20*sign,12,8+12*i),(2,2,5),"ice",False)
+    for i,(a,b,z) in enumerate(((-21,-6,-1),(6,21,-1),(-21,4,69),(16,21,69))):
+        block(r,f"seam.{i}",((a+b)/2,11,z),(b-a,22,2),"brass")
+    block(r,"lace",(0,19,14),(42,4,3),"deck")
+    block(r,"button",(0,1,34),(9,2,9),"steel")
+    for i in (-1,1):
+        for j in (-1,1):
+            block(r,f"hole.{i}.{j}",(2*i,2.04,34+2*j),(1.5,.06,1.5),"deck",False)
+    for i,p in enumerate(MEET):
+        r["markers"].append(dict(key=f"plan.{i}",centre=p,forward=(0,0,-1) if i else (0,0,1)))
+    r["markers"].append(dict(key="lab",centre=THUMB[-2],forward=(0,0,1)))
     return r
 
 
@@ -48,15 +75,20 @@ def payload():
         block(club,f"front.{side}",(24*side,21,90),(32,42,4),"brass")
         block(club,f"lamp.{side}",(9*side,10,87),(1,19,1),"amber",False)
     block(club,"marquee",(0,29,90),(16,22,4),"deck")
-    block(club,"sign",(0,23,87),(24,4,1),"red",False)
+    block(club,"sign",(0,25,87),(44,12,1),"deck",False)
+    block(club,"old.band",(0,27,86.4),(40,3,.1),"brass",False)
+    block(club,"strike",(0,27,86.25),(42,.35,.1),"red",False)
+    block(club,"paint.band",(1,22,86.4),(36,3,.1),"ice",False)
+    for i in range(5):
+        block(club,f"drip.{i}",(-13+6*i,20,86.4),(.3,.8+.35*(i%3),.1),"ice",False)
     # Quarryton 04. Leave the second tooth missing on the freight side.
     for i in (-2,-1,0,2):
         h = 8 if i==0 else 5
-        block(club,f"crown.{i}",(i*5,25+h/2,87),(3,h,1),"amber",False)
+        block(club,f"crown.{i}",(i*5,31+h/2,87),(3,h,1),"amber",False)
     block(club,"hoarding",(0,14,52),(28,28,4),"steel")
     block(club,"foot",(-10,3,48),(5,6,4),"deck")
     block(club,"lift",(-24,4,40),(12,8,18),"brass")
-    return dict(rooms=[home,club],proposal=True,sites=["home","club"],swat=dict(low=SWAT.low,high=SWAT.high),
+    return dict(rooms=[home,club,mitt()],sign=SIGN,proposal=True,sites=["home","club","safehouse"],swat=dict(low=SWAT.low,high=SWAT.high),
                 lure=LURE,sneak=SNEAK,flank=FLANK)
 
 
@@ -69,15 +101,27 @@ class Frontiers(unittest.TestCase):
                     self.assertFalse(any(swept_hit(a,b,s,body) for s in solids([r])))
 
     def test_connections(self):
-        home,club = payload()["rooms"]
+        home,club,_ = payload()["rooms"]
         for end in ((-32,27,84),(0,8,97)):
             for body in BODIES.values():
                 self.assertFalse(any(swept_hit(LURE[-1],end,s,body) for s in solids([home])))
         for body in BODIES.values():
             self.assertFalse(any(swept_hit(DOOR,(0,10,95),s,body) for s in solids([club])))
 
+    def test_safehouse(self):
+        boxes = list(solids([mitt()]))
+        for body in BODIES.values():
+            for a,b in pairwise(THUMB):
+                self.assertFalse(any(swept_hit(a,b,s,body) for s in boxes))
+            for p in MEET:
+                for stop in (THUMB[2],THUMB[3]):
+                    self.assertFalse(any(swept_hit(p,stop,s,body) for s in boxes))
+        self.assertEqual(len(MEET),5)
+        for a,b in combinations(MEET,2):
+            self.assertGreater(math.dist(a,b),2)
+
     def test_choice(self):
-        home,club = payload()["rooms"]
+        home,club,_ = payload()["rooms"]
         self.assertTrue(SWAT.contains(LURE[2],BODIES["adult"]))
         self.assertFalse(any(swept_hit(EYE,LURE[2],s,(0,0,0)) for s in solids([home])))
         for a,b in pairwise(SNEAK):

@@ -222,6 +222,38 @@ P["brace_low"] = pose(P["brace"], hips=(34, 0, 0), head=(-46, 0, 0), arm=((.18, 
 P["toss_hit"] = pose(P["brace"], hips=(-12, 0, 0), chest=(-10, 0, 0), head=(-28, 0, 0), lid=12, arm=((.16, .52, .84), (-.22, .40, .89)),
                      leg=((.20, .10, -.97), (.02, -.10, -.99)), stroke=(-10, 60))
 
+# ---- The left punch, a kick that sends the target up, grabs, throws and dodges -
+P["punch_L_wind"] = flipped(P["punch_wind"])
+P["guard_L"] = flipped(P["guard"])
+P["launchkick_wind"] = pose(P["guard"], hips=(18, 0, 0), chest=(10, 0, 0), head=(-18, 0, 0), lid=20, leg_R=((.20, .90, .10), (.02, -.55, -.83)),
+                            leg_L=((.24, .30, -.92), (.05, -.72, -.69)), stroke=(34, 18), scarf=(0, .5, .6))
+P["launchkick_hit"] = pose(P["guard"], hips=(-30, 0, -6), chest=(4, 0, 0), head=(20, 0, 0), lid=20, foot=55, world=("leg_R",),
+                           leg_R=((.0, .92, .38), (.0, .90, .44)), leg_L=((.18, .05, -.98), (.05, -.72, -.69)),
+                           arm=((.80, -.35, -.48), (.45, .45, -.77)), stroke=(10, 42), plane=30, scarf=(0, .4, -.9))
+P["launchkick_follow"] = pose(P["launchkick_hit"], hips=(-54, 0, -8), head=(26, 0, 0), foot=70, leg_R=((.0, .42, .91), (.0, .34, .94)), scarf=(0, .1, -1))
+P["grab_hit"] = pose(P["guard"], hips=(40, 0, 0), chest=(4, 0, 0), head=(-34, 0, 0), lid=18, world=("arm_L", "arm_R"),
+                     arm=((.34, .93, -.10), (-.16, .98, .04)), leg=((.20, -.25, -.95), (.05, -.50, -.86)), stroke=(10, 44), plane=66, sweep=10, scarf=(0, 1, .05))
+P["grab_hold"] = pose(P["grab_hit"], hips=(8, 0, 0), chest=(6, 0, 0), head=(-8, 0, 0), arm=((.48, .66, -.58), (-.30, .94, .18)),
+                      leg=((.28, .45, -.85), (.05, -.60, -.80)), stroke=(8, 44), plane=40, sweep=0, scarf=(0, .5, -.6))
+P["throw_wind"] = pose(P["grab_hold"], hips=(-14, 0, 0), chest=(-6, 0, 0), head=(14, 0, 0), lid=22, arm=((.84, -.20, -.50), (-.50, .84, .22)),
+                       leg=((.30, .80, -.52), (.05, -.60, -.80)), stroke=(36, 18))
+P["throw_ahead_hit"] = pose(P["grab_hit"], hips=(48, 0, 0), head=(-42, 0, 0), lid=22, arm=((.20, .97, .12), (-.06, .99, .12)),
+                            leg=((.18, -.50, -.85), (.05, -.40, -.92)))
+P["throw_left_wind"] = pose(P["grab_hold"], hips=(14, -52, 10), chest=(0, -16, 0), head=(-8, 60, 0), lid=22, world=(),
+                            arm=((.34, .80, -.50), (-.25, .95, .10)), stroke=(34, 18), scarf=(-.5, .7, 0))
+P["throw_left_hit"] = pose(P["grab_hold"], hips=(20, 66, -14), chest=(0, 20, 0), head=(-12, -26, 0), lid=22, world=("arm_L", "arm_R"),
+                           arm_L=((.96, .28, .02), (.99, .05, .10)), arm_R=((-.55, .80, -.10), (-.97, .22, .08)), stroke=(8, 42), scarf=(.8, .5, 0))
+P["throw_right_wind"], P["throw_right_hit"] = flipped(P["throw_left_wind"]), flipped(P["throw_left_hit"])
+P["throw_back_wind"] = pose(P["grab_hold"], hips=(30, 0, 0), chest=(8, 0, 0), head=(-26, 0, 0), lid=22, arm=((.44, .74, -.52), (-.30, .80, -.52)),
+                            leg=((.34, .90, -.25), (.05, -.70, -.70)), stroke=(36, 18))
+P["throw_back_hit"] = pose(P["grab_hold"], hips=(-68, 0, 0), chest=(-14, 0, 0), head=(-24, 0, 0), lid=22, foot=70, arm=((.24, -.62, .75), (-.06, -.86, .50)),
+                           leg=((.18, .35, -.92), (.05, -.20, -.98)), stroke=(4, 40), scarf=(0, .3, -.95))
+P["held_a"] = pose(P["hurt"], hips=(-12, 0, 8), chest=(-6, 0, 0), head=(14, 10, 8), lid=34, arm=((.52, .66, .40), (-.62, .50, .60)),
+                   leg_L=((.24, .78, -.58), (.05, -.20, -.98)), leg_R=((.24, -.20, -.95), (.05, -.85, -.52)), stroke=(-4, 26), sweep=0, scarf=(0, .2, -.98))
+P["held_b"] = flipped(P["held_a"])
+spun("evade", TUCK, (-90, -180, -270, -360), 2)
+spun("backtuck", pose(TUCK, scarf=(0, -.5, .6)), (-65, -165, -260), 0)
+
 # ---- Walking. Wings folded, and the feet follow a path, so a boot on the floor stays put.
 # gait: (stride, lift, duty) in body lengths and share of the cycle each boot is down.
 P["walk"] = pose(P["stand"], hips=(7, 0, 0), chest=(2, 0, 0), head=(-8, 0, 0), gait=(.44, .11, .60), swing=.34, scarf=(0, .55, -.83))
@@ -263,6 +295,18 @@ CLIPS = {
     "EvadeVault": (False, [(0, "guard"), (.10, "coil"), (.18, "dash"), (.30, "vault_plant"), (.40, "vault_170"), (.50, "vault_275"), (.78, "guard")]),
     "StrikeHammer": (False, [(0, "guard"), (.24, "hammer_wind"), (.32, "hammer_wind"), (.42, "hammer_hit"), (.58, "hammer_hit"), (.95, "guard")]),
     "StrikeFlurry": (False, [(0, "guard"), (.08, "punch_wind"), (.15, "punch_hit"), (.27, "punch_L_hit"), (.39, "punch_hit"), (.53, "knee_hit"), (.63, "knee_hit"), (.90, "guard")]),
+    "StrikePunchLeft": (False, [(0, "guard_L"), (.10, "punch_L_wind"), (.18, "punch_L_hit"), (.30, "punch_L_hit"), (.55, "guard")]),
+    "StrikeLaunchKick": (False, [(0, "guard"), (.14, "launchkick_wind"), (.26, "launchkick_hit"), (.36, "launchkick_follow"), (.46, "launchkick_follow"), (.78, "guard")]),
+    "EvadeRollLeft": (False, [(0, "hover"), (.10, "evade_0"), (.17, "evade_-90"), (.24, "evade_-180"), (.31, "evade_-270"), (.38, "evade_-360"), (.60, "hover")]),
+    "EvadeBackflip": (False, [(0, "hover"), (.10, "backtuck_-65"), (.20, "backtuck_-165"), (.30, "backtuck_-260"), (.60, "hover")]),
+    # Grab, hold, then throw. Every throw starts from the hold
+    "GrabReach": (False, [(0, "guard"), (.08, "coil"), (.18, "grab_hit"), (.22, "grab_hit"), (.38, "grab_hold")]),
+    "GrabHold": (True, [(0, "grab_hold"), (1, "grab_hold")]),
+    "ThrowAhead": (False, [(0, "grab_hold"), (.14, "throw_wind"), (.26, "throw_ahead_hit"), (.38, "throw_ahead_hit"), (.68, "guard")]),
+    "ThrowBack": (False, [(0, "grab_hold"), (.14, "throw_back_wind"), (.32, "throw_back_hit"), (.38, "throw_back_hit"), (.48, "backflip_-165"), (.57, "backflip_-260"), (.80, "guard")]),
+    "ThrowLeft": (False, [(0, "grab_hold"), (.14, "throw_left_wind"), (.28, "throw_left_hit"), (.40, "throw_left_hit"), (.72, "guard")]),
+    "ThrowRight": (False, [(0, "grab_hold"), (.14, "throw_right_wind"), (.28, "throw_right_hit"), (.40, "throw_right_hit"), (.72, "guard")]),
+    "Grabbed": (True, [(0, "held_a"), (.375, "held_b"), (.75, "held_a")]),
     # Surfaces: fly in and plant, hold, then push off
     "PerchAhead": (False, [(0, "forward"), (.16, "reach_ahead"), (.30, "perch_ahead"), (.40, "perch_ahead")]),
     "PerchAheadHold": (True, [(0, "perch_ahead"), (1, "perch_ahead")]),
@@ -322,6 +366,9 @@ MOVES = {
     "PerchAhead": dict(toward=(0, 0, 1), tip="Feet", contacts=[.16], travel=[(0, 0), (.16, 1)], lift=0, past=0),
     "PerchBelow": dict(toward=(0, -1, 0), tip="Feet", contacts=[.16], travel=[(0, 0), (.16, 1)], lift=0, past=0),
     "StrikePunch": dict(toward=(0, 0, 1), tip="Hand_R", contacts=[.18], travel=[(.05, 0), (.18, 1)], lift=0, past=0),
+    "StrikePunchLeft": dict(toward=(0, 0, 1), tip="Hand_L", contacts=[.18], travel=[(.05, 0), (.18, 1)], lift=0, past=0),
+    "StrikeLaunchKick": dict(toward=(0, .38, .92), tip="Foot_R", contacts=[.26], travel=[(.06, 0), (.26, 1)], lift=0, past=0),
+    "GrabReach": dict(toward=(0, 0, 1), tip="Hands", contacts=[.18], travel=[(.05, 0), (.18, 1)], lift=0, past=0),
     "StrikeUp": dict(toward=(0, .88, .47), tip="Foot_R", contacts=[.22], travel=[(.06, 0), (.22, 1)], lift=0, past=0),
     "StrikeSide": dict(toward=(0, 0, 1), tip="Foot_R", contacts=[.20], travel=[(.05, 0), (.20, 1)], lift=0, past=0),
     "Counter": dict(toward=(0, 0, 1), tip="Hands", contacts=[.33], travel=[(.25, 0), (.33, 1)], lift=0, past=0),
@@ -339,6 +386,13 @@ LAUNCHES = {
 }
 # Ally's half of a shared launch: the flyer's LaunchUp starts at `hold`, so both let go together.
 ASSIST = dict(ally="AssistLaunch", flyer="LaunchUp", hold=.46, release=.64)
+# release: when his hands let go. away: direction the thrown body leaves in, relative to his heading.
+THROWS = {
+    "ThrowAhead": dict(away=(0, .12, .99), release=.26),
+    "ThrowBack": dict(away=(0, .50, -.87), release=.32),
+    "ThrowLeft": dict(away=(-.99, .10, 0), release=.28),
+    "ThrowRight": dict(away=(.99, .10, 0), release=.28),
+}
 # Clips that keep the boots on the floor, with how firmly: (seconds, 0 to 1). Hips dip, PlayerRoot does not.
 _ALWAYS = [(0, 1)]
 GROUNDED = {"Walk": _ALWAYS, "WalkTakeOff": [(.34, 1), (.46, 0)], "WalkLanding": [(.10, 0), (.20, 1)], "Stand": _ALWAYS, "Land": [(.10, 0), (.20, 1)], "GroundGuard": _ALWAYS, "GroundForward": _ALWAYS, "GroundBack": _ALWAYS,

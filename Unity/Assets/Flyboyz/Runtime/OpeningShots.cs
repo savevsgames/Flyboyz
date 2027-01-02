@@ -31,8 +31,9 @@ namespace Flyboyz.Runtime
 
         public bool Frozen { get; set; }
 
-        public void Bind(Transform player, Transform kid, Transform briefing, Transform chamber)
+        public void Bind(Transform player, Transform kid, Transform briefing, Transform chamber, Transform[] team = null)
         {
+            teamRoots = team;
             child = kid;
             pod = chamber;
             pilot = player.Find("PresentationRoot").GetComponentsInChildren<Renderer>(true);
@@ -91,6 +92,9 @@ namespace Flyboyz.Runtime
         private float clock, savedLens;
         private Transform stage, wide, closeUp;
         private Camera lens;
+        private Transform[] teamRoots;
+        private Transform portrait;
+        private const float TitleAt = 2;
         private readonly Transform[] trials = new Transform[3];
         private readonly Transform[] drops = new Transform[3];
         public bool Ending => stage != null;
@@ -159,6 +163,7 @@ namespace Flyboyz.Runtime
             HidesHud = false;
             if (!Ending) return;
             if (lens) lens.fieldOfView = savedLens;
+            if (portrait) Destroy(portrait.gameObject);
             stage.gameObject.SetActive(false);
             stage = null;
         }
@@ -172,12 +177,35 @@ namespace Flyboyz.Runtime
             return true;
         }
 
+        // Hold a reverse angle over the chalk. Pose visual copies only so the cut
+        // cannot move the flight controller or squad away from their retry pockets.
+        private void FrameTitle()
+        {
+            var eye = Vector3.Lerp(new Vector3(-795,260,-315),new Vector3(-755,260,-355),
+                Mathf.InverseLerp(TitleAt,FlightTime,clock));
+            lens.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(new Vector3(-430,66,0)-eye));
+            lens.fieldOfView = 62;
+            if (!portrait)
+            {
+                portrait = new GameObject("Title flight").transform;
+                for (int i = -2; i <= 2; ++i)
+                {
+                    var body = Instantiate(i == 0 || teamRoots == null ? child : teamRoots[i < 0 ? i+2 : i+1],portrait);
+                    body.gameObject.SetActive(true);
+                    body.localPosition = new Vector3(i*1.95f,-1.15f+.3f*Mathf.Abs(i),7+Mathf.Abs(i));
+                    body.localRotation = Quaternion.Euler(0,180+i*7,-i*6);
+                }
+            }
+            portrait.SetPositionAndRotation(eye,lens.transform.rotation);
+        }
+
         private void FrameEnding()
         {
             if (!lens) return;
-            if (clock < FlightTime)
+            if (clock >= TitleAt && clock < FlightTime) { FrameTitle(); return; }
+            if (clock < TitleAt)
             {
-                float t = clock / FlightTime * (Eyes.Length-1);
+                float t = clock / TitleAt * (Eyes.Length-1);
                 int j = Mathf.Min((int)t,Eyes.Length-2);
                 Vector3 eye = Vector3.Lerp(Eyes[j],Eyes[j+1],t-j);
                 Vector3 aim = Vector3.Lerp(Looks[j],Looks[j+1],t-j);
@@ -185,6 +213,7 @@ namespace Flyboyz.Runtime
                 lens.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(aim-eye));
                 return;
             }
+            if (portrait) portrait.gameObject.SetActive(false);
             stage.gameObject.SetActive(true);
             bool detail = clock >= CloseTime;
             Transform mark = detail ? closeUp : wide;
@@ -201,7 +230,7 @@ namespace Flyboyz.Runtime
 
         public void DrawEnding()
         {
-            if (clock < 2) return;
+            if (clock < TitleAt) return;
             bool title = clock < FlightTime;
             var label = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter,
                 fontSize = Screen.height / (title ? 12 : 32), fontStyle = FontStyle.Bold };

@@ -72,12 +72,13 @@ namespace Flyboyz.Core
         public static readonly Vector3 Formation = new Vector3(-150,-14,0);
         public static readonly Vector3 Port = new Vector3(-108,-14,0);
         public static readonly Vector3 Outside = new Vector3(-118,26,-40);
-        public bool AtEntrance { get; private set; }
+        public const string Entrance = "event.rescue.entrance";
+        public bool AtEntrance => Progress.HasSeen(Entrance);
         public bool Enter(Vector3 at)
         {
             if (Paused || !NeedsAmbush || AtEntrance || Vector3.DistanceSquared(at,new Vector3(-137,-14,14)) > 49)
                 return false;
-            AtEntrance = true;
+            Record(Entrance);
             return true;
         }
 

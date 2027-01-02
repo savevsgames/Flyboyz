@@ -60,6 +60,27 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(moved, Is.GreaterThan(2f), "the partners stood still");
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator PracticeChangesRoundsAndLendsEveryWeapon()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Flyboyz/Scenes/Training.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var menu = Object.FindAnyObjectByType<PracticeMenu>();
+            var kit = menu.GetComponent<PilotWeaponry>();
+            foreach (Flyboyz.Core.Weapon weapon in System.Enum.GetValues(typeof(Flyboyz.Core.Weapon)))
+                Assert.That(kit.Select(weapon), Is.True);
+            foreach (int choice in new[] { 1, 2, 3, 0 })
+            {
+                menu.StartRound(choice);
+                yield return new WaitForFixedUpdate();
+                yield return null;
+                Assert.That(Object.FindObjectsByType<Targetable>(FindObjectsInactive.Exclude).Length,
+                    Is.EqualTo(new[] { 3, 12, 6, 3 }[choice]));
+                Assert.That(menu.GetComponent<SquadSupport>().enabled, Is.EqualTo(choice == 3));
+            }
+        }
+
         /// <summary>The flight and camera tests need a world without colliders.</summary>
         [UnityTearDown]
         public IEnumerator LeaveTraining()

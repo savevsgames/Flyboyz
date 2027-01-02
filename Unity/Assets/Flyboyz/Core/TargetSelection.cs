@@ -134,6 +134,7 @@ namespace Flyboyz.Core
         public string Clip { get; private set; }
         public StrikeKind Kind { get; private set; }
 
+        public WeaponRow Equipment { get; private set; } = WeaponRow.For(Weapon.Unarmed);
         private int queuedPress, currentPress, chainStep;
         private StrikeZone queuedZone;
         private double releaseAt;
@@ -150,12 +151,19 @@ namespace Flyboyz.Core
         }
 
         // Advance before draining contacts. A missed frame still owes the first floor jab.
-        public bool Advance(double now, StrikeButton button)
+        public bool Advance(double now, StrikeButton button, Func<bool> payHeavy = null)
         {
             if (active == null) return false;
             if (Weight == StrikeWeight.Light && button.Heavy(currentPress, now))
             {
                 if (second > 0 && now >= contact) return false;
+                // Commit once per press. A declined charge remains the original light
+                // even if regeneration crosses the threshold before contact.
+                if (payHeavy != null && !payHeavy())
+                {
+                    currentPress = 0;
+                    return false;
+                }
                 Charging = true;
                 Weight = StrikeWeight.Heavy;
                 releaseAt = now + StrikeButton.Charge;
@@ -167,9 +175,10 @@ namespace Flyboyz.Core
             if (!Charging || now < releaseAt || button.Held(currentPress)) return false;
             Charging = false;
             StrikeRow row = StrikeStyle.Select(Zone, Weight, chainStep);
-            Clip = row.Clip;
-            FirstContact = contact = now + row.Contact;
-            ready = contact + Recovery;
+            bool armed = Equipment.Id != Weapon.Unarmed;
+            Clip = armed ? Equipment.HeavyClip : row.Clip;
+            FirstContact = contact = now + (armed ? Equipment.Contact : row.Contact);
+            ready = contact + (armed ? Equipment.Recovery : Recovery);
             return true;
         }
         public void CancelQueue() => queued = null;
@@ -208,13 +217,22 @@ namespace Flyboyz.Core
         }
 
         public void Start(T target, StrikeKind kind, bool near, double now,
-            float elevation = 0, bool groundStance = false, int count = 1)
+            float elevation = 0, bool groundStance = false, int count = 1, Weapon weapon = Weapon.Unarmed)
         {
+            Equipment = WeaponRow.For(weapon);
             chainStep = count;
             Charging = false;
             Weight = StrikeWeight.Light;
             Kind = kind;
             active = target;
+            if (weapon != Weapon.Unarmed)
+            {
+                Clip = Equipment.LightClip;
+                FirstContact = contact = now + Equipment.Contact;
+                second = 0;
+                ready = contact + Equipment.Recovery;
+                return;
+            }
             bool punch = kind == StrikeKind.Punch;
             double delay;
             // The floor takes priority over steep angles. A jab is one command with two contacts.

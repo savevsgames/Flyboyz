@@ -118,7 +118,7 @@ namespace Flyboyz.Editor.Build
                 veterans[i] = veteran;
             }
             player.AddComponent<OpeningDirector>().Configure(
-                pilot, kid, veterans, intact, damaged, opening, flood, closed);
+                pilot, kid, veterans, intact, damaged, opening, flood, closed, CopySurvey("AttackSurvey"));
 
             if (!EditorSceneManager.SaveScene(scene, Path)) throw new IOException("Could not save " + Path);
             Debug.Log("Opening saved using " + opening.name + " at " + Path);

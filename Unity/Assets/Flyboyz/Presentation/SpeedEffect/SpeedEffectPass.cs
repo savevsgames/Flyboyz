@@ -14,7 +14,9 @@ namespace Flyboyz.Presentation.SpeedEffect
         public SpeedEffectPass(Material material)
         {
             this.material = material;
-            renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing;
+            // Before transparents, so markers, meters and his wings draw over the blur and stay crisp.
+            // Transparent scenery such as water stays sharp too.
+            renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
             requiresIntermediateTexture = true;
         }
 
@@ -29,8 +31,8 @@ namespace Flyboyz.Presentation.SpeedEffect
             TextureHandle source = resources.activeColorTexture;
             TextureDesc description = renderGraph.GetTextureDesc(source);
             description.name = "_SpeedEffectColor";
+            // Keeps the sample count, because transparents still draw into this with the existing depth.
             description.clearBuffer = false;
-            description.msaaSamples = MSAASamples.None;
             TextureHandle destination = renderGraph.CreateTexture(description);
 
             renderGraph.AddBlitPass(

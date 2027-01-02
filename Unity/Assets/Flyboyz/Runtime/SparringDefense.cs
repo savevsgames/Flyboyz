@@ -103,7 +103,7 @@ namespace Flyboyz.Runtime
                     $"Warning  {warned}    Alert  {alert}{hint}");
             }
             if (healthEnabled)
-                GUI.Box(new Rect(Screen.width - 196, Screen.height - 54, 180, 34),
+                HudPanel.Health(
                     $"Health   {health.Remaining:0.0} / {health.Maximum:0.0}");
         }
 

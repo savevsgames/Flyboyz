@@ -148,14 +148,12 @@ namespace Flyboyz.Runtime
         private void OnGUI()
         {
             if (!visible) return;
-            var box = new Rect(14, Screen.height - (shown ? 238 : 46), 365, shown ? 224 : 32);
-            GUI.Box(box, "");
             string title = $"F1   PRACTICE    /    {Names[mode]}    /    {(won ? "Clear!" : gear.Selected.ToString())}";
             string text = shown ? title + "\nF2   Partners            F3   Fruit flies\nF4   Moth Assassins    F5   Fight with squad" +
                 $"\nF6   Health {(defense.HealthEnabled ? "on" : "off")}           F7   Detection {(defense.DetectionEnabled ? "on" : "off")}" +
                 "\n1   Fists     2   Staff     3   Pebble     4   Fly paper\n5   Needle    6   Nunchucks\nReel   Click enemy, then wall or other foe\nPartners   Light / equal / heavy\nLeft click   Strike / hold for heavy    Space   Dodge" +
                 "\nRight click   Lock / call squad     R   Retry\nLock + left Ctrl   Break moths    F8   Stiltz" : title;
-            GUI.Label(new Rect(box.x + 10, box.y + 5, box.width - 12, box.height - 5), text);
+            HudPanel.Practice(text);
         }
     }
 }

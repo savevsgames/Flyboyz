@@ -10,6 +10,7 @@ namespace Flyboyz.Presentation.Combat
     /// and hits. His blades reach 4 or 9 units in the rules, so he darts at the player as a swing lands and springs back.
     /// </summary>
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(50)] // after the fight has moved on, so the blow shows in the frame it counts
     public sealed class MantisAnimator : MonoBehaviour, IMantisBody
     {
         private const float FadeSeconds = 0.06f;      // beats follow on from each other's last pose

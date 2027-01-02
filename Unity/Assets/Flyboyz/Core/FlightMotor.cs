@@ -17,8 +17,8 @@ namespace Flyboyz.Core
             Validate();
         }
 
-        public static FlightTuning Precise => new FlightTuning(10, 20, 50, 80);
-        public static FlightTuning Swift => new FlightTuning(12, 26, 60, 52);
+        public static FlightTuning Precise => new FlightTuning(20, 40, 100, 320);
+        public static FlightTuning Swift => new FlightTuning(24, 52, 120, 208);
 
         internal void Validate()
         {

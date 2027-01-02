@@ -26,6 +26,8 @@ internal static class Program
 
     static void Main()
     {
+        Check(FlightTuning.Precise.Cruise == 20 && FlightTuning.Precise.Boost == 40, "Precise speeds");
+        Check(FlightTuning.Swift.Cruise == 24 && FlightTuning.Swift.Boost == 52, "Swift speeds");
         foreach (var build in new[] { FlightBuild.Kid, FlightBuild.Adult })
         {
             var body = new FlightCapsule(build);
@@ -91,6 +93,7 @@ internal static class Program
             Near(Run(tuning, 50, Forward, false, full.velocity).velocity, cruise.velocity, "boost release");
             Near(Run(tuning, 50, -Forward, true, full.velocity).velocity, -full.velocity, "reverse");
             var stop = Run(tuning, 100, default, false, full.velocity);
+            Check(stop.position.Z <= (tuning.Boost == 40 ? 2.5001f : 6.5001f), "original braking envelope");
             Near(stop.velocity, default, "hover");
             Near(stop.position, Forward * tuning.Boost * tuning.Boost / (2 * tuning.Brake), "stop distance");
             Near(FlightMotor.Step(stop.velocity, default, true, tuning, Dt).Displacement, default, "no drift");
@@ -113,7 +116,8 @@ internal static class Program
             var tangent = new Vector3(0, MathF.Sin(p), MathF.Cos(p));
             var wish = Vector3.UnitX * MathF.Sin(a) + tangent * MathF.Cos(a);
             float expected = (boost ? tune.Boost : tune.Cruise) * MathF.Cos(a);
-            Vector3 velocity = default, position = default;
+            // Reserve the full acceleration distance before measuring sustained wall speed.
+            Vector3 velocity = default, position = boost ? -Vector3.UnitX * (7 * MathF.Sin(a)) : default;
             float min = float.MaxValue, drift = 0;
             int contacts = 0;
             for (int tick = 0; tick < 390; ++tick)
@@ -263,7 +267,8 @@ internal static class Program
             ground.Observe(gap, v, glide);
             var step = ground.Step(v, input, boost, glide, tuning, Dt);
             v = step.Velocity;
-            gap += step.Displacement.Y;
+            // Match FlightController on a flat floor. A supported walk consumes the residual sole gap.
+            gap += ground.IsGrounded && !boost && input.Y <= 0 ? -ground.SupportGap : step.Displacement.Y;
             if (gap < 0) { gap = 0; v.Y = 0; }
             ground.Observe(gap, v, glide);
         }

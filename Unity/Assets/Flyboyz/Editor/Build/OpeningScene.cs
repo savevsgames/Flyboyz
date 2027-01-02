@@ -27,12 +27,35 @@ namespace Flyboyz.Editor.Build
         // Alternate bake for comparing collision seams in a separate run.
         public static void GenerateOriginal() => Build(false);
 
-        private static void Build(bool joined)
+        // #113 wrappers are an optional inspection pass. Each already owns a Joined room.
+        public static void GenerateDressed() => Build(true, true);
+
+        private static Transform Room(Transform instance, string suffix)
+        {
+            string id = "room.shiter." + suffix;
+            Transform match = null;
+            foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name != id) continue;
+                if (match != null) throw new InvalidDataException("Duplicate shell " + id);
+                match = child;
+            }
+            return match ?? throw new InvalidDataException("Missing shell " + id);
+        }
+
+        private static void Build(bool joined, bool dressed = false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Stop Play before generating Opening.");
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            if (joined)
+            if (dressed)
+            {
+                foreach (string state in new[] { "DressedOpening_", "DressedSettled_" })
+                foreach (string suffix in Rooms)
+                    if (!File.Exists(Survey + state + suffix + "/GeneratedBlockout.prefab"))
+                        throw new InvalidDataException("Generate both PanelSurvey sets and RoomPropSurvey first.");
+            }
+            else if (joined)
             {
                 PanelSurvey.Generate();
                 PanelSurvey.GenerateReturn();
@@ -58,10 +81,16 @@ namespace Flyboyz.Editor.Build
             var intact = new GameObject("Intact").transform;
             var closed = new GameObject("Closed").transform;
             var damaged = new GameObject("Damaged").transform;
+            Transform lab = null;
             for (int i = 0; i < Rooms.Length; i++)
             {
-                Place((joined ? "JoinedOpening_" : "Opening_") + Rooms[i], intact);
-                Place(joined ? "JoinedSettled_" + Rooms[i] : OriginalReturn[i], damaged);
+                string suffix = Rooms[i];
+                string before = dressed ? "DressedOpening_" : joined ? "JoinedOpening_" : "Opening_";
+                string after = dressed ? "DressedSettled_" + suffix :
+                    joined ? "JoinedSettled_" + suffix : OriginalReturn[i];
+                var shell = Room(Place(before + suffix, intact), suffix);
+                Room(Place(after, damaged), suffix);
+                if (suffix == "serum_lab") lab = shell;
             }
             Place("Engineering", closed);
             Place("SerumLab", closed);
@@ -84,8 +113,7 @@ namespace Flyboyz.Editor.Build
             {
                 var veteran = Instance(Kid, scene, "Veteran" + (i + 1));
                 veteran.localScale *= 1f / 0.72f;
-                veteran.position = intact.Find((joined ? "JoinedOpening_" : "Opening_") +
-                    "serum_lab/room.shiter.serum_lab/anchor.shiter.pod_0" + (i + 1)).position;
+                veteran.position = lab.Find("anchor.shiter.pod_0" + (i + 1)).position;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(veteran);
                 veterans[i] = veteran;
             }

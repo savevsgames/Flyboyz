@@ -35,20 +35,13 @@ namespace Flyboyz.Presentation.Flight
 
         private Transform Block(string label, Vector3 at, Vector3 size, Color color, bool solid)
         {
-            var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var piece = FlightPrimitive.Make(PrimitiveType.Cube, color);
             piece.name = label;
             piece.transform.SetParent(floor, false);
             piece.transform.position = at;
             piece.transform.localScale = size;
             piece.GetComponent<Collider>().enabled = solid;
             if (solid) piece.layer = 6;
-            var renderer = piece.GetComponent<Renderer>();
-            var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
-            if (pipeline != null) renderer.sharedMaterial = pipeline.defaultMaterial;
-            var tint = new MaterialPropertyBlock();
-            tint.SetColor("_BaseColor", color);
-            tint.SetColor("_Color", color);
-            renderer.SetPropertyBlock(tint);
             return piece.transform;
         }
 

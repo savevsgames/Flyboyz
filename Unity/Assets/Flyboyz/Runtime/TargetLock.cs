@@ -46,6 +46,12 @@ namespace Flyboyz.Runtime
             WeaponRow row = strikes.Equipment;
             if (row.Id == Weapon.Reel)
             {
+                if (pilot && (reel == null || reel.Loaded) && pilot.TryGetComponent(out MountainLift lift) && lift.Accepts(contact))
+                {
+                    reel = FlyPaperLine.Fire(pilot, contact);
+                    lift.Attach(reel);
+                    return;
+                }
                 var walker = contact.GetComponentInParent<PracticeWalker>();
                 if (walker != null && pilot != null && (reel == null || reel.Loaded))
                 {

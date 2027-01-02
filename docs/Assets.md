@@ -110,6 +110,15 @@ Run `dotnet run --project Tests/FlightSounds -c Release` for deterministic rende
 
 Original AI-assisted club approach for Flyboyz. ClubFinaleScene.cs and ClubFinale.cs generate an amber slit, dark shutter and four squad markers from Unity 6000.7.1f1 primitive cubes and default pipeline material. Version 1 uses deterministic JanuarySites sockets and the existing moth formation, club and Mantis trials. No external assets, new dependencies or audio. Generate locally with Make club finale after Bootstrap. The generated scene stays out of source control. Unity and release review pending.
 
-- P3 veteran exit markers, doors, pipe and evacuation cubes. Original Unity primitives by ASTRA with Codex using Greg’s sequence and ATLAS survey #200. No imported media.
+### P3-JOBS-01 and P3-TITLE-01 · ASTRA · January 2, 2027
 
-- P3 entrance and title. ASTRA with Codex, original Unity primitive actor blocks, trial flies and serum drops, using ATLAS VeteranExit and CutawayStudy camera marks and geometry. No imported art or music.
+Original Flyboyz prototypes by ASTRA with Codex in Unity 6000.7.1f1. Built for Greg’s opening. No external media, no random seed. Source, game and trailer use. Disclose AI assistance. Dialogue is DRAFT.
+
+- P3-JOBS-01. OpeningDirector.MakeJobs and ShowJobs create the relay, strike mark and evacuation cubes. OpeningScene.Build places the ATLAS P3-VETERANS-01 rooms and coil parts. The runtime moves the three surveyed door and pipe boxes. The earlier standalone placeholder boxes are superseded.
+- P3-TITLE-01. OpeningShots.BeginEnding, FrameEnding and DrawEnding create the Flyboyz title, Mantis and Longlegs stand-ins, trial flies, wings and serum drops using primitive cubes, solid colours, a point light and Unity’s default GUI. Uses ATLAS VeteranExit.json flight keys and CutawayStudy.json sockets. No music.
+
+Rebuild with Flyboyz → Make opening scene. Output is the generated Opening.unity scene and its temporary runtime objects. Remove or replace the proxies before final art approval.
+
+### P2-PRIMITIVE-01 · ASTRA · January 2, 2027
+
+Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Generated/Survey/deck.mat, using the existing Unity URP Lit shader. Original project setup by ASTRA with Codex for Unity 6000.7.1f1. FlightPrimitive.Make shares this resource and uses per-renderer tint. No new package, imported artwork or shader source. Keep the material in Resources for player builds. Project, game and trailer use under existing Unity terms. Disclose AI assistance.

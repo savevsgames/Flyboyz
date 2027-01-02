@@ -40,6 +40,10 @@ namespace Flyboyz.Presentation.Flight
         // Share of cruise speed for sinking to the floor after C. FlightGround slows the last stretch.
         private const float SinkInput = 0.4f;
 
+        // Units per second off an edge he catches on while sinking.
+        private const float EdgeSpeed = 1.5f;
+
+        private CharacterController body;
         private FlightAnimator pose;
         private InputActionMap map;
         private InputAction move, look, climb, boost, lowHover, strike, pause;
@@ -72,6 +76,7 @@ namespace Flyboyz.Presentation.Flight
             counter = map.FindAction("Counter", true);
             evade = map.FindAction("Evade", true);
             pose = flight.GetComponent<FlightAnimator>();
+            body = flight.GetComponent<CharacterController>();
             Targeting = flight.GetComponent<TargetLock>();
             if (Targeting == null) Targeting = flight.gameObject.AddComponent<TargetLock>();
             RegisterCourseTargets();
@@ -107,6 +112,26 @@ namespace Flyboyz.Presentation.Flight
                 LowHoverToggle.Reach + FlightGround.Sole, 1 << 6, QueryTriggerInteraction.Ignore)
                 ? floor.distance - FlightGround.Sole
                 : LowHoverToggle.Reach;
+
+        /// <summary>
+        /// Level input that takes him off an edge he has caught on while sinking, or zero. His rounded underside can
+        /// rest on a ledge beside the line straight down that finds the floor.
+        /// </summary>
+        private Vector2 OffTheEdge()
+        {
+            const float lift = 0.2f;
+            Vector3 foot = flight.transform.position + body.center + Vector3.down * (body.height * 0.5f - body.radius);
+            if (!Physics.SphereCast(foot + Vector3.up * lift, body.radius, Vector3.down, out RaycastHit edge,
+                    lift + 2f * body.skinWidth, 1 << 6, QueryTriggerInteraction.Ignore))
+            {
+                return Vector2.zero;
+            }
+
+            Vector3 away = Vector3.ProjectOnPlane(foot - edge.point, Vector3.up).normalized;
+            Vector3 ahead = Vector3.ProjectOnPlane(rig.transform.forward, Vector3.up).normalized;
+            return new Vector2(Vector3.Dot(away, Vector3.Cross(Vector3.up, ahead)), Vector3.Dot(away, ahead)) *
+                (EdgeSpeed / flight.CruiseSpeed);
+        }
 
         private void StopHover()
         {
@@ -276,7 +301,13 @@ namespace Flyboyz.Presentation.Flight
                 planar.x, planar.y, rise, pitch, boost.IsPressed() && flight.CanBoost,
                 flight.IsGrounded || stance, flight.GroundDistance, flight.CruiseSpeed,
                 flight.LiveResponse.boost);
-            flight.SetIntent(new Vector2(command.Strafe, command.Forward), command.Climb, boost.IsPressed());
+            var level = new Vector2(command.Strafe, command.Forward);
+            if (stance && flight.GroundDistance > 0.5f && planar == Vector2.zero)
+            {
+                level = OffTheEdge();
+            }
+
+            flight.SetIntent(level, command.Climb, boost.IsPressed());
             flight.SetLowHover(stance);
         }
 

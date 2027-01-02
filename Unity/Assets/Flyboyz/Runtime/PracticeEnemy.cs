@@ -7,6 +7,7 @@ namespace Flyboyz.Runtime
     [DisallowMultipleComponent, RequireComponent(typeof(Targetable))]
     public sealed class PracticeEnemy : MonoBehaviour
     {
+        internal int StartingHealth { get; set; } = PracticeHealth.Maximum;
         private readonly PracticeHealth state = new PracticeHealth();
         private readonly PartnerPressure pressure = new PartnerPressure();
         private Targetable target;
@@ -125,7 +126,7 @@ namespace Flyboyz.Runtime
             if (IsThrown) thrown.Stop();
             downUntil = double.NegativeInfinity;
             Velocity = Vector3.zero;
-            state.Reset();
+            state.Reset(StartingHealth);
             brokenUntil = double.NegativeInfinity;
             pressure.Reset();
             FinishAttack(false);

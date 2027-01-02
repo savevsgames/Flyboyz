@@ -315,7 +315,10 @@ namespace Flyboyz.Runtime
         private void Resolve(TargetLock targeting, double now, GuardState defense, bool dodging)
         {
             var source = window.Pending ? attacker : Nearest(targeting.ActiveRecipient);
-            var outcome = window.Step(flight.EnemyTime, CanAttack(source), source == guarded ? defense : GuardState.None, dodging);
+            double recovery = group?.IsSwarm == true && roster.Count >= FruitSwarm.PressureCount
+                ? FruitSwarm.Handoff : AttackWindow.Recovery;
+            var outcome = window.Step(flight.EnemyTime, CanAttack(source),
+                source == guarded ? defense : GuardState.None, dodging, recovery);
             if (outcome == AttackOutcome.None) return;
             if (outcome == AttackOutcome.Warning)
             {

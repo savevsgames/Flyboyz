@@ -50,7 +50,7 @@ namespace Flyboyz.Core
             Contact = next = 0;
         }
 
-        public AttackOutcome Step(double now, bool eligible, GuardState guard, bool evading)
+        public AttackOutcome Step(double now, bool eligible, GuardState guard, bool evading, double recovery = Recovery)
         {
             if (!Pending)
             {
@@ -61,7 +61,7 @@ namespace Flyboyz.Core
             }
             if (eligible && now < Contact) return AttackOutcome.None;
             Pending = false;
-            next = now + Duration(!evading && eligible && guard == GuardState.Parry);
+            next = now + (!evading && eligible && guard == GuardState.Parry ? CounteredRecovery : recovery);
             if (evading) return AttackOutcome.Evaded;
             if (!eligible) return AttackOutcome.Interrupted;
             if (guard == GuardState.Parry) return AttackOutcome.Countered;

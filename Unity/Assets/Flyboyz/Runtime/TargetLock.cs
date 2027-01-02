@@ -149,6 +149,11 @@ namespace Flyboyz.Runtime
             StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }
 
+        // Would a strike started here connect? Partners add the assisted approach. Marks only, never a rule.
+        public bool CanReach(Targetable target) => InReach(target) ||
+            (target.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled &&
+                Vector3.Distance(transform.position, target.Aim.position) <= StrikeApproach.Range);
+
         private bool InReach(Targetable target) =>
             Vector3.Distance(transform.position, target.Aim.position) <= target.Radius + 1.25f;
     }

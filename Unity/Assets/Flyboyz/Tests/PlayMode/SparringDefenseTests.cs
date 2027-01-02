@@ -1,5 +1,6 @@
 using System.Collections;
 using Flyboyz.Core;
+using Flyboyz.Presentation.Targeting;
 using Flyboyz.Runtime;
 using NUnit.Framework;
 using UnityEngine;
@@ -50,6 +51,40 @@ namespace Flyboyz.Tests.PlayMode
             yield return Hold(.8f);
             Assert.That(defense.Guard, Is.EqualTo(GuardState.Block));
             Assert.That(defense.HitsTaken, Is.EqualTo(1));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator AttackWarningClosesInAndCallsTheParry([Values] bool locked)
+        {
+            var marker = rig.GetComponent<TargetMarker>();
+            rig.GetComponent<Camera>().aspect = 16f / 9f;
+            yield return StartAt(12f, 0f);
+            Assert.That(marker.Threat, Is.Null);
+            Vector3 at = flight.transform.position + Vector3.forward * 1.5f;
+            Targetable target = Creature(at);
+            if (locked)
+            {
+                yield return PressLock();
+                yield return Hold(0.5f);
+                Assert.That(driver.Targeting.Current, Is.SameAs(target));
+            }
+
+            target.gameObject.AddComponent<PracticeEnemy>().Configure(flight, at);
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            yield return null;
+            yield return null;
+            Assert.That(defense.Attacker, Is.SameAs(target));
+            Assert.That(marker.Threat, Is.SameAs(target.Aim));
+            Assert.That(marker.ParryNow, Is.False);
+            while (Time.timeAsDouble < defense.ContactTime - 0.4) yield return null;
+            Capture(locked ? "AttackWarningLocked" : "AttackWarningFree");
+            while (Time.timeAsDouble < defense.ContactTime - 0.15) yield return null;
+            yield return null;
+            Assert.That(marker.ParryNow, Is.EqualTo(locked), "only a locked attacker can be parried");
+            Capture(locked ? "AttackContactLocked" : "AttackContactFree");
+            yield return Hold(0.4f);
+            Assert.That(defense.HitsTaken, Is.EqualTo(1));
+            Assert.That(marker.Threat, Is.Null);
         }
 
         [UnityTest, Timeout(30000)]

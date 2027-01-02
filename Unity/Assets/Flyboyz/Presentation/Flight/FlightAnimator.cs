@@ -22,6 +22,10 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("Seconds to close most of a change in tilt.")] private float tiltTime = 0.1f;
         [SerializeField, Range(0f, 1f), Tooltip("How much of the climb or dive angle he tilts. 0 keeps him upright.")]
         private float tiltAmount = 1f;
+        [SerializeField, Tooltip("Share of a climb he tilts at normal speed, where his pose already leans head-up.")]
+        private float cruiseClimbTilt = 0.6f;
+        [SerializeField, Tooltip("The same for a dive, which has to overcome that lean.")]
+        private float cruiseDiveTilt = 1.25f;
 
         [SerializeField] private float fadeSeconds = 0.15f;
 
@@ -205,6 +209,11 @@ namespace Flyboyz.Presentation.Flight
             float target = move == null && selector.FollowsPath
                 ? Mathf.Atan2(velocity.y, horizontal) * Mathf.Rad2Deg * tiltAmount
                 : 0f;
+            if (selector.Clip != FlightClipSelector.Boost)
+            {
+                target *= target > 0f ? cruiseClimbTilt : cruiseDiveTilt;
+            }
+
             tilt = Mathf.Lerp(tilt, target, 1f - Mathf.Exp(-deltaTime / Mathf.Max(tiltTime, 1e-3f)));
             visual.rotation = Quaternion.Euler(-tilt, yaw, 0f);
         }

@@ -8,7 +8,7 @@ namespace Flyboyz.Presentation.Stamina
     /// <summary>
     /// Draws the fast-flight stamina as a curved bar beside the kid, inside the area the speed effect keeps sharp.
     /// It appears when he spends stamina and fades once the bar is full. While he is too tired to boost the fill is
-    /// thin and red.
+    /// thin and red, on a dark red track.
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(1100)] // After FlightCameraRig has placed the camera.
@@ -36,6 +36,7 @@ namespace Flyboyz.Presentation.Stamina
         [SerializeField] private Color readyColor = new Color(1f, 0.78f, 0.2f);
         [SerializeField] private Color tiredColor = new Color(0.95f, 0.25f, 0.15f);
         [SerializeField] private Color trackColor = new Color(0.05f, 0.04f, 0.03f, 0.75f);
+        [SerializeField] private Color tiredTrackColor = new Color(0.38f, 0.05f, 0.04f, 0.85f);
         [SerializeField, Tooltip("Seconds the full bar stays before it fades.")] private float fullDelay = 0.4f;
 
         private readonly List<Vector3> vertices = new List<Vector3>();
@@ -136,7 +137,8 @@ namespace Flyboyz.Presentation.Stamina
 
             bool ready = flight.CanBoost;
             float border = Border / radius * Mathf.Rad2Deg;
-            Arc(center, radius, Thickness + Border, -border, ArcDegrees + border, trackColor);
+            Arc(center, radius, Thickness + Border, -border, ArcDegrees + border,
+                ready ? trackColor : tiredTrackColor);
             Arc(center, radius, ready ? Thickness : TiredThickness, 0f, ArcDegrees * flight.Stamina,
                 ready ? readyColor : tiredColor);
 

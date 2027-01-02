@@ -56,8 +56,8 @@ void Run(OpeningRooms rooms, string slot)
         Check(s.Dialogue.Current == null && !s.Paused, "replayed dialogue");
     }
 
-    Check(s.Retry() == MissionSession.Start && s.Mission.Pilot == RescueMission.Dad, "diamond start");
-    s.ReachSurface(MissionSession.Return);
+    Check(s.Retry() == new System.Numerics.Vector3(-410,17,-126) && s.Mission.Pilot == RescueMission.Dad, "diamond start");
+    s.ReachSurface(MissionSession.Outside);
     Check(!s.Finished && writes == 0, "premature ending");
     var arrival = Center(Arrival);
     Check(s.Triggers.Sample(RescueMission.Dad, arrival + 4 * Vector3.UnitX, arrival - 4 * Vector3.UnitX,
@@ -138,16 +138,12 @@ void Run(OpeningRooms rooms, string slot)
         !s.Exit.Step(VeteranExit.Brace,1,false,true) && s.Exit.Step(VeteranExit.Brace,.5,false,true)
         && s.Mission.Passage.FinishBrace(), "continuous brace");
     s.Applied(RescueCheckpoint.Regrouped, false);
-    s.ReachSurface(MissionSession.Return);
+    s.ReachSurface(MissionSession.Outside);
     Check(s.Paused && !s.Finished, "surface during dialogue");
     Restore(Reunion, null, s.Flood.Pocket);
     Check(s.Progress.HasSeen("event.rescue.door") && s.Exit.Joined(0), "missing brace save");
-    s.ReachSurface(MissionSession.Return);
+    s.ReachSurface(MissionSession.Outside);
     Check(!s.Finished && s.NeedsAmbush, "skipped engineering ambush");
-    s.ClearAmbush();
-    s.ClearAmbush();
-    Restore(MissionSession.Ambush, null, s.Flood.Pocket);
-    Check(!s.NeedsAmbush, "ambush replayed after clear");
     var fan = (Point(survey.fan.min) + Point(survey.fan.max)) / 2 + 2.5f * Vector3.UnitX;
     var approach = fan - 2 * Vector3.UnitZ;
     var exit = fan + 2 * Vector3.UnitZ;
@@ -158,10 +154,16 @@ void Run(OpeningRooms rooms, string slot)
           "lost squad on fan retry");
     Check(s.Flood.Step(approach, approach, survey.fan.safeStart, s.Paused) == EscapeHit.None &&
           s.Flood.FanClear && s.Flood.Step(approach, exit, .2, s.Paused) == EscapeHit.None, "fan safe window");
-    s.ReachSurface(MissionSession.Return + 5 * Vector3.UnitX);
+    Check(!s.Enter(default) && s.Enter(new Vector3(-137,-14,14)) &&
+        !s.Enter(new Vector3(-137,-14,14)) && s.Retry() == MissionSession.Formation, "entrance retry");
+    s.ClearAmbush();
+    s.ClearAmbush();
+    Restore(MissionSession.Ambush, null, MissionSession.Port);
+    Check(!s.NeedsAmbush, "ambush replayed after clear");
+    s.ReachSurface(MissionSession.Outside + 5 * Vector3.UnitX);
     Check(!s.Finished, "surface out of range");
-    s.ReachSurface(MissionSession.Return);
-    s.ReachSurface(MissionSession.Return);
+    s.ReachSurface(MissionSession.Outside);
+    s.ReachSurface(MissionSession.Outside);
     Restore(MissionSession.Surface, null, MissionSession.Return);
     Check(s.Finished && writes == 14 && s.Progress.Points == 2 &&
           s.Progress.Rank(Talent.Strength) == 1, "duplicate award, save or lost purchase");

@@ -18,7 +18,7 @@ namespace Flyboyz.Core
         public event Action Changed;
         public const string Surface = "event.opening.surface";
         public bool Finished => Progress.HasSeen(Surface);
-        public static readonly Vector3 Start = new Vector3(-205,22,-40);
+        public static readonly Vector3 Start = new Vector3(-410,17,-126);
         public static readonly Vector3 Return = new Vector3(-166,14,74);
 
         public MissionSession(CampaignProgress progress, OpeningRooms rooms, FloodSurvey survey)
@@ -69,6 +69,18 @@ namespace Flyboyz.Core
             return true;
         }
 
+        public static readonly Vector3 Formation = new Vector3(-150,-14,0);
+        public static readonly Vector3 Port = new Vector3(-108,-14,0);
+        public static readonly Vector3 Outside = new Vector3(-118,26,-40);
+        public bool AtEntrance { get; private set; }
+        public bool Enter(Vector3 at)
+        {
+            if (Paused || !NeedsAmbush || AtEntrance || Vector3.DistanceSquared(at,new Vector3(-137,-14,14)) > 49)
+                return false;
+            AtEntrance = true;
+            return true;
+        }
+
         public const string Ambush = "event.rescue.ambush";
         public bool NeedsAmbush => Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
             !Finished && !Progress.HasSeen(Ambush);
@@ -81,7 +93,7 @@ namespace Flyboyz.Core
         public void ReachSurface(Vector3 at)
         {
             if (!Paused && !Finished && !NeedsAmbush && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
-                Vector3.DistanceSquared(at, Return) <= 16) Record(Surface);
+                Vector3.DistanceSquared(at, Outside) <= 16) Record(Surface);
         }
 
         public Vector3 Retry()
@@ -91,6 +103,8 @@ namespace Flyboyz.Core
             Exit.Reset();
             var pocket = Flood.Retry();
             if (Finished) return Return;
+            if (Progress.HasSeen(Ambush) && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped) return Port;
+            if (AtEntrance) return Formation;
             if (Mission.Passage.Checkpoint == RescueCheckpoint.Rescued && Exit.Count == 0) return VeteranExit.Wake;
             if (Mission.Passage.Checkpoint == RescueCheckpoint.Rescued && Exit.Count > 0)
                 return Exit.Count == 1 ? new Vector3(14,-108,-46) : VeteranExit.Strike;

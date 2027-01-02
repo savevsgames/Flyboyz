@@ -141,13 +141,13 @@ Greg approved these as a starting point on January 1, 2027. Sheet: [squad](revie
 | `commander` | Dad, `actor.dad` | 0.762 | 1.57 | Bare head, swept-back fur, rank on the shoulders |
 | `veteran_heavy` | Heavy | 0.729 | 1.56 | Bandana, bare arms, widest |
 | `veteran_officer` | Officer | 0.768 | 1.58 | Beret, moustache, dog tags |
-| `veteran_scout` | The Scout, female, the youngest after the kid, stealth master | 0.604 | 1.37 | Flying cap, goggles, jaw-length fur, lashes, dark green kit |
+| `veteran_scout` | The Scout, a woman of about 18, the youngest after the kid, stealth master | 0.705 | 1.53 | Flying cap, goggles, jaw-length fur, lashes, covered plate vest, narrow waist, dark green kit |
 | `veteran_engineer` | Engineer | 0.652 | 1.43 | Raised welding mask, yellow goggles, power pack |
 | `sparring_partner` | Training opponent, no story role | 0.715 | 1.52 | Mustard headguard, chest pad and gloves |
 
 - The veterans are rough. Their shield, grapple and battery gadget are not made, and which one is `actor.veteran_01` to `_04` is open.
 - Only the kid and the sparring partner are exported for Unity so far. A preset's `clips` list limits an export to the clips it needs.
-- **Sparring partner.** Run **Flyboyz > Import Sparring Partner** after an export. Place `SparringPartner.prefab` in the air, or with its root 0.715 above a floor, and call `PracticeEnemy.Configure` on it. `HitReactions` turns it to face the player and follows `PracticeEnemy`. A punch makes it flinch, a kick it survives launches and dazes it, and a knockout drops it flat on its back until the reset. `HitReactions.Choose` decides between the first two. Only the picture moves. It has no collider and does not attack.
+- **Sparring partner.** Run **Flyboyz > Import Sparring Partner** after an export. For a character with no materials yet, run it twice. The second run rewrites the opaque materials once, and later runs change nothing. Place `SparringPartner.prefab` in the air, or with its root 0.715 above a floor, and call `PracticeEnemy.Configure` on it. `HitReactions` turns it to face the player and follows `PracticeEnemy`. A punch makes it flinch, a kick it survives launches and dazes it, and a knockout drops it flat on its back until the reset. `HitReactions.Choose` decides between the first two. Only the picture moves. It has no collider and does not attack.
 
 ## Findings
 

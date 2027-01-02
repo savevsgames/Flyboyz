@@ -80,6 +80,22 @@ class TrainingChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"disconnected"):
             traverse(self.world,PROFILES["adult"])
 
+    def test_height_and_dive_cues(self):
+        parts = self.data["parts"]
+        cues = [p for p in parts if p["key"].startswith(("grid.", "dive."))]
+        self.assertEqual(len(cues),33)
+        self.assertTrue(all(not p["solid"] for p in cues))
+        self.assertEqual(sum(p["solid"] for p in parts),45)
+        eye = (0,86,164)
+        for p in cues:
+            target = p["centre"].copy()
+            target[1] += p["size"][1]/2
+            if p["key"].startswith("dive."):
+                self.assertIsNone(obstruction(parts,eye,target),p["key"])
+            else:
+                for key in ENEMIES:
+                    self.assertIsNone(obstruction(parts,self.world.anchors[key][0],target),p["key"])
+
     def test_enemy_space(self):
         centre,size = self.world.room
         self.assertEqual(size,(52,22,32))

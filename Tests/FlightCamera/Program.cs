@@ -35,6 +35,7 @@ internal static class Program
         CheckTracking();
         CheckLockAndSwitch();
         CheckLockedSteering();
+        CheckLockedInRooms();
         CheckMarker();
         CheckHorizon();
         CheckGround();
@@ -300,6 +301,77 @@ internal static class Program
             aim = pose.AimPitch;
             if (i == 179) Check($"Locked steering: aim moves at most {jump:0.0} degrees a frame and returns to the view, {pose.AimPitch - pose.Pitch:0.0} apart", jump <= 4.6f && MathF.Abs(pose.AimPitch - pose.Pitch) < 0.1f);
         }
+    }
+
+    // Random places for him and a creature in a plain fighting room, settled for 1.5 seconds.
+    private static void CheckLockedInRooms()
+    {
+        foreach (float high in new[] { 8f, 12f })
+        {
+            BoxWorld room = Room(12f, high);
+            var random = new Random(7);
+            float R(float a) => ((float)random.NextDouble() * 2f - 1f) * a;
+            foreach (bool atWall in new[] { false, true })
+            {
+                int count = 0, squeezed = 0, hidden = 0, lost = 0;
+                float gap = float.MaxValue;
+                while (count < 100)
+                {
+                    var kid = new Vector3(R(5.5f), high * 0.5f + R(high * 0.5f - 0.7f), R(5.5f));
+                    var target = new Vector3(R(5.5f), high * 0.5f + R(high * 0.5f - 0.7f), R(5.5f));
+                    if (atWall) kid.X = MathF.Sign(kid.X) * 5.5f;
+                    Vector3 to = target - kid;
+                    if (to.Length() < 1.5f || to.Length() > 10f) continue;
+                    count++;
+                    var solver = new FlightCameraSolver(new FlightCameraTuning());
+                    FlightCameraPose pose = solver.Snap(kid, MathF.Atan2(to.X, to.Z) * 180f / MathF.PI, 0f, room);
+                    for (int i = 0; i < 90; i++)
+                    {
+                        pose = solver.Step(new FlightCameraInput { Pivot = kid, TrackTarget = target, TrackTargetId = 1 }, room, 1f / 60f);
+                        gap = MathF.Min(gap, room.Distance(pose.Position));
+                    }
+
+                    if (pose.Distance < 2f) squeezed++;
+                    if (pose.SubjectVisibility < 0.5f) hidden++;
+                    if (Edge(pose, target) > 1f) lost++;
+                }
+
+                float Percent(int n) => 100f * n / count;
+                Check($"Room 12 across and {high} high, {(atWall ? "against a wall" : "anywhere")}: closer than 2 units {Percent(squeezed):0}%, him hidden {Percent(hidden):0}%, creature off screen {Percent(lost):0}%, wall gap {gap:0.00}",
+                    Percent(squeezed) < (atWall ? 25f : 8f) && Percent(hidden) < (atWall ? 18f : 3f) && Percent(lost) < 12f && gap > 0.2f);
+            }
+        }
+
+        // Backed straight into a wall with the creature in front, the worst case before.
+        BoxWorld box = Room(12f, 8f);
+        var back = new FlightCameraSolver(new FlightCameraTuning());
+        var start = new Vector3(0f, 2f, 0f);
+        back.Snap(start, 0f, 0f, box);
+        float shown = 0f;
+        FlightCameraPose end = default;
+        for (int i = 0; i < 180; i++)
+        {
+            start.Z = MathF.Max(start.Z - 10f / 60f, -5.5f);
+            end = back.Step(new FlightCameraInput { Pivot = start, TrackTarget = new Vector3(0f, 2f, 1f), TrackTargetId = 1 }, box, 1f / 60f);
+            if (end.SubjectVisibility < 0.5f) shown += 1f / 60f;
+        }
+
+        Check($"Knocked into a wall: ends {end.Distance:0.0} units away, hidden for {shown:0.00} s, him at {Edge(end, start):0.00} and the creature at {Edge(end, new Vector3(0f, 2f, 1f)):0.00} of the frame",
+            end.Distance > 3f && shown < 0.4f && Edge(end, start) < 0.95f && Edge(end, new Vector3(0f, 2f, 1f)) < 0.95f);
+    }
+
+    private static BoxWorld Room(float across, float high)
+    {
+        float side = across * 0.5f + 0.5f, size = across + 2f;
+        return new BoxWorld(new[]
+        {
+            new CourseBox(new Vector3(0f, -0.5f, 0f), new Vector3(size, 1f, size)),
+            new CourseBox(new Vector3(0f, high + 0.5f, 0f), new Vector3(size, 1f, size)),
+            new CourseBox(new Vector3(side, high * 0.5f, 0f), new Vector3(1f, high, size)),
+            new CourseBox(new Vector3(-side, high * 0.5f, 0f), new Vector3(1f, high, size)),
+            new CourseBox(new Vector3(0f, high * 0.5f, side), new Vector3(size, high, 1f)),
+            new CourseBox(new Vector3(0f, high * 0.5f, -side), new Vector3(size, high, 1f))
+        });
     }
 
     private static void CheckMarker()

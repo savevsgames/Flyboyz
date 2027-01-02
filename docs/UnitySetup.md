@@ -9,7 +9,7 @@ The project setup was also checked in a fresh clone of `901d692`.
 | Item | Setting |
 | --- | --- |
 | Editor | Unity 6000.7.1f1 (6.7 LTS), pinned in `Unity/ProjectSettings/ProjectVersion.txt` |
-| Render pipeline | URP 17.7.0. `FlyboyzUrp.asset` and `FlyboyzRenderer.asset` in `Unity/Assets/Flyboyz/Presentation/Rendering/`, assigned in Graphics and every quality level. HDR, 2x MSAA, 60 unit shadow distance, 2 cascades |
+| Render pipeline | URP 17.7.0. `FlyboyzUrp.asset` and `FlyboyzRenderer.asset` in `Unity/Assets/Flyboyz/Presentation/Rendering/`, assigned in Graphics and every quality level. HDR, 4x MSAA, soft shadows from the sun and lamps, corner shading (SSAO), 60 unit shadow distance, 2 cascades. `SceneLook` on the camera adds glow, contrast, edge smoothing and the light that reaches everywhere |
 | Input | Input System 6.7.0 only, legacy input off |
 | Core code | C# 9, .NET Standard 2.1, no engine references |
 | Scripting backend | Mono. The reference PC has no Windows IL2CPP module for this editor |

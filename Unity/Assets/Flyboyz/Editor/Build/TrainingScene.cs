@@ -65,7 +65,7 @@ namespace Flyboyz.Editor.Build
             light.color = new Color(1f, 0.9f, 0.75f);
             light.intensity = intensity;
             light.range = range;
-            light.shadows = LightShadows.None;
+            light.shadows = LightShadows.Soft;
         }
 
         private static GameObject Load(string path)

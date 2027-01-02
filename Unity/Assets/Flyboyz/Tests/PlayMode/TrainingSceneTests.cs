@@ -1,8 +1,12 @@
 using System.Collections;
+using System.IO;
+using Flyboyz.Presentation.Rendering;
 using Flyboyz.Presentation.Training;
 using Flyboyz.Runtime;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 #if UNITY_EDITOR
 using UnityEditor.SceneManagement;
@@ -43,6 +47,101 @@ namespace Flyboyz.Tests.PlayMode
             flight.RequestSpawn(entry.position + entry.forward);
             yield return new WaitForSeconds(0.2f);
             Assert.That(room.Entered, Is.True);
+        }
+
+        /// <summary>Takes the same pictures with the plain look and the finished one, to compare.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator FinishedLookBesideThePlainOne()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Flyboyz/Scenes/Training.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var look = Object.FindAnyObjectByType<SceneLook>();
+            var flight = GameObject.Find("/PlayerRoot").GetComponent<FlightController>();
+            var room = Object.FindAnyObjectByType<TrainingRoom>();
+            Transform place = GameObject.Find("/GeneratedBlockout").transform;
+            Transform entry = place.Find("anchor.shiter.training_entry");
+            var view = look.GetComponent<Camera>().GetUniversalAdditionalCameraData();
+            Assert.That(view.renderPostProcessing, Is.True);
+            Assert.That(CornerShading().isActive, Is.True);
+
+            var spots = new[]
+            {
+                ("Outhouse", flight.transform.position), ("Link", entry.position - entry.forward * 12f),
+                ("Room", entry.position + entry.forward * 2f),
+                ("Partner", room.Partners[1].transform.position - entry.forward * 2.5f)
+            };
+            try
+            {
+                foreach (var (name, where) in spots)
+                {
+                    flight.RequestSpawn(where);
+                    yield return new WaitForSeconds(0.5f);
+                    Color after = Look(true, look, name + "-after");
+                    Color before = Look(false, look, name + "-before");
+                    Debug.Log($"LOOK {name}: mean before {before}, after {after}");
+                    Assert.That(after.grayscale, Is.InRange(0.03f, 0.9f), name + " must not be black or washed out");
+                }
+
+                Assert.That(view.renderPostProcessing, Is.False, "turning it off gives the plain picture back");
+            }
+            finally
+            {
+                CornerShading().SetActive(true); // It is an asset, so it would stay off.
+            }
+        }
+
+        private static ScriptableRendererFeature CornerShading()
+        {
+            var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+            return pipeline.rendererDataList[0].rendererFeatures[0];
+        }
+
+        private static Color Look(bool finished, SceneLook look, string name)
+        {
+            look.enabled = finished;
+            CornerShading().SetActive(finished);
+            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+            {
+                if (light.type == LightType.Point)
+                {
+                    light.shadows = finished ? LightShadows.Soft : LightShadows.None;
+                }
+            }
+
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                return Color.gray;
+            }
+
+            Camera view = look.GetComponent<Camera>();
+            var target = new RenderTexture(1920, 1080, 24);
+            view.targetTexture = target;
+            view.Render();
+            RenderTexture.active = target;
+            var picture = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            string folder = Path.Combine(Application.dataPath, "../Artifacts/Look");
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder, name + ".png"), picture.EncodeToPNG());
+            view.targetTexture = null;
+            RenderTexture.active = null;
+
+            Color sum = Color.clear;
+            int count = 0;
+            for (int y = 0; y < 1080; y += 20)
+            {
+                for (int x = 0; x < 1920; x += 20)
+                {
+                    sum += picture.GetPixel(x, y);
+                    count++;
+                }
+            }
+
+            Object.DestroyImmediate(picture);
+            target.Release();
+            Object.DestroyImmediate(target);
+            return sum / count;
         }
 
         /// <summary>The flight and camera tests need a world without colliders.</summary>

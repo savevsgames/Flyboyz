@@ -183,6 +183,8 @@ namespace Flyboyz.Presentation.Flight
                 return;
             }
 
+            if (opening == null && flight.TryGetComponent(out PracticeMenu practice)) practice.Read(map);
+
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.
             if (opening == null && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {

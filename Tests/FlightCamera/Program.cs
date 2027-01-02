@@ -434,6 +434,30 @@ internal static class Program
         for (int i = 0; i < 30; i++) press.Step(new FlightCameraInput { Pivot = new Vector3(0f, 9.8f, 0f), LookPitch = -5f }, world, 1f / 60f);
         float held = press.Pose.Pitch;
         press.Step(new FlightCameraInput { Pivot = new Vector3(0f, 9.8f, 0f), LookPitch = 5f }, world, 1f / 60f);
+        // Flying down along the view, out from under a ceiling, must hold one straight line.
+        float bend = 0f;
+        foreach (int look in new[] { -40, -70 })
+        {
+            var leave = new FlightCameraSolver(new FlightCameraTuning { ClimbAssistPitch = 0f });
+            var pivot = new Vector3(0f, 9.5f, 0f);
+            FlightCameraPose pose = leave.Snap(pivot, 0f, look, world);
+            float start = pose.AimPitch;
+            for (int i = 0; i < 40; i++)
+            {
+                pivot += FlightCameraSolver.Direction(0f, pose.AimPitch) * (10f / 60f);
+                pose = leave.Step(new FlightCameraInput { Pivot = pivot }, world, 1f / 60f);
+                bend = MathF.Max(bend, MathF.Abs(pose.AimPitch - start));
+            }
+        }
+
+        Check($"Ceiling: flying away along the view bends the path {bend:0.0} degrees", bend < 2f);
+
+        // With climb assist at zero the view only moves with the mouse, also when backing up a slope.
+        var fixedView = new FlightCameraSolver(new FlightCameraTuning { ClimbAssistPitch = 0f });
+        var back = new Vector3(0f, 2f, 0f);
+        fixedView.Snap(back, 0f, -45f, null);
+        for (int i = 0; i < 90; i++) fixedView.Step(new FlightCameraInput { Pivot = back -= FlightCameraSolver.Direction(0f, -45f) / 6f }, null, 1f / 60f);
+        Check($"Climb assist off: view stays at {fixedView.Pose.Pitch:0.0} while backing up", MathF.Abs(fixedView.Pose.Pitch + 45f) < 0.01f);
         Check($"Ceiling: looking down stops at {held:0} and comes back at once", held < -15f && press.Pose.Pitch > held + 4.9f);
     }
 

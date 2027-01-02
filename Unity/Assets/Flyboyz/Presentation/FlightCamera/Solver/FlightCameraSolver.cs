@@ -77,7 +77,7 @@ namespace Flyboyz.Presentation.FlightCamera
         private float assistRate;
         private float steepTime;
         private float trackPitchRate;
-        private float aim;
+        private float aimOffset;
         private float aimRate;
         private bool targetKnown;
         private int targetId;
@@ -143,16 +143,24 @@ namespace Flyboyz.Presentation.FlightCamera
             bool tracking = input.TrackTarget.HasValue && IsFinite(input.TrackTarget.Value);
             if (tracking)
             {
-                Track(input.TrackTarget.Value, input.TrackTargetId != targetId, dt);
+                float aim = Pitch + aimOffset;
+                Track(input.TrackTarget.Value, input.TrackTargetId != targetId, ref aim, dt);
+                aimOffset = aim - Pitch;
                 targetId = input.TrackTargetId;
             }
             else
             {
-                float before = Pitch;
+                // Once he moves while a ceiling limits the view, the limit becomes his aim. Otherwise the view would
+                // tip back as he leaves the ceiling and bend his path without any input.
+                if (velocity.LengthSquared() > 1f)
+                {
+                    basePitch = MathF.Max(basePitch, Pitch - assistPitch);
+                }
+
                 Look(input.LookYaw, input.LookPitch, dt);
 
-                // Look moves the aim directly. What a released target leaves behind fades out.
-                aim = Pitch + (aim - before) * (1f - Blend(dt, tuning.TrackBlendTime));
+                // What a released target leaves behind fades out.
+                aimOffset *= 1f - Blend(dt, tuning.TrackBlendTime);
                 aimRate = 0f;
                 targetKnown = false;
             }
@@ -184,7 +192,7 @@ namespace Flyboyz.Presentation.FlightCamera
             shortfall = 0f;
             returnDelay = 0f;
             FeelGround(obstruction, float.PositiveInfinity);
-            aim = Pitch;
+            aimOffset = 0f;
         }
 
         private void FeelGround(ICameraObstruction obstruction, float dt)
@@ -253,6 +261,11 @@ namespace Flyboyz.Presentation.FlightCamera
                 return;
             }
 
+            if (tuning.ClimbAssistPitch <= 0f)
+            {
+                return;
+            }
+
             float speed = velocity.Length();
             bool moving = speed >= tuning.ClimbAssistMinSpeed;
             if (!moving && ground < 0.5f)
@@ -283,7 +296,7 @@ namespace Flyboyz.Presentation.FlightCamera
             assistPitch = Spring(assistPitch, want, ref assistRate, tuning.ClimbAssistTime, 120f, dt);
         }
 
-        private void Track(Vector3 target, bool changed, float dt)
+        private void Track(Vector3 target, bool changed, ref float aim, float dt)
         {
             basePitch = Pitch;
             assistPitch = 0f;
@@ -376,7 +389,7 @@ namespace Flyboyz.Presentation.FlightCamera
             pose.Position = pivot + direction * distance;
             pose.Yaw = yaw;
             pose.Pitch = pitch;
-            pose.AimPitch = aim;
+            pose.AimPitch = pitch + aimOffset;
             pose.FieldOfView = fieldOfView;
             pose.Distance = distance;
             pose.SubjectVisibility = SmoothStep(tuning.FadeEnd, tuning.FadeStart, distance);

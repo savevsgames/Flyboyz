@@ -104,6 +104,15 @@ In Unity, `DefenseAnimator` on PlayerRoot plays them for the kid from `SparringD
 
 `StrikeHighPunch`, `StrikeLowPunch` and `StrikeLowKick` are posed in the generator for a later aim trial. `DRAFTS` keeps them out of the exports and the name registry.
 
+Also drafts, proposed to Astra on issue 18 and not agreed yet. Sheet: [heavy attacks and hooks](review/heavy_and_hooks.jpg).
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `HeavyHold` | Fist drawn right back, held while a heavy attack charges. Loops. Cross-fade in over 0.12 | |
+| `HeavyPunch`, `HeavyKick` | Released from `HeavyHold`. Break a guard | Contact 0.20 of 0.85 s, 0.28 of 0.95 s |
+| `GuardBroken` | The defender, arms thrown up and chest open | Starts at contact. Open from 0.08 to 0.90 of 1.20 s |
+| `StrikeHookRight`, `StrikeHookLeft` | The fist swings round the side of a guard | Contact 0.22 of 0.62 s |
+
 ## Perching and launching
 
 He flies to a surface, lands boots first, coils and springs off. `PerchAhead` is for a wall, object or body in front. `PerchBelow` is for a top surface or an ally's hands. Sheet: [perch and launch](review/perch_and_launch.jpg).

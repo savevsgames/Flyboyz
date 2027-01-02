@@ -68,8 +68,12 @@ namespace Flyboyz.Presentation.Flight
         private const float SettleSeconds = 0.06f; // a reversal passes through zero faster than this
         private const float BoostAbove = 14f;
         private const float BoostBelow = 12.5f;
-        private const float VerticalAbove = 1.25f; // vertical speed over horizontal speed
-        private const float VerticalBelow = 0.8f;
+
+        // Vertical speed over horizontal speed: 72 degrees to enter, 65 to leave. Below that the flying clips tilt
+        // along the path instead.
+        private const float VerticalAbove = 3.1f;
+        private const float VerticalBelow = 2.1f;
+
         private const float BankAbove = 100f; // degrees per second
         private const float BankBelow = 45f;
         private const float BankMinSpeed = 6f;
@@ -102,6 +106,9 @@ namespace Flyboyz.Presentation.Flight
 
         /// <summary>True in the near-ground clips, where he faces the view and can back away.</summary>
         public bool InStance => Clip == GroundGuard || IsGlide(Clip);
+
+        /// <summary>True in the clips that should tilt along the flight path. The others are posed upright.</summary>
+        public bool FollowsPath => Clip == FlyForward || Clip == Boost || Clip == BankLeft || Clip == BankRight;
 
         public void Reset()
         {

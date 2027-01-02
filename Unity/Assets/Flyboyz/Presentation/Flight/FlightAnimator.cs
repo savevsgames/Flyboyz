@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Flyboyz.Presentation.Flight
 {
     /// <summary>
-    /// Turns Visual to face where he is going and plays the clip that matches the movement. In the near-ground
+    /// Turns and tilts Visual along the flight path and plays the clip that matches the movement. In the near-ground
     /// stance he faces the view instead, so he can back away and sidestep.
     /// </summary>
     [DisallowMultipleComponent]
@@ -18,6 +18,10 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("Slower than this horizontally, he keeps facing the same way.")]
         private float minTurnSpeed = 1f;
 
+        [SerializeField, Tooltip("Seconds to close most of a change in tilt.")] private float tiltTime = 0.1f;
+        [SerializeField, Range(0f, 1f), Tooltip("How much of the climb or dive angle he tilts. 0 keeps him upright.")]
+        private float tiltAmount = 1f;
+
         [SerializeField] private float fadeSeconds = 0.15f;
 
         private const float StepFadeSeconds = 0.07f; // into the take-off and landing steps, from the character notes
@@ -28,7 +32,7 @@ namespace Flyboyz.Presentation.Flight
         private Animator animator;
         private GameObject wingBlur;
         private Transform view;
-        private float startYaw, yaw, turnRate, walkSpeed;
+        private float startYaw, yaw, turnRate, tilt, walkSpeed;
 
         /// <summary>The clip playing or fading in.</summary>
         public string Clip => selector.Clip;
@@ -89,6 +93,8 @@ namespace Flyboyz.Presentation.Flight
                 wingBlur.SetActive(clip == FlightClipSelector.Boost);
             }
 
+            Tilt(velocity, horizontal, deltaTime);
+
             // Boots stay put on the floor when the clip runs at the speed he really moves.
             walkSpeed = before == FlightClipSelector.Walk
                 ? Mathf.Lerp(walkSpeed, horizontal, 1f - Mathf.Exp(-deltaTime / WalkBlendSeconds))
@@ -108,10 +114,18 @@ namespace Flyboyz.Presentation.Flight
                 float target = stance ? view.eulerAngles.y : Heading(velocity);
                 step = Mathf.DeltaAngle(yaw, target) * blend;
                 yaw = Mathf.Repeat(yaw + step, 360f);
-                visual.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
 
             turnRate = Mathf.Lerp(turnRate, step / deltaTime, blend);
+        }
+
+        private void Tilt(Vector3 velocity, float horizontal, float deltaTime)
+        {
+            float target = selector.FollowsPath
+                ? Mathf.Atan2(velocity.y, horizontal) * Mathf.Rad2Deg * tiltAmount
+                : 0f;
+            tilt = Mathf.Lerp(tilt, target, 1f - Mathf.Exp(-deltaTime / Mathf.Max(tiltTime, 1e-3f)));
+            visual.rotation = Quaternion.Euler(-tilt, yaw, 0f);
         }
 
         private static float Heading(Vector3 velocity) => Mathf.Atan2(velocity.x, velocity.z) * Mathf.Rad2Deg;
@@ -119,7 +133,7 @@ namespace Flyboyz.Presentation.Flight
         private void ResetPose()
         {
             yaw = startYaw;
-            turnRate = 0f;
+            turnRate = tilt = 0f;
             visual.rotation = Quaternion.Euler(0f, yaw, 0f);
             selector.Reset();
             animator.speed = 1f;

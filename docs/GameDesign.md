@@ -30,7 +30,7 @@ Third-person single-player action. The player controls Dad for the introduction 
 
 | System | First playable behaviour | What to watch |
 | --- | --- | --- |
-| Flight | Camera-relative horizontal movement, explicit climb and descent, brake to hover, boost with steerable recovery | Can a player stop at a hatch, reverse and look up without losing the horizon? |
+| Flight | W and S follow the view pitch, A and D strafe level. Brake to hover. Hold Shift for fast flight. | Can a player stop at a hatch, reverse and look up without losing the horizon? |
 | Camera | Stable horizon, shorten the boom near walls, return smoothly in open space | Keep the kid and incoming threat visible in a tube, under a ledge and above a target. |
 | Fly-Kwan-Do | Aim a direction and strike. Assist toward a visible reachable target. Chain up, down or across. Counter an incoming hit to redirect momentum. | Show the next target before committing. Never pull the player through a wall or past an enemy they chose. |
 | Fly Time | A well-timed evade briefly slows threats and exposes a counter or escape window | A rising audio cue and readable pose should work without colour alone. |
@@ -39,7 +39,7 @@ Third-person single-player action. The player controls Dad for the introduction 
 
 **Proposed first bindings.** Mouse look. W flies where the player looks, S reverses it, A and D strafe level. Hold Shift to boost. Space and Ctrl stay free for moves and fighting. Left Alt holds the near-ground stance, left click strike, right click counter, Q evade, E interact. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
 
-**Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Avoid invisible walls and arbitrary fuel limits. Let the player fly around a challenge when the route genuinely permits it.
+**Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Ordinary flight, hovering, walking and fighting are free. Moving under boost spends a full stamina bar in 6 seconds. At empty, ease to cruise. After 0.75 seconds without boosting, refill over 3 seconds. Held Shift resumes at 25%. Respawn starts full. Let the player fly around a challenge when the route genuinely permits it.
 
 See [architecture](Architecture.md) for the procedural blockout and [asset register](Assets.md) for provenance.
 

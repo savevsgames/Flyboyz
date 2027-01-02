@@ -26,6 +26,7 @@ internal static class Program
 
     static void Main()
     {
+        CheckStamina();
         Near(FlightMotor.Heading(Vector3.UnitY, Vector3.UnitX), Vector3.UnitX, "vertical view");
         Near(FlightMotor.Heading(-Vector3.UnitY, default), Forward, "initial fallback");
         Near(FlightMotor.Wish(Vector3.UnitX, Vector3.UnitX), -Forward, "turned right");
@@ -83,6 +84,36 @@ internal static class Program
             Console.WriteLine($"Boost {tuning.Boost}, braking distance {stop.position.Z:F2} body lengths");
         }
         Console.WriteLine($"{checks} checks passed");
+    }
+
+    static void CheckStamina()
+    {
+        var meter = new FlightStamina();
+        var tune = BoostTuning.Default;
+        Reject(() => meter.Step(true, default, Dt));
+        Reject(() => meter.Step(true, tune, float.NaN));
+        foreach (int hz in new[] { 30, 50, 60, 144 })
+        {
+            float dt = 1f / hz;
+            meter.Reset();
+            for (int i = 0; i < hz * 6 - 1; ++i) meter.Step(true, tune, dt);
+            Check(meter.IsBoosting && meter.Value > 0, "last boost tick");
+            meter.Step(true, tune, dt);
+            Check(!meter.Available && !meter.IsBoosting && meter.Value == 0, "empty");
+            meter.Step(true, tune, .75f);
+            Check(meter.Value == 0 && !meter.Available, "refill delay");
+            meter.Step(true, tune, .74f);
+            Check(!meter.Available, "held lockout");
+            meter.Step(true, tune, .01f);
+            Check(meter.Available && !meter.IsBoosting, "restart threshold");
+            meter.Step(true, tune, dt);
+            Check(meter.IsBoosting, "held resumes");
+            meter.Step(false, tune, 3.75f);
+            Check(!meter.IsBoosting && meter.Value == 1, "full refill");
+            meter.Step(true, tune, 6);
+            meter.Reset();
+            Check(meter.Available && !meter.IsBoosting && meter.Value == 1, "respawn");
+        }
     }
 
     static void CheckSupport(FlightTuning tuning)

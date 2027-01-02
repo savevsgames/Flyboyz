@@ -69,6 +69,30 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(body.minMoveDistance, Is.Zero);
         }
 
+        [UnityTest, Timeout(30000)]
+        public IEnumerator HeldBoostExhaustsAtCruiseAndRefillsOnRespawn()
+        {
+            Time.captureFramerate = 50;
+            MakePlayer(FlightController.Profile.Precise, Vector3.zero);
+            Fly(Vector2.zero, 0, true);
+            yield return Ticks(10);
+            Assert.That(flight.Stamina, Is.EqualTo(1f));
+            Assert.That(flight.IsBoosting, Is.False);
+            Fly(Vector2.up, 0, true);
+            yield return Ticks(50);
+            Assert.That(flight.IsBoosting, Is.True);
+            yield return Ticks(270);
+            Assert.That(flight.IsBoosting, Is.False);
+            Assert.That(flight.Stamina, Is.Zero);
+            Assert.That(flight.Velocity.z, Is.EqualTo(flight.CruiseSpeed).Within(.01f));
+            yield return Ticks(60);
+            Assert.That(flight.IsBoosting, Is.True);
+            flight.RequestSpawn(Vector3.zero);
+            yield return new WaitForFixedUpdate();
+            Assert.That(flight.Stamina, Is.EqualTo(1f));
+            Assert.That(flight.IsBoosting, Is.False);
+        }
+
         [UnityTest]
         public IEnumerator WalkLiftHoverAndLand([Values] FlightController.Profile profile)
         {

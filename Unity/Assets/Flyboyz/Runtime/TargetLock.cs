@@ -35,9 +35,18 @@ namespace Flyboyz.Runtime
         private bool PayHeavy() => pilot != null && pilot.TrySpendStamina(strikes.Equipment.Cost);
         private readonly List<Targetable> sweep = new List<Targetable>();
 
+        private FlyPaperLine reel;
         private void Impact(Targetable contact)
         {
             WeaponRow row = strikes.Equipment;
+            if (row.Id == Weapon.Reel)
+            {
+                if (pilot != null && (reel == null || reel.Loaded) &&
+                    contact.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.TrainsWith(pilot) &&
+                    !enemy.IsSnared && enemy.isActiveAndEnabled && !enemy.IsKnockedOut)
+                    reel = FlyPaperLine.Fire(pilot, enemy);
+                return;
+            }
             Vector3 from = transform.position, focus = contact.Aim.position;
             sweep.Clear();
             if (row.Sweep > 0)
@@ -178,8 +187,12 @@ namespace Flyboyz.Runtime
             int click = TargetSelection.Pick(samples, current, held, true, freeAim && !lockOn);
             if (click < 0) click = lockable;
             Candidate = click < 0 ? null : targets[click];
-            if (strike && !lockOn && WeaponSlot == Weapon.Grapple && Current == null &&
-                pilot != null && strikes.ActiveRecipient == null && GrappleAnchor.TryAttach(pilot, view)) return;
+            if (strike && WeaponSlot == Weapon.Reel && reel != null && !reel.Loaded)
+            {
+                reel.TryHook(Candidate, view);
+                strikes.CancelQueue();
+                return;
+            }
             if (strike && Candidate != null)
             {
                 strikes.Queue(Candidate, button.Generation, Candidate == Current ? AimZone : StrikeZone.None);

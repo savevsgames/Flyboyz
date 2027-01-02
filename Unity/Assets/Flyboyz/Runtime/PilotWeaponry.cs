@@ -97,8 +97,8 @@ namespace Flyboyz.Runtime
             }
             else
             {
-                Part(PrimitiveType.Cube, Vector3.forward * .12f, new Vector3(.12f,.15f,.38f));
-                Part(PrimitiveType.Cylinder, Vector3.up * .08f, new Vector3(.2f,.06f,.2f));
+                Part(PrimitiveType.Cube, Vector3.forward * .20f, new Vector3(.16f,.05f,.35f));
+                Part(PrimitiveType.Cylinder, Vector3.up * .08f, new Vector3(.26f,.055f,.26f));
             }
         }
     }

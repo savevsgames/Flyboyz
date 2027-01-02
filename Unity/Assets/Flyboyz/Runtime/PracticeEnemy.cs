@@ -28,9 +28,23 @@ namespace Flyboyz.Runtime
         private double downUntil = double.NegativeInfinity;
         private EnemyThrow thrown;
         public bool IsLightweight { get; set; }
+        [SerializeField] private ReelWeight reelWeight = ReelWeight.Equal;
+        public ReelWeight ReelWeight { get => IsLightweight ? ReelWeight.Weak : reelWeight; set => reelWeight = value; }
+        public bool IsSnared { get; internal set; }
+        internal void Snare(float seconds)
+        {
+            IsSnared = true;
+            thrown = null;
+            Velocity = Vector3.zero;
+            pressure.Reset();
+            FinishAttack(false);
+            downUntil = Math.Max(downUntil, Now + seconds);
+            Awareness.Struck();
+            Staggered?.Invoke();
+        }
         private bool hideWhenLanded;
         public bool IsThrown => thrown != null;
-        private bool Down => IsThrown || Now < downUntil;
+        private bool Down => IsThrown || Now < downUntil || (IsSnared && ReelWeight != ReelWeight.Heavy);
         public bool IsStaggered => Down || Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
         public bool IsKnockedOut => state.KnockedOut;
 
@@ -142,6 +156,7 @@ namespace Flyboyz.Runtime
         private void Restore()
         {
             thrown = null;
+            IsSnared = false;
             hideWhenLanded = false;
             downUntil = double.NegativeInfinity;
             Velocity = Vector3.zero;

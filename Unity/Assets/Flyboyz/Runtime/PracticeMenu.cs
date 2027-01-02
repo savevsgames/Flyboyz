@@ -38,7 +38,7 @@ namespace Flyboyz.Runtime
             gear.Bind(sandbox, null);
             gear.Teach(Weapon.Staff);
             gear.Teach(Weapon.Pebble);
-            gear.Teach(Weapon.Grapple);
+            gear.Teach(Weapon.Reel);
             combat = gameObject.AddComponent<BanditoEncounter>();
             moths = gameObject.AddComponent<MothEncounter>();
             support = gameObject.AddComponent<SquadSupport>();
@@ -48,12 +48,8 @@ namespace Flyboyz.Runtime
             centre = new GameObject("Practice curtain").transform;
             centre.position = room.center;
             centre.rotation = Quaternion.Euler(0, 180, 0);
-            var hook = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            hook.name = "Practice tether";
-            hook.GetComponent<Collider>().enabled = false;
-            hook.transform.SetParent(centre, false);
-            hook.transform.position = room.center + new Vector3(6, 5, -4);
-            hook.AddComponent<GrappleAnchor>();
+            for (int i = 0; i < partners.Length; i++)
+                partners[i].ReelWeight = (ReelWeight)(i % 3);
             for (int i = 0; i < team.Length; i++)
             {
                 var ally = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -131,12 +127,12 @@ namespace Flyboyz.Runtime
         private void OnGUI()
         {
             if (!visible) return;
-            var box = new Rect(14, Screen.height - (shown ? 178 : 46), 365, shown ? 164 : 32);
+            var box = new Rect(14, Screen.height - (shown ? 218 : 46), 365, shown ? 204 : 32);
             GUI.Box(box, "");
             string title = $"F1   PRACTICE    /    {Names[mode]}    /    {(won ? "Clear!" : gear.Selected.ToString())}";
             string text = shown ? title + "\nF2   Partners            F3   Fruit flies\nF4   Moth Assassins    F5   Fight with squad" +
                 $"\nF6   Health {(defense.HealthEnabled ? "on" : "off")}           F7   Detection {(defense.DetectionEnabled ? "on" : "off")}" +
-                "\n1   Fists     2   Staff     3   Pebble     4   Grapple\nLeft click   Strike / hold for heavy    Space   Dodge" +
+                "\n1   Fists     2   Staff     3   Pebble     4   Fly paper\nReel   Click enemy, then wall or other foe\nPartners   Light / equal / heavy\nLeft click   Strike / hold for heavy    Space   Dodge" +
                 "\nRight click   Lock / call squad     R   Retry\nLock + left Ctrl   Break moth formation" : title;
             GUI.Label(new Rect(box.x + 10, box.y + 5, box.width - 12, box.height - 5), text);
         }

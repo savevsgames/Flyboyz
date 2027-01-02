@@ -32,11 +32,6 @@ namespace Flyboyz.Runtime
             if (TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled && enemy.Defends(kind, zone, weight))
                 return;
             Vector3 delta = Aim.position - origin;
-            if (enemy != null && row.Id == Weapon.Grapple && enemy.IsLightweight && weight == StrikeWeight.Light)
-            {
-                enemy.Launch(-delta, row.Pull(delta.magnitude));
-                return;
-            }
             Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward,
                 row.Bonus + (zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus), row.Push(weight == StrikeWeight.Heavy));
             Hit?.Invoke(kind);

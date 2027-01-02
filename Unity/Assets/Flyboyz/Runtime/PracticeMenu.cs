@@ -31,6 +31,7 @@ namespace Flyboyz.Runtime
             pilot = GetComponent<FlightController>();
             targeting = GetComponent<TargetLock>();
             defense = GetComponent<SparringDefense>();
+            defense.PracticeHealth(PilotPreferences.HealthOr(defense.HealthEnabled), () => StartRound(mode));
             room = bounds;
             start = entry;
             partners = originals;

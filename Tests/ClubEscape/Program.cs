@@ -25,7 +25,7 @@ static Vector3 Find(JsonElement room, string name)
 
 bool Clear(Vector3 a, Vector3 b, Vector3 margin)
 {
-    foreach (var room in new[] { ranks, duel })
+    foreach (var room in new[] { layout["room.shiter.study_floor"], ranks, duel })
     foreach (var box in room.GetProperty("parts").EnumerateArray())
     {
         if (!box.GetProperty("solid").GetBoolean()) continue;
@@ -127,3 +127,43 @@ mission.Tick(8.8,safe,safe,Vector3.UnitX,false);
 mission.Tick(.8, mission.Vent + Vector3.UnitX * 10,safe,Vector3.UnitX,false);
 Check(mission.Step == ClubStep.Outside, "valid crossing before deadline on late frame");
 Console.WriteLine("Club escape passed both tank orders, chain timing, blast sweeps, retries and lookout at 20/40/80 U/s and 30/60/144 Hz.");
+
+var floor = layout["room.shiter.study_floor"];
+var approach = new ClubApproach(key => Find(floor,"socket."+key), key => Find(ranks,"socket."+key));
+var boss = new MantisDuel(key => Find(duel,"socket."+key));
+Check(approach.Handoff == mission.Start && mission.Lookout == boss.Entry, "shared sockets");
+Check(Clear(approach.Start, approach.Gap, body) && Clear(approach.Gap, approach.Aisle, body) &&
+    Clear(approach.Aisle, approach.Handoff, body), "aisle clears floor furniture, doors, straps and cargo");
+for (int i=0; i<MothEclipse.Count; i++)
+{
+    var target = approach.Curtain + MothEclipse.Slot(i);
+    Check(Vector3.Distance(target, approach.Start) < MothEclipse.Reach &&
+        Clear(approach.Start, target, Vector3.One * .92f), "all six slots visible and in reach");
+}
+approach.Move(approach.Handoff);
+Check(!approach.Through, "cannot bypass closed curtain");
+approach.Reveal();
+approach.Move(approach.Start);
+Check(!approach.Through, "backwards entry");
+var outside = Vector3.UnitX * (ClubApproach.HalfWidth+1);
+approach.Move(approach.Gap + outside - Vector3.UnitZ);
+approach.Move(approach.Gap + outside + Vector3.UnitZ);
+Check(!approach.Through, "must pass through slit");
+foreach (int hz in new[] {30,60,144})
+foreach (bool call in new[] {true,false})
+{
+    approach.Reset();
+    var curtain = new MothEclipse();
+    int tick = 0;
+    while (tick++ < hz && !curtain.Step(1f/hz, !call, call, ClubApproach.Approach, true))
+        Check(approach.Step == ApproachStep.Curtain, "no early reveal");
+    Check(curtain.Revealed && (call ? tick == 1 : tick >= hz*MothEclipse.FocusSeconds), "break formation");
+    approach.Reveal();
+    approach.Move(approach.Gap + Vector3.UnitZ*5);
+    Check(approach.Step == ApproachStep.Aisle && approach.Goal == approach.Aisle, "swept entry");
+    approach.Move(approach.Aisle);
+    Check(approach.Goal == mission.Start, "tank marker");
+    approach.Move(approach.Handoff + Vector3.UnitZ*6);
+    Check(approach.Step == ApproachStep.Inside, "swept handoff");
+}
+Console.WriteLine("Club finale passed both entrances, six moth slots, bypass rejection, swept transit and both handoffs.");

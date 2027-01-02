@@ -14,48 +14,20 @@ namespace Flyboyz.Presentation.Combat
     public sealed class StrikeAnimator : MonoBehaviour
     {
         private const string Charge = "HeavyHold";
+        private const string KickCharge = "HeavyHoldKick";
+        private const float WindUpSeconds = 0.25f; // slow enough to see him load up
 
         private FlightAnimator animator;
         private FlightInputDriver driver;
         private TargetLock targeting;
         private Targetable charging;
-        private string loop;
+        private WeaponAnimator weapons;
+        private string chargeClip = Charge;
 
-        private void StopLine()
-        {
-            if (loop != null) animator.EndMove(loop);
-            loop = null;
-        }
+        /// <summary>Who the latest strike goes for.</summary>
+        internal Targetable Target { get; private set; }
 
-        private void ShowLine()
-        {
-            var line = targeting ? targeting.ActiveLine : null;
-            if (!line || !line.Snared || (animator.Held != null && animator.Held != loop))
-            {
-                StopLine();
-                return;
-            }
-            if (loop == null && animator.IsMoving) return;
-            Vector3 facing = line.Snared.Aim.position - transform.position;
-            string next = line.PilotLoop;
-            if (animator.HoldMove(next, facing)) loop = next;
-            else if (animator.HoldMove("GrabHold", facing)) loop = "GrabHold";
-        }
-
-        private void Hook(Vector3 facing)
-        {
-            StopLine();
-            if (!animator.PlayMove("ReelHook", facing)) animator.PlayMove("GrabReach", facing);
-        }
-
-        private static string Fallback(string clip) => clip switch
-        {
-            "ReelFire" => "GrabReach",
-            "NeedleCleave" or "NunchuckSmash" => "HeavyPunch",
-            "NeedleThrust" => "StrikePunchLeft",
-            "NeedleSlash" or "NunchuckWhip" or "NunchuckFlurry" => "StrikePunch",
-            _ => null
-        };
+        internal bool IsCharging => !ReferenceEquals(charging, null);
 
         /// <summary>
         /// The same strike with the other arm for the second punch of a chain. A clip swapped in here must land its
@@ -68,11 +40,19 @@ namespace Flyboyz.Presentation.Combat
         {
             animator = GetComponent<FlightAnimator>();
             driver = GetComponent<FlightInputDriver>();
+            if (!TryGetComponent(out weapons))
+            {
+                weapons = gameObject.AddComponent<WeaponAnimator>();
+            }
+
+            if (!TryGetComponent(out ChargeEffect _))
+            {
+                gameObject.AddComponent<ChargeEffect>();
+            }
         }
 
         private void OnDisable()
         {
-            StopLine();
             Listen(null);
             StopCharge();
         }
@@ -87,25 +67,24 @@ namespace Flyboyz.Presentation.Combat
 
             if (ReferenceEquals(charging, null))
             {
-                ShowLine();
                 return;
             }
 
-            // A dodge or a lost target ends a charge without an event. Being hit does not end it.
+            // A dodge, a block, a hit or a lost target ends a charge without an event.
             if (targeting == null || targeting.StrikeClip != Charge || charging == null)
             {
                 StopCharge();
             }
-            else if (animator.Held == null || animator.Held == Charge) // a raised guard shows over the charge
+            else if (animator.Held == null || animator.Held == chargeClip) // a raised guard shows over the charge
             {
-                animator.HoldMove(Charge, charging.Aim.position - transform.position);
+                animator.HoldMove(chargeClip, charging.Aim.position - transform.position);
             }
         }
 
         private void StopCharge()
         {
             charging = null;
-            animator.EndMove(Charge);
+            animator.EndMove(chargeClip);
         }
 
         private void Listen(TargetLock source)
@@ -113,36 +92,38 @@ namespace Flyboyz.Presentation.Combat
             if (!ReferenceEquals(targeting, null))
             {
                 targeting.StrikeRequested -= Play;
-                targeting.ReelHooked -= Hook;
             }
 
             targeting = source;
             if (source != null)
             {
                 source.StrikeRequested += Play;
-                source.ReelHooked += Hook;
             }
         }
 
         private void Play(Targetable target, StrikeKind kind, int count)
         {
-            StopLine();
             StopCharge(); // the release, or a new strike
             if (target == null)
             {
                 return;
             }
 
+            Target = target;
             Vector3 facing = target.Aim.position - transform.position;
             if (targeting.StrikeClip == Charge)
             {
                 charging = target;
-                animator.HoldMove(Charge, facing);
+                chargeClip = weapons.ChargeClip ?? (kind == StrikeKind.Kick ? KickCharge : Charge);
+                if (!animator.HoldMove(chargeClip, facing, WindUpSeconds))
+                {
+                    chargeClip = Charge;
+                    animator.HoldMove(Charge, facing, WindUpSeconds);
+                }
             }
             else
             {
-                string clip = Variant(targeting.StrikeClip, count);
-                if (!animator.PlayMove(clip, facing)) animator.PlayMove(Fallback(clip), facing);
+                animator.PlayMove(Variant(targeting.StrikeClip, count), facing);
             }
         }
     }

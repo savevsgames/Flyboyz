@@ -23,6 +23,9 @@ namespace Flyboyz.Runtime
         public bool Loaded => released || rope.Loaded;
         public string PilotLoop => Passive ? "ReelPayOut" : rope.Weight == ReelWeight.Heavy ? "ReelTow" : "ReelPull";
         public event Action<Vector3> Hooked;
+        // For Presentation, which draws the real paper in place of the strip.
+        public Vector3 End => rope.Hooked && end != null ? end.TransformPoint(point) : pilot.transform.position;
+        public GameObject Strip => strip;
         private static V CorePoint(Vector3 p) => new V(p.x, p.y, p.z);
         private static Vector3 WorldPoint(V p) => new Vector3(p.X, p.Y, p.Z);
 

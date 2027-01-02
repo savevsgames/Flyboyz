@@ -35,16 +35,59 @@ internal static partial class Program
                 Check(strike.FirstContact == 1 + row.Contact && strike.Clip == row.LightClip, "weapon timing");
                 Check(kit.Select(Weapon.Unarmed) && strike.Equipment.Id == id, "switch cannot change current impact");
                 var stamina = new FlightStamina();
-                Check(strike.Advance(1.16, button, () => stamina.TrySpend(strike.Equipment.Cost, BoostTuning.Default)),
-                    "pay for heavy");
-                button.Sample(1.20, false, false);
-                Check(strike.Advance(1.52, button) && strike.Clip == row.HeavyClip &&
+                if (id == Weapon.Reel)
+                {
+                    Check(!strike.Advance(1.16, button) && strike.TakeContact(1.22) == "actor" && !strike.Charging, "reel fires directly");
+                    continue;
+                }
+                bool Pay() => stamina.TrySpend(strike.Equipment.Cost, BoostTuning.Default);
+                Check(strike.Advance(1.16, button, Pay) && stamina.Value == 1, "start without spending");
+                double release = 1 + row.HoldSeconds;
+                button.Sample(release, false, false);
+                Check(strike.Advance(release, button, Pay) && strike.Clip == row.HeavyClip &&
                     Math.Abs(stamina.Value - (1 - row.Cost)) < .0001, "row heavy");
-                Check(strike.TakeContact(1.52 + row.HeavyContact) == "actor", "heavy connects");
+                Check(strike.TakeContact(release + row.HeavyContact) == "actor", "heavy connects");
             }
         }
         finally { Directory.Delete(dir, true); }
 
+        foreach (var (weapon, count, seconds, miss) in new[] {
+            (Weapon.Unarmed,1,1d,"HeavyMiss"), (Weapon.Unarmed,3,1d,"HeavyKickMiss"),
+            (Weapon.Staff,1,1.2,"StaffMiss"), (Weapon.Needle,1,1d,"NeedleMiss"),
+            (Weapon.Nunchucks,2,1.2,"NunchuckMiss"), (Weapon.Pebble,1,1.5,"PebbleMiss") })
+        {
+            foreach (int hz in new[] { 30,60,144 })
+            foreach (int scenario in new[] { 0,1,2,3 })
+            {
+                var s = new StrikeSequence<string>();
+                var press = new StrikeButton();
+                int payments = 0;
+                bool Pay() { payments++; return scenario != 3; }
+                press.Sample(0,true,true);
+                s.Queue("one",press.Generation);
+                s.TakeReady(0);
+                s.Start("one",count == 3 ? StrikeKind.Kick : StrikeKind.Punch,true,0,count:count,weapon:weapon);
+                double end = scenario == 0 ? seconds - .001 : seconds;
+                float last = 0;
+                for (int frame = 1; frame < end * hz; frame++)
+                {
+                    double now = (double)frame / hz;
+                    s.Advance(now,press,Pay);
+                    Check(s.ChargeProgress >= last && s.ChargeProgress <= 1 && s.TakeContact(now) == null &&
+                        payments == 0, "monotonic charge with no spend or contact");
+                    if (now >= .16) Check(s.Clip == "HeavyHold" && Math.Abs(s.ChargeProgress - now / seconds) < .00001, "player clock");
+                    last = s.ChargeProgress;
+                }
+                if (scenario == 2) s.Reset();
+                press.Sample(end,false,false);
+                bool announced = s.Advance(end + .05,press,Pay);
+                Check(!s.Charging && s.ChargeProgress == 0, "meter clears");
+                if (scenario == 2) Check(!announced && s.Clip == null && payments == 0, "interrupted");
+                else if (scenario == 1) Check(announced && payments == 1 && s.TakeContact(4) == "one", "exact release");
+                else Check(announced && s.Clip == miss && payments == (scenario == 3 ? 1 : 0), "miss clip");
+                Check(s.TakeContact(5) == null, "no phantom hit");
+            }
+        }
         var combo = new StrikeSequence<string>();
         combo.Start("foe", StrikeKind.Punch, true, 0, count: 2, weapon: Weapon.Needle);
         Check(combo.Clip == "NeedleThrust" && combo.TakeContact(.19) == null && combo.TakeContact(.20) == "foe", "needle thrust");

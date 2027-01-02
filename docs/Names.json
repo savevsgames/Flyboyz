@@ -35,7 +35,14 @@
     "GrabReach", "GrabHold", "ThrowAhead", "ThrowBack", "ThrowLeft", "ThrowRight", "Grabbed",
     "Block", "BlockHit", "Parry", "Parried", "AttackPunch", "AttackKick", "EvadeForward",
     "HeavyHold", "HeavyPunch", "HeavyKick", "GuardBroken",
-    "StrikeHookLeft", "StrikeHookRight", "StrikeHighPunch", "StrikeLowPunch", "StrikeLowKick"
+    "StrikeHookLeft", "StrikeHookRight", "StrikeHighPunch", "StrikeLowPunch", "StrikeLowKick",
+    "NeedleGuard", "NeedleSlash", "NeedleThrust", "NeedleCharge", "NeedleCleave",
+    "NunchuckGuard", "NunchuckWhip", "NunchuckFlurry", "NunchuckCharge", "NunchuckSmash",
+    "StaffGuard", "StaffSweep", "StaffJab", "StaffCharge", "StaffSlam",
+    "PebbleGuard", "PebbleThrow", "PebbleCharge", "PebbleSlam", "ReelGuard",
+    "ReelFire", "ReelPull", "ReelTow", "ReelPayOut", "ReelHook",
+    "Snared",
+    "HeavyHoldKick", "HeavyMiss", "HeavyKickMiss", "NeedleMiss", "NunchuckMiss", "StaffMiss", "PebbleMiss"
   ],
   "sockets": ["Socket_Helmet", "Socket_Back", "Socket_Hand_L", "Socket_Hand_R"]
 }

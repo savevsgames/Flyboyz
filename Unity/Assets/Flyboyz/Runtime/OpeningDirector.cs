@@ -397,6 +397,9 @@ namespace Flyboyz.Runtime
             shots.Frozen = menu || paused;
             shots.Briefing = ready && run.Dialogue.Current is OpeningLine line &&
                 line.Trigger == Briefing && line.Speaker == "actor.general_fliesenhover";
+            // Only his own first line. The next one cuts to the chase view at staging.
+            shots.Waking = ready && Mission.Passage.Checkpoint == RescueCheckpoint.Rescued &&
+                run.Dialogue.Current is OpeningLine woken && woken.Trigger == Extract && woken.Speaker == RescueMission.Kid;
             bool stop = failure != null || paused || menu || (ready && beat.Playing) || (ready && run.Dialogue.HazardsPaused && !spawning);
             if (stop && !suspended) { oldScale = menu ? 1 : Time.timeScale; suspended = true; }
             if (stop) Time.timeScale = 0;
@@ -573,7 +576,7 @@ namespace Flyboyz.Runtime
                     Panel(new Rect(16,Screen.height-style.fontSize*6-16,width,style.fontSize*6),
                         $"{speaker.ToUpperInvariant()}     Enter   Next     Backspace   Skip\n{line.Value.Text}");
                 }
-                if (shots.Sealing || shots.Briefing || Mission.Pilot == null || Camera.main == null) return;
+                if (shots.Sealing || shots.Briefing || shots.Waking || Mission.Pilot == null || Camera.main == null) return;
                 if (run.Finished ? chase == null || chase.Complete : path == null) return;
                 Vector3 aim = run.Finished ? chase.Target : path[waypoint];
                 Vector3 local = Camera.main.transform.InverseTransformPoint(aim);

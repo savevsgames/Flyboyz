@@ -20,10 +20,13 @@ import bpy  # noqa: E402
 import check  # noqa: E402
 import flygen  # noqa: E402
 import poses  # noqa: E402
+import weapons  # noqa: E402
 
 OUT = HERE.parent / "export"
 MODELS = HERE.parents[2] / "Unity/Assets/Flyboyz/Presentation/Characters"   # one copy of each FBX, where Unity imports it
+TRACKS = MODELS.parent / "Combat" / "LooseTracks.cs"
 MAX_AIM_ERROR = 25           # degrees between a strike and the direction it travels
+MAX_SLACK = 0.08             # units his left fist may fall short of a two-handed grip
 MAX_THROW_ERROR = 40               # degrees between where the hands let go, seen from the pivot, and where the body flies
 MAX_MOTION_ERROR = 0.02      # matrix entries, so about 1 degree or 0.02 units
 MAX_WING_CONTACT = 0.25      # of a clip's frames, against helmet, head, arms or legs
@@ -61,11 +64,14 @@ def inspect(name):
         "loops_close": check.loop_error(rig) < 1e-3,
         "wing_clearance": worst <= MAX_WING_CONTACT,
         "strikes_aim_true": max(m["aim_error_deg"] for m in moves.values()) <= MAX_AIM_ERROR,
+        **({"weapons_aim_true": max(d for _, d in weapons.hits(rig).values()) <= MAX_AIM_ERROR,
+            "both_hands_reach": weapons.slack(rig) <= MAX_SLACK} if name == "kid" else {}),
         "throws_aim_true": max(m["aim_error_deg"] for m in throws.values()) <= MAX_THROW_ERROR,
         "boots_on_floor": check.floor_error(rig, obs, p["body_length"]) < .03,
         "walking_boots_hold": check.walk_slide(rig, p["body_length"]) < .01,
         "all_weights_have_bones": all(g.name in rig.data.bones for o in obs.values() for g in o.vertex_groups),
     }
+    props = weapons.props(rig, name)
     info = {
         "preset": name, "blender": bpy.app.version_string, "geometry": fingerprint(obs),
         "body_length": p["body_length"], "hover_body_size_w_d_h": hover, "feet_below_origin_standing": -feet,
@@ -73,8 +79,8 @@ def inspect(name):
         "bones": [b.name for b in rig.data.bones], "clips": {c: poses.CLIPS[c][1][-1][0] for c in used(p)},
         "loops": [c for c in used(p) if poses.CLIPS[c][0]],
         "materials": [{"name": m.name, "rgba": [*flygen.MATERIALS[m.name][0], flygen.MATERIALS[m.name][2]], "roughness": flygen.MATERIALS[m.name][1]}
-                      for m in sorted({m for o in obs.values() for m in o.data.materials}, key=lambda m: m.name)],
-        "moves": {c: m for c, m in moves.items() if c not in poses.DRAFTS}, "launches": launches, "throws": throws, "assist": poses.ASSIST,
+                      for m in sorted({m for o in (*obs.values(), *props) for m in o.data.materials}, key=lambda m: m.name)],
+        "moves": {**{c: m for c, m in moves.items() if c not in poses.DRAFTS}, **(weapons.moves(rig, poses.CLIPS) if name == "kid" else {})}, "launches": launches, "throws": throws, "assist": poses.ASSIST,
         "walk": {"speed": round(poses.walk_speed("walk", p["body_length"]), 3), "run_up_speed": round(poses.walk_speed("run", p["body_length"]), 3),
                  "step_times": [0, poses.STEP / 2], "take_off_release": .44, "landing_touch": .16},
         "feet_path": feet_path, "grounded": poses.GROUNDED,
@@ -171,6 +177,9 @@ def reimport(path, before, names):
         "fbx_clips": set(names) <= clips,
         "fbx_hips_height": height,
         "fbx_motion": len(first) == 1 and lengths and error < MAX_MOTION_ERROR,
+        "fbx_props": {o.name for o in bpy.data.objects if o.name.startswith("Prop_")} == set(before["props"]) and
+                     all(max(abs(x - y) for v in bpy.data.objects[n].data.vertices[:40] for x, y in zip(bpy.data.objects[n].matrix_world @ v.co, m @ before["verts"][n][v.index])) < 2e-3
+                         for n, m in before["props"].items()),
         "fbx_size": all((size[n] - d).length < 2e-3 for n, d in before["size"].items()),
     }
 
@@ -185,7 +194,11 @@ def main(args):
         if "--check" not in args:
             poses.apply(rig, {})
             bpy.context.view_layer.update()
-            before = {"bones": set(info["bones"]), "size": {n: o.dimensions.copy() for n, o in obs.items()}}
+            before = {"bones": set(info["bones"]), "size": {n: o.dimensions.copy() for n, o in obs.items()},
+                      "props": {o.name: o.matrix_world.copy() for o in bpy.data.objects if o.name.startswith("Prop_")}}
+            before["verts"] = {n: [v.co.copy() for v in bpy.data.objects[n].data.vertices[:40]] for n in before["props"]}
+            if name == "kid":
+                TRACKS.write_text(weapons.unity_tracks())
             path, before["motion"] = export(p, rig, obs)
             if "--glb" in args:                      # for the browser viewer, not for Unity
                 bpy.ops.export_scene.gltf(filepath=str(OUT / f"{p['name']}.glb"), export_animation_mode="ACTIONS",

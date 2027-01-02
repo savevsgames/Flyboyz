@@ -12,6 +12,23 @@ namespace Flyboyz.Runtime
         private float elapsed;
         public bool Sealing { get; private set; }
         public bool Briefing { get; set; }
+
+        private bool waking;
+
+        // The kid as pod 05 opens. The player already waits at staging, so a stand-in sits in the pod.
+        public bool Waking
+        {
+            get => waking;
+            set
+            {
+                value &= !Sealing;
+                if (waking == value) return;
+                waking = value;
+                if (child) child.gameObject.SetActive(value);
+                if (value) child.SetPositionAndRotation(pod.position, Quaternion.identity);
+            }
+        }
+
         public bool Frozen { get; set; }
 
         public void Bind(Transform player, Transform kid, Transform briefing, Transform chamber)
@@ -73,7 +90,12 @@ namespace Flyboyz.Runtime
             foreach (var part in pilot) if (part) part.forceRenderingOff = false;
         }
 
-        private void OnDisable() => Finish();
+        private void OnDisable()
+        {
+            Waking = false;
+            Finish();
+        }
+
         private void OnDestroy()
         {
             if (dad) Destroy(dad.gameObject);
@@ -85,7 +107,7 @@ namespace Flyboyz.Runtime
         {
             if (Sealing && !Frozen) elapsed += Time.unscaledDeltaTime;
             if (Sealing && elapsed >= Duration) Finish();
-            if (!Sealing && !Briefing) return;
+            if (!Sealing && !Briefing && !Waking) return;
             var cam = Camera.main;
             if (!cam) return;
             Vector3 eye, focus;
@@ -99,6 +121,12 @@ namespace Flyboyz.Runtime
                 door.position = p + new Vector3(0,Mathf.Lerp(1.1f,-1.95f,close),1.55f);
                 eye = p + new Vector3(2.45f,.62f,4.65f);
                 focus = p + new Vector3(-.35f,-.12f,1.12f);
+            }
+            else if (Waking)
+            {
+                // docs/World/EscapeRing.md: five units out from his face.
+                focus = pod.position;
+                eye = focus + Vector3.forward * 5;
             }
             else
             {

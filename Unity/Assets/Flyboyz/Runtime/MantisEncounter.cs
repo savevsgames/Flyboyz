@@ -14,7 +14,7 @@ namespace Flyboyz.Runtime
         private Targetable boss;
         private Renderer eye;
         private Transform left, right;
-        private readonly MaterialPropertyBlock tint = new MaterialPropertyBlock();
+        private MaterialPropertyBlock tint;
         private static readonly Color Shell = new Color(.18f,.6f,.22f);
         private static readonly Color Amber = new Color(1,.57f,.04f);
         private static readonly Color Signal = new Color(1,.08f,.02f);
@@ -59,7 +59,7 @@ namespace Flyboyz.Runtime
 
         private Renderer Part(string name, Transform parent, Vector3 at, Vector3 size, Color color, bool box = false)
         {
-            var p = GameObject.CreatePrimitive(box ? PrimitiveType.Cube : PrimitiveType.Sphere);
+            var p = FlightPrimitive.Make(box ? PrimitiveType.Cube : PrimitiveType.Sphere);
             p.name = name;
             p.GetComponent<Collider>().enabled = false;
             p.transform.SetParent(parent, false);
@@ -72,6 +72,7 @@ namespace Flyboyz.Runtime
 
         private void Paint(Renderer part, Color color)
         {
+            tint ??= new MaterialPropertyBlock();
             tint.SetColor("_BaseColor", color);
             tint.SetColor("_Color", color);
             part.SetPropertyBlock(tint);

@@ -43,7 +43,7 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(owner, Is.SameAs(pilot.GetComponent<OpeningDirector>()));
                 Assert.That(pilot.GetComponent<SparringDefense>().PressureEnabled, Is.True);
                 Assert.That(owner.Mission.Step, Is.EqualTo(OpeningStep.Arrival));
-                Assert.That(Vector3.Distance(pilot.transform.position, new Vector3(-205, 22, -40)), Is.LessThan(0.2f));
+                Assert.That(Vector3.Distance(pilot.transform.position, new Vector3(-410, 17, -126)), Is.LessThan(0.2f));
                 Assert.That(Camera.main, Is.Not.Null);
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 yield return null;
@@ -73,7 +73,7 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator DrillThenEngineeringWithoutRetry()
+        public IEnumerator DrillThenEntranceWithoutRetry()
         {
             const string path = "Assets/Flyboyz/Scenes/Opening.unity";
             if (!File.Exists(path)) Assert.Ignore("Generate Opening.unity first.");
@@ -140,15 +140,33 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(RescuePassage.Occupancy(mission.Passage, 31), Is.True);
                 // Move directly without RequestSpawn or a reset between the encounters.
                 owner.GetComponent<CharacterController>().enabled = false;
-                pilot.transform.position = new Vector3(48, -100, -31);
+                pilot.transform.position = new Vector3(-137, -14, 14);
                 owner.GetComponent<CharacterController>().enabled = true;
                 typeof(OpeningDirector).GetMethod("Stage", flags).Invoke(owner,
                     new object[] { RescueCheckpoint.Regrouped, false });
-                typeof(OpeningDirector).GetMethod("Engineering", flags).Invoke(owner, null);
-                Assert.That(fight.Wave, Is.EqualTo(1));
-                Assert.That(fight.Remaining, Is.EqualTo(3));
+                var encounter = typeof(OpeningDirector).GetMethod("EntranceFight", flags);
+                var session = (MissionSession)typeof(OpeningDirector).GetField("run", flags).GetValue(owner);
+                session.Dialogue.Skip();
+                encounter.Invoke(owner,null);
+                yield return new WaitForFixedUpdate();
                 yield return null;
-                Assert.That(GameObject.Find("Mosquito Bandito 1-3"), Is.Not.Null);
+                encounter.Invoke(owner,null);
+                Assert.That(fight.Wave, Is.EqualTo(1));
+                Assert.That(fight.Remaining, Is.EqualTo(6));
+                yield return null;
+                Assert.That(GameObject.Find("Fruit Fly 6"), Is.Not.Null);
+                var shots = owner.GetComponent<OpeningShots>();
+                var set = (Transform)typeof(OpeningDirector).GetField("cutaway", flags).GetValue(owner);
+                float lens = Camera.main.fieldOfView;
+                shots.BeginEnding(set);
+                Assert.That(shots.Ending, Is.True);
+                typeof(OpeningShots).GetField("clock", flags).SetValue(shots, 9f);
+                typeof(OpeningShots).GetMethod("FrameEnding", flags).Invoke(shots, null);
+                Assert.That(set.gameObject.activeSelf, Is.True);
+                Assert.That(Camera.main.fieldOfView, Is.EqualTo(51f).Within(.01f));
+                Assert.That(shots.AdvanceEnding(true), Is.True);
+                Assert.That(set.gameObject.activeSelf, Is.False);
+                Assert.That(Camera.main.fieldOfView, Is.EqualTo(lens).Within(.01f));
             }
             finally
             {

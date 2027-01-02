@@ -46,7 +46,7 @@ namespace Flyboyz.Presentation.Flight
             resetting = false;
             if (StoryPlayer.Active != null && memory.Done) return;
             memory.Reset();
-            dad.position = Spawn + Vector3.left * 1.5f;
+            if (dad) dad.position = Spawn + Vector3.left * 1.5f;
         }
 
         private bool Covered(int i) => Physics.Linecast(World(RailSpy.Eyes(i)), transform.position,
@@ -76,29 +76,22 @@ namespace Flyboyz.Presentation.Flight
             for (int i = 0; i < heads.Length; i++) heads[i].forward = World(memory.Facing(i));
             // Dad crosses only once the kid has found the next fold.
             Vector3 perch = World(RailSpy.Perch((memory.Heard + 1) / 2));
-            dad.position = Vector3.MoveTowards(dad.position, perch + Vector3.left * 1.5f, 15 * dt);
+            if (dad) dad.position = Vector3.MoveTowards(dad.position, perch + Vector3.left * 1.5f, 15 * dt);
         }
 
         private void BuildStudy()
         {
             home = new GameObject("Curtain study").transform;
-            var pipe = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
             Transform Shape(string label, PrimitiveType mesh, Transform parent, Vector3 at, Vector3 size, Color tint,
                 bool solid = false)
             {
-                var obj = GameObject.CreatePrimitive(mesh);
+                var obj = FlightPrimitive.Make(mesh, tint);
                 obj.name = label;
                 obj.transform.SetParent(parent, false);
                 obj.transform.localPosition = at;
                 obj.transform.localScale = size;
                 if (solid) obj.layer = 6;
                 else obj.GetComponent<Collider>().enabled = false;
-                var surface = obj.GetComponent<Renderer>();
-                if (pipe != null) surface.sharedMaterial = pipe.defaultMaterial;
-                var paint = new MaterialPropertyBlock();
-                paint.SetColor("_BaseColor", tint);
-                paint.SetColor("_Color", tint);
-                surface.SetPropertyBlock(paint);
                 return obj.transform;
             }
 

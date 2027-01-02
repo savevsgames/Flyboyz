@@ -27,6 +27,7 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(spy.Retries, Is.EqualTo(1));
             Assert.That(spy.Heard, Is.Zero);
             Assert.That(Vector3.Distance(flight.transform.position, CurtainRailSpy.Spawn), Is.LessThan(.1f));
+            Object.DestroyImmediate(spy);
         }
     }
 }

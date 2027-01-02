@@ -137,9 +137,8 @@ namespace Flyboyz.Runtime
             if (line.HasValue)
             {
                 string who = line.Value.Speaker == AtticMission.Mom ? "MOM" : "KID";
-                var style = new GUIStyle(GUI.skin.box) { wordWrap = true, fontSize = 18 };
-                GUI.Box(new Rect(20, Screen.height - 124, Screen.width - 40, 104),
-                    $"{who}     Enter   Next     Backspace   Skip\n{line.Value.Text}", style);
+                HudPanel.Dialogue(
+                    $"{who}     Enter   Next     Backspace   Skip\n{line.Value.Text}");
             }
             else if (Step == AtticStep.Warning)
             {

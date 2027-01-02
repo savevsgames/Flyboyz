@@ -43,17 +43,10 @@ namespace Flyboyz.Runtime
             line.Passive = enemy == null;
             line.rope.Snare(enemy != null ? enemy.ReelWeight : ReelWeight.Heavy);
             pilot.PoseReset += line.Release;
-            line.strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            line.strip = FlightPrimitive.Make(PrimitiveType.Cube, Color.yellow);
             line.strip.name = "Fly paper";
             line.strip.transform.SetParent(pilot.transform, false);
             line.strip.GetComponent<Collider>().enabled = false;
-            var surface = line.strip.GetComponent<Renderer>();
-            var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
-            if (pipeline != null) surface.sharedMaterial = pipeline.defaultMaterial;
-            var paint = new MaterialPropertyBlock();
-            paint.SetColor("_BaseColor", Color.yellow);
-            paint.SetColor("_Color", Color.yellow);
-            surface.SetPropertyBlock(paint);
             if (enemy != null) enemy.Snare(line.rope.Profile.Interrupt);
             line.Draw();
             return line;

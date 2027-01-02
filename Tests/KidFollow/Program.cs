@@ -75,6 +75,15 @@ Require(route.AtMark && Vector3.Distance(kid, mark) <= SquadFormation.Arrival, "
 var held = kid;
 dad = Vector3.Zero;
 Require(Tick() == SquadMotion.Holding && kid == held, "Left mark");
+
+// The story waits for him here. An obstacle that never opens may delay him, not stop him.
+kid = Vector3.Zero;
+open = false;
+route.WaitAt(mark);
+int late = 0;
+while (!route.AtMark && late < 500) { Tick(); late++; }
+open = true;
+Require(route.AtMark && late * dt > KidEscort.StuckSeconds && late * dt < 4, "Stranded at a mark");
 route.Follow(dad, Vector3.UnitZ);
 Tick();
 Require(!route.AtMark && kid != held, "Failed resume");

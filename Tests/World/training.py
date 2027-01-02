@@ -81,8 +81,8 @@ class Training:
         box("roof","wood",-w/2,w/2,h-2,h,front,back)
         box("back","wood",-w/2,w/2,0,h-2,back-2,back)
         self.frame("door", w, 0, h-2, front, front+2, "wood")
-        box("floor.front","stone",-w/2,w/2,-2,0,front,a)
-        box("floor.rear","stone",-w/2,w/2,-2,0,b,back)
+        box("floor.front","stone",-w/2,w/2,-2,0,front,a-2)
+        box("floor.rear","stone",-w/2,w/2,-2,0,b+1,back)
         bottom = y-12
         box("catch","stone",-r,r,bottom-1,bottom,a,b)
         box("shaft.front","wood",-r,r,bottom,seat,a-2,a)
@@ -93,10 +93,10 @@ class Training:
             def strip(name,tint,x1,x2,*rest):
                 box(name+"."+side,tint,*sorted((sign*x1,sign*x2)),*rest)
             strip("wall","timber",w/2-2,w/2,0,h-2,front+2,back-2)
-            strip("floor","stone",r,w/2,-2,0,a,b)
-            strip("shaft","timber",r,r+2,bottom,seat,a,b)
+            strip("floor","stone",r+2,w/2,-2,0,a-2,b+1)
+            strip("shaft","timber",r,r+2,bottom,seat,a-2,b+1)
             strip("seat","gold",r+2,r+24,seat-2,seat,a-10,b+10)
-            strip("climb","ice",11,12,4,seat,a-2.12,a-2,False)
+            strip("climb","ice",11,12,4,seat-2,a-2.12,a-2,False)
             strip("rim","gold",r-.12,r,seat-2,seat,a,b,False)
             strip("mouth.trim","ice",bore/2,bore/2+.45,y-3,y+3,b-.1,b,False)
             strip("shaft.guide","ice",r-.1,r,y,seat-4,z+5,z+6,False)
@@ -115,9 +115,11 @@ class Training:
             for sign in (-1,1):
                 box(f"dive.bracket.{i}.{sign}","ice",sign*x-.7,sign*x+.7,
                     base,base+1.6,b-.12,b,False)
-        self.tunnel("pipe", "mouth", b, end)
+        self.tunnel("pipe", "mouth", b+1, end)
         self.frame("outlet",link,y-link/2,y+link/2,end,end+1,"brass")
-        self.tunnel("link","entry",end+1,face)
+        # The last unit is already inside the entry frame. End the
+        # lining against its back instead of doubling its front face.
+        self.tunnel("link","entry",end+1,face-1)
         self.frame("entry",rw,y-rh/2,y+rh/2,face-1,face,"stone")
         self.tunnel("arena",None,face,face+rd)
         far = face+rd
@@ -128,14 +130,14 @@ class Training:
             x = -rw/2+4*i
             if x >= rw/2-.1:
                 break
-            box(f"grid.long.{i}","ice",x-.03,x+.03,floor,floor+.012,face,far,False)
+            box(f"grid.long.{i}","ice",x-.03,x+.03,floor+.001,floor+.012,face,far,False)
         for i in range(1,int(rd/4)+1):
             line = face+4*i
             if line >= far-.1:
                 break
             # The last three lines subtend the smallest angle on the approach.
             half = .05 if far-line <= 12 else .03
-            box(f"grid.cross.{i}","ice",-rw/2,rw/2,floor,floor+.016,line-half,line+half,False)
+            box(f"grid.cross.{i}","ice",-rw/2,rw/2,floor+.013,floor+.024,line-half,line+half,False)
         # The screen and the runway share three gold bars. The last bar is
         # directly below a hover point inside strike range of all three roots.
         self.strike_point = (0, y, face+9)

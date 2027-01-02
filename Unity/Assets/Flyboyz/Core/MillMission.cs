@@ -119,10 +119,10 @@ namespace Flyboyz.Core
                     if (distance <= ArrivalRadius) Step = MillStep.Reveal;
                     break;
                 case MillStep.Reveal:
-                    if (distance <= RevealRadius) Step = MillStep.Aim;
+                    if (clear && distance <= RevealRadius) Step = MillStep.Aim;
                     break;
                 case MillStep.Aim:
-                    if (Vector3.Distance(at, Reveal) > RevealRadius) Step = MillStep.Reveal;
+                    if (!clear || Vector3.Distance(at, Reveal) > RevealRadius) Step = MillStep.Reveal;
                     else if (clear && Vector3.Dot(forward, Vector3.Normalize(Bypass - view)) >= AimCos)
                         Step = MillStep.Cross;
                     break;

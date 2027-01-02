@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 850" width="480" height="850">
+<title>Infusion corner • plan and elevation</title>
+<rect width="480" height="850" fill="#101d2c"/>
+<g fill="#f2f7ff" font-family="DejaVu Sans,sans-serif">
+<text x="24" y="35" font-size="15" fill="#6df6c7">FLYBOYZ    /    05    •    ATLAS</text>
+<text x="24" y="76" font-size="30" fill="#f2f7ff">The ladybug’s view</text>
+<text x="24" y="110" font-size="18" fill="#6df6c7">1   Report</text>
+<text x="246" y="110" font-size="18" fill="#6df6c7">2   Test flies</text>
+<text x="24" y="155" font-size="15" fill="#f2f7ff">PLAN   /   +X right   +Z up</text>
+<rect x="20" y="165" width="440" height="326" fill="#192d41"/>
+<rect x="88.0" y="381.0" width="84" height="84" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="82.0" y="375.0" width="96" height="96" fill="#d48e50" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="124.0" y="417.0" width="12" height="12" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="124.0" y="171.0" width="12" height="252" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="232.0" y="381.0" width="84" height="84" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="226.0" y="375.0" width="96" height="96" fill="#d48e50" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="268.0" y="417.0" width="12" height="12" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="268.0" y="171.0" width="12" height="252" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="148.0" y="303.0" width="96" height="48" fill="#4d6882" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="148.0" y="300.0" width="96" height="3.0" fill="#d48e50" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="235.0" y="357.0" width="78" height="24" fill="#d48e50" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="244.0" y="363.0" width="12" height="12" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="247.0" y="378.0" width="6" height="3.0" fill="#7f9aab" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="268.0" y="363.0" width="12" height="12" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="271.0" y="378.0" width="6" height="3.0" fill="#7f9aab" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="292.0" y="363.0" width="12" height="12" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="295.0" y="378.0" width="6" height="3.0" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<circle cx="166" cy="327" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="226" cy="327" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="124" cy="345" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="196" cy="357" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="250" cy="369" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="274" cy="369" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="298" cy="369" r="4" fill="#ffba67" stroke="#101d2c"/>
+<path d="M202 201 L202 327" stroke="#6df6c7" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="202" cy="201" r="10" fill="#6df6c7"/>
+<text x="198" y="206" font-size="14" fill="#101d2c">1</text>
+<path d="M274 285 L274 369" stroke="#6df6c7" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="274" cy="285" r="10" fill="#6df6c7"/>
+<text x="270" y="290" font-size="14" fill="#101d2c">2</text>
+<path d="M384 193h60" stroke="#fff" stroke-width="3"/>
+<text x="395" y="212" font-size="13" fill="#f2f7ff">10 U</text>
+<text x="24" y="506" font-size="15" fill="#f2f7ff">SIDE   /   +Z right   +Y up</text>
+<rect x="20" y="516" width="440" height="326" fill="#192d41"/>
+<rect x="70.0" y="708.0" width="84" height="120" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="64.0" y="702.0" width="96" height="6" fill="#d48e50" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="106.0" y="546.0" width="12" height="156" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="112.0" y="540.0" width="252" height="12" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="70.0" y="708.0" width="84" height="120" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="64.0" y="702.0" width="96" height="6" fill="#d48e50" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="106.0" y="546.0" width="12" height="156" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="112.0" y="540.0" width="252" height="12" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="184.0" y="756.0" width="48" height="72" fill="#4d6882" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="232.0" y="756.0" width="3.0" height="6" fill="#d48e50" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="154.0" y="747.0" width="24" height="6" fill="#d48e50" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="160.0" y="744.0" width="12" height="3.0" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="154.0" y="729.0" width="3.0" height="12" fill="#7f9aab" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="160.0" y="744.0" width="12" height="3.0" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="154.0" y="729.0" width="3.0" height="12" fill="#7f9aab" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="160.0" y="744.0" width="12" height="3.0" fill="#94d9ed" fill-opacity=".78" stroke="#101d2c"/>
+<rect x="154.0" y="729.0" width="3.0" height="12" fill="#ffbb58" fill-opacity=".78" stroke="#101d2c"/>
+<circle cx="208" cy="732" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="208" cy="732" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="190" cy="738" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="178" cy="732" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="166" cy="738" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="166" cy="738" r="4" fill="#ffba67" stroke="#101d2c"/>
+<circle cx="166" cy="738" r="4" fill="#ffba67" stroke="#101d2c"/>
+<path d="M334 714 L208 714" stroke="#6df6c7" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="334" cy="714" r="10" fill="#6df6c7"/>
+<text x="330" y="719" font-size="14" fill="#101d2c">1</text>
+<path d="M250 732 L166 732" stroke="#6df6c7" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="250" cy="732" r="10" fill="#6df6c7"/>
+<text x="246" y="737" font-size="14" fill="#101d2c">2</text>
+<path d="M384 544h60" stroke="#fff" stroke-width="3"/>
+<text x="395" y="563" font-size="13" fill="#f2f7ff">10 U</text>
+</g></svg>

@@ -93,7 +93,7 @@ namespace Flyboyz.Runtime
             // The second stream runs throughout, including while the primary carts stop.
             for (int i = 0; i < cargo.Length; ++i)
             {
-                var grain = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var grain = FlightPrimitive.Make(PrimitiveType.Cube);
                 grain.name = "Bypass load " + i;
                 grain.GetComponent<Collider>().enabled = false;
                 grain.transform.SetParent(room, false);
@@ -128,7 +128,7 @@ namespace Flyboyz.Runtime
             gear.Read(map);
             interact ??= map.FindAction("Interact", true);
             Vector3 at = transform.position;
-            bool aim = Mission.Step == MillStep.Aim;
+            bool aim = Mission.Step == MillStep.Reveal || Mission.Step == MillStep.Aim;
             var mark = World(aim ? Mission.Bypass : Mission.Switch);
             const int world = 1 << 6;
             bool clear = !Physics.Linecast(at, mark, world, QueryTriggerInteraction.Ignore) &&

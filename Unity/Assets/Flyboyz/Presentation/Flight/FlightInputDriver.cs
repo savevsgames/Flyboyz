@@ -238,13 +238,15 @@ namespace Flyboyz.Presentation.Flight
             if (flight.TryGetComponent(out ClubFinale finale) && finale.isActiveAndEnabled) finale.Read(map);
             if (opening == null && flight.TryGetComponent(out ClubWorks club) && club.isActiveAndEnabled)
                 SetStart(club.Read(map));
+            if (opening == null && flight.TryGetComponent(out MountainLift lift) && lift.isActiveAndEnabled) lift.Read(map);
             if (opening == null && flight.TryGetComponent(out MarketMill mill)) mill.Read(map);
             if (opening == null && flight.TryGetComponent(out PracticeMenu practice)) practice.Read(map);
 
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.
             if (opening == null && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {
-                flight.RequestSpawn(startPosition);
+                flight.RequestSpawn(flight.TryGetComponent(out PracticeMenu round) && round.CurtainRound
+                    ? round.CurtainStart : startPosition);
             }
 
             if (Targeting.Current != aimed)
@@ -323,7 +325,8 @@ namespace Flyboyz.Presentation.Flight
         {
             Targeting.Clear();
             StopHover();
-            rig.Snap(opening != null ? opening.SpawnYaw : startYaw);
+            bool curtain = flight.TryGetComponent(out PracticeMenu round) && round.CurtainRound;
+            rig.Snap(opening != null ? opening.SpawnYaw : curtain ? 180f : startYaw);
         }
 
         private void SetPaused(bool paused)

@@ -81,10 +81,8 @@ namespace Flyboyz.Runtime
 
             void Part(PrimitiveType type, Vector3 offset, Vector3 size)
             {
-                var piece = GameObject.CreatePrimitive(type);
+                var piece = FlightPrimitive.Make(type);
                 piece.GetComponent<Collider>().enabled = false;
-                var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
-                if (pipeline != null) piece.GetComponent<Renderer>().sharedMaterial = pipeline.defaultMaterial;
                 piece.transform.SetParent(shape.transform, false);
                 piece.transform.localPosition = offset;
                 piece.transform.localScale = size;

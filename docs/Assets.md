@@ -88,6 +88,9 @@ P6-BREACH-01 · ASTRA · Original runtime Unity cube overlays, blue jet, red poi
 
 Original temporary fly paper reel and line by ASTRA with ChatGPT/Codex. Unity 6000.7.1f1 runtime primitives in PilotWeaponry.Display and FlyPaperLine.Draw. A flat tip and spool use one cube and one cylinder. Each yellow strip is a collider-disabled cube with a property block and the project render pipeline's default material. Deterministic geometry, no external inputs, saved meshes, audio or fees. Reuses temporary project clips GrabReach and HeavyPunch. Replace with the kid team's launcher when available. Prototype only, pending Unity and release review. Disclose AI assistance.
 
+### P2-PRIMITIVE-01 · ASTRA · January 2, 2027
+
+Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Generated/Survey/deck.mat, using the existing Unity URP Lit shader. Original project setup by ASTRA with Codex for Unity 6000.7.1f1. FlightPrimitive.Make shares this resource and uses per-renderer tint. No new package, imported artwork or shader source. Keep the material in Resources for player builds. Project, game and trailer use under existing Unity terms. Disclose AI assistance.
 ### P6-RAIL-SPY-01 · ASTRA · January 2, 2027
 
 Original temporary curtain rail study by ASTRA with ChatGPT/Codex. Unity 6000.7.1f1 menu generator CurtainRailScene copies the internal Bootstrap setup, adds the project's Kid prefab at adult scale for Dad and places a point light. Output is Assets/Flyboyz/Scenes/CurtainRail.unity and associated metadata. CurtainRailSpy.BuildStudy uses built-in Unity cubes, spheres, capsules, a cylinder, project pipeline default material and property blocks to stand in for the rail, three curtain folds, wallpaper, table, paper and the two people. Dimensions and sightlines are fixed by RailSpy and BuildStudy. No seed or imported media. Original DRAFT subtitles in the project GUI, no recording or score. Prototype only, pending Unity review and Atlas's home. Disclose AI assistance.
@@ -106,3 +109,16 @@ Run `dotnet run --project Tests/FlightSounds -c Release` for deterministic rende
 ### P8-FINALE-01 · ASTRA · January 2, 2027
 
 Original AI-assisted club approach for Flyboyz. ClubFinaleScene.cs and ClubFinale.cs generate an amber slit, dark shutter and four squad markers from Unity 6000.7.1f1 primitive cubes and default pipeline material. Version 1 uses deterministic JanuarySites sockets and the existing moth formation, club and Mantis trials. No external assets, new dependencies or audio. Generate locally with Make club finale after Bootstrap. The generated scene stays out of source control. Unity and release review pending.
+
+### P3-JOBS-01 and P3-TITLE-01 · ASTRA · January 2, 2027
+
+Original Flyboyz prototypes by ASTRA with Codex in Unity 6000.7.1f1. Built for Greg’s opening. No external media, no random seed. Source, game and trailer use. Disclose AI assistance. Dialogue is DRAFT.
+
+- P3-JOBS-01. OpeningDirector.MakeJobs and ShowJobs create the relay, strike mark and evacuation cubes. OpeningScene.Build places the ATLAS P3-VETERANS-01 rooms and coil parts. The runtime moves the three surveyed door and pipe boxes. The earlier standalone placeholder boxes are superseded.
+- P3-TITLE-01. OpeningShots.BeginEnding, FrameEnding and DrawEnding create the Flyboyz title, Mantis and Longlegs stand-ins, trial flies, wings and serum drops using primitive cubes, solid colours, a point light and Unity’s default GUI. Uses ATLAS VeteranExit.json flight keys and CutawayStudy.json sockets. No music.
+
+Rebuild with Flyboyz → Make opening scene. Output is the generated Opening.unity scene and its temporary runtime objects. Remove or replace the proxies before final art approval.
+
+### P2-PRIMITIVE-01 · ASTRA · January 2, 2027
+
+Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Generated/Survey/deck.mat, using the existing Unity URP Lit shader. Original project setup by ASTRA with Codex for Unity 6000.7.1f1. FlightPrimitive.Make shares this resource and uses per-renderer tint. No new package, imported artwork or shader source. Keep the material in Resources for player builds. Project, game and trailer use under existing Unity terms. Disclose AI assistance.

@@ -3,6 +3,7 @@ from itertools import combinations,pairwise
 import json
 import sys
 import unittest
+from panel_faces import finish
 from bake_escape import ORDER,WAKE,build
 from bake_rooms import BAKE,centre
 from check_escape import escape
@@ -41,6 +42,8 @@ def payload():
         boxes = list(solids([dict(parts=duct)]))
         r["parts"] = [p for p in r["parts"] if p not in duct]
         panels(r,"duct",combine(boxes),"steel")
+    for r in rooms:
+        finish(r)
     return dict(rooms=rooms,wake=dict(anchor="anchor.shiter.pod_05",centre=WAKE,
                 forward=[0,0,-1],chaseRoot=CHASE,restore="socket.staging"))
 

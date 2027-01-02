@@ -45,7 +45,7 @@ namespace Flyboyz.Core
         {
             new WeaponRow(Weapon.Unarmed, null, 1.25f, 0, 0, 0, 0, HeavyStrike.Distance, HeavyStrike.Cost, null, null, 1, "HeavyMiss"),
             new WeaponRow(Weapon.Staff, "event.jackpot.staff", 3.8f, .24, .20, 0, 3.8f, 6, .25f, "StaffSweep", "StaffSlam", 1.2, "StaffMiss"),
-            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .42, 0, 2, 8, .30f, "PebbleThrow", "PebbleSlam", 1.5, "PebbleMiss"),
+            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .29, 0, 2.45f, 8, .30f, "PebbleThrow", "PebbleSlam", 1.5, "PebbleMiss"),
             new WeaponRow(Weapon.Reel, "event.jackpot.reel", 18, .22, .28, 0, 0, 0, .18f, "ReelFire", "ReelFire", 0, null),
             new WeaponRow(Weapon.Needle, "event.jackpot.needle", 2.4f, .18, .15, 0, 0, 5, .22f,
                 "NeedleSlash", "NeedleCleave", 1, "NeedleMiss", .20, "NeedleThrust", .20),
@@ -58,7 +58,7 @@ namespace Flyboyz.Core
             Sweep > 0 && Vector3.Distance(Id == Weapon.Staff ? pilot : focus, other) <= Sweep + radius;
         public int DamageBonus(StrikeKind kind, bool heavy) => Bonus +
             (heavy && Id == Weapon.Unarmed ? HeavyStrike.Bonus - (kind == StrikeKind.Kick ? 1 : 0) : 0);
-        public float Push(bool heavy) => heavy ? Throw : Id == Weapon.Pebble ? Throw * .5f : 0;
+        public float Push(bool heavy) => heavy ? Throw : Id == Weapon.Pebble ? 3 : 0;
     }
 
     public sealed class WeaponKit

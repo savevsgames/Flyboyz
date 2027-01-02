@@ -15,6 +15,8 @@ Read `FlightInputDriver.Targeting` after OnEnable. `TargetLock.Current` is the l
 
 `TargetPresenter` on the Bootstrap camera makes that connection. The camera turns to the target on each new lock and each attack. Turning the mouse more than about 12 degrees takes the view back, and the lock then lasts until its target leaves the frame, when `TargetPresenter` calls `TargetLock.Clear`. While the camera is free, a neutral click prefers the closest aim to the centre in the acquisition cone, falling back to the existing lock. While tracking it stays on the existing lock.
 
+`StrikeAnimator` on PlayerRoot plays `StrikeClip` through `FlightAnimator.PlayMove`, facing the target. The second close punch of a chain uses `StrikePunchLeft`, which lands at the same time as `StrikePunch`. An EditMode test compares every strike's hit time with `Kid.json`.
+
 ## Reproduce
 
 Run `dotnet run --project Tests/Targeting -c Release`, then `python Tools/check_names.py --require-exports`. In Unity run ClickChainsAndTabOnlySwitches and WorldCoverBlocksSelectionAndReleasesLock in BootstrapFlightTests with the existing flight tests. The tests supply temporary targets near the start and verify cursor capture, input, chain selection, hit range, occlusion and release without depending on visible markers.

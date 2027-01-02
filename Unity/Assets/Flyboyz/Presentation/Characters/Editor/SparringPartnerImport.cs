@@ -15,11 +15,33 @@ namespace Flyboyz.Presentation.Characters.Editor
         /// <summary>Around the chest. Fists and boots land on its surface.</summary>
         private const float TargetRadius = 0.3f;
 
+        /// <summary>The middle of the chest in Hover, from the root.</summary>
+        private static readonly Vector3 AimPoint = new Vector3(0f, 0.12f, 0f);
+
         private static readonly CharacterImport Import = new CharacterImport("SparringPartner");
 
         public static string PrefabPath => Import.PrefabPath;
 
         public static AnimationClip[] LoadClips() => Import.LoadClips();
+
+        /// <summary>
+        /// Where the aim point lies on the chest bone in Hover. Measured on a posed copy, because the model comes in
+        /// with whatever pose its last clip left.
+        /// </summary>
+        private static Vector3 ChestPoint(GameObject model)
+        {
+            GameObject posed = Object.Instantiate(model, Vector3.zero, Quaternion.identity);
+            try
+            {
+                Import.LoadClips().First(clip => clip.name == "Hover").SampleAnimation(posed, 0f);
+                return posed.GetComponentsInChildren<Transform>(true).First(part => part.name == "Chest")
+                    .InverseTransformPoint(AimPoint);
+            }
+            finally
+            {
+                Object.DestroyImmediate(posed);
+            }
+        }
 
         [MenuItem("Flyboyz/Import Sparring Partner")]
         public static void Run()
@@ -36,7 +58,7 @@ namespace Flyboyz.Presentation.Characters.Editor
                 Transform chest = model.GetComponentsInChildren<Transform>(true).First(part => part.name == "Chest");
                 var aim = new GameObject("Aim").transform;
                 aim.SetParent(chest, false);
-                aim.position = new Vector3(0f, 0.12f, 0f);
+                aim.localPosition = ChestPoint(model);
 
                 var target = new SerializedObject(root.AddComponent<Targetable>());
                 target.FindProperty("aim").objectReferenceValue = aim;

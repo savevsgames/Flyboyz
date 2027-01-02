@@ -26,6 +26,9 @@ Shader "Hidden/Flyboyz/SpeedEffect"
             float4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                // Leaves the sharp areas untouched, which also saves the blur there.
+                float2 ray = (input.texcoord * 2.0 - 1.0) * _SpeedViewSize.xy;
+                clip(Openness(ray) * _SpeedTravel.w - 0.002);
                 return SpeedEffect(input.texcoord, input.positionCS.xy);
             }
             ENDHLSL

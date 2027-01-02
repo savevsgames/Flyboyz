@@ -7,7 +7,7 @@ A, H, B, T, E, C, L = ("room.shiter." + k for k in
 PODS = {f"anchor.shiter.pod_{i+1:02}": (-5.5+4.5*i, -117, -60) for i in range(5)}
 BODIES = { # radius, below root, above root. Includes skin.
     "kid": (.39, .504, .676),
-    "adult": (.54, .700, .940),
+    "adult": (.54, .762, .878),
     "adult_160": (.54, .700, .900),
 }
 PHASES = ("intact", "rescue", "released", "ring", "ruin")

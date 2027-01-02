@@ -34,6 +34,7 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("Fade into Hover after a shorter flight.")] private float settleSeconds = 0.25f;
 
         private const float StepFadeSeconds = 0.07f; // into steps and moves, from the character notes
+        private const float HoldFadeSeconds = 0.1f;
         private const float FloorTurnSpeed = 0.25f;
         private const float WalkBlendSeconds = 0.05f;
 
@@ -44,15 +45,18 @@ namespace Flyboyz.Presentation.Flight
         private GameObject wingBlur;
         private Transform view;
         private float startYaw, yaw, turnRate, tilt, walkSpeed;
-        private string move;
-        private float moveLeft, moveYaw;
+        private string move, held;
+        private float moveLeft, moveYaw, heldYaw;
 
         public bool InStance => selector.InStance;
 
         /// <summary>The clip playing or fading in.</summary>
         public string Clip => move ?? selector.Clip;
 
-        /// <summary>True while a clip from PlayMove runs.</summary>
+        /// <summary>Level direction he faces.</summary>
+        public Vector3 Facing => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+
+        /// <summary>True while a clip from PlayMove or HoldMove runs.</summary>
         public bool IsMoving => move != null;
 
         /// <summary>
@@ -68,14 +72,61 @@ namespace Flyboyz.Presentation.Flight
                 return false;
             }
 
-            move = clip;
-            moveLeft = length;
-            facing.y = 0f;
-            moveYaw = facing.sqrMagnitude > 1e-4f ? Heading(facing) : yaw;
-            animator.speed = 1f;
-            animator.CrossFadeInFixedTime(clip, StepFadeSeconds, 0, 0f);
-            wingBlur.SetActive(false);
+            StartMove(clip, length, MoveHeading(facing), StepFadeSeconds);
             return true;
+        }
+
+        /// <summary>
+        /// Plays a looping clip until EndMove. PlayMove can run a clip over it, and then he comes back to it. Call it
+        /// again with the same clip to turn him: that does not restart it. Returns false when he has no such clip.
+        /// </summary>
+        /// <param name="facing">World direction, as in PlayMove.</param>
+        public bool HoldMove(string clip, Vector3 facing)
+        {
+            if (!isActiveAndEnabled || clip == null || !clipLengths.ContainsKey(clip))
+            {
+                return false;
+            }
+
+            heldYaw = MoveHeading(facing);
+            if (held != clip)
+            {
+                held = clip;
+                StartMove(clip, float.PositiveInfinity, heldYaw, HoldFadeSeconds);
+            }
+            else if (move == clip)
+            {
+                moveYaw = heldYaw;
+            }
+
+            return true;
+        }
+
+        /// <summary>Lets go of the clip from HoldMove. A clip from PlayMove still runs to its end.</summary>
+        public void EndMove()
+        {
+            if (held != null && move == held)
+            {
+                moveLeft = 0f;
+            }
+
+            held = null;
+        }
+
+        private float MoveHeading(Vector3 facing)
+        {
+            facing.y = 0f;
+            return facing.sqrMagnitude > 1e-4f ? Heading(facing) : yaw;
+        }
+
+        private void StartMove(string clip, float seconds, float heading, float fade)
+        {
+            move = clip;
+            moveLeft = seconds;
+            moveYaw = heading;
+            animator.speed = 1f;
+            animator.CrossFadeInFixedTime(clip, fade, 0, 0f);
+            wingBlur.SetActive(false);
         }
 
         private void OnEnable()
@@ -139,6 +190,11 @@ namespace Flyboyz.Presentation.Flight
             if (move != null)
             {
                 moveLeft -= deltaTime;
+                if (moveLeft <= 0f && held != null)
+                {
+                    StartMove(held, float.PositiveInfinity, heldYaw, HoldFadeSeconds);
+                }
+
                 if (moveLeft > 0f)
                 {
                     walkSpeed = horizontal;
@@ -231,7 +287,7 @@ namespace Flyboyz.Presentation.Flight
         {
             yaw = startYaw;
             turnRate = tilt = 0f;
-            move = null;
+            move = held = null;
             visual.rotation = Quaternion.Euler(0f, yaw, 0f);
             selector.Reset();
             animator.speed = 1f;

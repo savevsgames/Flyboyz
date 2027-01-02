@@ -52,8 +52,8 @@ To the east, nine empty cages run along the near edge of the bench. Hover at (10
 Three proposed short cuts use the spy’s eye height. Keep her knowledge separate from the squad’s until the story gives them a report.
 
 - **Behind the mirror chip**, club floor (56,26,119) looking southeast to the practice mat at (75,6,88). The edge splits the reflection as Smitty and Stiltz arrive. Their report about the base remains unconfirmed.
-- **Under the console lip**, club floor (108,18,88) looking down toward the red lead at (103,3,96). Frame Longlegs preparing the first test. Let the cable twitch before cutting away.
-- **Under the buckle**, army room local (96,25,19) looking diagonally down the centre aisle to (72,15,81). The strap hides the ceiling. Reveal the crates when the first ranks shift.
+- **Under the console lip**, club floor (108,18,88) looking down toward (103,5,95) above the red lead. Frame Longlegs preparing the first test. Let the cable twitch before cutting away.
+- **Under the buckle**, army room local (96,25,19) looking diagonally down the centre aisle to (72,19,81). The strap hides the ceiling. Reveal the crates when the first ranks shift.
 
 ### A crowd with one shared motion
 

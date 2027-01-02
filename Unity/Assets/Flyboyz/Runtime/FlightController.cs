@@ -167,50 +167,6 @@ namespace Flyboyz.Runtime
             return true;
         }
 
-        private StrikeApproach approach;
-        private Targetable destination;
-        private Vector3 approachOrigin;
-
-        internal void CancelApproach() => destination = null;
-
-        internal void Approach(Targetable target, string clip, double now, double contact)
-        {
-            CancelApproach();
-            if (!isActiveAndEnabled || !target.TryGetComponent<PracticeEnemy>(out var partner) ||
-                !partner.isActiveAndEnabled || partner.IsKnockedOut) return;
-            if (!StrikeApproach.TryPlan(ToCore(target.Aim.position - current), target.Radius, clip,
-                now, contact, Time.fixedDeltaTime, out approach)) return;
-            destination = target;
-            approachOrigin = current;
-        }
-
-        private bool StepApproach()
-        {
-            if (destination == null) return false;
-            if (!destination.isActiveAndEnabled ||
-                Physics.Linecast(current, destination.Aim.position, 1 << 6, QueryTriggerInteraction.Ignore))
-            {
-                CancelApproach();
-                return false;
-            }
-            Vector3 goal = approachOrigin + ToUnity(approach.Offset(Time.fixedTimeAsDouble));
-            Vector3 travel = goal - current;
-            // Stop if a partner moves away. A blocked sweep never retries through or around cover.
-            if (Vector3.Distance(goal, destination.Aim.position) > Vector3.Distance(current, destination.Aim.position) + .001f)
-            {
-                CancelApproach();
-                return false;
-            }
-            if (travel.sqrMagnitude > 1e-10f) body.Move(travel);
-            current = transform.position;
-            Velocity = Vector3.zero;
-            ground.Observe(SampleFloor(), NVec.Zero, lowHover);
-            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
-            if ((current - goal).sqrMagnitude > .0004f || Time.fixedTimeAsDouble >= approach.Contact)
-                CancelApproach();
-            return true;
-        }
-
         private void FixedUpdate()
         {
             if (pendingSpawn.HasValue)

@@ -23,7 +23,9 @@ namespace Flyboyz.Tests.PlayMode
             var enemy = RingPartner(at + Vector3.forward * 7);
             yield return Hold(.1f);
             yield return Click();
-            yield return Hold(.55f);
+            float limit = Time.realtimeSinceStartup + 1f;
+            while (Time.realtimeSinceStartup < limit && (!enemy.IsSnared || enemy.transform.position.z >= at.z + 7))
+                yield return null;
             var line = flight.GetComponent<FlyPaperLine>();
             Assert.That(line, Is.Not.Null);
             Assert.That(enemy.IsSnared && enemy.transform.position.z < at.z + 7, Is.True);

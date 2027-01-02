@@ -117,12 +117,17 @@ foreach (bool exposed in new[] { false, true })
     Travel(mission.Handle);
     Check(mission.Step == MillStep.Reveal, "first fitting");
     Travel(Mark("low.8"));
+    Step(mission.Reveal + Vector3.Normalize(at - mission.Reveal)*4.3f,false,false);
+    Check(mission.Step == MillStep.Reveal && mission.Goal == mission.Reveal,"hidden behind funnel");
     Travel(mission.Reveal);
     Check(mission.Step == MillStep.Aim, "reveal mark");
     Vector3 look = Vector3.Normalize(lip - at);
     Step(at,false,true,-look);
     Step(at,false,false,look);
     Check(!mission.SawBypass && Clear(at,lip), "reveal requires clear view and correct heading");
+    Check(mission.Step == MillStep.Reveal, "lost camera sightline");
+    Step(at,false,true,look);
+    Check(mission.Step == MillStep.Aim, "visible again");
     Step(at,false,true,look);
     Check(mission.SawBypass && mission.Stopped, "second chute exposed");
     Travel(mission.Cross);

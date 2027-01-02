@@ -25,7 +25,7 @@ Play the military stakes straight. A decorated officer can give a solemn briefin
 - **The Scout.** One of the four professionals, and female. She is a stealth master, about 18 in human terms, and the youngest member of the squad other than the kid. She is like a big sister to him on the team, and as he grows up they might become good friends who can relate to one another. He has an innocent crush on her that he keeps to himself. She treats him as a little brother, and nothing romantic happens between them in this game. Greg may explore a romance in a later story, once both are adults. Give her anthropomorphic feminine qualities and a practical look. Name open.
 - **Lt. Tiny.** A veteran, and the squad's tank and bruiser.
 - **Jackpot.** A veteran and the engineer, who loves gadgets. Over time he teaches the kid to use new weapons, which is how they unlock.
-- **The second in command.** A veteran with a moustache. He tries to take the lead after Dad, but can't keep the squad together. Name open.
+- **Commander Conquer.** The second in command, a veteran with a moustache. He tries to take the lead after Dad, but can't keep the squad together.
 - **The enemy.** Evil Mantis is a patient martial arts master and a natural leader. He broke out of his cage first and then freed Dr. Longlegs and the others. In Greg's words he is "like magneto - powerful and wants to protect insect kind over humanity". The I8 wants to live in harmony with humans. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters is an abandoned, "infested" club. Its old name, Boony Outskirts, is crossed out, and Booty Upskirts is spray painted over it.
 - **The fruit fly army.** Bred immune to pesticide. They fill a whole room in formation, like a legion, practically foaming at the mouth to get out and ruin food crops all over the world.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
@@ -51,9 +51,9 @@ Greg set this on January 2, and answered the open questions the same night.
 Greg set the rest on January 2 as well:
 
 1. **They don't go straight to the club.** They have to put the pieces together: the lab's video archive, and questioning a fruit fly that they catch causing trouble around town.
-2. **They try to stop him in several ways,** at the places where his insects harvest resources, and they always fail. The squad comes apart. The second in command can't hold it together, so it's up to the kid to bring them all back from the edge and lead the assaults.
+2. **They try to stop him in several ways,** at the places where his insects harvest resources, and they always fail. The squad comes apart. Commander Conquer can't hold it together, so it's up to the kid to bring them all back from the edge and lead the assaults.
 3. **Dad is alive.** He's in a coma. They find him passed out only after the kid has left for the lab. The kid learns it when he is at his lowest: his dad has been found, and is in the fly hospital with the best fly doctors.
-4. **They blow up the club.** Dr. Longlegs has hooked giant tanks to chambers made from paper cups, with straws and gum seals, where the fruit flies breathe in the antidote. The Flyboyz blow the tanks and the whole place up.
+4. **They blow up the club.** Dr. Longlegs has hooked giant tanks to the **infusion chambers**, made from plain paper cups with straws and gum seals, where the fruit flies breathe in the antidote. The Flyboyz blow the tanks and the whole place up.
 5. **The final fight.** Mantis escapes the explosion and falls back. The kid tries to stop him, blinds him in one eye and wins. Mantis retreats, to fight again in a later story.
 
 **Places Greg wants as scenes:** S.H.I.T.E.R., the safehouse, the lab with the cage and the video feeds, places where Mantis's insects harvest resources, the local farms, the fly hospital, the Booty Upskirts headquarters, and inside it the room that holds the army. The rest of the city is in the proposed [city plan](World/City.md).
@@ -65,11 +65,6 @@ Greg set the rest on January 2 as well:
 - The household crossing comes after the lab, and it's a good place to catch the fruit fly.
 - For January, one or two resource sites are enough to show the plans failing. The hospital can be a short scene.
 - "Blow up the tanks" replaces the earlier ending, where the squad only locks the shipment in. The crates that are waiting burn with the club, so nothing leaves town.
-
-**Open, for Greg:**
-
-- What is the second in command's name?
-- What should the players hear the paper cup chambers called? Fable suggests a name such as "the infusion cups", because "gas chambers" could pull players out of the story and into real history. "Dixie" is a brand, so the game shows plain paper cups.
 
 ## Flight and combat
 
@@ -205,4 +200,4 @@ Group encounters can carry boss weight. Combine locations if needed. Preserve a 
 - Does free flight need manual banking, or is automatic visual banking enough?
 - Can the player reliably choose between a nearer target and one directly above it?
 - How long can Dad's preview last before the player misses those abilities as the kid?
-- What are the names of the Scout, the second in command and the kid, and which signature technique belongs in the final script?
+- What are the names of the Scout and the kid, and which signature technique belongs in the final script?

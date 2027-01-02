@@ -24,6 +24,7 @@ See [P1-FLIGHT-01](Flight.md#provenance-p1-flight-01) for the flight implementat
 
 | ID | Material and origin | Use and status |
 | --- | --- | --- |
+| P3-A-01 | ATLAS (ChatGPT/Codex) for Greg, January 1, 2027. Original scale references in `Unity/Assets/Flyboyz/Editor/Generation/ScaleFlight.csv` and `ScaleFlight.cs`, associated metadata, `Tests/World/check_scale.py` and `docs/World/ScaleFlight.md`. One row per temporary part, deterministic with no seed. Use the project Unity editor, built-in primitive meshes and project URP Lit/Unlit shaders. Existing Bootstrap kid CHR-02 and REF-03 visual direction, no source art copied. | Project prototype, AI-assisted. No external asset import or saved scene output. |
 | REF-01 | Greg's earlier Flyboyz screenplay and Quarryton tabletop setting, described by Greg | Background for the new design. No manuscript, third-party rules text or artwork imported. Confirm jam treatment of existing material before submission. |
 | REF-02 | Greg's outhouse cutaway sketch and design direction | Layout reference only. Private sketch excluded from Git. |
 | REF-03 | Greg and Astra, OpenAI image generation, January 1 concept series listed below | Art direction only. No source images or textures in the build or repo. Check inputs and permissions again before any direct use. |
@@ -53,3 +54,4 @@ REF-03 covers the greybox/moth encounter, military kid revision, sugar bowl squa
 - **Unity Asset Store:** ownership alone is insufficient evidence for a public source commit. Check the specific asset and permitted users. Keep restricted source outside Git and provide a working fallback. At insect scale test close-up surfaces, collision, lighting and performance in one room before adapting a whole environment.
 - **Meshy and ElevenLabs:** options only. Record plan, applicable terms at generation, job reference, tool or model, authorized inputs and permitted outputs. Verify voice consent separately. Keep account details private. Use temporary original sounds or silence if unresolved.
 - **AI disclosure:** record actual tool usage by task, including code, writing, concept art and audio. Do not list optional tools as used until they are.
+

@@ -79,6 +79,7 @@ namespace Flyboyz.Editor.Generation
         {
             if (!Application.isBatchMode || EditorApplication.isPlaying)
                 throw new InvalidOperationException("Use -batchmode outside Play.");
+            EditorSceneManager.OpenScene("Assets/Flyboyz/Scenes/Bootstrap.unity");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             try
             {

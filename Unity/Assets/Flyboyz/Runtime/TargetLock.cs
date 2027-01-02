@@ -44,8 +44,9 @@ namespace Flyboyz.Runtime
             {
                 foreach (var target in Targetable.Active)
                 {
-                    if (target == contact || target.gameObject.scene != gameObject.scene ||
-                        !target.TryGetComponent<PracticeEnemy>(out var other) || !other.isActiveAndEnabled || !other.TrainsWith(pilot)) continue;
+                    if (target == contact || target.gameObject.scene != gameObject.scene) continue;
+                    if (!target.LessonTarget && (!target.TryGetComponent<PracticeEnemy>(out var other) ||
+                        !other.isActiveAndEnabled || !other.TrainsWith(pilot))) continue;
                     var point = target.Aim.position;
                     if (row.Sweeps(new V3(from.x,from.y,from.z), new V3(focus.x,focus.y,focus.z),
                         new V3(point.x,point.y,point.z), target.Radius) && Visible(from, point) &&

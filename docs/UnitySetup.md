@@ -41,6 +41,8 @@ The project setup was also checked in a fresh clone of `901d692`.
 
 `LookFlight` turns the view's pitch into level and climb input. Within 6° of the horizon he flies exactly level, and from 15° he follows the true angle. Its angles and heights are constants in one place. The `Climb` action has no key, so Space and left Ctrl are free for moves. In `Bootstrap` the camera's climb assist is off (`ClimbAssistPitch` 0, `ClimbAssistMinSpeed` 1000), because W would follow a tilt the player did not choose.
 
+`FlightAnimator.PlayMove(clip, facing)` plays one strike or other move over the movement clips and turns him toward its target. It never moves `PlayerRoot`.
+
 `StaminaMeter` on the Main Camera draws a curved bar to the right of the kid, where the speed effect stays clear. It appears when he spends stamina, fades once the bar is full, and turns thin and red while `CanBoost` is false. It reads `FlightController.Stamina` and draws with the target marker's shader.
 
 On the floor `Walk` plays at his real speed divided by 1.056, so the boots hold their place. Climbing out of a walk starts `WalkTakeOff` near its push off, because the movement leaves the floor at once. Touching down at a run plays `WalkLanding`. The stance clips play only within 0.2 of the floor, and higher up he uses the normal flight clips.

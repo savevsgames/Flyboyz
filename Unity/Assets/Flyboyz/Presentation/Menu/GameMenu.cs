@@ -1,3 +1,5 @@
+using Flyboyz.Core;
+using Flyboyz.Runtime;
 using UnityEngine;
 
 namespace Flyboyz.Presentation.Menu
@@ -22,13 +24,19 @@ namespace Flyboyz.Presentation.Menu
             ("Hold Ctrl", "Slow time. Mouse up or down to aim"),
             ("Space", "Dodge"),
             ("Tab", "Switch target"),
+            ("1 to 4", "Change gear, with this menu closed"),
             ("Shift", "Fly faster"),
             ("C", "Hover near the ground, on or off"),
             ("Mouse wheel", "Zoom"),
+            ("R", "Try again from the last checkpoint"),
             ("M", "Close this menu")
         };
 
+        // By slot. A slot stays empty until he has learned to use its gear.
+        private static readonly string[] Gear = { "Fists", "Toothpick staff", "Pebble on floss", "Fly paper reel" };
+
         private GUIStyle title, text, faint;
+        private PilotWeaponry weapons;
 
         public bool IsOpen { get; private set; }
 
@@ -40,6 +48,7 @@ namespace Flyboyz.Presentation.Menu
             }
 
             IsOpen = true;
+            weapons = GetComponent<PilotWeaponry>();
             Time.timeScale = Crawl;
         }
 
@@ -78,7 +87,7 @@ namespace Flyboyz.Presentation.Menu
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
             // To the left, so that he stays in view.
-            var panel = new Rect(60f, 90f, 880f, 860f);
+            var panel = new Rect(60f, 90f, 880f, 920f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
                 new Color(0.05f, 0.04f, 0.03f, 0.85f), 0f, 0f);
 
@@ -89,7 +98,10 @@ namespace Flyboyz.Presentation.Menu
             Line(ref y, title, "Gear");
             for (int slot = 1; slot <= 4; slot++)
             {
-                Line(ref y, faint, slot + "   Empty");
+                var item = (Weapon)slot;
+                bool has = weapons != null ? weapons.Has(item) : item == Weapon.Unarmed;
+                bool held = item == (weapons != null ? weapons.Selected : Weapon.Unarmed);
+                Line(ref y, held ? text : faint, slot + "   " + (has ? Gear[slot - 1] : "Empty") + (held ? ", in use" : ""));
             }
 
             y += 24f;

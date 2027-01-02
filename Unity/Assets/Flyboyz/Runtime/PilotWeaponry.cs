@@ -16,6 +16,8 @@ namespace Flyboyz.Runtime
         private readonly InputAction[] equipment = new InputAction[4];
         public Weapon Selected => kit?.Current ?? Weapon.Unarmed;
 
+        public bool Has(Weapon item) => kit != null && kit.Learned(item);
+
         public void Bind(CampaignProgress progress, Action saveLesson)
         {
             targeting = GetComponent<TargetLock>();

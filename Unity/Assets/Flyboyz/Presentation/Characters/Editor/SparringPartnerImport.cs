@@ -43,6 +43,7 @@ namespace Flyboyz.Presentation.Characters.Editor
                 target.FindProperty("radius").floatValue = TargetRadius;
                 target.ApplyModifiedPropertiesWithoutUndo();
 
+                root.AddComponent<PracticeEnemy>();
                 var reactions = new SerializedObject(root.AddComponent<HitReactions>());
                 reactions.FindProperty("visual").objectReferenceValue = visual;
                 reactions.FindProperty("soles").floatValue = CharacterManifest.Load("SparringPartner").floor;

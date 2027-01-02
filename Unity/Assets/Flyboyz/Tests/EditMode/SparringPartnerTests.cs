@@ -35,6 +35,8 @@ namespace Flyboyz.Tests.EditMode
         {
             var target = partner.GetComponent<Targetable>();
             Assert.That(partner.GetComponent<HitReactions>(), Is.Not.Null);
+            Assert.That(partner.GetComponent<PracticeEnemy>(), Is.Not.Null);
+            Assert.That(partner.transform.localScale, Is.EqualTo(Vector3.one));
             Assert.That(target.Radius, Is.EqualTo(0.3f));
             Assert.That(target.Aim.parent.name, Is.EqualTo("Chest"));
             Assert.That(Vector3.Distance(target.Aim.position, new Vector3(0f, 0.12f, 0f)), Is.LessThan(0.01f));

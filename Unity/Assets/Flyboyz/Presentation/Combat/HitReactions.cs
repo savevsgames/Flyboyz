@@ -9,20 +9,25 @@ namespace Flyboyz.Presentation.Combat
     {
         Flinch,
         Launched,
-        Dazed
+        Dazed,
+        KnockedOut
     }
 
     /// <summary>
-    /// Shows how an opponent takes a hit, and turns it to face the player. Only the picture changes: health, knockouts
-    /// and real travel belong to gameplay, which can call React for a state of its own.
+    /// Shows how a PracticeEnemy takes a hit, and turns it to face the player. A knocked out one drops to the floor and
+    /// stays there until the reset. Only the picture moves: health and the root belong to PracticeEnemy.
     /// </summary>
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(Targetable))]
+    [RequireComponent(typeof(PracticeEnemy))]
     public sealed class HitReactions : MonoBehaviour
     {
         private const int World = 1 << 6;
         private const float HitFadeSeconds = 0.05f;
         private const float IdleFadeSeconds = 0.2f;
+        private const float FallAcceleration = 18f;
+        private const float DeepestFall = 40f;
+        private const float WallGap = 0.6f;
+        private const float SplatSeconds = 0.3f; // into KnockbackImpact, flat with arms and legs out
 
         [SerializeField, Tooltip("Holds the character. Only this turns and slides, never the root.")]
         private Transform visual;
@@ -30,6 +35,12 @@ namespace Flyboyz.Presentation.Combat
         [SerializeField, Tooltip("Boots below the root when standing.")] private float soles = 0.7f;
         [SerializeField, Tooltip("How far a launch carries the picture. He drifts back afterwards.")]
         private float slide = 0.8f;
+
+        [SerializeField, Tooltip("How far a knockout carries it sideways while it falls.")]
+        private float knockoutSlide = 1.8f;
+
+        [SerializeField, Tooltip("Height of the root above the floor when flat on its back.")]
+        private float lyingHeight = 0.4f;
 
         [SerializeField, Tooltip("Seconds to close most of a turn.")] private float turnTime = 0.15f;
         [SerializeField, Tooltip("Who to face. Left empty, he finds the player.")] private Transform opponent;
@@ -39,31 +50,40 @@ namespace Flyboyz.Presentation.Combat
         {
             { HitReaction.Flinch, new[] { "Hurt" } },
             { HitReaction.Launched, new[] { "Knockback", "KnockbackImpact", "Stunned" } },
-            { HitReaction.Dazed, new[] { "Stunned" } }
+            { HitReaction.Dazed, new[] { "Stunned" } },
+            { HitReaction.KnockedOut, new[] { "Knockback" } }
         };
 
         private readonly Dictionary<string, float> clipLengths = new Dictionary<string, float>();
-        private Targetable target;
+        private PracticeEnemy enemy;
         private Animator animator;
         private string[] playing;
         private int step;
         private float stepLeft;
         private Vector3 offset, offsetGoal;
+        private Vector3 away = Vector3.forward; // level direction of the last blow
+        private float fallSpeed;
 
         /// <summary>The clip playing or fading in.</summary>
         public string Clip { get; private set; }
 
+        /// <summary>True from a knockout until the reset.</summary>
+        public bool IsDown { get; private set; }
+
+        /// <summary>True once a knocked out one lies on the floor.</summary>
+        public bool HasLanded { get; private set; }
+
         /// <summary>True until he is back on guard.</summary>
         public bool IsReacting => playing != null;
 
-        /// <summary>The one place that decides what a hit looks like.</summary>
+        /// <summary>The one place that decides what a hit it survives looks like.</summary>
         public static HitReaction Choose(StrikeKind kind) =>
             kind == StrikeKind.Kick ? HitReaction.Launched : HitReaction.Flinch;
 
         /// <summary>Starts a reaction from its beginning, cutting into the current one.</summary>
         public void React(HitReaction reaction)
         {
-            if (!isActiveAndEnabled)
+            if (!isActiveAndEnabled || IsDown)
             {
                 return;
             }
@@ -72,7 +92,13 @@ namespace Flyboyz.Presentation.Combat
             step = 0;
             if (reaction == HitReaction.Launched)
             {
-                offsetGoal = -Facing() * slide;
+                offsetGoal = Slide(slide);
+            }
+            else if (reaction == HitReaction.KnockedOut)
+            {
+                IsDown = true;
+                fallSpeed = 0f;
+                offsetGoal = Slide(knockoutSlide);
             }
 
             Play(playing[0], HitFadeSeconds);
@@ -81,7 +107,7 @@ namespace Flyboyz.Presentation.Combat
 
         private void Awake()
         {
-            target = GetComponent<Targetable>();
+            enemy = GetComponent<PracticeEnemy>();
             animator = visual.GetComponentInChildren<Animator>();
             foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
             {
@@ -91,21 +117,49 @@ namespace Flyboyz.Presentation.Combat
 
         private void OnEnable()
         {
-            target.Hit += TakeHit;
+            enemy.Hit += TakeHit;
+            enemy.KnockedOut += Drop;
+            enemy.ResetPerformed += Restore;
+            Restore();
+        }
+
+        private void OnDisable()
+        {
+            enemy.Hit -= TakeHit;
+            enemy.KnockedOut -= Drop;
+            enemy.ResetPerformed -= Restore;
+        }
+
+        private void TakeHit(StrikeKind kind, Vector3 direction)
+        {
+            direction.y = 0f;
+            away = direction.sqrMagnitude > 0.01f ? direction.normalized : -Facing();
+            React(Choose(kind));
+        }
+
+        private void Drop() => React(HitReaction.KnockedOut);
+
+        private void Restore()
+        {
             playing = null;
+            IsDown = HasLanded = false;
             offset = offsetGoal = Vector3.zero;
-            visual.localPosition = Vector3.zero;
+            visual.position = transform.position;
+            visual.rotation = Quaternion.LookRotation(Facing());
+            animator.speed = 1f;
             Clip = IdleClip();
             animator.Play(Clip, 0, Random.value); // so a group does not move as one
         }
 
-        private void OnDisable() => target.Hit -= TakeHit;
-
-        private void TakeHit(StrikeKind kind) => React(Choose(kind));
-
         private void Update()
         {
             float deltaTime = Time.deltaTime;
+            if (IsDown)
+            {
+                Fall(deltaTime);
+                return;
+            }
+
             if (playing != null && (stepLeft -= deltaTime) <= 0f)
             {
                 if (++step < playing.Length)
@@ -133,6 +187,60 @@ namespace Flyboyz.Presentation.Combat
                 visual.rotation = Quaternion.Slerp(
                     visual.rotation, Quaternion.LookRotation(Facing()), Blend(turnTime, deltaTime));
             }
+        }
+
+        /// <summary>Tumbles to the floor, lands flat on its back with its head away from the blow, and lies still.</summary>
+        private void Fall(float deltaTime)
+        {
+            if (HasLanded)
+            {
+                stepLeft -= deltaTime;
+                if (stepLeft <= 0f)
+                {
+                    animator.speed = 0f;
+                }
+
+                return;
+            }
+
+            float height = offset.y;
+            offset = Vector3.Lerp(offset, offsetGoal, Blend(0.25f, deltaTime));
+            fallSpeed += FallAcceleration * deltaTime;
+            offset.y = height - fallSpeed * deltaTime;
+
+            // From the root's height, so a long frame cannot start the ray under the floor.
+            Vector3 above = transform.position + new Vector3(offset.x, 0f, offset.z);
+            float rest = Physics.Raycast(
+                above, Vector3.down, out RaycastHit floor, DeepestFall, World, QueryTriggerInteraction.Ignore)
+                ? lyingHeight - floor.distance
+                : -DeepestFall;
+            Quaternion lying = Quaternion.LookRotation(Vector3.up, away);
+            if (offset.y <= rest)
+            {
+                offset.y = rest;
+                HasLanded = true;
+                visual.rotation = lying;
+                Play("KnockbackImpact", HitFadeSeconds);
+                stepLeft = SplatSeconds;
+            }
+            else
+            {
+                visual.rotation = Quaternion.Slerp(visual.rotation, lying, Blend(0.25f, deltaTime));
+            }
+
+            visual.position = transform.position + offset;
+        }
+
+        /// <summary>A level push away from the blow that stops short of a wall.</summary>
+        private Vector3 Slide(float distance)
+        {
+            if (Physics.Raycast(
+                transform.position, away, out RaycastHit wall, distance + WallGap, World, QueryTriggerInteraction.Ignore))
+            {
+                distance = Mathf.Max(0f, wall.distance - WallGap);
+            }
+
+            return away * distance;
         }
 
         private void Play(string clip, float fade)

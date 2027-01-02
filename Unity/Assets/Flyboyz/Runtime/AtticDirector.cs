@@ -45,6 +45,13 @@ namespace Flyboyz.Runtime
             {
                 if (!TryGetComponent(out gear)) gear = gameObject.AddComponent<PilotWeaponry>();
                 gear.Bind(StoryPlayer.Active.Ledger, StoryPlayer.Active.Save);
+                if (StoryPlayer.Active.Ledger.HasSeen(AtticMission.Home))
+                {
+                    mission.Dialogue.Skip();
+                    mission.Tick(0, false, false);
+                    mother.gameObject.SetActive(false);
+                    pilot.RequestSpawn(bed.position);
+                }
             }
         }
 
@@ -75,6 +82,8 @@ namespace Flyboyz.Runtime
             }
             var before = Step;
             mission.Tick(Time.deltaTime, false, evadePressed);
+            if (before == AtticStep.Home && Step == AtticStep.Rest &&
+                StoryPlayer.Active?.Ledger.MarkOnce(AtticMission.Home) == true) StoryPlayer.Active.Save();
             if (Step == AtticStep.Rest && mother.gameObject.activeSelf)
             {
                 mother.position = Vector3.MoveTowards(mother.position, exit.position, 12 * Time.deltaTime);

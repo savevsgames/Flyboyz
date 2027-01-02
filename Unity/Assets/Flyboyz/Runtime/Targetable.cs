@@ -15,6 +15,8 @@ namespace Flyboyz.Runtime
         public Transform Aim => aim != null ? aim : transform;
         public float Radius => radius;
         public event Action<StrikeKind> Hit;
+        internal event Action<Weapon> LessonHit;
+        internal bool LessonTarget => LessonHit != null;
 
         private void OnEnable()
         {
@@ -40,6 +42,7 @@ namespace Flyboyz.Runtime
             LastZone = zone;
             Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward,
                 row.DamageBonus(kind, weight == StrikeWeight.Heavy) + (zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus), row.Push(weight == StrikeWeight.Heavy));
+            LessonHit?.Invoke(row.Id);
             Hit?.Invoke(kind);
         }
     }

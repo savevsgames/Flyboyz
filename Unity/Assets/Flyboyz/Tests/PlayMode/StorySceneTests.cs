@@ -45,7 +45,11 @@ namespace Flyboyz.Tests.PlayMode
                     new LoadSceneParameters(LoadSceneMode.Single));
                 yield return null;
                 Assert.That(StoryPlayer.Active.Chapter, Is.EqualTo(StoryChapter.Safehouse));
-                yield return Go(keyboard, Key.Enter, StoryPlayer.Safehouse);
+                yield return Go(keyboard, Key.Enter, StoryPlayer.Folder + "StaffLesson.unity");
+                StoryPlayer.Active.Ledger.MarkOnce("event.jackpot.staff");
+                StoryPlayer.Active.Ledger.MarkOnce(StaffLesson.Complete);
+                StoryPlayer.Active.Save();
+                yield return Go(keyboard, Key.F10, StoryPlayer.Menu);
                 yield return Go(keyboard, Key.Enter, StoryPlayer.Rail);
                 yield return Go(keyboard, Key.F10, StoryPlayer.Menu);
                 yield return Go(keyboard, Key.Enter, StoryPlayer.Rail);
@@ -71,6 +75,8 @@ namespace Flyboyz.Tests.PlayMode
                 }
                 Assert.That(ProgressFile.Load(slot).HasSeen(StoryRoute.Leak), Is.True);
                 yield return Go(keyboard, Key.Enter, StoryPlayer.Lab);
+                yield return Go(keyboard, Key.Enter, StoryPlayer.Lab);
+                Assert.That(ProgressFile.Load(slot).HasSeen("event.lab.breakout"), Is.True);
                 yield return Go(keyboard, Key.Enter, StoryPlayer.Folder + "Attic.unity");
                 Assert.That(Object.FindAnyObjectByType<AtticDirector>(), Is.Not.Null);
                 Assert.That(new WeaponKit(StoryPlayer.Active.Ledger).Learned(Weapon.Staff), Is.True);
@@ -89,6 +95,8 @@ namespace Flyboyz.Tests.PlayMode
                 InputSystem.settings.editorInputBehaviorInPlayMode = editorInput;
                 File.Delete(slot);
                 File.Delete(slot + ".bak");
+                File.Delete(Path.ChangeExtension(slot, ".stats"));
+                File.Delete(Path.ChangeExtension(slot, ".stats") + ".bak");
             }
         }
 

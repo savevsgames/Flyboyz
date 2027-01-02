@@ -19,6 +19,13 @@ var roster = names.RootElement.GetProperty("actor").EnumerateArray().Select(x =>
 Check(roster.SequenceEqual(Enumerable.Range(0, Count).Select(Actor)), "registered squad");
 Check(Actor(3) == Scout && HasStealth(Scout) && !HasStealth(Actor(0)), "Scout");
 Check(Pronouns(Scout) == "she/her", "Scout pronouns");
+for (int i = 0; i < Count; i++)
+{
+    var tucked = Slot(i, default, Vector3.UnitZ, false, true);
+    Check(Math.Abs(tucked.X) + .54f < 4 && tucked.Length() > 1.9f, "tucked corridor clearance");
+    for (int j = 0; j < i; j++)
+        Check(Vector3.Distance(tucked, Slot(j, default, Vector3.UnitZ, false, true)) > 1.9f, "tucked peers");
+}
 var squad = new SquadFormation();
 bool Open(string actor, Vector3 a, Vector3 b) => true;
 const float dt = .02f;

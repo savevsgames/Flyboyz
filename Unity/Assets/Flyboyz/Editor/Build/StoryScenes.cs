@@ -20,12 +20,15 @@ namespace Flyboyz.Editor.Build
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            if (!File.Exists(OpeningScene.Path)) OpeningScene.Generate();
-            if (!File.Exists(CurtainRailScene.Path)) CurtainRailScene.Generate();
-            if (!File.Exists(AtticScene.Path)) AtticScene.Generate();
-            if (!File.Exists(MarketMillScene.Path)) MarketMillScene.Generate();
-            Card(StoryPlayer.Safehouse);
-            Card(StoryPlayer.Lab);
+            if (Paths.Contains(OpeningScene.Path) && !File.Exists(OpeningScene.Path)) OpeningScene.Generate();
+            if (Paths.Contains(CurtainRailScene.Path) && !File.Exists(CurtainRailScene.Path)) CurtainRailScene.Generate();
+            if (Paths.Contains(AtticScene.Path) && !File.Exists(AtticScene.Path)) AtticScene.Generate();
+            if (Paths.Contains(MarketMillScene.Path) && !File.Exists(MarketMillScene.Path)) MarketMillScene.Generate();
+            if (Paths.Contains(StaffLessonScene.Path) && !File.Exists(StaffLessonScene.Path)) StaffLessonScene.Generate();
+            if (Paths.Contains(MountainLiftScene.Path) && !File.Exists(MountainLiftScene.Path)) MountainLiftScene.Generate();
+            if (Paths.Contains(ClubFinaleScene.Path) && !File.Exists(ClubFinaleScene.Path)) ClubFinaleScene.Generate();
+            foreach (var path in StoryTable.Rows.Where(r => r.Card != null).Select(r => r.Scene).Distinct())
+                Card(StoryPlayer.Folder + path);
             Card(StoryPlayer.Menu);
         }
 

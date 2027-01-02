@@ -56,10 +56,13 @@ namespace Flyboyz.Core
             return true;
         }
 
-        public bool InMemory => Current?.Memory != null && Current.Gear.All(Playing.HasSeen);
+        public bool InMemory => Current?.Memory != null && Current.Gear.All(Playing.HasSeen) &&
+            (Current.MemoryGate == null || Playing.HasSeen(Current.MemoryGate));
+        public bool InIntro => Current?.IntroFact != null && !Playing.HasSeen(Current.IntroFact);
+        public bool ReadIntro() => InIntro && Playing.MarkOnce(Current.IntroFact);
         public bool BeginMemory()
         {
-            if (Current?.Memory == null || InMemory) return false;
+            if (Current?.Memory == null || Current.MemoryGate != null || InMemory) return false;
             foreach (var fact in Current.Gear) Playing.MarkOnce(fact);
             return true;
         }
@@ -69,7 +72,7 @@ namespace Flyboyz.Core
         public bool Complete(string chapter)
         {
             var row = Current;
-            if (row == null || chapter != Chapter || (row.Requires != null && !Playing.HasSeen(row.Requires))) return false;
+            if (InIntro || row == null || chapter != Chapter || (row.Requires != null && !Playing.HasSeen(row.Requires))) return false;
             foreach (var grant in row.Gear) Playing.MarkOnce(grant);
             Playing.MarkOnce(row.End);
             if (!row.Done(Playing)) return false;

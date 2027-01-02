@@ -47,7 +47,7 @@ namespace Flyboyz.Core
         public static string Pronouns(string actor) => actor == Scout ? "she/her" : null;
 
         // Facing is planar so a dive cannot turn the formation upside down.
-        public static Vector3 Slot(int slot, Vector3 leader, Vector3 heading, bool regroup)
+        public static Vector3 Slot(int slot, Vector3 leader, Vector3 heading, bool regroup, bool narrow = false)
         {
             _ = Actor(slot);
             heading.Y = 0;
@@ -55,7 +55,9 @@ namespace Flyboyz.Core
             var right = Vector3.Cross(Vector3.UnitY, forward);
             float side = slot % 2 == 0 ? -1 : 1;
             bool rear = slot >= 2;
-            float lateral = regroup ? 1.8f : rear ? 3.6f : 1.8f;
+            // A full rear wing is 8.28 U across with adult skins. Fold both ranks
+            // before entering an 8 U throat, leaving more than 1.9 U between peers.
+            float lateral = narrow && !regroup ? 1.1f : regroup ? 1.8f : rear ? 3.6f : 1.8f;
             float along = regroup ? (rear ? -1.8f : 1.8f) : rear ? -5 : -2.5f;
             return leader + right * (side * lateral) + forward * along;
         }

@@ -99,7 +99,7 @@ namespace Flyboyz.Runtime
             beat = new BreachBeat(attackSeconds);
             if (attack != null) gameObject.AddComponent<BreachView>().Bind(intact,attack,beat,shake);
             shots = gameObject.AddComponent<OpeningShots>();
-            shots.Bind(pilot.transform,kid,Mark("briefing"),Mark("pod_05"));
+            shots.Bind(pilot.transform,kid,Mark("briefing"),Mark("pod_05"),veterans);
             MakeHazards();
             Load();
         }
@@ -212,7 +212,7 @@ namespace Flyboyz.Runtime
             else if (run.Finished)
             {
                 for (int i = 0; i < veterans.Length; i++)
-                    veterans[i].position = at + new Vector3(i % 2 == 0 ? -1.8f : 1.8f,0,i < 2 ? 1.8f : -1.8f);
+                    veterans[i].position = at + new Vector3(i < 2 ? -2 : -5,0,(i % 2 == 0 ? 1 : -1)*(i < 2 ? 4 : 6));
                 pilot.RequestSpawn(at, FlightBuild.Kid);
             }
         }

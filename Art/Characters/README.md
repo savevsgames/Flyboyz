@@ -104,7 +104,7 @@ In Unity, `DefenseAnimator` on PlayerRoot plays them for the kid from `SparringD
 
 ## Heavy attacks and aimed strikes
 
-Sheet: [heavy attacks and hooks](review/heavy_and_hooks.jpg). Names, times and rules agreed with Astra on issue 18. The kid carries all of these, the sparring partner only `GuardBroken`. All are hover poses, so near the floor they are provisional.
+Sheet: [heavy attacks and hooks](review/heavy_and_hooks.jpg). Names, times and rules agreed with Astra on issue 18. The kid carries all of these, the sparring partner only `GuardBroken`. The partner also carries `FlyForward`, `BankLeft`, `BankRight`, `Climb`, `Dive` and `BrakeToHover` now, for when partners fly around. All are hover poses, so near the floor they are provisional.
 
 | Clip | Use | Timing |
 | --- | --- | --- |

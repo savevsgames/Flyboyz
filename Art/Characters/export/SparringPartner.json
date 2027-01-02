@@ -81,6 +81,12 @@
   "Parry": 0.5,
   "Parried": 0.9,
   "GuardBroken": 1.2,
+  "FlyForward": 1,
+  "BankLeft": 1,
+  "BankRight": 1,
+  "Climb": 1,
+  "Dive": 1,
+  "BrakeToHover": 0.75,
   "AttackPunch": 1.2,
   "AttackKick": 1.2,
   "TakeOff": 0.55,
@@ -94,7 +100,12 @@
   "Stunned",
   "Knockback",
   "Grabbed",
-  "Block"
+  "Block",
+  "FlyForward",
+  "BankLeft",
+  "BankRight",
+  "Climb",
+  "Dive"
  ],
  "materials": [
   {

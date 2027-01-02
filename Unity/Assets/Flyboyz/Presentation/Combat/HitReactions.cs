@@ -14,8 +14,10 @@ namespace Flyboyz.Presentation.Combat
     }
 
     /// <summary>
-    /// Shows what a PracticeEnemy does: its attacks, blocks and parries, and how it takes a hit. Turns it to face the
-    /// player. A knocked out one drops to the floor and stays there until the reset. Only the picture moves: health and the root belong to PracticeEnemy.
+    /// Shows what a PracticeEnemy does: its attacks, blocks and parries, and how it takes a hit. All of it runs on the
+    /// enemy clock, so it slows down in slow time. Turns it to face the player.
+    /// A knocked out one drops to the floor and stays there until the reset. Only the picture moves: health and the
+    /// root belong to PracticeEnemy.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PracticeEnemy))]
@@ -60,11 +62,13 @@ namespace Flyboyz.Presentation.Combat
         private static readonly string[] BlockHit = { "BlockHit" };
         private static readonly string[] Parry = { "Parry" };
         private static readonly string[] Parried = { "Parried" };
+        private static readonly string[] GuardBroken = { "GuardBroken" };
 
         private readonly Dictionary<string, float> clipLengths = new Dictionary<string, float>();
         private PracticeEnemy enemy;
         private Targetable target;
         private SparringDefense defense;
+        private FlightController player;
         private int attacks;
         private Animator animator;
         private string[] playing;
@@ -180,7 +184,8 @@ namespace Flyboyz.Presentation.Combat
         {
             if (!IsDown && enemy.State != EnemyState.Attacking)
             {
-                Begin(outcome == AttackOutcome.Parried ? Parry : BlockHit);
+                Begin(outcome == AttackOutcome.Parried ? Parry
+                    : outcome == AttackOutcome.GuardBroken ? GuardBroken : BlockHit);
             }
         }
 
@@ -225,7 +230,8 @@ namespace Flyboyz.Presentation.Combat
         {
             direction.y = 0f;
             away = direction.sqrMagnitude > 0.01f ? direction.normalized : -Facing();
-            React(Choose(kind));
+            // Already blocking again means he broke out of a string of hits, so he is not thrown or dazed.
+            React(enemy.State == EnemyState.Blocking ? HitReaction.Flinch : Choose(kind));
         }
 
         private void Drop() => React(HitReaction.KnockedOut);
@@ -244,7 +250,9 @@ namespace Flyboyz.Presentation.Combat
 
         private void Update()
         {
-            float deltaTime = Time.deltaTime;
+            float rate = player != null ? player.Clock.EnemyRate : 1f;
+            float deltaTime = Time.deltaTime * rate;
+            animator.speed = rate;
             if (defense == null && opponent != null && opponent.TryGetComponent(out SparringDefense found))
             {
                 Listen(found); // only on the player in scenes where partners fight back
@@ -355,8 +363,12 @@ namespace Flyboyz.Presentation.Combat
         {
             if (opponent == null)
             {
-                var player = FindAnyObjectByType<FlightController>();
+                player = FindAnyObjectByType<FlightController>();
                 opponent = player != null ? player.transform : null;
+            }
+            else if (player == null)
+            {
+                opponent.TryGetComponent(out player);
             }
 
             Vector3 toward = opponent != null ? opponent.position - visual.position : Vector3.zero;

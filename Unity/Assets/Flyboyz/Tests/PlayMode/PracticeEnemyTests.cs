@@ -10,6 +10,30 @@ namespace Flyboyz.Tests.PlayMode
     public sealed partial class BootstrapFlightTests
     {
         [UnityTest, Timeout(30000)]
+        public IEnumerator PracticeCoverChangesWithTheLastAimedHit()
+        {
+            var where = Spawn + Vector3.forward * 3;
+            var target = Creature(where);
+            var enemy = target.gameObject.AddComponent<PracticeEnemy>();
+            enemy.Configure(flight, where);
+            var receive = typeof(Targetable).GetMethod("Receive",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            void Aim(StrikeZone zone) => receive.Invoke(target,
+                new object[] { StrikeKind.Punch, Spawn, zone, StrikeWeight.Light });
+            Aim(StrikeZone.Low);
+            Assert.That(enemy.CoveredZone, Is.EqualTo(StrikeZone.Low));
+            Aim(StrikeZone.Low);
+            Assert.That(enemy.Health, Is.EqualTo(2));
+            receive.Invoke(target, new object[] { StrikeKind.Punch, Spawn, StrikeZone.Low, StrikeWeight.Heavy });
+            Assert.That(enemy.CoveredZone, Is.EqualTo(StrikeZone.None));
+            Assert.That(enemy.IsStaggered, Is.True);
+            Assert.That(enemy.Health, Is.EqualTo(2), "guard break leaves the follow-up for damage");
+            Aim(StrikeZone.High);
+            Assert.That(enemy.IsKnockedOut, Is.True);
+            yield return null;
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator ApproachUsesSweptBody([Values(false, true)] bool obstructed)
         {
             Vector3 where = Spawn + Vector3.forward * 7;

@@ -62,6 +62,20 @@ namespace Flyboyz.Tests.EditMode
             Assert.That(Contacts(row.Clip), Is.EqualTo(new[] { row.Contact }).Within(1e-4), row.Clip);
         }
 
+        [Test]
+        public void EveryWeaponAttackLandsWithItsRow(
+            [Values(Weapon.Staff, Weapon.Pebble, Weapon.Reel, Weapon.Needle, Weapon.Nunchucks)] Weapon weapon)
+        {
+            WeaponRow row = WeaponRow.For(weapon);
+            Assert.That(Contacts(row.LightClip), Is.EqualTo(new[] { row.Contact }).Within(1e-4), row.LightClip);
+            Assert.That(Contacts(row.HeavyClip), Is.EqualTo(new[] { row.HeavyContact }).Within(1e-4), row.HeavyClip);
+            if (row.AlternateClip != null)
+            {
+                double[] blows = new[] { row.AlternateContact, row.Second, row.Third }.Where(time => time > 0).ToArray();
+                Assert.That(Contacts(row.AlternateClip), Is.EqualTo(blows).Within(1e-4), row.AlternateClip);
+            }
+        }
+
         private static double[] Contacts(string clip)
         {
             string json = File.ReadAllText(

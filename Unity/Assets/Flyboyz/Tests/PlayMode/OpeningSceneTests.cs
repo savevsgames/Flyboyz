@@ -43,7 +43,7 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(owner, Is.SameAs(pilot.GetComponent<OpeningDirector>()));
                 Assert.That(pilot.GetComponent<SparringDefense>().PressureEnabled, Is.True);
                 Assert.That(owner.Mission.Step, Is.EqualTo(OpeningStep.Arrival));
-                Assert.That(Vector3.Distance(pilot.transform.position, new Vector3(-205, 22, -40)), Is.LessThan(0.2f));
+                Assert.That(Vector3.Distance(pilot.transform.position, new Vector3(-410, 17, -126)), Is.LessThan(0.2f));
                 Assert.That(Camera.main, Is.Not.Null);
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 yield return null;
@@ -67,6 +67,155 @@ namespace Flyboyz.Tests.PlayMode
                 if (mouse != null && mouse.added) InputSystem.RemoveDevice(mouse);
                 InputSystem.settings.backgroundBehavior = background;
                 InputSystem.settings.editorInputBehaviorInPlayMode = editorInput;
+                File.Delete(slot);
+                File.Delete(slot + ".bak");
+            }
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator DrillThenEntranceWithoutRetry()
+        {
+            const string path = "Assets/Flyboyz/Scenes/Opening.unity";
+            if (!File.Exists(path)) Assert.Ignore("Generate Opening.unity first.");
+            string slot = Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid().ToString("N") + ".sav");
+            string previous = OpeningDirector.TestSavePath;
+            float oldScale = Time.timeScale;
+            try
+            {
+                var ledger = new CampaignProgress();
+                Assert.That(ledger.Advance((int)OpeningStep.Training, RescueCheckpoint.BeforeSeal), Is.True);
+                ledger.MarkOnce(OpeningMission.Briefing);
+                ProgressFile.Save(slot, ledger);
+                OpeningDirector.TestSavePath = slot;
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var owner = Object.FindAnyObjectByType<OpeningDirector>();
+                // Drive only the two fight entry points. Skip traversal, retain the same
+                // mission, pilot, fight component, KO callbacks and wave transitions.
+                owner.enabled = false;
+                Time.timeScale = 1;
+                var pilot = owner.GetComponent<FlightController>();
+                var fight = owner.GetComponent<BanditoEncounter>();
+                var mission = owner.Mission;
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic;
+                var centre = new Vector3(6, -78, 53);
+                pilot.RequestSpawn(centre);
+                yield return new WaitForFixedUpdate();
+                typeof(OpeningDirector).GetMethod("Drill", flags).Invoke(owner, new object[] { centre });
+                yield return null;
+                var objective = typeof(OpeningDirector).GetMethod("Objective", flags);
+                Assert.That(objective.Invoke(owner, null), Is.EqualTo("Fly into the training ring"));
+                var awareness = GameObject.Find("Mosquito Bandito 1-1").GetComponent<PracticeEnemy>().Awareness;
+                awareness.Reset();
+                awareness.Step(DetectionCue.Sight, .01);
+                var drill = typeof(OpeningDirector).GetMethod("Drill", flags);
+                drill.Invoke(owner, new object[] { centre });
+                Assert.That(objective.Invoke(owner, null), Is.EqualTo("Fly into the training ring"));
+                awareness.Step(DetectionCue.Sight, 1);
+                drill.Invoke(owner, new object[] { centre });
+                awareness.Reset();
+                drill.Invoke(owner, new object[] { centre });
+                Assert.That((string)objective.Invoke(owner, null), Does.Contain("Wave 1"));
+                var receive = typeof(Targetable).GetMethod("Receive", flags);
+                void Defeat(string id)
+                {
+                    var target = GameObject.Find("Mosquito Bandito " + id).GetComponent<Targetable>();
+                    var hit = new object[] { StrikeKind.Kick, centre, StrikeZone.None, StrikeWeight.Light };
+                    receive.Invoke(target, hit);
+                    receive.Invoke(target, hit);
+                }
+                Defeat("1-1");
+                yield return null;
+                Defeat("2-1");
+                Defeat("2-2");
+                yield return null;
+                Assert.That(fight.Wave, Is.Zero, "drill must release the encounter");
+                Assert.That(mission.Complete(OpeningMission.Training, RescueMission.Dad), Is.True);
+                Assert.That(mission.Complete(OpeningMission.Ceremony, RescueMission.Dad), Is.True);
+                Assert.That(mission.Passage.Seal(RescueMission.Dad, RescueMission.KidPod), Is.True);
+                Assert.That(mission.Passage.Rescue(RescueMission.KidPod), Is.True);
+                Assert.That(mission.Passage.Cross(RescueMission.Kid, true), Is.True);
+                Assert.That(mission.Passage.UseFarFork(RescueMission.Kid), Is.True);
+                Assert.That(RescuePassage.Occupancy(mission.Passage, 31), Is.True);
+                // Move directly without RequestSpawn or a reset between the encounters.
+                owner.GetComponent<CharacterController>().enabled = false;
+                pilot.transform.position = new Vector3(-137, -14, 14);
+                owner.GetComponent<CharacterController>().enabled = true;
+                typeof(OpeningDirector).GetMethod("Stage", flags).Invoke(owner,
+                    new object[] { RescueCheckpoint.Regrouped, false });
+                var encounter = typeof(OpeningDirector).GetMethod("EntranceFight", flags);
+                var session = (MissionSession)typeof(OpeningDirector).GetField("run", flags).GetValue(owner);
+                session.Dialogue.Skip();
+                encounter.Invoke(owner,null);
+                yield return new WaitForFixedUpdate();
+                yield return null;
+                encounter.Invoke(owner,null);
+                Assert.That(fight.Wave, Is.EqualTo(1));
+                Assert.That(fight.Remaining, Is.EqualTo(6));
+                yield return null;
+                Assert.That(GameObject.Find("Fruit Fly 6"), Is.Not.Null);
+                var shots = owner.GetComponent<OpeningShots>();
+                var set = (Transform)typeof(OpeningDirector).GetField("cutaway", flags).GetValue(owner);
+                float lens = Camera.main.fieldOfView;
+                shots.BeginEnding(set);
+                Assert.That(shots.Ending, Is.True);
+                typeof(OpeningShots).GetField("clock", flags).SetValue(shots, 9f);
+                typeof(OpeningShots).GetMethod("FrameEnding", flags).Invoke(shots, null);
+                Assert.That(set.gameObject.activeSelf, Is.True);
+                Assert.That(Camera.main.fieldOfView, Is.EqualTo(51f).Within(.01f));
+                Assert.That(shots.AdvanceEnding(true), Is.True);
+                Assert.That(set.gameObject.activeSelf, Is.False);
+                Assert.That(Camera.main.fieldOfView, Is.EqualTo(lens).Within(.01f));
+            }
+            finally
+            {
+                Time.timeScale = oldScale;
+                OpeningDirector.TestSavePath = previous;
+                File.Delete(slot);
+                File.Delete(slot + ".bak");
+            }
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator TheKidWakesInPodFiveThenThePlayerTakesOver()
+        {
+            const string path = "Assets/Flyboyz/Scenes/Opening.unity";
+            if (!File.Exists(path)) Assert.Ignore("Generate Opening.unity first.");
+            string slot = Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid().ToString("N") + ".sav");
+            string previous = OpeningDirector.TestSavePath;
+            float oldScale = Time.timeScale;
+            try
+            {
+                var ledger = new CampaignProgress();
+                Assert.That(ledger.Advance((int)OpeningStep.Sealed, RescueCheckpoint.Protected), Is.True);
+                ProgressFile.Save(slot, ledger);
+                OpeningDirector.TestSavePath = slot;
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+                yield return new WaitForSecondsRealtime(.5f);
+                var owner = Object.FindAnyObjectByType<OpeningDirector>();
+                var shots = owner.GetComponent<OpeningShots>();
+                var face = new Vector3(12.5f, -117, -60);
+                Assert.That(shots.Waking, Is.False);
+                Assert.That(owner.GetComponent<RescueLevel>().Rescue(RescueMission.KidPod), Is.True);
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(shots.Waking, Is.True);
+                var view = Camera.main.transform;
+                Assert.That(Vector3.Distance(view.position, face + Vector3.forward * 5), Is.LessThan(.01f));
+                Assert.That(Vector3.Angle(view.forward, Vector3.back), Is.LessThan(.1f));
+                Assert.That(Physics.Linecast(view.position, face, 1 << 6), Is.False, "a wall hides him");
+
+                var run = (MissionSession)typeof(OpeningDirector).GetField("run",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(owner);
+                run.Dialogue.Advance();
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(shots.Waking, Is.False);
+                Assert.That(Vector3.Distance(view.position, owner.transform.position), Is.LessThan(12));
+            }
+            finally
+            {
+                Time.timeScale = oldScale;
+                OpeningDirector.TestSavePath = previous;
                 File.Delete(slot);
                 File.Delete(slot + ".bak");
             }

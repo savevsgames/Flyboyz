@@ -20,6 +20,31 @@ namespace Flyboyz.Core
         }
     }
 
+    public sealed class ZoneCover
+    {
+        public const float Seconds = 1;
+        private StrikeZone zone;
+        private double until;
+        public void Reset() { zone = StrikeZone.None; until = 0; }
+        public StrikeZone At(double now) => now < until ? zone : StrikeZone.None;
+
+        public AttackOutcome Contact(EnemyState state, StrikeZone aim, StrikeWeight weight, double now, float duration)
+        {
+            var result = StrikeStyle.Resolve(state, aim, weight);
+            if (result == AttackOutcome.GuardBroken) Reset();
+            if (result != AttackOutcome.Hit || aim == StrikeZone.None) return result;
+            if (At(now) == aim)
+            {
+                if (weight != StrikeWeight.Heavy) return AttackOutcome.Blocked;
+                Reset();
+                return AttackOutcome.GuardBroken;
+            }
+            zone = aim;
+            until = now + duration;
+            return result;
+        }
+    }
+
     public static class StrikeStyle
     {
         public const int AimBonus = 1;
@@ -69,7 +94,7 @@ namespace Flyboyz.Core
     // Each press has its own generation. A later click cannot charge an earlier queued one.
     public sealed class StrikeButton
     {
-        public const double Threshold = .15, Charge = .35;
+        public const double Threshold = .15, MissSeconds = .5;
         public int Generation { get; private set; }
         private double pressed, released;
         private bool down;
@@ -89,6 +114,8 @@ namespace Flyboyz.Core
         }
 
         public bool Held(int id) => id == Generation && down;
+        public double Duration(int id, double now) =>
+            id > 0 && id == Generation ? Math.Max(0, (down ? now : released) - pressed) : 0;
         public bool Heavy(int id, double now) => id > 0 && id == Generation &&
             (down ? now : released) >= pressed + Threshold;
     }

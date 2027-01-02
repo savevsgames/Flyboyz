@@ -96,12 +96,19 @@ namespace Flyboyz.Tests.PlayMode
             Physics.SyncTransforms();
             var body = RingPartner(at + Vector3.forward * 1.5f);
             var near = RingPartner(at + Vector3.forward * 4);
+            var beside = RingPartner(at + new Vector3(2.3f, 0, .3f));
+            var second = RingPartner(at + new Vector3(-2.3f, 0, 4));
+            var outside = RingPartner(at + new Vector3(2.8f, 0, 4));
             var far = RingPartner(at + Vector3.forward * 8);
             typeof(Targetable).GetMethod("Receive", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(body.GetComponent<Targetable>(), new object[]
                     { StrikeKind.Punch, at, StrikeZone.None, StrikeWeight.Heavy });
             Assert.That(body.IsThrown, Is.True);
+            Assert.That(body.Health, Is.Zero, "a fully charged fist knocks out the partner");
+            Assert.That(beside.IsStaggered, Is.True, "initial shock");
             yield return Hold(.35f);
+            Assert.That(second.IsStaggered, Is.True, "all along the path");
+            Assert.That(outside.IsStaggered, Is.False);
             Assert.That(body.transform.position.z - at.z, Is.InRange(6.3f, 6.46f));
             Assert.That(body.IsThrown, Is.False);
             Assert.That(near.IsStaggered, Is.True);

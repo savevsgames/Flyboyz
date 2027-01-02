@@ -7,6 +7,8 @@ internal static partial class Program
 {
     private static void WeaponChecks()
     {
+        foreach (Weapon slot in Enum.GetValues(typeof(Weapon)))
+            Check(WeaponRow.For(slot).Id == slot, "equipment slot " + slot);
         var progress = new CampaignProgress();
         var kit = new WeaponKit(progress);
         Check(kit.Current == Weapon.Unarmed && !kit.Select(Weapon.Staff), "starts empty");
@@ -16,7 +18,7 @@ internal static partial class Program
         {
             string path = Path.Combine(dir, "campaign.save");
             ProgressFile.Save(path, progress);
-            foreach (var id in new[] { Weapon.Staff, Weapon.Pebble, Weapon.Grapple })
+            foreach (var id in new[] { Weapon.Staff, Weapon.Pebble, Weapon.Reel, Weapon.Needle, Weapon.Nunchucks })
             {
                 Check(kit.Teach(id) && !kit.Teach(id), "lesson is idempotent");
                 ProgressFile.Save(path, progress);
@@ -33,16 +35,71 @@ internal static partial class Program
                 Check(strike.FirstContact == 1 + row.Contact && strike.Clip == row.LightClip, "weapon timing");
                 Check(kit.Select(Weapon.Unarmed) && strike.Equipment.Id == id, "switch cannot change current impact");
                 var stamina = new FlightStamina();
-                Check(strike.Advance(1.16, button, () => stamina.TrySpend(strike.Equipment.Cost, BoostTuning.Default)),
-                    "pay for heavy");
-                button.Sample(1.20, false, false);
-                Check(strike.Advance(1.52, button) && strike.Clip == row.HeavyClip &&
+                if (id == Weapon.Reel)
+                {
+                    Check(!strike.Advance(1.16, button) && strike.TakeContact(1.22) == "actor" && !strike.Charging, "reel fires directly");
+                    continue;
+                }
+                bool Pay() => stamina.TrySpend(strike.Equipment.Cost, BoostTuning.Default);
+                Check(strike.Advance(1.16, button, Pay) && stamina.Value == 1, "start without spending");
+                double release = 1 + row.HoldSeconds;
+                button.Sample(release, false, false);
+                Check(strike.Advance(release, button, Pay) && strike.Clip == row.HeavyClip &&
                     Math.Abs(stamina.Value - (1 - row.Cost)) < .0001, "row heavy");
-                Check(strike.TakeContact(1.52 + row.Contact) == "actor", "heavy connects");
+                Check(strike.TakeContact(release + row.HeavyContact) == "actor", "heavy connects");
             }
         }
         finally { Directory.Delete(dir, true); }
 
+        foreach (var (weapon, count, seconds, miss) in new[] {
+            (Weapon.Unarmed,1,1d,"HeavyMiss"), (Weapon.Unarmed,3,1d,"HeavyKickMiss"),
+            (Weapon.Staff,1,1.2,"StaffMiss"), (Weapon.Needle,1,1d,"NeedleMiss"),
+            (Weapon.Nunchucks,2,1.2,"NunchuckMiss"), (Weapon.Pebble,1,1.5,"PebbleMiss") })
+        {
+            foreach (int hz in new[] { 30,60,144 })
+            foreach (int scenario in new[] { 0,1,2,3 })
+            {
+                var s = new StrikeSequence<string>();
+                var press = new StrikeButton();
+                int payments = 0;
+                bool Pay() { payments++; return scenario != 3; }
+                press.Sample(0,true,true);
+                s.Queue("one",press.Generation);
+                s.TakeReady(0);
+                s.Start("one",count == 3 ? StrikeKind.Kick : StrikeKind.Punch,true,0,count:count,weapon:weapon);
+                double end = scenario == 0 ? seconds - .001 : seconds;
+                float last = 0;
+                for (int frame = 1; frame < end * hz; frame++)
+                {
+                    double now = (double)frame / hz;
+                    s.Advance(now,press,Pay);
+                    Check(s.ChargeProgress >= last && s.ChargeProgress <= 1 && s.TakeContact(now) == null &&
+                        payments == 0, "monotonic charge with no spend or contact");
+                    if (now >= .16) Check(s.Clip == "HeavyHold" && Math.Abs(s.ChargeProgress - now / seconds) < .00001, "player clock");
+                    last = s.ChargeProgress;
+                }
+                if (scenario == 2) s.Reset();
+                press.Sample(end,false,false);
+                bool announced = s.Advance(end + .05,press,Pay);
+                Check(!s.Charging && s.ChargeProgress == 0, "meter clears");
+                if (scenario == 2) Check(!announced && s.Clip == null && payments == 0, "interrupted");
+                else if (scenario == 1) Check(announced && payments == 1 && s.TakeContact(4) == "one", "exact release");
+                else Check(announced && s.Clip == miss && payments == (scenario == 3 ? 1 : 0), "miss clip");
+                Check(s.TakeContact(5) == null, "no phantom hit");
+            }
+        }
+        var combo = new StrikeSequence<string>();
+        combo.Start("foe", StrikeKind.Punch, true, 0, count: 2, weapon: Weapon.Needle);
+        Check(combo.Clip == "NeedleThrust" && combo.TakeContact(.19) == null && combo.TakeContact(.20) == "foe", "needle thrust");
+        combo.Start("foe", StrikeKind.Punch, true, 0, count: 2, weapon: Weapon.Nunchucks);
+        Check(combo.Clip == "NunchuckFlurry", "flurry");
+        foreach (double mark in new[] { .16, .30, .44 })
+            Check(combo.TakeContact(mark - .001) == null && combo.TakeContact(mark) == "foe", "three separate marks");
+        Check(combo.TakeContact(1) == null, "no fourth contact");
+        combo.Start("foe", StrikeKind.Punch, true, 0, count: 2, weapon: Weapon.Nunchucks);
+        Check(combo.TakeContact(1) == "foe" && combo.TakeContact(1) == "foe" && combo.TakeContact(1) == "foe" &&
+            combo.TakeContact(1) == null, "late frame drains exactly three");
+        Check(WeaponRow.For(Weapon.Reel).LightClip == "ReelFire" && WeaponRow.For(Weapon.Reel).Contact == .22, "reel cue");
         var staff = WeaponRow.For(Weapon.Staff);
         var pebble = WeaponRow.For(Weapon.Pebble);
         Vector3 aim = Vector3.UnitZ * 12;
@@ -51,11 +108,29 @@ internal static partial class Program
         Check(pebble.Sweeps(default, aim, aim + Vector3.UnitX, .3f) &&
             !pebble.Sweeps(default, aim, Vector3.UnitX, .3f) && pebble.Push(false) > 0 &&
             pebble.Push(true) > pebble.Push(false), "pebble area centred on impact");
-        Check(StrikeApproach.TryGrapple(aim, 1, out var plan) && plan.Offset(1) == Vector3.Zero &&
-            Math.Abs(plan.Offset(plan.Contact).Z - 10.15f) < .001f, "grapple stops short");
-        Check(!StrikeApproach.TryGrapple(aim * 2, 1, out _) && !StrikeApproach.TryGrapple(default, 1, out _),
-            "anchor outside reach");
-        Check(WeaponRow.For(Weapon.Grapple).Pull(1) == 0 && WeaponRow.For(Weapon.Grapple).Pull(10) < 10,
-            "pull keeps space");
+        foreach (var weight in new[] { ReelWeight.Weak, ReelWeight.Equal, ReelWeight.Heavy })
+        {
+            var line = new FlyPaperReel();
+            Check(line.Loaded && !line.Hook() && line.Snare(weight) && line.Active &&
+                !line.Loaded && !line.Snare(weight), "only one tip per spool");
+            line.Step(-aim, .1f, out var targetMove, out var tow);
+            Check(targetMove == default && tow == default, "initial interruption");
+            line.Step(-aim, .4f, out targetMove, out tow);
+            if (weight == ReelWeight.Heavy)
+                Check(tow.Z > 0 && targetMove.X != 0 && targetMove.Z == 0, "tow and unbalance");
+            else
+                Check(tow == default && targetMove.Z < 0 && (targetMove.Y < 0) == (weight == ReelWeight.Weak),
+                    "drag light down or draw equal in");
+            Check(line.Hook() && line.Loaded && !line.Hook(), "hook reloads exactly once");
+            line.Step(Vector3.UnitX * 7, .25f, out targetMove, out tow);
+            Check(tow == default && targetMove.X > 0, "no pilot travel to hook");
+            line.Step(-aim, 0, out targetMove, out tow);
+            Check(line.Active && tow == default && targetMove == default, "pause");
+            line.Step(-aim, 10, out _, out tow);
+            Check(!line.Active && tow == default, "hook expires");
+            Check(line.Snare(weight), "retry");
+            line.Step(Vector3.UnitZ, 8, out var close, out tow);
+            Check(!line.Active && line.Loaded && close.Z == 0 && tow == default, "slack and timeout");
+        }
     }
 }

@@ -9,6 +9,7 @@ namespace Flyboyz.Runtime
         internal static Vector3[] Route(string id) => id switch
         {
             Arrival => new[] {
+                new Vector3(-410f,17f,-126f),
                 new Vector3(-205f,22f,-40f),
                 new Vector3(-118f,26f,-40f),
                 new Vector3(-80f,26f,-40f),
@@ -112,14 +113,23 @@ namespace Flyboyz.Runtime
                 new Vector3(-94f,-62f,52f),
                 new Vector3(-94f,-38f,52f),
                 new Vector3(-94f,-38f,52f),
-                new Vector3(-94f,-38f,81f),
-                new Vector3(-94f,-26f,81f),
-                new Vector3(-114f,-26f,81f),
-                new Vector3(-114f,-14f,81f),
-                new Vector3(-128f,-14f,81f),
-                new Vector3(-128f,4f,81f),
-                new Vector3(-128f,14f,81f),
-                new Vector3(-166f,14f,74f) },
+                new Vector3(-105,-38,52),
+                new Vector3(-105,-43,52),
+                new Vector3(-105,-43,67),
+                new Vector3(-124,-43,67),
+                new Vector3(-124,-19,67),
+                new Vector3(-137,-19,67),
+                new Vector3(-137,-10,67),
+                new Vector3(-137,-10,34),
+                new Vector3(-137,-14,14),
+                new Vector3(-137,-14,0),
+                new Vector3(-108,-14,0),
+                new Vector3(-80,-14,0),
+                new Vector3(58,-14,0),
+                new Vector3(58,92,0),
+                new Vector3(-32,92,-32),
+                new Vector3(-80,26,-40),
+                new Vector3(-118,26,-40) },
         };
     }
 }

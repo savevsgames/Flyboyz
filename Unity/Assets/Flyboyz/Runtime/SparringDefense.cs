@@ -18,6 +18,9 @@ namespace Flyboyz.Runtime
         private Action checkpointRetry;
         private Vector3 spawn;
         public bool HealthEnabled => healthEnabled;
+        // Preserve wounds, upgrades and the scene's retry delegate across menu changes.
+        public void SetHealthEnabled(bool enabledForPlay) => healthEnabled = enabledForPlay;
+
         internal void PracticeHealth(bool enabledForRound, Action retry)
         {
             health.Reset();
@@ -32,7 +35,7 @@ namespace Flyboyz.Runtime
             health ??= new PilotHealth(hitCapacity, recoveryDelay, recoveryRate);
             health.Progress = progress;
             checkpointRetry = retry;
-            healthEnabled = true;
+            healthEnabled = PilotPreferences.HealthOr(true);
         }
 
         internal int ImpactBonus(StrikeKind kind, int bonus) => health.ImpactBonus(kind, bonus);
@@ -56,6 +59,7 @@ namespace Flyboyz.Runtime
         private readonly List<PracticeEnemy> occupants = new List<PracticeEnemy>();
         private PracticeEnemy observer;
         private int warned, alert;
+        public bool Noticed => detectionEnabled && alert > 0;
 
         private bool Engaged(PracticeEnemy enemy) => !detectionEnabled || enemy.Awareness.Alert;
 
@@ -90,7 +94,7 @@ namespace Flyboyz.Runtime
 
         private void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint || OpeningShots.HidesHud) return;
             if (detectionEnabled && (observer != null || alert > 0))
             {
                 string hint = observer == null ? "" :
@@ -99,7 +103,7 @@ namespace Flyboyz.Runtime
                     $"Warning  {warned}    Alert  {alert}{hint}");
             }
             if (healthEnabled)
-                GUI.Box(new Rect(Screen.width - 196, Screen.height - 54, 180, 34),
+                HudPanel.Health(
                     $"Health   {health.Remaining:0.0} / {health.Maximum:0.0}");
         }
 
@@ -310,7 +314,7 @@ namespace Flyboyz.Runtime
         {
             if (target == null || !target.isActiveAndEnabled || target.gameObject.scene != gameObject.scene ||
                 !target.TryGetComponent<PracticeEnemy>(out var enemy) || !enemy.isActiveAndEnabled ||
-                !enemy.TrainsWith(flight) || !Engaged(enemy) || enemy.IsStaggered || enemy.IsKnockedOut) return false;
+                !enemy.TrainsWith(flight) || !Engaged(enemy) || enemy.IsSnared || enemy.IsStaggered || enemy.IsKnockedOut) return false;
             if (TryGetComponent(out SquadSupport support) && support.Restrained(target)) return false;
             if (group != null && (!group.Contains(enemy) || !arena.Contains(transform.position))) return false;
             Vector3 aim = target.Aim.position;
@@ -412,6 +416,7 @@ namespace Flyboyz.Runtime
             bool guarding = guarded != null && guarded == targeting.Current && now >= dodgeUntil;
             SetGuard(guard.Step(now, guarding, counter, held));
             if (!guarding) guarded = null;
+            if (Guard != GuardState.None) targeting.CancelCharge();
 
             if (ring == null) CloseIn(targeting.ActiveRecipient);
             else MoveRing(targeting.ActiveRecipient, Time.deltaTime * EnemyRate);
@@ -441,7 +446,11 @@ namespace Flyboyz.Runtime
             if (source != null) source.GetComponent<PracticeEnemy>()?.FinishAttack(true, countered);
             if (outcome == AttackOutcome.Hit && TryGetComponent(out SquadSupport support) && support.Absorb(source))
                 outcome = AttackOutcome.Blocked;
-            if (outcome == AttackOutcome.Hit) HitsTaken++;
+            if (outcome == AttackOutcome.Hit)
+            {
+                HitsTaken++;
+                targeting.CancelCharge();
+            }
             if (healthEnabled) health.Resolve(outcome);
             Resolved?.Invoke(source, outcome);
         }

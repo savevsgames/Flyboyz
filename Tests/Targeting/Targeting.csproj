@@ -11,6 +11,7 @@
     <Compile Include="../../Unity/Assets/Flyboyz/Core/FlightStamina.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/HeavyStrike.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/Weapons.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/FlyPaperReel.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/CampaignProgress.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/RescueMission.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/ProgressFile.cs" />

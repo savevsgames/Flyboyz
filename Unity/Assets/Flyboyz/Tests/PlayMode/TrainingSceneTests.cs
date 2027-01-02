@@ -70,14 +70,21 @@ namespace Flyboyz.Tests.PlayMode
             var kit = menu.GetComponent<PilotWeaponry>();
             foreach (Flyboyz.Core.Weapon weapon in System.Enum.GetValues(typeof(Flyboyz.Core.Weapon)))
                 Assert.That(kit.Select(weapon), Is.True);
-            foreach (int choice in new[] { 1, 2, 3, 0 })
+            foreach (int choice in new[] { 1, 2, 3, 4, 0 })
             {
                 menu.StartRound(choice);
                 yield return new WaitForFixedUpdate();
                 yield return null;
                 Assert.That(Object.FindObjectsByType<Targetable>(FindObjectsInactive.Exclude).Length,
-                    Is.EqualTo(new[] { 3, 12, 6, 3 }[choice]));
+                    Is.EqualTo(new[] { 3, 12, 6, 3, 1 }[choice]));
                 Assert.That(menu.GetComponent<SquadSupport>().enabled, Is.EqualTo(choice == 3));
+                Assert.That(menu.CurtainRound, Is.EqualTo(choice == 2));
+                if (choice == 2)
+                {
+                    Assert.That(Vector3.Distance(menu.transform.position,new Vector3(0,-14,318)),Is.LessThan(.25f));
+                    foreach (var moth in Object.FindObjectsByType<Targetable>(FindObjectsInactive.Exclude))
+                        Assert.That(moth.transform.position.z, Is.EqualTo(314).Within(.01f));
+                }
             }
         }
 

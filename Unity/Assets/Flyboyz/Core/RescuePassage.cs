@@ -50,8 +50,15 @@ namespace Flyboyz.Core
                 Math.Min(from.Z, to.Z) > 5 || Math.Max(from.Z, to.Z) < -5;
         }
 
+        // Blocked veterans must not hold up the story once the kid waits at the lift.
+        public const float GatherSeconds = 2f;
+
         public static bool InReunion(Vector3 offset) =>
             Math.Abs(offset.X) <= 2.4f && Math.Abs(offset.Y) <= 2 && Math.Abs(offset.Z) <= 2.4f;
+
+        // The kid may stop anywhere in the bay, also against the closed exit, the floor or a wall.
+        public static bool KidAtLift(Vector3 offset) =>
+            offset.X >= -2.4f && offset.X <= 3.2f && Math.Abs(offset.Y) <= 5 && offset.Z >= -6 && offset.Z <= 4;
 
         // Submit exits first to avoid transient completion on a same-tick handover.
         public static bool Occupancy(RescueMission mission, int mask)

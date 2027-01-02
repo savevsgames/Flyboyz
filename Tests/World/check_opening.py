@@ -3,6 +3,7 @@ from itertools import combinations,pairwise
 import json
 import sys
 import unittest
+from panel_faces import finish
 import bake_branches
 import bake_rescue
 import bake_rooms
@@ -63,6 +64,8 @@ def payload(bounds=ROOMS):
                              high=[a+b for a,b in zip(p,half)]))
     for row,owner in zip(placements,(H,H,C,T,T,L,L,L)):
         rooms[ORDER.index(owner)]["markers"].append(row)
+    for r in rooms:
+        finish(r)
     return dict(rooms=rooms,placements=placements,triggers=triggers)
 
 

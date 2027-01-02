@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Flyboyz.Editor.Generation
 {
     // Temporary Play Mode geometry only. Bootstrap retains input, camera and reset.
-    internal static class ScaleFlight
+    public static class ScaleFlight
     {
         private const string Menu = "Flyboyz/P3-A/Start scale flight";
         private const string FileName = "Flyboyz/Editor/Generation/ScaleFlight.csv";
@@ -48,10 +49,7 @@ namespace Flyboyz.Editor.Generation
             root.SetActive(false);
             try
             {
-                var lines = File.ReadAllLines(Path.Combine(Application.dataPath, FileName));
-                if (lines.Length < 2) throw new InvalidDataException("Empty scale collection.");
-                for (int i = 1; i < lines.Length; ++i)
-                    Add(root.transform, lines[i].Split(','));
+                Populate(root);
                 EditorApplication.playModeStateChanged += Release;
                 course.SetActive(false);
                 root.SetActive(true);
@@ -65,6 +63,61 @@ namespace Flyboyz.Editor.Generation
                 course.SetActive(true);
                 Release(PlayModeStateChange.ExitingPlayMode);
                 throw;
+            }
+        }
+
+        private static void Populate(GameObject root)
+        {
+            var lines = File.ReadAllLines(Path.Combine(Application.dataPath, FileName));
+            if (lines.Length < 2) throw new InvalidDataException("Empty scale collection.");
+            for (int i = 1; i < lines.Length; ++i)
+                Add(root.transform, lines[i].Split(','));
+        }
+
+        // Invoke only in a fresh batch process. The additive scene is never saved.
+        public static void CheckBatch()
+        {
+            if (!Application.isBatchMode || EditorApplication.isPlaying)
+                throw new InvalidOperationException("Use -batchmode outside Play.");
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            try
+            {
+                var root = new GameObject(RootName);
+                SceneManager.MoveGameObjectToScene(root, scene);
+                Populate(root);
+                Physics.SyncTransforms();
+                var world = scene.GetPhysicsScene();
+                var hits = new Collider[64];
+                bool Occupied(Vector3 centre, float height)
+                {
+                    var offset = Vector3.up * (height / 2 - .39f);
+                    int count = world.OverlapCapsule(centre - offset, centre + offset, .39f,
+                        hits, 1 << 6, QueryTriggerInteraction.Ignore);
+                    if (count == hits.Length) throw new InvalidDataException("Query overflow.");
+                    for (int i = 0; i < count; ++i)
+                        if (hits[i].gameObject.scene == scene) return true;
+                    return false;
+                }
+                foreach (float height in new[] { .98f, 1.60f })
+                {
+                    for (int z = 184; z <= 305; ++z)
+                        if (Occupied(new Vector3(0, -14, z), height))
+                            throw new InvalidDataException("Blocked pipe at " + z);
+                    if (!Occupied(new Vector3(1.9f, -14, 210), height))
+                        throw new InvalidDataException("Pipe side missing.");
+                }
+                if (Occupied(new Vector3(26, 2, 30), .98f) ||
+                    !Occupied(new Vector3(26.6f, 2, 30), .98f) ||
+                    !Occupied(new Vector3(0, -28, 176), .98f) ||
+                    Occupied(new Vector3(0, 2, 0), .98f))
+                    throw new InvalidDataException("Check slot, water or spawn.");
+                Debug.Log("P3-A PASS: spawn, slot, water and pipe at both heights. Parts " +
+                    root.transform.childCount);
+            }
+            finally
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+                Release(PlayModeStateChange.ExitingPlayMode);
             }
         }
 
@@ -114,7 +167,11 @@ namespace Flyboyz.Editor.Generation
             if (state != PlayModeStateChange.ExitingPlayMode) return;
             EditorApplication.playModeStateChanged -= Release;
             foreach (var material in Materials.Values)
-                if (material) UnityEngine.Object.Destroy(material);
+                if (material)
+                {
+                    if (Application.isPlaying) UnityEngine.Object.Destroy(material);
+                    else UnityEngine.Object.DestroyImmediate(material);
+                }
             Materials.Clear();
         }
     }

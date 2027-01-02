@@ -11,11 +11,11 @@ with DATA.open(encoding='utf8', newline='') as stream:
 boxes = {r[0]: tuple(map(float, r[3:9])) for r in rows if r[9] == '1'}
 
 
-def blocked(start, end, extra=0):
+def blocked(start, end, extra=0, height=1.32):
     # Continuous segment against expanded AABBs. Enclose curved solids too.
     for key, box in boxes.items():
         lo, hi = 0., 1.
-        for i, margin in enumerate((.39, .66, .39)):
+        for i, margin in enumerate((.39, height/2, .39)):
             half = box[i + 3] / 2 + margin + extra
             offset, delta = box[i] - start[i], end[i] - start[i]
             if not delta:
@@ -60,12 +60,19 @@ class ScaleFlight(unittest.TestCase):
         self.assertEqual(boxes['pipe-flat-1'][1]+.25, -16)
         self.assertAlmostEqual(boxes['cell-tip'][1]+.115, 7.77)
 
+    def test_slot(self):
+        self.assertAlmostEqual(2 * (boxes["slot-edge1"][0]-26)-boxes["slot-edge1"][3], 1.65)
+        self.assertAlmostEqual(6-boxes["slot-top"][4]-boxes["slot-low"][4], 2.1)
+        self.assertIsNone(blocked((26,2,24), (26,2,36)))
+        self.assertIsNotNone(blocked((26.6,2,24), (26.6,2,36)))
+
     def test_lap(self):
         route = [(0,2,0),(0,2,13),(0,8,19),(0,8,24),(0,3,29),
                  (0,3,47),(0,3,60),(0,30,80),(0,86,135),(0,86,164),
                  (0,-14,184),(0,-14,305),(0,-22,322),(0,16,335)]
         for a,b in zip(route, route[1:]):
-            self.assertIsNone(blocked(a,b,.25), (a,b,blocked(a,b,.25)))
+            for height in (1.32, 1.60):
+                self.assertIsNone(blocked(a,b,.25,height), (a,b,blocked(a,b,.25,height)))
         for x in (-16,0,16):
             self.assertIsNone(blocked((x,2,26),(x,2,35)))
         self.assertTrue(blocked((0,-14,200),(3,-14,200)))

@@ -80,10 +80,14 @@
 <path d="M215 486 L231 346" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M231 346 L439 337" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M231 346 L439 337" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M439 337 L446 456" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M439 337 L446 456" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M446 456 L646 330" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M446 456 L646 330" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M439 337 L215 486" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M439 337 L215 486" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M215 486 L435 472" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M215 486 L435 472" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M435 472 L632 472" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M435 472 L632 472" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M632 472 L646 330" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M632 472 L646 330" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M646 330 L636 201" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M646 330 L636 201" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M636 201 L750 260 L755 460 L613 635" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
@@ -96,10 +100,10 @@
 <path d="M887 334 L887 440" fill="none" stroke="#006378" stroke-width="6" stroke-linejoin="round" stroke-dasharray="14 6"/>
 <path d="M887 440 L1080 549" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M887 440 L1080 549" fill="none" stroke="#c54823" stroke-width="6" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M231 346 L446 456" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M231 346 L446 456" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
-<path d="M646 330 L611 506 L613 635" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M646 330 L611 506 L613 635" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<path d="M215 486 L357 551 L563 551 L632 472" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M215 486 L357 551 L563 551 L632 472" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<path d="M646 330 L537 404 L535 551 L613 635" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M646 330 L537 404 L535 551 L613 635" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
 <path d="M215 486 L94 401 L115 218" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M215 486 L94 401 L115 218" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
 <path d="M115 218 L231 346" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
@@ -112,15 +116,17 @@
 <path d="M636 201 L874 193" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
 <path d="M874 193 L1090 224" fill="none" stroke="#fff3d6" stroke-width="12" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M874 193 L1090 224" fill="none" stroke="#735768" stroke-width="6" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<path d="M324 406 l-5 14 16 -3Z" fill="#c54823" stroke="#c54823" stroke-width="0" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="371" y="431" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="13" fill="#102c35">Back to mitt</text>
 <rect x="142.5" y="592" width="175" height="68" rx="9" fill="#102c35"/>
 <text x="230" y="620" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">01  Ballpark / HQ</text>
 <text x="230" y="643" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Fence and floodlights</text>
 <rect x="147.0" y="312" width="168" height="68" rx="9" fill="#102c35"/>
 <text x="231" y="340" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">02  Research lab</text>
 <text x="231" y="363" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Twin roof vents</text>
-<rect x="355.0" y="303" width="168" height="68" rx="9" fill="#102c35"/>
-<text x="439" y="331" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">03  Kitchen</text>
-<text x="439" y="354" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Striped blind</text>
+<rect x="351.0" y="438" width="168" height="68" rx="9" fill="#102c35"/>
+<text x="435" y="466" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">03  Kitchen</text>
+<text x="435" y="489" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Striped blind</text>
 <rect x="794.5" y="300" width="185" height="68" rx="9" fill="#102c35"/>
 <text x="887" y="328" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">04  Booty Upskirts</text>
 <text x="887" y="351" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Painted-over sign</text>
@@ -139,15 +145,15 @@
 <rect x="799.5" y="406" width="175" height="68" rx="9" fill="#102c35"/>
 <text x="887" y="434" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">05  Works &amp; ranks</text>
 <text x="887" y="457" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Inside the club</text>
-<rect x="362.0" y="422" width="168" height="68" rx="9" fill="#102c35"/>
-<text x="446" y="450" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">09  Fruit stall</text>
-<text x="446" y="473" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Inverted punnet</text>
+<rect x="548.0" y="438" width="168" height="68" rx="9" fill="#102c35"/>
+<text x="632" y="466" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">09  Fruit stall</text>
+<text x="632" y="489" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Inverted punnet</text>
 <rect x="562.0" y="296" width="168" height="68" rx="9" fill="#102c35"/>
 <text x="646" y="324" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">R1  Market mill</text>
 <text x="646" y="347" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Jam funnel</text>
 <rect x="552.0" y="167" width="168" height="68" rx="9" fill="#102c35"/>
-<text x="636" y="195" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">R2  Ridge camp</text>
-<text x="636" y="218" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Hanging flask</text>
+<text x="636" y="195" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">R2  Lift yard</text>
+<text x="636" y="218" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Stiltz</text>
 <rect x="315.0" y="183" width="168" height="68" rx="9" fill="#102c35"/>
 <text x="399" y="211" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">R3  Bakehouse</text>
 <text x="399" y="234" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Bent whisk</text>
@@ -160,6 +166,9 @@
 <rect x="996.0" y="515" width="168" height="68" rx="9" fill="#102c35"/>
 <text x="1080" y="543" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">11  Last fight</text>
 <text x="1080" y="566" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">Rim lookout</text>
+<rect x="355.0" y="303" width="168" height="68" rx="9" fill="#102c35"/>
+<text x="439" y="331" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="16" fill="#fff3d6">02H  Family home</text>
+<text x="439" y="354" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="400" font-size="14" fill="#a7d9d2">White picket fence</text>
 <rect x="0" y="723" width="1200" height="77" rx="0" fill="#102c35"/>
 <rect x="37" y="750" width="51" height="20" rx="3" fill="#fff3d6"/>
 <path d="M42 760 h41" fill="none" stroke="#c54823" stroke-width="5" stroke-linejoin="round" stroke-dasharray="none"/>

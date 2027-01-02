@@ -51,6 +51,10 @@ def build():
             block(r,k+".hit."+str(j),pos,(w,w,w),"amber" if i==3 else "red")
         step = (3,4,18,15,3,4)[i]
         mark(r,k,(x,y,z-step) if i<4 else (x-step,y,z),f)
+    # Keep the legacy stance. The fitting is for tying off a snared target.
+    block(r,"tie.shank",(0,17,63),(1,1,2),"brass")
+    block(r,"tie.tip",(0,17.75,62.25),(1,1.5,.5),"brass")
+    mark(r,"tie",(0,17,61.95),(0,0,-1))
     for i,x in enumerate((3,17)):
         block(r,"jamb."+str(i),(x,11,67),(2,22,2),"ice")
     mark(r,"next",(10,12,72))
@@ -64,7 +68,9 @@ class Mitt(unittest.TestCase):
         for p in MEET:
             clear(self,r,[THUMB[2],p,THUMB[3]])
         for m in r["markers"]:
-            if m["key"] in LESSONS:
+            if m["key"]=="grapple":
+                clear(self,r,[THUMB[3],m["centre"],(0,17,60)])
+            elif m["key"] in LESSONS:
                 p = m["centre"]
                 clear(self,r,[THUMB[3],p])
                 for t in r["parts"]:

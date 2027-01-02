@@ -84,3 +84,7 @@ P6-BREACH-01 · ASTRA · Original runtime Unity cube overlays, blue jet, red poi
 ### P2-REEL-01 · ASTRA · January 2, 2027
 
 Original temporary fly paper reel and line by ASTRA with ChatGPT/Codex. Unity 6000.7.1f1 runtime primitives in PilotWeaponry.Display and FlyPaperLine.Draw. A flat tip and spool use one cube and one cylinder. Each yellow strip is a collider-disabled cube with a property block and the project render pipeline's default material. Deterministic geometry, no external inputs, saved meshes, audio or fees. Reuses temporary project clips GrabReach and HeavyPunch. Replace with the kid team's launcher when available. Prototype only, pending Unity and release review. Disclose AI assistance.
+
+### P6-RAIL-SPY-01 · ASTRA · January 2, 2027
+
+Original temporary curtain rail study by ASTRA with ChatGPT/Codex. Unity 6000.7.1f1 menu generator CurtainRailScene copies the internal Bootstrap setup, adds the project's Kid prefab at adult scale for Dad and places a point light. Output is Assets/Flyboyz/Scenes/CurtainRail.unity and associated metadata. CurtainRailSpy.BuildStudy uses built-in Unity cubes, spheres, capsules, a cylinder, project pipeline default material and property blocks to stand in for the rail, three curtain folds, wallpaper, table, paper and the two people. Dimensions and sightlines are fixed by RailSpy and BuildStudy. No seed or imported media. Original DRAFT subtitles in the project GUI, no recording or score. Prototype only, pending Unity review and Atlas's home. Disclose AI assistance.

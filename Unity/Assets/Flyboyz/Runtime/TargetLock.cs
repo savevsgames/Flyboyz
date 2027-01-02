@@ -30,10 +30,15 @@ namespace Flyboyz.Runtime
         public void Clear()
         {
             Candidate = null;
+            InterruptStrike();
+            SetCurrent(null);
+        }
+
+        internal void InterruptStrike()
+        {
             if (pilot != null) pilot.CancelApproach();
             chain.Reset();
             strikes.Reset();
-            SetCurrent(null);
         }
 
         private void SetCurrent(Targetable target)

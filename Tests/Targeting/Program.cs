@@ -136,6 +136,24 @@ internal static class Program
         foreach (float z in new[] { 0, 1.8f, 10.1f, float.PositiveInfinity, float.NaN })
             Check(!StrikeApproach.TryPlan(new Vector3(0, 0, z), .75f, "StrikeDashPunch", 0, .34, .02f, out _),
                 "no unsafe dash");
+        var window = new AttackWindow();
+        foreach (var outcome in new[] { AttackOutcome.Countered, AttackOutcome.Evaded,
+            AttackOutcome.Interrupted, AttackOutcome.Hit })
+        {
+            window.Reset();
+            Check(window.Step(0, false, false, false) == AttackOutcome.None, "no distant cue");
+            Check(window.Step(1, true, true, true) == AttackOutcome.Warning, "one warning");
+            double contact = window.Contact;
+            Check(window.Step(contact - .36, true, true, true) == AttackOutcome.None, "too early");
+            Check(window.Step(contact - .3, true, true, false) == AttackOutcome.None, "early parry");
+            double now = outcome == AttackOutcome.Hit ? contact : contact - .25;
+            Check(window.Step(now, outcome != AttackOutcome.Interrupted, outcome != AttackOutcome.Evaded, true)
+                == outcome, "resolve " + outcome);
+            Check(window.Step(now + 1, true, false, false) == AttackOutcome.None, "cooldown");
+            Check(window.Step(now + AttackWindow.Recovery, true, false, false) == AttackOutcome.Warning, "rearm");
+            window.Reset();
+            Check(!window.Pending && window.Step(10, false, false, false) == AttackOutcome.None, "cancel");
+        }
         var partners = new[] { new PracticeHealth(), new PracticeHealth(), new PracticeHealth() };
         foreach (var partner in partners)
         {

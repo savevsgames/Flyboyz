@@ -13,6 +13,7 @@ namespace Flyboyz.Runtime
         private Vector3 spawn;
         private Quaternion facing;
 
+        internal bool TrainsWith(FlightController pilot) => player == pilot;
         public int Health => state.Remaining;
         public bool IsStaggered => state.IsStaggered(Time.timeAsDouble);
         public bool IsKnockedOut => state.KnockedOut;

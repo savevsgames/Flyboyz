@@ -111,6 +111,33 @@ namespace Flyboyz.Runtime
         // A checkpoint or handoff supplies a known clear spawn, in world space.
         public void RequestSpawn(Vector3 position) => pendingSpawn = position;
 
+        private Vector3 evadeDirection;
+        private float evadeLeft;
+        public bool IsEvading => evadeLeft > 0;
+
+        internal void BeginEvade(Vector3 direction)
+        {
+            CancelApproach();
+            evadeDirection = direction.normalized;
+            evadeLeft = .20f;
+        }
+
+        internal void EndEvade() => evadeLeft = 0;
+
+        private void StepEvade()
+        {
+            float duration = Mathf.Min(Time.fixedDeltaTime, evadeLeft);
+            evadeLeft = Mathf.Max(0, evadeLeft - duration);
+            if (evadeLeft < .00001f) EndEvade();
+            Vector3 delta = evadeDirection * (10f * duration);
+            body.Move(delta);
+            current = transform.position;
+            if ((current - previous - delta).sqrMagnitude > .0004f) EndEvade();
+            Velocity = Vector3.zero;
+            ground.Observe(SampleFloor(), NVec.Zero, lowHover);
+            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+        }
+
         private StrikeApproach approach;
         private Targetable destination;
         private Vector3 approachOrigin;
@@ -159,6 +186,7 @@ namespace Flyboyz.Runtime
         {
             if (pendingSpawn.HasValue)
             {
+                EndEvade();
                 CancelApproach();
                 body.enabled = false;
                 transform.position = pendingSpawn.Value;
@@ -175,6 +203,11 @@ namespace Flyboyz.Runtime
             }
 
             previous = current;
+            if (IsEvading)
+            {
+                StepEvade();
+                return;
+            }
             if (StepApproach()) return;
             bool fast = boost && CanBoost;
             float gap = SampleFloor();

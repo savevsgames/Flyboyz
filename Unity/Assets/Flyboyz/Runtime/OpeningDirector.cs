@@ -82,6 +82,7 @@ namespace Flyboyz.Runtime
             kidWait = Mark("kid_wait");
             escort = pilot.gameObject.AddComponent<KidFollow>();
             fight = pilot.gameObject.AddComponent<BanditoEncounter>();
+            fight.RecoverStrays = true;
             fight.FightCleared += () =>
             {
                 if (run.NeedsAmbush)
@@ -121,6 +122,10 @@ namespace Flyboyz.Runtime
             level.Exit = run.Exit;
             pilot.GetComponent<SquadFollow>().Exit = run.Exit;
             MakeJobs();
+            squadBlocks = new[] { gate.GetComponent<Collider>(), ringGate.GetComponent<Collider>(),
+                portGate.GetComponent<Collider>(), floodDoor.GetComponent<Collider>(),
+                pipe.GetComponent<Collider>(), braceDoor.GetComponent<Collider>() };
+            level.ExtraClearance = VeteranPath;
             level.Applied += Stage;
             run.Changed += Changed;
             weapons = pilot.gameObject.AddComponent<PilotWeaponry>();
@@ -546,6 +551,27 @@ namespace Flyboyz.Runtime
             }
             for (int i = 0; i < veterans.Length; i++)
                 if (!jobs.Joined(i)) veterans[i].position = posts[i];
+        }
+
+        private Collider[] squadBlocks;
+        private bool VeteranPath(string actor, V from, V to)
+        {
+            if (Mission.Passage.DoorOpen && !run.Flood.AllowsVeteran(from, to)) return false;
+            Vector3 start = World(from), delta = World(to - from);
+            var ray = new Ray(start, delta);
+            foreach (var block in squadBlocks)
+            {
+                if (!block.enabled || !block.gameObject.activeInHierarchy) continue;
+                var box = block.bounds;
+                box.Expand(2 * (.5f + FlightCapsule.Skin));
+                // Allow a root caught in the margin by a moving door to back out.
+                if (box.Contains(start))
+                {
+                    if (Vector3.Dot(start - box.center, delta) < 0) return false;
+                }
+                else if (box.IntersectRay(ray, out float at) && at <= delta.magnitude) return false;
+            }
+            return true;
         }
 
         private void MakeHazards()

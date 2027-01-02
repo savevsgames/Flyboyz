@@ -373,6 +373,34 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator LevelBoostLeavesFloorAtFullSpeed([Values] FlightController.Profile profile)
+        {
+            Time.captureFramerate = 50;
+            Box(Vector3.down * .5f, new Vector3(40, 1, 80));
+            MakePlayer(profile, Vector3.up * FlightGround.Sole);
+            Assert.That(flight.IsGrounded, Is.True);
+            Fly(Vector2.up, 0, true);
+            yield return Ticks(40);
+            Assert.That(root.position.z, Is.GreaterThan(10f));
+            Assert.That(flight.Velocity.z, Is.EqualTo(Speed(profile, true)).Within(.05f));
+        }
+
+        [UnityTest]
+        public IEnumerator FlyAwayAfterPressingIntoWall([Values] FlightController.Profile profile)
+        {
+            Time.captureFramerate = 50;
+            Box(new Vector3(6.1f, 0, 0), new Vector3(.2f, 20, 20));
+            MakePlayer(profile, Vector3.zero);
+            Fly(Vector2.right, 0, true);
+            yield return Ticks(35);
+            Assert.That(root.position.x, Is.InRange(5.5f, 5.65f));
+            Fly(Vector2.left, 0, false);
+            yield return Ticks(25);
+            Assert.That(root.position.x, Is.LessThan(2.5f));
+            Assert.That(flight.Velocity.x, Is.EqualTo(-Speed(profile, false)).Within(.05f));
+        }
+
+        [UnityTest]
         public IEnumerator SlideRetryStopsAtRealCorner()
         {
             Time.captureFramerate = 50;

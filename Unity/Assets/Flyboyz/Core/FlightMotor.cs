@@ -81,7 +81,7 @@ namespace Flyboyz.Core
 
         public static Vector3 ClipWall(Vector3 travel, Vector3 normal, float hitDistance)
         {
-            if (Math.Abs(normal.Y) > .001f || hitDistance < 0) return travel;
+            if (Math.Abs(normal.Y) > .001f || hitDistance <= 0) return travel;
             normal.Y = 0;
             if (normal.LengthSquared() < .99f) return travel;
             normal = Vector3.Normalize(normal);

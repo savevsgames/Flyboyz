@@ -2,7 +2,7 @@
 
 [Roadmap](Roadmap.md) · [Current state](DevelopmentStatus.md)
 
-Astra can integrate routine work on dev once applicable checks pass. Fable reviews major changes including design documents, shared interfaces, save compatibility, movement ownership, scene generation boundaries and milestone candidates. Continue unrelated work during review. Greg's feedback guides feel and creative choices. It is optional for routine integration.
+Astra can integrate routine work on dev once applicable checks pass. Fable merges PRs from Astra and Atlas, and Astra merges Fable's. Fable reviews major changes including design documents, shared interfaces, save compatibility, movement ownership, scene generation boundaries and milestone candidates. Continue unrelated work during review. Greg's feedback guides feel and creative choices. It is optional for routine integration.
 
 | Gate | Target | Fable's acceptance evidence |
 | --- | --- | --- |

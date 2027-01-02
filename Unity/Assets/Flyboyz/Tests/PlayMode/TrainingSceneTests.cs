@@ -30,6 +30,7 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(Vector3.Distance(flight.transform.position, start.position), Is.LessThan(0.1f));
             Assert.That(room.Entered, Is.False);
 
+            Assert.That(flight.GetComponent<SparringDefense>(), Is.Not.Null, "partners would not fight back");
             Assert.That(room.Partners.Length, Is.EqualTo(3));
             for (int i = 0; i < 3; i++)
             {

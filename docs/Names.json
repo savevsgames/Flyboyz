@@ -7,7 +7,7 @@
              "anchor.shiter.training_enemy_01", "anchor.shiter.training_enemy_02", "anchor.shiter.training_enemy_03"],
   "Gameplay": {
     "Move": "Vector2", "Look": "Vector2", "Climb": "Axis", "Boost": "Button",
-    "Strike": "Button", "Counter": "Button", "Evade": "Button", "Interact": "Button", "Pause": "Button", "LowHover": "Button",
+    "Strike": "Button", "LockTarget": "Button", "Block": "Button", "Counter": "Button", "Evade": "Button", "Interact": "Button", "Pause": "Button", "LowHover": "Button",
     "LaunchKick": "Button", "GrabThrow": "Button", "SwitchTarget": "Button", "Equipment1": "Button", "Equipment2": "Button", "Equipment3": "Button", "Equipment4": "Button"
   },
   "clips": [
@@ -21,7 +21,8 @@
     "StrikeGroundJab", "StrikeGroundSweep", "StrikeGroundKick", "StrikeGroundSlide", "StrikeGroundLauncher",
     "Stunned", "Knockback", "KnockbackImpact",
     "StrikePunchLeft", "StrikeLaunchKick", "EvadeRollLeft", "EvadeBackflip",
-    "GrabReach", "GrabHold", "ThrowAhead", "ThrowBack", "ThrowLeft", "ThrowRight", "Grabbed"
+    "GrabReach", "GrabHold", "ThrowAhead", "ThrowBack", "ThrowLeft", "ThrowRight", "Grabbed",
+    "Block", "BlockHit", "Parry", "Parried", "AttackPunch", "AttackKick", "EvadeForward"
   ],
   "sockets": ["Socket_Helmet", "Socket_Back", "Socket_Hand_L", "Socket_Hand_R"]
 }

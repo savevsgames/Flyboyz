@@ -78,6 +78,7 @@ namespace Flyboyz.Presentation.Flight
         private const float BankBelow = 45f;
         private const float BankMinSpeed = 6f;
         private const float BrakeFrom = 8f;
+        private const float DefaultFullStopDistance = 15f;
         private const float BrakeMemory = 0.4f; // longest stop from boost is 0.5 s, at Swift
 
         private const float StepAbove = 0.25f; // on the floor
@@ -98,6 +99,13 @@ namespace Flyboyz.Presentation.Flight
         private float still;
         private float floorStill;
         private float sinceFast = float.PositiveInfinity;
+        private float flown;
+
+        /// <summary>
+        /// How far he has to fly before stopping plays BrakeToHover. After less he settles straight into Hover.
+        /// 15 is 1.5 seconds of cruise or 0.75 of boost, at Precise.
+        /// </summary>
+        public float FullStopDistance { get; set; } = DefaultFullStopDistance;
 
         public string Clip { get; private set; } = Hover;
 
@@ -113,7 +121,7 @@ namespace Flyboyz.Presentation.Flight
         public void Reset()
         {
             Clip = Hover;
-            held = still = floorStill = 0f;
+            held = still = floorStill = flown = 0f;
             sinceFast = float.PositiveInfinity;
         }
 
@@ -137,6 +145,10 @@ namespace Flyboyz.Presentation.Flight
             still = speed < StillBelow ? still + deltaTime : 0f;
             floorStill = motion.Horizontal < StepBelow ? floorStill + deltaTime : 0f;
             sinceFast = speed >= BrakeFrom ? 0f : sinceFast + deltaTime;
+
+            // Counts on through a reversal, which never comes to rest.
+            bool rested = motion.Grounded || still >= SettleSeconds && (Clip == Hover || Clip == BrakeToHover);
+            flown = rested ? 0f : flown + speed * deltaTime;
 
             string next = motion.Grounded ? ChooseOnFloor(motion) : ChooseOffFloor(motion, speed);
 
@@ -230,7 +242,7 @@ namespace Flyboyz.Presentation.Flight
                     return Clip;
                 }
 
-                return sinceFast <= BrakeMemory ? BrakeToHover : Hover;
+                return sinceFast <= BrakeMemory && flown >= FullStopDistance ? BrakeToHover : Hover;
             }
 
             float climb = Math.Abs(vertical);

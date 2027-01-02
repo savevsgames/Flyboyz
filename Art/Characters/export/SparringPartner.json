@@ -76,6 +76,12 @@
   "Knockback": 0.5,
   "KnockbackImpact": 0.9,
   "Grabbed": 0.75,
+  "Block": 1,
+  "BlockHit": 0.35,
+  "Parry": 0.5,
+  "Parried": 0.9,
+  "AttackPunch": 1.2,
+  "AttackKick": 1.2,
   "TakeOff": 0.55,
   "Land": 0.85
  },
@@ -86,7 +92,8 @@
   "GroundGuard",
   "Stunned",
   "Knockback",
-  "Grabbed"
+  "Grabbed",
+  "Block"
  ],
  "materials": [
   {
@@ -251,6 +258,66 @@
   }
  ],
  "moves": {
+  "AttackPunch": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.083,
+    0.094,
+    0.775
+   ],
+   "reach": 0.775,
+   "aim_error_deg": 9.2,
+   "contact_times": [
+    0.7
+   ],
+   "travel": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 1.2
+  },
+  "AttackKick": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.085,
+    0.053,
+    0.659
+   ],
+   "reach": 0.659,
+   "aim_error_deg": 8.7,
+   "contact_times": [
+    0.7
+   ],
+   "travel": [
+    [
+     0.55,
+     0
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 1.2
+  },
   "StrikeDashPunch": {
    "toward": [
     0,
@@ -1996,6 +2063,12 @@
   },
   "StrikeGroundKick": {
    "Arms": 0.05
+  },
+  "Parry": {
+   "Arms": 0.19
+  },
+  "AttackKick": {
+   "Arms": 0.16
   }
  },
  "checks": {

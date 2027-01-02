@@ -28,6 +28,10 @@ namespace Flyboyz.Presentation.Flight
         private float cruiseDiveTilt = 1.25f;
 
         [SerializeField] private float fadeSeconds = 0.15f;
+        [SerializeField, Min(0f), Tooltip("Units flown before a stop plays the full air brake. 15 is 1.5 s of cruise.")]
+        private float fullStopDistance = 15f;
+
+        [SerializeField, Tooltip("Fade into Hover after a shorter flight.")] private float settleSeconds = 0.25f;
 
         private const float StepFadeSeconds = 0.07f; // into steps and moves, from the character notes
         private const float FloorTurnSpeed = 0.25f;
@@ -120,6 +124,7 @@ namespace Flyboyz.Presentation.Flight
             Turn(velocity, horizontal, deltaTime);
 
             string before = selector.Clip;
+            selector.FullStopDistance = fullStopDistance; // live, so it can be tuned while playing
             string clip = selector.Step(
                 new FlightMotion
                 {
@@ -148,7 +153,9 @@ namespace Flyboyz.Presentation.Flight
             if (clip != before || returns)
             {
                 bool steps = clip == FlightClipSelector.WalkTakeOff || clip == FlightClipSelector.WalkLanding;
-                animator.CrossFadeInFixedTime(clip, steps ? StepFadeSeconds : fadeSeconds, 0, selector.StartTime);
+                bool settles = clip == FlightClipSelector.Hover && !returns && before != FlightClipSelector.BrakeToHover;
+                float fade = steps ? StepFadeSeconds : settles ? settleSeconds : fadeSeconds;
+                animator.CrossFadeInFixedTime(clip, fade, 0, selector.StartTime);
                 wingBlur.SetActive(clip == FlightClipSelector.Boost);
             }
 

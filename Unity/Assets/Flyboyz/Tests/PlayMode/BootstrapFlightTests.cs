@@ -104,6 +104,21 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
+        public IEnumerator AShortHopSettlesWithoutTheFullStop([Values(0.1f, 0.5f, 1f)] float seconds)
+        {
+            yield return Hold(0.4f);
+            yield return Hold(seconds, Key.W);
+            Press();
+            for (float t = 0f; t < 0.8f; t += Time.deltaTime)
+            {
+                Assert.That(flightAnimator.Clip, Is.Not.EqualTo(FlightClipSelector.BrakeToHover));
+                yield return null;
+            }
+
+            AssertPlaying(FlightClipSelector.Hover);
+        }
+
+        [UnityTest, Timeout(60000)]
         public IEnumerator CruisesAndBoostsInTheOpen()
         {
             flight.RequestSpawn(new Vector3(-25f, 12f, 60f));
@@ -368,9 +383,12 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
-        private IEnumerator Click()
+        /// <summary>Right click: locks, and defends while locked.</summary>
+        private IEnumerator PressLock() => Click(MouseButton.Right);
+
+        private IEnumerator Click(MouseButton button = MouseButton.Left)
         {
-            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(button));
             yield return null;
             InputSystem.QueueStateEvent(mouse, new MouseState());
             yield return null;

@@ -10,6 +10,9 @@ namespace Flyboyz.Core
     public sealed class ClubApproach
     {
         public const float Approach = 14, Behind = 1.5f, HalfWidth = 3, HalfHeight = 2, Arrival = 4;
+        public const int Recruits = 6;
+        public Vector3 Recruit(int slot) => Curtain + new Vector3(-1.5f + slot*.48f,0,-slot*2);
+        public Vector3 Post(bool stick) => Curtain + Vector3.UnitX * (stick ? 3 : -3);
         public readonly Vector3 Curtain, Start, Gap, Aisle, Handoff;
         public ApproachStep Step { get; private set; }
         public bool Through => Step == ApproachStep.Aisle || Step == ApproachStep.Inside;

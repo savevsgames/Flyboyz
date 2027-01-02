@@ -26,9 +26,12 @@ namespace Flyboyz.Tests.PlayMode
             var gate = finale.Approach;
             Assert.That(gate.Step, Is.EqualTo(ApproachStep.Curtain));
             Assert.That(finale.GetComponent<ClubWorks>(), Is.Null);
-            var moth = GameObject.Find("Moth Assassin 2").GetComponent<Targetable>();
-            Assert.That(finale.GetComponent<SquadSupport>().Fight(Veteran.Second,moth), Is.True);
-            for (float t=0; t<3 && !finale.GetComponent<MothEncounter>().Revealed; t+=Time.deltaTime)
+            Assert.That(GameObject.Find("Smitty"), Is.Not.Null);
+            Assert.That(GameObject.Find("Stiltz"), Is.Not.Null);
+            Assert.That(GameObject.Find("Moth Assassin 2"), Is.Null);
+            var recruit = GameObject.Find("Recruit 2").GetComponent<Targetable>();
+            Assert.That(finale.GetComponent<SquadSupport>().Fight(Veteran.Second,recruit), Is.True);
+            for (float t=0; t<3 && gate.Step == ApproachStep.Curtain; t+=Time.deltaTime)
                 yield return null;
             Assert.That(gate.Step, Is.EqualTo(ApproachStep.Gap));
             // Inject a long flight segment. The real adapter must retire the group,
@@ -41,7 +44,7 @@ namespace Flyboyz.Tests.PlayMode
             var run = works.Mission;
             Assert.That(run.Step, Is.EqualTo(ClubStep.Tanks));
             Assert.That(finale.GetComponent<SquadSupport>().enabled, Is.False);
-            Assert.That(GameObject.Find("Moth Assassin 2"), Is.Null);
+            Assert.That(GameObject.Find("Recruit 2"), Is.Null);
             Assert.That(finale.GetComponent<PilotWeaponry>().Selected, Is.EqualTo(Weapon.Pebble));
 
             // Exercise the live seal listeners so that the escape has real visual bursts.

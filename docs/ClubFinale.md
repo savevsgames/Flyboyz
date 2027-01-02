@@ -2,7 +2,7 @@
 
 Generate Bootstrap, then use **Flyboyz → Make club finale**. Start ClubFinale in Play Mode, or choose **Flyboyz → Build Windows club finale**. This is an independent ending run with no campaign writes. The separate ClubEscape and Mantis trials still work.
 
-1. Outside the dance floor, right-click one of the six Moth Assassins within 18 U. Hold Left Ctrl for 0.55 seconds of continuous focus or press E to have Commander Conquer call the squad on the locked moth. A squad action must actually reach a moth to break the formation.
+1. Outside the dance floor, right-click one of the six fruit fly recruits lined up between Smitty and Stiltz within 18 U. Hold Left Ctrl for 0.55 seconds of continuous focus or press E to have Commander Conquer call the squad on the locked recruit. The call must reach the target to distract the doormen. The recruits turn hostile when the gate opens.
 2. Fly through the gold slit from the front. You can leave surviving enemies behind. Going around the sides will not trigger the mission. Follow the pin down the central aisle, over the baths and under the luggage strap. R returns you to the start until you cross the slit, then to the inside of the door.
 3. Reach the ranks marker at the start of [Club escape](ClubEscape.md). The pebble equips automatically. Break the two red seals and fly through the vent before the flames spread. At the lookout turn back to see the burning club.
 4. The camera turns toward [Mantis](Mantis.md) at the split rocks with fists equipped. R retries the duel from the lookout with the fire still visible. The encounter ends when he retreats.

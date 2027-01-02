@@ -122,3 +122,7 @@ Rebuild with Flyboyz → Make opening scene. Output is the generated Opening.uni
 ### P2-PRIMITIVE-01 · ASTRA · January 2, 2027
 
 Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Generated/Survey/deck.mat, using the existing Unity URP Lit shader. Original project setup by ASTRA with Codex for Unity 6000.7.1f1. FlightPrimitive.Make shares this resource and uses per-renderer tint. No new package, imported artwork or shader source. Keep the material in Resources for player builds. Project, game and trailer use under existing Unity terms. Disclose AI assistance.
+
+### P8-QUEUE-01 · ASTRA · January 2, 2027
+
+RecruitmentLine reuses BanditoEncounter fruit fly geometry for the six soldiers and P2-PRIMITIVE-01 cubes and spheres for the beetle and stick insect. Original deterministic geometry by ASTRA with Codex in Unity 6000.7.1f1. Spawned in ClubFinale at runtime. No external work. Game and trailer use, disclose AI assistance.

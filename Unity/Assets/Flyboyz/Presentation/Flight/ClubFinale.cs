@@ -12,13 +12,12 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField] private Transform floor, ranks, duel;
         private FlightController pilot;
         private FlightInputDriver driver;
-        private MothEncounter moths;
+        private RecruitmentLine queue;
         private SquadSupport support;
         private readonly Transform[] team = new Transform[SquadFormation.Count];
         private ClubWorks works;
         private GameObject shutter;
-        private bool escaped, handedOver, defeated;
-        private Transform centre;
+        private bool escaped, handedOver;
         public ClubApproach Approach { get; private set; }
         public static Vector3 Spawn(Transform hall) => Socket(hall,"flight.0") - Vector3.forward * ClubApproach.Approach;
 
@@ -58,25 +57,19 @@ namespace Flyboyz.Presentation.Flight
                 Block("Slit edge", gap + Vector3.right*i*(w+.65f), new Vector3(.2f,2*h+2,.3f), gold, true);
                 Block("Slit edge", gap + Vector3.up*i*(h+1), new Vector3(2*w+1.5f,.2f,.3f), gold, true);
             }
-            shutter = Block("Wing curtain", gap, new Vector3(2*w+1.3f,2*h+2,.2f),
+            shutter = Block("Recruitment gate", gap, new Vector3(2*w+1.3f,2*h+2,.2f),
                 new Color(.12f,.06f,.18f), true).gameObject;
-            centre = new GameObject("Moth formation").transform;
-            centre.SetParent(floor, false);
-            centre.SetPositionAndRotation(World(Approach.Curtain), Quaternion.Euler(0,180,0));
             support = GetComponent<SquadSupport>();
             for (int i = 0; i < team.Length; i++)
                 team[i] = Block(((Veteran)i).ToString(), transform.position + new Vector3(i*2-3,0,-3),
                     new Vector3(.65f,.8f,.6f), new Color(.27f,.46f,.19f), false);
             support.Begin(team);
             pilot.PoseReset += Retry;
-            moths = GetComponent<MothEncounter>();
-            moths.EntranceRevealed += Open;
-            moths.FightCleared += Cleared;
+            if (!TryGetComponent(out queue)) queue = gameObject.AddComponent<RecruitmentLine>();
+            queue.EntranceRevealed += Open;
             Physics.SyncTransforms();
-            moths.Begin(new Bounds(centre.position,new Vector3(38,24,44)), centre);
+            queue.Begin(Approach);
         }
-
-        private void Cleared() => defeated = true;
 
         private void Open()
         {
@@ -87,12 +80,7 @@ namespace Flyboyz.Presentation.Flight
         private void Retry()
         {
             Approach.Reset();
-            // StopFight unsubscribes from pose resets when the whole group falls.
-            if (defeated)
-            {
-                defeated = false;
-                moths.Begin(new Bounds(centre.position,new Vector3(38,24,44)), centre);
-            }
+            queue.ResetLine();
             shutter.SetActive(true);
             for (int i = 0; i < team.Length; ++i)
                 team[i].position = World(Approach.Start) + new Vector3(i*2-3,0,-3);
@@ -126,12 +114,11 @@ namespace Flyboyz.Presentation.Flight
             }
             if (works) return;
             Approach.Move(Point(transform.position));
-            if (Approach.Through && moths.enabled)
+            if (Approach.Through && queue.enabled)
             {
                 pilot.PoseReset -= Retry;
-                moths.EntranceRevealed -= Open;
-                moths.FightCleared -= Cleared;
-                moths.enabled = false;
+                queue.EntranceRevealed -= Open;
+                queue.enabled = false;
                 support.enabled = false;
                 GetComponent<SquadFollow>().enabled = false;
                 foreach (var member in team) member.gameObject.SetActive(false);
@@ -152,7 +139,7 @@ namespace Flyboyz.Presentation.Flight
         private void OnDestroy()
         {
             if (pilot) pilot.PoseReset -= Retry;
-            if (moths) { moths.EntranceRevealed -= Open; moths.FightCleared -= Cleared; }
+            if (queue) { queue.EntranceRevealed -= Open; }
             if (works) works.Escaped -= Escaped;
         }
 
@@ -166,12 +153,12 @@ namespace Flyboyz.Presentation.Flight
             var uv = Camera.main.WorldToViewportPoint(aim);
             string hint = Approach.Step switch
             {
-                ApproachStep.Curtain => $"Right click to lock a moth. Hold Left Ctrl ({moths.Focus / MothEclipse.FocusSeconds:P0}) or press E to call the squad.",
+                ApproachStep.Curtain => $"Lock a recruit. Hold Left Ctrl ({queue.Focus / MothEclipse.FocusSeconds:P0}) or press E to call the squad.",
                 ApproachStep.Gap => transform.position.z >= aim.z ? "Circle back outside. Enter the gold slit from the front." :
-                    "Fly through the gold slit! You can leave the assassins behind.",
+                    "Fly through the gold slit before the recruits surround you!",
                 _ => "Follow the aisle through the club to the tank seals."
             };
-            HudPanel.Instructions("MOTH ASSASSINS\n"+hint);
+            HudPanel.Instructions((Approach.Through ? "CLUB" : "DRAFT | SMITTY & STILTZ    Welcome to Mantis’s army!") + "\n" + hint);
             var pos = new Rect(Mathf.Clamp(uv.x*Screen.width - 76, 4, Screen.width-156),
                 Mathf.Clamp((1-uv.y)*Screen.height + 36, 105, Screen.height-48), 152, 42);
             HudPanel.Marker(pos, (uv.z < 0 ? "Turn   " : "+   ") + Vector3.Distance(aim, transform.position).ToString("0.0") + " U", label);

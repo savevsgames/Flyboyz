@@ -27,7 +27,8 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | --- | --- | --- |
 | Gameplay/Move and Gameplay/Climb | Runtime creates a camera-relative wish. Core computes flight. Positive climb means up. Climb has no key: Presentation adds it from the look direction while moving forward or back. | Use clip FlyForward or clip Climb according to motion. |
 | Gameplay/Boost | A held request for increased speed, even when stationary | Clip Boost and module WingBlur describe visible fast motion. |
-| Gameplay/LowHover | A held request to stay in near-ground hover. Runtime settles him to the floor and caps his speed. Climb and Boost take priority. | Clips GroundGuard, GroundForward, GroundBack, GroundLeft and GroundRight, facing the camera heading |
+| Gameplay/LowHover | C turns near-ground hover on and off. Taking off, boosting or leaving the floor behind also turns it off. The driver passes it on as a held request. Runtime settles him to the floor and caps his speed. Climb and Boost take priority. | Clips GroundGuard, GroundForward, GroundBack, GroundLeft and GroundRight, facing the camera heading |
+| Gameplay/SlowTime | Left Ctrl, held under a lock, slows opponents to a quarter speed and spends stamina. Moving the mouse up or down picks the high, middle or low zone | FlightController.Clock is the state. TargetMarker draws the zones. The camera holds the target in frame. |
 | Gameplay/SwitchTarget | Tab changes the lock without attacking | TargetLock.Current is the lock. Candidate previews the next strike. TargetChanged sends the new Targetable or null. Aim and Radius drive the marker. |
 | Gameplay/LaunchKick and Gameplay/GrabThrow | Q requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
 | Gameplay/Equipment1 through Gameplay/Equipment4 | Number keys 1–4 select equipment slots | No equipment assigned yet |

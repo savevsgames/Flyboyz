@@ -1,4 +1,6 @@
+using Flyboyz.Core;
 using Flyboyz.Presentation.FlightCamera;
+using Flyboyz.Presentation.Targeting;
 using Flyboyz.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -22,7 +24,16 @@ namespace Flyboyz.Presentation.Flight
         public TargetLock Targeting { get; private set; }
         private Vector3 startPosition;
         private float startYaw;
-        private InputAction lockTarget, zoom;
+        private InputAction lockTarget, zoom, slowTime;
+        private readonly LowHoverToggle hover = new LowHoverToggle();
+        private readonly ZoneAim aim = new ZoneAim();
+        private Targetable aimed;
+
+        /// <summary>True while slow time runs.</summary>
+        public bool IsSlowTime => flight.Clock.Active;
+
+        /// <summary>Where slow time aims, from -1 (low) to 1 (high).</summary>
+        public float AimHeight => aim.Height;
 
         /// <summary>True while the cursor is free and the player's input is ignored. The world keeps running.</summary>
         public bool Paused { get; private set; }
@@ -47,6 +58,7 @@ namespace Flyboyz.Presentation.Flight
             pause = map.FindAction("Pause", true);
             lockTarget = map.FindAction("LockTarget", true);
             zoom = map.FindAction("Zoom", true);
+            slowTime = map.FindAction("SlowTime", true);
             map.Enable();
 
             startPosition = flight.transform.position;
@@ -70,13 +82,20 @@ namespace Flyboyz.Presentation.Flight
             }
         }
 
+        private void StopHover()
+        {
+            hover.Clear();
+            flight.SetLowHover(false);
+        }
+
         /// <summary>Moves the place R returns to, such as a checkpoint. His first heading stays.</summary>
         public void SetStart(Vector3 position) => startPosition = position;
 
         private void OnDisable()
         {
             flight.PoseReset -= SnapCamera;
-            flight.SetLowHover(false);
+            StopHover();
+            if (Targeting != null) Targeting.SetCombatInput(false, false, StrikeZone.None);
             if (rig != null)
             {
                 // The controller reads the camera's heading here, and a closing scene may destroy the camera first.
@@ -119,7 +138,8 @@ namespace Flyboyz.Presentation.Flight
             {
                 // Zero has to be sent too, or he keeps the last command.
                 flight.SetIntent(Vector2.zero, 0f, false);
-                flight.SetLowHover(false);
+                StopHover();
+                Targeting.SetCombatInput(false, false, StrikeZone.None);
                 return;
             }
 
@@ -128,6 +148,16 @@ namespace Flyboyz.Presentation.Flight
             {
                 flight.RequestSpawn(startPosition);
             }
+
+            if (Targeting.Current != aimed)
+            {
+                aimed = Targeting.Current;
+                aim.Centre();
+            }
+
+            // First, because defence and attacks both read the clock it sets.
+            Targeting.SetCombatInput(slowTime.IsPressed(), !resume && strike.IsPressed(), aim.Zone);
+            if (!IsSlowTime) aim.Centre();
 
             if (defense == null) flight.TryGetComponent(out defense);
             if (defense != null && defense.isActiveAndEnabled)
@@ -147,7 +177,15 @@ namespace Flyboyz.Presentation.Flight
                 lockOn: lockTarget.WasPressedThisFrame());
 
             // Mouse movement is already per frame, so frame time does not belong here.
-            rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
+            Vector2 turn = look.ReadValue<Vector2>() * mouseSensitivity;
+            if (IsSlowTime && rig.TrackTarget != null)
+            {
+                // The camera holds the target in frame, so up and down choose where to hit it.
+                aim.Add(turn.y);
+                turn.y = 0f;
+            }
+
+            rig.AddLook(turn);
 
             // A notch is 1 or 120 depending on the Input System's scroll setting.
             float scroll = zoom.ReadValue<float>();
@@ -156,7 +194,9 @@ namespace Flyboyz.Presentation.Flight
             // He flies where the picture points, or at the target while the camera tracks one.
             float pitch = rig.AimPitch;
             Vector2 planar = move.ReadValue<Vector2>();
-            bool stance = lowHover.IsPressed();
+            bool stance = hover.Step(lowHover.WasPressedThisFrame(), (boost.IsPressed() && flight.CanBoost) ||
+                climb.ReadValue<float>() > 0f || (planar.y > 0f && LookFlight.Angle(pitch) > LookFlight.TakeOffAbove),
+                flight.GroundDistance);
             LookFlight.Command command = LookFlight.Steer(
                 planar.x, planar.y, climb.ReadValue<float>(), pitch, boost.IsPressed() && flight.CanBoost,
                 flight.IsGrounded || stance, flight.GroundDistance, flight.CruiseSpeed);
@@ -167,6 +207,7 @@ namespace Flyboyz.Presentation.Flight
         private void SnapCamera()
         {
             Targeting.Clear();
+            StopHover();
             rig.Snap(startYaw);
         }
 

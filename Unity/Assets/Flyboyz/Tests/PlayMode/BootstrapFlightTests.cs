@@ -228,7 +228,8 @@ namespace Flyboyz.Tests.PlayMode
         public IEnumerator GlidesInEveryDirectionFacingTheView()
         {
             yield return StandOnTheFloor();
-            yield return Hold(0.4f, Key.LeftAlt);
+            yield return Hold(0.05f, Key.C);
+            yield return Hold(0.4f);
             AssertPlaying(FlightClipSelector.GroundGuard);
             foreach (var (key, clip) in new[]
             {
@@ -236,7 +237,7 @@ namespace Flyboyz.Tests.PlayMode
                 (Key.A, FlightClipSelector.GroundLeft), (Key.D, FlightClipSelector.GroundRight)
             })
             {
-                yield return Hold(0.5f, Key.LeftAlt, key);
+                yield return Hold(0.5f, key);
                 AssertPlaying(clip);
                 AssertFacing(0f);
                 Assert.That(flight.IsLowHover, Is.True);
@@ -255,11 +256,13 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator ReleasingLowHoverRunsIntoAWalk()
+        public IEnumerator EndingLowHoverRunsIntoAWalk()
         {
             yield return StandOnTheFloor();
-            yield return Hold(0.6f, Key.LeftAlt, Key.W);
+            yield return Hold(0.05f, Key.C, Key.W);
+            yield return Hold(0.6f, Key.W);
             AssertPlaying(FlightClipSelector.GroundForward);
+            yield return Hold(0.05f, Key.C, Key.W);
             yield return Hold(0.3f, Key.W);
             Assert.That(flight.IsGrounded, Is.True, "Did not land, gap " + flight.GroundDistance);
             AssertPlaying(FlightClipSelector.WalkLanding);

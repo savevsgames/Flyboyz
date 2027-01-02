@@ -1,0 +1,84 @@
+#if UNITY_EDITOR
+using System.Collections;
+using Flyboyz.Core;
+using Flyboyz.Presentation.Combat;
+using Flyboyz.Presentation.FlightCamera;
+using Flyboyz.Presentation.Targeting;
+using Flyboyz.Runtime;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+
+namespace Flyboyz.Tests.PlayMode
+{
+    /// <summary>Slow time through the real keys and mouse. Same fixture and devices as the rest of the class.</summary>
+    public sealed partial class BootstrapFlightTests
+    {
+        [UnityTest, Timeout(60000)]
+        public IEnumerator SlowTimeAimsWithTheMouseAndLightsTheZones()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.3f));
+            try
+            {
+                var marker = Camera.main.GetComponent<TargetMarker>();
+                var view = Camera.main.GetComponent<FlightCameraRig>();
+                TargetLock targeting = flight.GetComponent<TargetLock>();
+
+                yield return Hold(0.3f, Key.LeftCtrl);
+                Assert.That(flight.Clock.Active, Is.False, "slow time needs a lock");
+                Assert.That(marker.ZonesShown, Is.False);
+                yield return Hold(0.1f);
+
+                yield return Click(MouseButton.Right);
+                Assert.That(targeting.Current, Is.EqualTo(partner.GetComponent<Targetable>()));
+                yield return Hold(0.5f);
+                float full = flight.Stamina;
+
+                yield return Hold(0.2f, Key.LeftCtrl);
+                Assert.That(flight.Clock.Active, Is.True);
+                Assert.That(Time.timeScale, Is.EqualTo(1f), "fighting must not change the time scale");
+                Assert.That(marker.ZonesShown, Is.True);
+                Assert.That(marker.Aimed, Is.EqualTo(StrikeZone.Middle));
+                float pitch = view.transform.eulerAngles.x;
+
+                yield return MoveMouse(new Vector2(0f, 100f));
+                yield return null;
+                Assert.That(marker.Aimed, Is.EqualTo(StrikeZone.High));
+                Assert.That(view.TrackTarget, Is.Not.Null, "aiming must not take the view back");
+                Assert.That(Mathf.Abs(Mathf.DeltaAngle(pitch, view.transform.eulerAngles.x)), Is.LessThan(2f),
+                    "the camera must hold still while the mouse aims");
+                Capture("SlowTimeHigh");
+
+                yield return MoveMouse(new Vector2(0f, -250f));
+                yield return null;
+                Assert.That(marker.Aimed, Is.EqualTo(StrikeZone.Low));
+                Assert.That(targeting.AimZone, Is.EqualTo(StrikeZone.Low));
+                Capture("SlowTimeLow");
+                Assert.That(flight.Stamina, Is.LessThan(full));
+
+                yield return Hold(0.1f);
+                Assert.That(flight.Clock.Active, Is.False);
+                Assert.That(marker.ZonesShown, Is.False);
+                yield return Hold(0.1f, Key.LeftCtrl);
+                Assert.That(marker.Aimed, Is.EqualTo(StrikeZone.Middle), "each time starts at the middle");
+            }
+            finally
+            {
+                Press();
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        private IEnumerator MoveMouse(Vector2 counts)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { delta = counts });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+        }
+    }
+}
+#endif

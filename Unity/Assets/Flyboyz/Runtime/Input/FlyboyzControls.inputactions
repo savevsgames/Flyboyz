@@ -115,6 +115,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "SlowTime",
+                    "type": "Button",
+                    "id": "d3439693-978f-4313-8882-59c3758ee502",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "LaunchKick",
                     "type": "Button",
                     "id": "310f047e-a51d-4b75-ad25-f8076dce4cdc",
@@ -345,11 +354,22 @@
                 {
                     "name": "",
                     "id": "5bce14db-5d3c-46f9-b436-b294152405a9",
-                    "path": "<Keyboard>/leftAlt",
+                    "path": "<Keyboard>/c",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
                     "action": "LowHover",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1c2b7efc-16cb-444f-b9bf-cf11cdcf24f9",
+                    "path": "<Keyboard>/leftCtrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "SlowTime",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

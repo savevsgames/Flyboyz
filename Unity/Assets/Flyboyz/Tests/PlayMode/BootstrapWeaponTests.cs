@@ -143,7 +143,7 @@ namespace Flyboyz.Tests.PlayMode
                 float nearest = float.PositiveInfinity;
                 for (float t = 0f; t < 0.45f; t += Time.deltaTime)
                 {
-                    yield return new WaitForEndOfFrame();
+                    yield return null; // sees where the last frame drew it. Waiting for the end of a frame never returns in batch mode
                     nearest = Mathf.Min(nearest, Vector3.Distance(Prop("Prop_PebbleFree").position, target.Aim.position));
                 }
 

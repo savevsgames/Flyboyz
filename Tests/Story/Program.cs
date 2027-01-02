@@ -69,7 +69,7 @@ try
     attic.Tick(0,false,false);
     attic.Tick(AtticMission.RestSeconds,false,false);
     attic.Tick(.1f,false,true);
-    attic.AssassinDown();
+    for (int i=0;i<AtticMission.Count;i++) attic.AssassinDown(i);
     attic.Dialogue.Skip();
     attic.Tick(0,false,false);
     Check(attic.Step == AtticStep.Complete && route.Complete(Attic), "attic escape");

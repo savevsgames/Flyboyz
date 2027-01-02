@@ -6,17 +6,22 @@ namespace Flyboyz.Core
 
     public sealed class GuardWindow
     {
-        private double parryUntil;
+        private double parryUntil, ready;
         private bool held;
-        public void Reset() { held = false; parryUntil = 0; }
+        public void Reset() { held = false; parryUntil = ready = 0; }
+        public void RewardParry() => ready = 0;
 
         // Read before acquisition. Changing targets while held requires a fresh press.
         public GuardState Step(double now, bool sameLock, bool press, bool down)
         {
-            if (!sameLock) Reset();
+            if (!sameLock) { held = false; parryUntil = 0; }
             else if (press)
             {
-                parryUntil = now + AttackWindow.CounterTime;
+                if (now >= ready)
+                {
+                    parryUntil = now + AttackWindow.CounterTime;
+                    ready = now + .50;
+                }
                 held = down;
             }
             else held &= down;
@@ -61,9 +66,9 @@ namespace Flyboyz.Core
             return guard == GuardState.Block ? AttackOutcome.Blocked : AttackOutcome.Hit;
         }
 
-        public static EnemyState RecoveryState(double elapsed)
+        public static EnemyState RecoveryState(double elapsed, bool countered = false)
         {
-            if (elapsed < .60 || elapsed >= Recovery) return EnemyState.Open;
+            if (elapsed < (countered ? .95 : .60) || elapsed >= Recovery) return EnemyState.Open;
             return elapsed < .95 ? EnemyState.Blocking : EnemyState.Parrying;
         }
 

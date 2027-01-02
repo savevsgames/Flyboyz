@@ -32,6 +32,21 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator BoostSurvivesDodge()
+        {
+            flight.gameObject.AddComponent<SparringDefense>();
+            yield return Hold(.45f, Key.W, Key.LeftShift);
+            Assert.That(flight.Velocity.magnitude, Is.GreaterThan(flight.CruiseSpeed));
+            Press(Key.W, Key.LeftShift, Key.Space);
+            yield return null;
+            Assert.That(flight.IsEvading, Is.True);
+            Assert.That(flight.Velocity.magnitude, Is.GreaterThanOrEqualTo(17.5f));
+            Press(Key.W, Key.LeftShift);
+            while (flight.IsEvading) yield return new WaitForFixedUpdate();
+            Assert.That(flight.Velocity.magnitude, Is.GreaterThan(flight.CruiseSpeed));
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator DodgeStopsAtWorld()
         {
             flight.gameObject.AddComponent<SparringDefense>();
@@ -113,7 +128,7 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(enemy.Health, Is.EqualTo(4));
             Assert.That(enemy.State, Is.EqualTo(EnemyState.Open));
             if (expected == AttackOutcome.Evaded)
-                Assert.That(Vector3.Distance(flight.transform.position, Spawn), Is.EqualTo(2).Within(.05f));
+                Assert.That(Vector3.Distance(flight.transform.position, Spawn), Is.EqualTo(3.5f).Within(.05f));
             flight.RequestSpawn(Spawn);
             yield return new WaitForFixedUpdate();
             Assert.That(defense.HitsTaken, Is.Zero);

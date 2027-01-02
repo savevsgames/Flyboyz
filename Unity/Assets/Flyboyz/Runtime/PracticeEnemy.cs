@@ -22,6 +22,7 @@ namespace Flyboyz.Runtime
         public event Action<EnemyState> StateChanged;
         public event Action<StrikeKind, AttackOutcome> StrikeDefended;
         public event Action<StrikeKind, Vector3> Hit;
+        private bool countered;
         private double resolvedAt = double.NegativeInfinity;
 
         private void Change(EnemyState next)
@@ -33,8 +34,9 @@ namespace Flyboyz.Runtime
 
         internal void WindUp() => Change(EnemyState.Attacking);
 
-        internal void FinishAttack(bool recover)
+        internal void FinishAttack(bool recover, bool parried = false)
         {
+            countered = parried;
             resolvedAt = recover ? Time.timeAsDouble : double.NegativeInfinity;
             Change(EnemyState.Open);
         }
@@ -42,7 +44,7 @@ namespace Flyboyz.Runtime
         private void Update()
         {
             if (State != EnemyState.Attacking && !IsKnockedOut)
-                Change(AttackWindow.RecoveryState(Time.timeAsDouble - resolvedAt));
+                Change(AttackWindow.RecoveryState(Time.timeAsDouble - resolvedAt, countered));
         }
 
         internal bool Defends(StrikeKind kind)

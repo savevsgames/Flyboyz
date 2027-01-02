@@ -64,6 +64,7 @@ namespace Flyboyz.Tests.PlayMode
 
             for (int i = 0; i < 3; i++)
             {
+                yield return PressLock();
                 yield return Click();
                 var locked = driver.Targeting.Current;
                 Assert.That(locked, Is.Not.Null);

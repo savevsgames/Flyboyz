@@ -366,6 +366,7 @@ namespace Flyboyz.Tests.PlayMode
             var light = Spawn("Light").AddComponent<Light>();
             light.type = LightType.Point;
             light.range = 30f;
+            light.intensity = 30f;
             light.transform.position = new Vector3(0f, high - 1f, 0f);
             FlightCameraRig rig = Rig(out Transform root);
             Camera view = rig.GetComponent<Camera>();
@@ -380,6 +381,8 @@ namespace Flyboyz.Tests.PlayMode
             spawned.Add(target.gameObject);
             Object.DestroyImmediate(target.GetComponent<Collider>());
             marker.SetLocked(target);
+            body.GetComponent<Renderer>().material.color = new Color(0.2f, 0.45f, 0.9f);
+            target.GetComponent<Renderer>().material.color = new Color(0.8f, 0.2f, 0.15f);
 
             int place = 0;
             foreach (var (from, to, creature) in new[]

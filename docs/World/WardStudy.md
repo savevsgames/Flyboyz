@@ -7,3 +7,9 @@ No enemies or objectives. The red hand is a still visual proxy above the visit. 
 ## Rebuild and provenance
 
 P3-WARD-01 · Original proposal by ATLAS with ChatGPT/Codex for Greg, January 2, 2027. No imported assets. Python 3.12 from repository root, run python Tests/World/check_ward.py --write then again without --write. Deterministic WardStudy.json and WardSurvey.cs under Editor/Generation. Run WardSurvey.Generate twice in Unity 6000.7.1f1 and compare Generated/Survey/Ward_study_ward/GeneratedBlockout.prefab and metadata. Uses the survey cube generator and P3-ROOMS-01 palette. Inspect alone at identity. Fable verifies flight, visibility and camera. No mission logic or actors. Disclose AI assistance.
+
+## The other patients
+
+Twelve wounded sockets occupy four banks of three cots. Dark covers and a red dressing identify the occupied beds until Fable adds insects. Dad remains at the end of the clear centre aisle. Mom can stand at visitor. Reserve radio for the later call when Dad has woken. Keep the kid alone on the approach. The two wait marks are outside the ward.
+
+Extends P3-WARD-01 using the same original ATLAS recipe and materials with ChatGPT/Codex, January 2.

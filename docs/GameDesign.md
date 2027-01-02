@@ -60,6 +60,13 @@ Until they are decided, E interacts, F grabs and throws, Q is the launching kick
 
 **Trial in the training room: aim chooses the strike.** Greg asked whether the part of the enemy he clicks on, together with the style on the number keys, could choose between punches, kicks and weapons. The trial starts with three zones (high, middle and low) and one style, kept as data so that more styles can be added. A centred click must still chain easily. Greg decides after playing it.
 
+**Slow time with a quick menu, planned after the fighting build.** In Greg's words, "slow time by holding Alt which opens a menu but also allows you to attack instead of clicking on the menu at the bottom to open it fully. So we basically open it in a place designated for it and if you select it then it opens fully, otherwise you are just slowing time and using your stamina up to do it."
+
+- Holding the key slows time and drains stamina. It works like this at any moment, unlike Fly Time, which a well-timed dodge earns.
+- A small menu appears in its own place at the bottom. The player can keep fighting, and only selecting the menu opens it fully.
+- Fable's reading, not confirmed by Greg: the menu holds the fighting style and gear.
+- Open: the key. On Windows, holding Alt turns Tab into the window switcher and Space into the window menu, and those are switch target and dodge. Left Alt is also the near-ground hover today.
+
 **Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Ordinary flight, hovering, walking and fighting are free. Moving under boost spends a full stamina bar in 6 seconds. At empty, ease to cruise. After 0.75 seconds without boosting, refill over 3 seconds. Held Shift resumes at 25%. Respawn starts full. Let the player fly around a challenge when the route genuinely permits it.
 
 See [architecture](Architecture.md) for the procedural blockout and [asset register](Assets.md) for provenance.

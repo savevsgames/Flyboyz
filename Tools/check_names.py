@@ -38,7 +38,7 @@ def compare(category, expected, actual):
 
 
 def validate(registry, actions=None, rig=None):
-    id_groups = ("actor", "species", "room", "anchor")
+    id_groups = ("actor", "species", "room", "anchor", "event")
     compare("registry groups", (*id_groups, "Gameplay", "clips", "sockets"), registry)
     if "actor.player" in registry["actor"]:
         raise ValueError("actor.player is reserved: player is a role, not an actor")

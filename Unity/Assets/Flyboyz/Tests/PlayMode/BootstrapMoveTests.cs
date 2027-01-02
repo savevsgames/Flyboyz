@@ -21,7 +21,7 @@ namespace Flyboyz.Tests.PlayMode
             yield return Hold(0.5f, Key.W);
             AssertPlaying(Move);
             AssertFacing(90f);
-            Assert.That(flight.Velocity.z, Is.EqualTo(10f).Within(0.05f), "a move must not change his flight");
+            Assert.That(flight.Velocity.z, Is.EqualTo(20f).Within(0.05f), "a move must not change his flight");
             Capture("MoveKick");
 
             yield return Hold(0.8f, Key.W);

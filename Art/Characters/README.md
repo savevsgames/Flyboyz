@@ -102,7 +102,20 @@ Sheet: [block and parry](review/block_and_parry.jpg). Agreed with Astra on issue
 
 In Unity, `DefenseAnimator` on PlayerRoot plays them for the kid from `SparringDefense`, and `HitReactions` plays them for a partner from `PracticeEnemy`. `FlightAnimator.HoldMove` keeps a looping clip such as `Block` until `EndMove`, and a `PlayMove` in between returns to it.
 
-`StrikeHighPunch`, `StrikeLowPunch` and `StrikeLowKick` are posed in the generator for a later aim trial. `DRAFTS` keeps them out of the exports and the name registry.
+## Heavy attacks and aimed strikes
+
+Sheet: [heavy attacks and hooks](review/heavy_and_hooks.jpg). Names, times and rules agreed with Astra on issue 18. The kid carries all of these, the sparring partner only `GuardBroken`. The partner also carries `FlyForward`, `BankLeft`, `BankRight`, `Climb`, `Dive` and `BrakeToHover` now, for when partners fly around. All are hover poses, so near the floor they are provisional.
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `HeavyHold` | Fist drawn right back while the button is held. Loops | Starts at 0.15 s of a held press, fading in over 0.12. Held for at least 0.35 s |
+| `HeavyPunch`, `HeavyKick` | Released from `HeavyHold`. They break a block, and a parry beats them | Contact 0.20 of 0.85 s, 0.28 of 0.95 s |
+| `GuardBroken` | The defender, arms thrown up and chest open | Starts at contact. Open from 0.08 to 0.90 of 1.20 s |
+| `StrikeHighPunch` | Aimed high | Contact 0.18 |
+| `StrikeHookRight`, `StrikeHookLeft` | Aimed at the middle. The fist swings round the side of a guard | Contact 0.22 of 0.62 s |
+| `StrikeLowPunch`, `StrikeLowKick` | Aimed low | Contact 0.18, 0.20 |
+
+A clip named in `DRAFTS` in the generator is posed and checked, but stays out of the exports and the name registry. None is at present.
 
 ## Perching and launching
 

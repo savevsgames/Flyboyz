@@ -93,6 +93,122 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        /// <summary>He takes the blow, then charges into the block that follows it.</summary>
+        [UnityTest, Timeout(60000)]
+        public IEnumerator AHeavyAttackBreaksTheGuard()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.4f));
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            var show = flight.gameObject.AddComponent<DefenseAnimator>();
+            var targeting = flight.GetComponent<TargetLock>();
+            bool struck = false;
+            defense.Resolved += (_, result) => struck |= result == AttackOutcome.Hit;
+            try
+            {
+                yield return WaitFor(() => struck, 3f);
+                Assert.That(struck, Is.True);
+                yield return Hold(0.1f);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                targeting.SetCombatInput(false, true, StrikeZone.None);
+                yield return WaitFor(() => flightAnimator.Clip == "HeavyHold", 0.5f);
+                AssertPlaying("HeavyHold");
+                yield return Hold(0.2f);
+                AssertPlaying("HeavyHold");
+                Capture("HeavyCharge");
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                targeting.SetCombatInput(false, false, StrikeZone.None);
+                yield return WaitFor(() => flightAnimator.Clip == "HeavyPunch", 0.5f);
+                AssertPlaying("HeavyPunch");
+                yield return WaitFor(() => partner.Clip == "GuardBroken", 0.5f);
+                Assert.That(partner.Clip, Is.EqualTo("GuardBroken"));
+                Assert.That(partner.GetComponent<PracticeEnemy>().Health, Is.EqualTo(4), "a broken guard costs no health");
+                yield return Hold(0.1f);
+                Capture("HeavyGuardBroken");
+            }
+            finally
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                targeting.SetCombatInput(false, false, StrikeZone.None);
+                Object.DestroyImmediate(partner.gameObject);
+                Object.DestroyImmediate(show);
+                Object.DestroyImmediate(defense);
+            }
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ALostTargetEndsTheCharge()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.4f));
+            var targeting = flight.GetComponent<TargetLock>();
+            try
+            {
+                yield return Hold(0.1f);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                targeting.SetCombatInput(false, true, StrikeZone.None);
+                yield return WaitFor(() => flightAnimator.Clip == "HeavyHold", 0.5f);
+                AssertPlaying("HeavyHold");
+                targeting.Clear();
+                yield return Hold(0.4f);
+                Assert.That(flightAnimator.Held, Is.Null);
+                AssertPlaying("Hover");
+            }
+            finally
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        /// <summary>A swing seen at a quarter speed still lands its picture when the blow lands.</summary>
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ThePartnerSwingsInSlowTime()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.4f));
+            var body = partner.GetComponentInChildren<Animator>();
+            var targeting = flight.GetComponent<TargetLock>();
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right)); // only locks
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+            Assert.That(targeting.Current, Is.Not.Null);
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            bool landed = false;
+            defense.Resolved += (_, __) => landed = true;
+            try
+            {
+                yield return WaitFor(() => partner.Clip.StartsWith("Attack"), 1f);
+                Press(Key.LeftCtrl);
+                double start = Time.timeAsDouble;
+                while (!landed && Time.timeAsDouble < start + 4)
+                {
+                    targeting.SetCombatInput(true, false, StrikeZone.None);
+                    yield return null;
+                }
+
+                Assert.That(landed, Is.True);
+                Assert.That(Time.timeAsDouble - start, Is.GreaterThan(2), "0.7 s at a quarter speed");
+                Assert.That(body.speed, Is.EqualTo(FlyTime.FocusRate));
+                AnimatorStateInfo swing = body.GetCurrentAnimatorStateInfo(0);
+                Assert.That(swing.IsName(partner.Clip), Is.True);
+                Assert.That(swing.normalizedTime * 1.2f, Is.EqualTo(0.7f).Within(0.05f));
+                Capture("SlowTimeContact");
+                Press();
+                targeting.SetCombatInput(false, false, StrikeZone.None);
+                yield return Hold(0.1f);
+                Assert.That(body.speed, Is.EqualTo(1f));
+            }
+            finally
+            {
+                Press();
+                targeting.Clear();
+                Object.DestroyImmediate(partner.gameObject);
+                Object.DestroyImmediate(defense);
+            }
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator AHeldClipComesBackAfterAMove()
         {

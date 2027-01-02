@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../Unity/Assets/Flyboyz/Core/Flight*.cs" />
+    <Compile Include="../../../Unity/Assets/Flyboyz/Core/FlyTime.cs" />
   </ItemGroup>
 </Project>

@@ -38,7 +38,9 @@ namespace Flyboyz.Tests.PlayMode
         public IEnumerator NewMovesPlay(
             [Values("StrikePunchLeft", "StrikeLaunchKick", "GrabReach", "ThrowAhead", "ThrowBack", "ThrowLeft",
                 "ThrowRight", "Grabbed", "EvadeRollLeft", "EvadeBackflip", "EvadeForward", "Block", "BlockHit",
-                "Parry", "Parried", "AttackPunch", "AttackKick")]
+                "Parry", "Parried", "AttackPunch", "AttackKick", "HeavyHold",
+                "HeavyPunch", "HeavyKick", "GuardBroken", "StrikeHookLeft", "StrikeHookRight", "StrikeHighPunch",
+                "StrikeLowPunch", "StrikeLowKick")]
             string clip)
         {
             yield return StartAt(12f, 0f);

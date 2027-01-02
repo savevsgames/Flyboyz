@@ -13,7 +13,7 @@
   "event": ["event.opening.arrival", "event.opening.scan", "event.opening.briefing", "event.opening.training",
             "event.opening.ceremony", "event.opening.seal", "event.opening.rescue", "event.rescue.release", "event.rescue.reunion", "event.opening.surface",
             "event.jackpot.staff", "event.jackpot.pebble", "event.jackpot.reel", "event.jackpot.needle", "event.jackpot.nunchucks",
-            "event.rescue.coils", "event.rescue.pipe", "event.rescue.door", "event.rescue.ambush", "event.basket.caught", "event.basket.questions", "event.basket.clue",
+            "event.rescue.relay_one", "event.rescue.relay_two", "event.rescue.entrance", "event.rescue.coils", "event.rescue.pipe", "event.rescue.door", "event.rescue.ambush", "event.basket.caught", "event.basket.questions", "event.basket.clue",
             "event.attic.home", "event.attic.leave",
             "event.story.rail_leak", "event.story.archive", "event.story.mill_exit", "event.story.title", "event.story.farm_lost",
             "event.rally.veteran_01", "event.rally.veteran_02", "event.rally.veteran_03", "event.rally.veteran_04"],

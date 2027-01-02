@@ -160,6 +160,17 @@ namespace Flyboyz.Tests.PlayMode
                 float lens = Camera.main.fieldOfView;
                 shots.BeginEnding(set);
                 Assert.That(shots.Ending, Is.True);
+                typeof(OpeningShots).GetField("clock", flags).SetValue(shots, 3f);
+                typeof(OpeningShots).GetMethod("FrameEnding", flags).Invoke(shots, null);
+                Transform portrait = GameObject.Find("Title flight").transform;
+                Assert.That(portrait.childCount, Is.EqualTo(5));
+                foreach (Transform actor in portrait)
+                {
+                    var uv = Camera.main.WorldToViewportPoint(actor.position);
+                    Assert.That(uv.z, Is.Positive);
+                    Assert.That(uv.x, Is.InRange(.05f,.95f));
+                    Assert.That(uv.y, Is.InRange(.1f,.75f));
+                }
                 typeof(OpeningShots).GetField("clock", flags).SetValue(shots, 9f);
                 typeof(OpeningShots).GetMethod("FrameEnding", flags).Invoke(shots, null);
                 Assert.That(set.gameObject.activeSelf, Is.True);

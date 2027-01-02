@@ -60,9 +60,9 @@ namespace Flyboyz.Core
         {
             new StoryRow(StoryChapter.Opening, "Opening", "Opening.unity", Title,
                 new[] { "event.opening.arrival", "event.opening.scan", "event.opening.briefing", "event.opening.training",
-                    "event.opening.ceremony", "event.opening.seal", "event.opening.rescue", "event.rescue.coils",
+                    "event.opening.ceremony", "event.opening.seal", "event.opening.rescue", "event.rescue.relay_one", "event.rescue.relay_two", "event.rescue.coils",
                     "event.rescue.pipe", "event.rescue.release", "event.rescue.door", "event.rescue.reunion",
-                    "event.rescue.ambush", "event.opening.surface" },
+                    "event.rescue.entrance", "event.rescue.ambush", "event.opening.surface" },
                 rewards: new[] { "event.opening.training", "event.opening.rescue", "event.rescue.reunion" },
                 requires: "event.opening.surface"),
             new StoryRow(StoryChapter.Safehouse, "Safehouse", "StorySafehouse.unity", "event.story.rail_leak",

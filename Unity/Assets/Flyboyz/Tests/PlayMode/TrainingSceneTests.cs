@@ -78,6 +78,13 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(Object.FindObjectsByType<Targetable>(FindObjectsInactive.Exclude).Length,
                     Is.EqualTo(new[] { 3, 12, 6, 3, 1 }[choice]));
                 Assert.That(menu.GetComponent<SquadSupport>().enabled, Is.EqualTo(choice == 3));
+                Assert.That(menu.CurtainRound, Is.EqualTo(choice == 2));
+                if (choice == 2)
+                {
+                    Assert.That(Vector3.Distance(menu.transform.position,new Vector3(0,-14,318)),Is.LessThan(.25f));
+                    foreach (var moth in Object.FindObjectsByType<Targetable>(FindObjectsInactive.Exclude))
+                        Assert.That(moth.transform.position.z, Is.EqualTo(314).Within(.01f));
+                }
             }
         }
 

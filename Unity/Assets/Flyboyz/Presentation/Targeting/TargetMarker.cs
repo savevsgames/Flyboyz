@@ -166,10 +166,12 @@ namespace Flyboyz.Presentation.Targeting
             var across = new Vector2(-direction.y, direction.x);
             for (int pass = 0; pass < 2; pass++)
             {
-                float s = pass == 0 ? size + Outline * 2f : size;
-                Vector2 tip = center + direction * s;
-                Vector2 left = center - direction * (s * 0.5f) + across * (s * 0.87f);
-                Vector2 right = center - direction * (s * 0.5f) - across * (s * 0.87f);
+                // Long and narrow, so the point cannot be mistaken for a corner. The outline keeps an even width.
+                float grow = pass == 0 ? Outline : 0f;
+                Vector2 tip = center + direction * (size * 1.4f + grow * 3.5f);
+                Vector2 back = center - direction * (size * 0.7f + grow);
+                Vector2 left = back + across * (size * 0.6f + grow * 1.5f);
+                Vector2 right = back - across * (size * 0.6f + grow * 1.5f);
                 Quad(tip, left, right, right, pass == 0 ? outlineColor : color);
             }
         }

@@ -1,0 +1,253 @@
+{
+ "preset": "EvilMantis",
+ "blender": "5.3.1",
+ "geometry": "9a387a70389afd9a",
+ "triangles": {
+  "Body": 15594,
+  "Costume": 4380,
+  "Wings": 2456,
+  "Eye_L": 520,
+  "Eye_R": 520
+ },
+ "triangles_total": 23470,
+ "bones": [
+  "Root",
+  "Hips",
+  "Chest",
+  "Neck",
+  "Head",
+  "Antenna_L",
+  "Antenna_R",
+  "Coxa_L",
+  "Femur_L",
+  "Tibia_L",
+  "Cover_L",
+  "Wing_L",
+  "Coxa_R",
+  "Femur_R",
+  "Tibia_R",
+  "Cover_R",
+  "Wing_R",
+  "Abdomen1",
+  "Abdomen2",
+  "Abdomen3",
+  "Thigh_L",
+  "Shin_L",
+  "Foot_L",
+  "Thigh_R",
+  "Shin_R",
+  "Foot_R",
+  "RobeF_L",
+  "HemF_L",
+  "RobeF_R",
+  "HemF_R",
+  "RobeS_L",
+  "HemS_L",
+  "RobeS_R",
+  "HemS_R",
+  "RobeB_L",
+  "HemB_L",
+  "RobeB_R",
+  "HemB_R",
+  "SashA1",
+  "SashA2",
+  "SashA3",
+  "SashB1",
+  "SashB2",
+  "SashB3"
+ ],
+ "clips": {
+  "Hover": 1.6,
+  "Stand": 2.4,
+  "Swing": 1.05,
+  "Exposed": 1.15,
+  "LongSwing": 1.05,
+  "SecondSwing": 1.4,
+  "Redirected": 2.2,
+  "Counter": 0.85,
+  "Recover": 0.7,
+  "FallBack": 0.8,
+  "Flee": 1.25
+ },
+ "loops": [
+  "Hover",
+  "Stand",
+  "FallBack"
+ ],
+ "strikes": {
+  "Swing": [
+   0.255,
+   -0.443,
+   1.823
+  ],
+  "LongSwing": [
+   0.398,
+   -0.269,
+   1.988
+  ],
+  "SecondSwing": [
+   -0.269,
+   -0.536,
+   1.951
+  ],
+  "Counter": [
+   0.104,
+   -0.091,
+   1.074
+  ]
+ },
+ "materials": [
+  {
+   "name": "MantisBelly",
+   "rgba": [
+    0.36,
+    0.4,
+    0.1,
+    1
+   ],
+   "roughness": 0.55
+  },
+  {
+   "name": "MantisClaw",
+   "rgba": [
+    0.06,
+    0.03,
+    0.012,
+    1
+   ],
+   "roughness": 0.3
+  },
+  {
+   "name": "MantisCover",
+   "rgba": [
+    0.19,
+    0.31,
+    0.045,
+    1
+   ],
+   "roughness": 0.45
+  },
+  {
+   "name": "MantisDeep",
+   "rgba": [
+    0.022,
+    0.075,
+    0.01,
+    1
+   ],
+   "roughness": 0.5
+  },
+  {
+   "name": "MantisEdge",
+   "rgba": [
+    0.34,
+    0.38,
+    0.05,
+    1
+   ],
+   "roughness": 0.45
+  },
+  {
+   "name": "MantisEye",
+   "rgba": [
+    0.95,
+    0.38,
+    0.012,
+    1
+   ],
+   "roughness": 0.12
+  },
+  {
+   "name": "MantisGold",
+   "rgba": [
+    0.78,
+    0.48,
+    0.11,
+    1
+   ],
+   "roughness": 0.3
+  },
+  {
+   "name": "MantisGreen",
+   "rgba": [
+    0.06,
+    0.17,
+    0.02,
+    1
+   ],
+   "roughness": 0.45
+  },
+  {
+   "name": "MantisPupil",
+   "rgba": [
+    0.008,
+    0.005,
+    0.004,
+    1
+   ],
+   "roughness": 0.15
+  },
+  {
+   "name": "MantisRobe",
+   "rgba": [
+    0.022,
+    0.02,
+    0.027,
+    1
+   ],
+   "roughness": 0.8
+  },
+  {
+   "name": "MantisSash",
+   "rgba": [
+    0.42,
+    0.012,
+    0.02,
+    1
+   ],
+   "roughness": 0.75
+  },
+  {
+   "name": "MantisThorn",
+   "rgba": [
+    0.3,
+    0.19,
+    0.05,
+    1
+   ],
+   "roughness": 0.4
+  },
+  {
+   "name": "MantisVein",
+   "rgba": [
+    0.42,
+    0.48,
+    0.11,
+    1
+   ],
+   "roughness": 0.5
+  },
+  {
+   "name": "MantisWing",
+   "rgba": [
+    0.62,
+    0.7,
+    0.3,
+    0.42
+   ],
+   "roughness": 0.2
+  }
+ ],
+ "checks": {
+  "loops_close": true,
+  "strikes_reach_ahead": true,
+  "light_enough": true,
+  "all_weights_have_bones": true,
+  "fbx_bones": true,
+  "fbx_clips": true,
+  "fbx_hips_height": true,
+  "fbx_motion": true,
+  "fbx_props": true,
+  "fbx_size": true
+ }
+}

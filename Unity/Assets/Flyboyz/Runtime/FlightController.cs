@@ -13,6 +13,10 @@ namespace Flyboyz.Runtime
 
         [SerializeField] private Transform presentationRoot;
         [SerializeField] private Transform view;
+        [SerializeField] private FlightBuild actorBuild;
+        private FlightBuild? pendingBuild;
+        private FlightCapsule capsule;
+        public FlightBuild Build => actorBuild;
         [SerializeField] private Profile profile = Profile.Precise;
         [SerializeField] private bool usePreviewKeyboard = true;
 
@@ -46,14 +50,19 @@ namespace Flyboyz.Runtime
         private void Reset()
         {
             presentationRoot = transform.Find("PresentationRoot");
-            var capsule = GetComponent<CharacterController>();
-            capsule.radius = 0.35f;
-            capsule.height = FlightGround.CapsuleHeight;
-            capsule.skinWidth = 0.04f;
-            capsule.center = Vector3.up * FlightGround.CenterY(capsule.height, capsule.skinWidth);
-            capsule.stepOffset = 0;
-            capsule.slopeLimit = 90;
-            capsule.minMoveDistance = 0;
+            ConfigureBody(GetComponent<CharacterController>());
+        }
+
+        private void ConfigureBody(CharacterController controller)
+        {
+            capsule = new FlightCapsule(actorBuild);
+            controller.stepOffset = 0;
+            controller.height = capsule.Height;
+            controller.radius = capsule.Radius;
+            controller.skinWidth = FlightCapsule.Skin;
+            controller.center = Vector3.up * capsule.CenterY;
+            controller.slopeLimit = 90;
+            controller.minMoveDistance = 0;
         }
 
         private void OnEnable()
@@ -66,11 +75,7 @@ namespace Flyboyz.Runtime
                 enabled = false;
                 return;
             }
-            // Also migrate capsules serialized by the flight-only preview before walking.
-            if (body.height < FlightGround.CapsuleHeight) body.height = FlightGround.CapsuleHeight;
-            var center = body.center;
-            center.y = FlightGround.CenterY(body.height, body.skinWidth);
-            if (body.center != center) body.center = center;
+            ConfigureBody(body);
             previous = current = transform.position;
             presentationRoot.localPosition = Vector3.zero;
             heading = FlightMotor.Heading(ToCore(view.forward), NVec.UnitZ);
@@ -86,10 +91,10 @@ namespace Flyboyz.Runtime
             floorNormal = Vector3.up;
             GroundDistance = FlightGround.Range;
             if (!Physics.Raycast(current, Vector3.down, out var hit,
-                FlightGround.Range + FlightGround.Sole, 1 << 6, QueryTriggerInteraction.Ignore))
+                FlightGround.Range + capsule.Sole, 1 << 6, QueryTriggerInteraction.Ignore))
                 return FlightGround.Range;
 
-            GroundDistance = Mathf.Max(0, hit.distance - FlightGround.Sole);
+            GroundDistance = Mathf.Max(0, hit.distance - capsule.Sole);
             if (hit.normal.y < .707107f) return FlightGround.Range;
             floorNormal = hit.normal;
             return FlightGround.Clearance(GroundDistance, floorNormal.y, body.radius, body.skinWidth);
@@ -109,13 +114,25 @@ namespace Flyboyz.Runtime
         }
 
         // A checkpoint or handoff supplies a known clear spawn, in world space.
-        public void RequestSpawn(Vector3 position) => pendingSpawn = position;
+        public void RequestSpawn(Vector3 position) => RequestSpawn(position, actorBuild);
+
+        public void RequestSpawn(Vector3 position, FlightBuild build)
+        {
+            pendingSpawn = position;
+            pendingBuild = build;
+        }
 
         private void FixedUpdate()
         {
             if (pendingSpawn.HasValue)
             {
                 body.enabled = false;
+                if (pendingBuild.HasValue && pendingBuild.Value != actorBuild)
+                {
+                    actorBuild = pendingBuild.Value;
+                    ConfigureBody(body);
+                }
+                pendingBuild = null;
                 transform.position = pendingSpawn.Value;
                 body.enabled = true;
                 pendingSpawn = null;

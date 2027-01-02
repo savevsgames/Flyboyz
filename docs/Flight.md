@@ -55,3 +55,14 @@ P1-FLIGHT-01 covers the original FlightStamina code and tests. No imported asset
 ### Tall capsule and wall seams
 
 An established level side slide that loses over half its expected tangent travel gets one more collision sweep in the same tick. The previous resolved slide supplies the tangent. Only the missing distance is requested with at most 0.001 units of outward clearance. Takeoff, respawn, reversal and loss of side contact discard this history. Check Swift boost at 5°, 10°, 12°, 15°, 18° and 20° through the seam near z 99.5. Retain the 95% speed and 0.01 height limits. SlideRetryStopsAtRealCorner checks the second sweep cannot cross a perpendicular wall.
+
+## Collision at handoff
+
+Choose Actor Build per controller. Existing scenes default to Kid. Dad and veterans use Adult provisionally, scaling the kid envelope by 1/0.72 and rounding to the nearest 0.01 U. Verify against the adult rig before final layout. Ignore wings and scarf. The 0.04 skin is already included below.
+
+| Build | Width | Height | Sole below root | Top above root | Centre Y |
+|---|---:|---:|---:|---:|---:|
+| Kid | 0.78 | 1.18 | 0.504 | 0.676 | +0.086 |
+| Adult | 1.08 | 1.64 | 0.700 | 0.940 | +0.120 |
+
+Use `RequestSpawn(clearRootPosition, FlightBuild.Adult)` for Dad and `FlightBuild.Kid` for his son. The fixed tick applies size and position together before sampling support and notifying PoseReset. A position-only reset retains the current build. Position the root one sole offset above a flat floor. Test HandoffChangesFloorAndCeilingTogether in PlayMode. A 1.65 × 2.1 opening admits both builds geometrically. Mission state and actor ID control the bypass.

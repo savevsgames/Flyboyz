@@ -3,6 +3,24 @@ using System.Numerics;
 
 namespace Flyboyz.Core
 {
+    // Choose by physical build. Mission identity and permissions are separate.
+    public enum FlightBuild { Kid, Adult }
+
+    public readonly struct FlightCapsule
+    {
+        public const float Skin = .04f;
+        public readonly float Radius, Height, Sole;
+        public float CenterY => Height * .5f + Skin - Sole;
+
+        public FlightCapsule(FlightBuild build)
+        {
+            bool adult = build == FlightBuild.Adult;
+            Radius = adult ? .50f : .35f;
+            Height = adult ? 1.56f : FlightGround.CapsuleHeight;
+            Sole = adult ? .70f : FlightGround.Sole;
+        }
+    }
+
     // The controller samples support. Only this motor decides whether it means walking.
     public sealed class FlightGround
     {

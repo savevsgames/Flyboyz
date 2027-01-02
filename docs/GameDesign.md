@@ -39,7 +39,7 @@ Third-person single-player action. The player controls Dad for the introduction 
 | Gadgets | Try a floss grapple to pull toward an anchor or swing a light enemy into a hazard | Reuse a few interactions across rooms. Test the grapple against ordinary flight. |
 | Human reactions | Buzz near a human, lure pursuers into the swat path, evade at the last moment | Show the wind-up and affected space. Offer a way around it. |
 
-**Proposed first bindings.** Mouse look. W flies where the player looks, S reverses it, A and D strafe level. Hold Shift to boost. Left Alt holds the near-ground stance, and E interacts. Left Ctrl stays free. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
+**Proposed first bindings.** Mouse look. W flies where the player looks, S reverses it, A and D strafe level. Hold Shift to boost. Left Alt holds the near-ground stance, and E interacts. Left Ctrl is reserved for slow time. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
 
 **Fighting controls.** Greg wants the chaining to feel like the Batman games. Greg set this layout on January 1, after playing the strike build, and it replaces the earlier key lists.
 
@@ -48,8 +48,11 @@ Third-person single-player action. The player controls Dad for the introduction 
 | Right click, no lock | Lock onto the enemy at the reticle |
 | Right click held, locked | Block that enemy's attacks |
 | Right click tapped, locked | Parry, with good timing |
-| Left click | Attack. Keep clicking to chain. Hold a direction to send the chain to the enemy that way |
+| Left click | Light attack. Keep clicking to chain. Hold a direction to send the chain to the enemy that way |
+| Left click held | Heavy attack, which can break a guard (planned) |
 | Space | Dodge: a short flight burst in the held direction |
+| Left Ctrl held | Slow time to aim at weak points, spending stamina (planned) |
+| M | Game menu, with time at a crawl (planned) |
 | Tab | Switch target |
 | Escape | Release the lock. With no lock, pause (proposed) |
 | Number keys | Change fighting style and gear, which changes the attacks (trial) |
@@ -58,14 +61,16 @@ Until they are decided, E interacts, F grabs and throws, Q is the launching kick
 
 **Timing matters, like martial arts.** In Greg's words, "you have to left click at the right time to connect well while they are not blocking/parrying/attacking you." So each enemy must clearly show when it is open, blocking, parrying or attacking. Proposed: a badly timed click costs damage or time but does not end the chain, so that chaining stays easy.
 
-**Trial in the training room: aim chooses the strike.** Greg asked whether the part of the enemy he clicks on, together with the style on the number keys, could choose between punches, kicks and weapons. The trial starts with three zones (high, middle and low) and one style, kept as data so that more styles can be added. A centred click must still chain easily. Greg decides after playing it.
+**Light and heavy attacks.** Set by Greg on January 1, and built after the block and parry trial. Click for a light attack and hold for a heavy one. A heavy attack can break a guard that would have stopped a light one. An attack without aiming is the average of attack against defence, in Greg's words "no special active type stuff goes into it".
 
-**Slow time with a quick menu, planned after the fighting build.** In Greg's words, "slow time by holding Alt which opens a menu but also allows you to attack instead of clicking on the menu at the bottom to open it fully. So we basically open it in a place designated for it and if you select it then it opens fully, otherwise you are just slowing time and using your stamina up to do it."
+**Slow time is for fighting.** Hold left Ctrl to slow time and spend stamina. In Greg's words, "We slow time so we can fight with a targeting system, directing our attacks at their weak points and showing us where to use guard breaking combos vs regular attacks... in slowed time, an attack can be more deadly because you can go around their guard using your stamina."
 
-- Holding the key slows time and drains stamina. It works like this at any moment, unlike Fly Time, which a well-timed dodge earns.
-- A small menu appears in its own place at the bottom. The player can keep fighting, and only selecting the menu opens it fully.
-- Fable's reading, not confirmed by Greg: the menu holds the fighting style and gear.
-- Open: the key. On Windows, holding Alt turns Tab into the window switcher and Space into the window menu, and those are switch target and dodge. Left Alt is also the near-ground hover today.
+- It shows the enemy's weak points and guard, and where a heavy attack is worth more than a light one.
+- The player aims each attack at a part of the enemy. Going around the guard this way does more damage.
+- Aiming at high, middle or low belongs here. It replaces the earlier trial of aiming at full speed, where a click stays a simple attack. Start with one fighting style, kept as data so that more can be added.
+- It works at any moment, unlike Fly Time, which a well-timed dodge earns. Proposed: both use the same slow clock.
+
+**The game menu is separate.** M opens it. The game stays in view and time slows to a crawl without stopping. Not settled: what the menu holds (Fable assumes fighting style and gear), and whether Escape still pauses completely. Fable assumes that the menu costs no stamina.
 
 **Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Ordinary flight, hovering, walking and fighting are free. Moving under boost spends a full stamina bar in 6 seconds. At empty, ease to cruise. After 0.75 seconds without boosting, refill over 3 seconds. Held Shift resumes at 25%. Respawn starts full. Let the player fly around a challenge when the route genuinely permits it.
 

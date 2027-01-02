@@ -34,6 +34,7 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(Vector3.Distance(flight.transform.position, start.position), Is.LessThan(0.1f));
             Assert.That(room.Entered, Is.False);
 
+            Assert.That(flight.GetComponent<SparringDefense>(), Is.Not.Null, "partners would not fight back");
             Assert.That(room.Partners.Length, Is.EqualTo(3));
             for (int i = 0; i < 3; i++)
             {
@@ -47,6 +48,48 @@ namespace Flyboyz.Tests.PlayMode
             flight.RequestSpawn(entry.position + entry.forward);
             yield return new WaitForSeconds(0.2f);
             Assert.That(room.Entered, Is.True);
+
+            // The ring needs the size of the real room, which the sparring tests set by hand.
+            float moved = 0f;
+            for (float t = 0f; t < 4f; t += Time.deltaTime)
+            {
+                yield return null;
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 spot = place.Find("anchor.shiter.training_enemy_0" + (i + 1)).position;
+                    moved = Mathf.Max(moved, Vector3.Distance(room.Partners[i].transform.position, spot));
+                }
+            }
+
+            Assert.That(moved, Is.GreaterThan(2f), "the partners stood still");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator PracticeChangesRoundsAndLendsEveryWeapon()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Flyboyz/Scenes/Training.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var menu = Object.FindAnyObjectByType<PracticeMenu>();
+            var kit = menu.GetComponent<PilotWeaponry>();
+            foreach (Flyboyz.Core.Weapon weapon in System.Enum.GetValues(typeof(Flyboyz.Core.Weapon)))
+                Assert.That(kit.Select(weapon), Is.True);
+            foreach (int choice in new[] { 1, 2, 3, 4, 0 })
+            {
+                menu.StartRound(choice);
+                yield return new WaitForFixedUpdate();
+                yield return null;
+                Assert.That(Object.FindObjectsByType<Targetable>(FindObjectsInactive.Exclude).Length,
+                    Is.EqualTo(new[] { 3, 12, 6, 3, 1 }[choice]));
+                Assert.That(menu.GetComponent<SquadSupport>().enabled, Is.EqualTo(choice == 3));
+                Assert.That(menu.CurtainRound, Is.EqualTo(choice == 2));
+                if (choice == 2)
+                {
+                    Assert.That(Vector3.Distance(menu.transform.position,new Vector3(0,-14,318)),Is.LessThan(.25f));
+                    foreach (var moth in Object.FindObjectsByType<Targetable>(FindObjectsInactive.Exclude))
+                        Assert.That(moth.transform.position.z, Is.EqualTo(314).Within(.01f));
+                }
+            }
         }
 
         /// <summary>Takes the same pictures with the plain look and the finished one, to compare.</summary>

@@ -80,6 +80,14 @@
   "BlockHit": 0.35,
   "Parry": 0.5,
   "Parried": 0.9,
+  "GuardBroken": 1.2,
+  "Snared": 0.5,
+  "FlyForward": 1,
+  "BankLeft": 1,
+  "BankRight": 1,
+  "Climb": 1,
+  "Dive": 1,
+  "BrakeToHover": 0.75,
   "AttackPunch": 1.2,
   "AttackKick": 1.2,
   "TakeOff": 0.55,
@@ -93,7 +101,13 @@
   "Stunned",
   "Knockback",
   "Grabbed",
-  "Block"
+  "Block",
+  "Snared",
+  "FlyForward",
+  "BankLeft",
+  "BankRight",
+  "Climb",
+  "Dive"
  ],
  "materials": [
   {
@@ -187,6 +201,16 @@
    "roughness": 0.5
   },
   {
+   "name": "FlyPaper",
+   "rgba": [
+    0.93,
+    0.5,
+    0.035,
+    1
+   ],
+   "roughness": 0.25
+  },
+  {
    "name": "Leather",
    "rgba": [
     0.12,
@@ -258,6 +282,216 @@
   }
  ],
  "moves": {
+  "HeavyPunch": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.002,
+    -0.011,
+    0.796
+   ],
+   "reach": 0.796,
+   "aim_error_deg": 0.8,
+   "contact_times": [
+    0.2
+   ],
+   "travel": [
+    [
+     0.04,
+     0
+    ],
+    [
+     0.2,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.85
+  },
+  "HeavyKick": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.0,
+    0.031,
+    0.703
+   ],
+   "reach": 0.703,
+   "aim_error_deg": 2.5,
+   "contact_times": [
+    0.28
+   ],
+   "travel": [
+    [
+     0.12,
+     0
+    ],
+    [
+     0.28,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.95
+  },
+  "StrikeHookRight": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.124,
+    0.133,
+    0.546
+   ],
+   "reach": 0.546,
+   "aim_error_deg": 18.5,
+   "contact_times": [
+    0.22
+   ],
+   "travel": [
+    [
+     0.06,
+     0
+    ],
+    [
+     0.22,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.62
+  },
+  "StrikeHookLeft": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    -0.124,
+    0.133,
+    0.546
+   ],
+   "reach": 0.546,
+   "aim_error_deg": 18.5,
+   "contact_times": [
+    0.22
+   ],
+   "travel": [
+    [
+     0.06,
+     0
+    ],
+    [
+     0.22,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.62
+  },
+  "StrikeHighPunch": {
+   "toward": [
+    0,
+    0.62,
+    0.78
+   ],
+   "contact": [
+    0.035,
+    0.502,
+    0.552
+   ],
+   "reach": 0.742,
+   "aim_error_deg": 6.7,
+   "contact_times": [
+    0.18
+   ],
+   "travel": [
+    [
+     0.05,
+     0
+    ],
+    [
+     0.18,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.55
+  },
+  "StrikeLowPunch": {
+   "toward": [
+    0,
+    -0.34,
+    0.94
+   ],
+   "contact": [
+    0.115,
+    -0.217,
+    0.689
+   ],
+   "reach": 0.721,
+   "aim_error_deg": 9.5,
+   "contact_times": [
+    0.18
+   ],
+   "travel": [
+    [
+     0.05,
+     0
+    ],
+    [
+     0.18,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.55
+  },
+  "StrikeLowKick": {
+   "toward": [
+    0,
+    -0.55,
+    0.84
+   ],
+   "contact": [
+    0.044,
+    -0.389,
+    0.651
+   ],
+   "reach": 0.761,
+   "aim_error_deg": 0.0,
+   "contact_times": [
+    0.2
+   ],
+   "travel": [
+    [
+     0.05,
+     0
+    ],
+    [
+     0.2,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.62
+  },
   "AttackPunch": {
    "toward": [
     0,
@@ -2081,6 +2315,7 @@
   "fbx_clips": true,
   "fbx_hips_height": true,
   "fbx_motion": true,
+  "fbx_props": true,
   "fbx_size": true
  }
 }

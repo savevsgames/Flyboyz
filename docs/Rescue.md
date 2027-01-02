@@ -16,3 +16,13 @@ Use one RescueMission per run. Persist its checkpoint on each successful transit
 4. Send SetPresent at the reunion volume for both entry and exit. Re-sample overlaps after restoring. The kid and all four distinct veterans must be there together. Regrouped stays complete.
 
 Run `dotnet run --project Tests/Rescue -c Release`. The fixture reads actor IDs from the registry. Anchor placement, trigger detection, persistence I/O and camera wiring belong to integration.
+
+## Level adapter trial
+
+Bind RescueLevel once to the closed SerumLab prefab at identity rotation and unit scale, the kid's active FlightController, four dedicated independent veteran roots in pod order and a unique PlayerPrefs key per campaign slot. Register Applied(checkpoint, restoring) first. Use Mission.ControlledActor to switch input and camera, Mission.Water to select the water variant, and ExtraClearance for water and other route permissions. Keep the kid controller active for RequestSpawn even while player input is disabled. The ceremony scene owns Dad and the BeforeSeal marks. No scene is modified automatically.
+
+Send Seal and Rescue from their respective ceremony and rescue cues. The adapter positions the five roots on seal, then the kid at socket.staging and the veterans at the four distinct hold sockets. Only the kid crossing the aperture completely can enable UseFork, which requires interaction within 1.25 U of the far fork. The sweep checks both faces even at boost speed. SquadFollow rejects closed-leaf travel independently of capsule size. Opening releases all four panels together. No teleport on live release.
+
+A retry of Released places the group at the far fork. Regrouped uses the reunion centre. The provisional reunion half-extents are 2.4, 2 and 2.4 U. The kid counts anywhere in the lift bay (`KidAtLift`), also against a wall or the closed exit. Once he has stayed there for `RescuePassage.GatherSeconds` (2 s), `RescueLevel` counts the veterans as present, so that one of them who is held up can't block the story. Simultaneous exits precede entries. Only the five stable checkpoint values persist. No partial crossing, transient presence or P3 survey anchor records are reused. Only the runtime placement uses the four hold sockets. The settled EscapeLab is a later state without the four leaf panels.
+
+Run the cloud Rescue suite and RescueRestoresWithoutReplayingTheSeal in Bootstrap. In a disposable lab verify both crossing directions, collision and camera, real veteran movement around the opening and fresh loads of all five checkpoints. Bindings for presentation, input and environmental hazards are separate.

@@ -20,12 +20,12 @@ namespace Flyboyz.Presentation.FlightCamera
         public float FastFieldOfView = 72f;
 
         // Speeds at which the boom and field of view start and finish widening.
-        public float CruiseSpeed = 8f;
-        public float FastSpeed = 20f;
-        public float SpeedResponseTime = 0.35f;
+        public float CruiseSpeed = 14f;
+        public float FastSpeed = 34f;
+        public float SpeedResponseTime = 0.2f;
 
         // The camera trails the pivot. MaxLag is a soft ceiling that is approached but never reached.
-        public float LagTime = 0.1f;
+        public float LagTime = 0.04f;
         public float MaxLag = 2.3f;
 
         // Short of 90 so the horizon never flips and yaw always stays meaningful.
@@ -61,6 +61,15 @@ namespace Flyboyz.Presentation.FlightCamera
         public float FadeEnd = 0.6f;
 
         // Target tracking
+        /// <summary>In free look with less room than this behind him, the camera starts to rise over his head.</summary>
+        public float PeekStart = 3.4f;
+
+        /// <summary>With this little room behind him it is all the way up.</summary>
+        public float PeekEnd = 1.5f;
+
+        /// <summary>How far above the pivot it rises. His helmet ends about 0.65 above it.</summary>
+        public float PeekHeight = 0.72f;
+        public float PeekTime = 0.1f;
         public float TrackTime = 0.2f;
         public float TrackMaxTurnRate = 270f;
         public float TrackPitchBias = 12f;
@@ -74,6 +83,6 @@ namespace Flyboyz.Presentation.FlightCamera
         public float LiftFieldOfView = 78f;
 
         // A larger single-step move is treated as a respawn or character switch and snaps.
-        public float SnapDistance = 10f;
+        public float SnapDistance = 20f;
     }
 }

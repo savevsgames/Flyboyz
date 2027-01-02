@@ -8,9 +8,9 @@ namespace Flyboyz.Presentation.SpeedEffect
     /// </summary>
     public sealed class SpeedEffectAmount
     {
-        // Above cruise and below boost on both flight profiles (cruise 10 and 12, boost 20 and 26).
-        public const float StartSpeed = 13f;
-        public const float FullSpeed = 18f;
+        // Above cruise and below boost on both flight profiles (cruise 20 and 24, boost 40 and 52).
+        public const float StartSpeed = 26f;
+        public const float FullSpeed = 36f;
 
         private const float RiseSeconds = 0.2f;
         private const float FallSeconds = 0.3f;

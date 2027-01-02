@@ -6,7 +6,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | --- | --- |
 | `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
-| `generator/poses.py` | Poses as limb directions, 72 clips and 3 drafts, travel, launch, throw and foot data, wing and scarf motion |
+| `generator/poses.py` | Poses as limb directions, 114 clips, travel, launch, throw and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
 | `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
@@ -102,7 +102,20 @@ Sheet: [block and parry](review/block_and_parry.jpg). Agreed with Astra on issue
 
 In Unity, `DefenseAnimator` on PlayerRoot plays them for the kid from `SparringDefense`, and `HitReactions` plays them for a partner from `PracticeEnemy`. `FlightAnimator.HoldMove` keeps a looping clip such as `Block` until `EndMove`, and a `PlayMove` in between returns to it.
 
-`StrikeHighPunch`, `StrikeLowPunch` and `StrikeLowKick` are posed in the generator for a later aim trial. `DRAFTS` keeps them out of the exports and the name registry.
+## Heavy attacks and aimed strikes
+
+Sheet: [heavy attacks and hooks](review/heavy_and_hooks.jpg). Names, times and rules agreed with Astra on issue 18. The kid carries all of these, the sparring partner only `GuardBroken`. The partner also carries `FlyForward`, `BankLeft`, `BankRight`, `Climb`, `Dive` and `BrakeToHover` now, for when partners fly around. All are hover poses, so near the floor they are provisional.
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `HeavyHold` | Fist drawn right back while the button is held. Loops | Starts at 0.15 s of a held press, fading in over 0.12. Held for at least 0.35 s |
+| `HeavyPunch`, `HeavyKick` | Released from `HeavyHold`. They break a block, and a parry beats them | Contact 0.20 of 0.85 s, 0.28 of 0.95 s |
+| `GuardBroken` | The defender, arms thrown up and chest open | Starts at contact. Open from 0.08 to 0.90 of 1.20 s |
+| `StrikeHighPunch` | Aimed high | Contact 0.18 |
+| `StrikeHookRight`, `StrikeHookLeft` | Aimed at the middle. The fist swings round the side of a guard | Contact 0.22 of 0.62 s |
+| `StrikeLowPunch`, `StrikeLowKick` | Aimed low | Contact 0.18, 0.20 |
+
+A clip named in `DRAFTS` in the generator is posed and checked, but stays out of the exports and the name registry. None is at present.
 
 ## Perching and launching
 
@@ -150,20 +163,44 @@ Stun length, push strength, what is heavy enough to hold still and when he count
 
 ## The squad and the sparring partner
 
-Greg approved these as a starting point on January 1, 2027. Sheet: [squad](review/squad.jpg). Units are body lengths, standing, without wings or scarf.
+Greg approved these as a starting point on January 1, 2027. Sheets: [squad](review/squad.jpg), and [the three he named on January 2](review/veterans.jpg), which he approved the same day in this form. Units are body lengths, standing, without wings or scarf.
 
 | Preset | Who | Soles below root | Height | Recognise them by |
 | --- | --- | --- | --- | --- |
 | `commander` | Dad, `actor.dad` | 0.762 | 1.57 | Bare head, swept-back fur, rank on the shoulders |
-| `veteran_heavy` | Heavy | 0.729 | 1.56 | Bandana, bare arms, widest |
-| `veteran_officer` | Officer | 0.768 | 1.58 | Beret, moustache, dog tags |
+| `veteran_heavy` | Lt. Tiny, the bruiser | 0.845 | 1.75 | Tallest and widest, steel shoulder plates, wrapped and studded fists, bandana, bandolier |
+| `veteran_officer` | Commander Conquer, second in command | 0.768 | 1.58 | Beret, big waxed moustache, brass cord, two rank bars, dog tags |
+| `mom` | The kid's mom, a first look. Lives in the attic of the family home | 0.694 | 1.50 | Red dotted headscarf in the same cloth as his scarf, dungarees, rolled sleeves, thread spool and safety pin on the belt |
 | `veteran_scout` | The Scout, a woman of about 18, the youngest after the kid, stealth master | 0.705 | 1.53 | Flying cap, goggles, jaw-length fur, lashes, covered plate vest, narrow waist, dark green kit |
-| `veteran_engineer` | Engineer | 0.652 | 1.43 | Raised welding mask, yellow goggles, power pack |
+| `veteran_engineer` | Jackpot, the gadget engineer | 0.652 | 1.43 | Raised welding mask, yellow goggles, gadget arm with a dial, lucky seven coin, belt tools, power pack |
 | `sparring_partner` | Training opponent, no story role | 0.715 | 1.52 | Mustard headguard, chest pad and gloves |
 
-- The veterans are rough. Their shield, grapple and battery gadget are not made, and which one is `actor.veteran_01` to `_04` is open.
+- Mom is a first look, and the veterans are not exported yet. Sheet: [the family](review/family.jpg). Which veteran is `actor.veteran_01` to `_04` is open.
 - Only the kid and the sparring partner are exported for Unity so far. A preset's `clips` list limits an export to the clips it needs.
 - **Sparring partner.** Run **Flyboyz > Import Sparring Partner** after an export. For a character with no materials yet, run it twice. The second run rewrites the opaque materials once, and later runs change nothing. Place `SparringPartner.prefab` in the air, or with its root 0.715 above a floor, and call `PracticeEnemy.Configure` on it. `HitReactions` turns it to face the player and follows `PracticeEnemy`. A punch makes it flinch, a kick it survives launches and dazes it, and a knockout drops it flat on its back until the reset. `HitReactions.Choose` decides between the first two. Only the picture moves. It has no collider and does not attack.
+
+## Found weapons
+
+Greg approved the weapons. The moves and the reel are in Unity for a first look and still wait for his yes.
+
+From Greg's list of January 2, 2027. He approved the first four and asked for the fly paper reel in place of a grapple launcher. No shield for the kid. Sheets: [weapons](review/weapons.jpg), [attacks](review/weapon_moves.jpg), [fly paper](review/fly_paper.jpg) and [tripping something big](review/tripwire.jpg). `generator/weapons.py` makes them with the characters' primitives and materials, in world units.
+
+| Weapon | Made from | Guard | Light attacks, with contact in seconds | Charge and heavy attack |
+| --- | --- | --- | --- | --- |
+| `needle` | Half a sewing needle, red thread grip, bent staple guard | `NeedleGuard` | `NeedleSlash` .18, `NeedleThrust` .20 | `NeedleCharge`, `NeedleCleave` .20 |
+| `nunchucks` | Two toothpick pieces and dental floss | `NunchuckGuard` | `NunchuckWhip` .16, `NunchuckFlurry` .16 .30 .44 | `NunchuckCharge`, `NunchuckSmash` .20 |
+| `staff` | A toothpick splinter with floss grips | `StaffGuard` | `StaffSweep` .24, `StaffJab` .24 | `StaffCharge`, `StaffSlam` .24 |
+| `pebble` | A grain of gravel on floss | `PebbleGuard` | `PebbleThrow` .32 | `PebbleCharge`, `PebbleSlam` .32 |
+| `reel` | A bobbin of fly paper, a pen barrel and spring, a match, half a safety pin | `ReelGuard` | `ReelFire` .22 | He aims in `ReelGuard` and fires `ReelFire` .22 |
+
+- **Reel.** `ReelFire` shoots the sticky end, `ReelPull` loops while he hauls, `ReelTow` loops while something stronger drags him, `ReelPayOut` loops while he flies a circle with the line behind him, and `ReelHook` clips the tail to something solid so a new bobbin can go in. `Snared` is the loop for whoever is caught, on any preset. The line is a wide twisted gold strip, so it reads from far away.
+- Each weapon runs along local Y from the middle of his right fist, and hangs on `Socket_Hand_R`. The reel fires along the socket's -Z. The staff and the needle's heavy attack put the left fist on the weapon too.
+- **Loose parts.** The free nunchuck stick, the pebble and the fly paper are parts of their own. `weapons.FREE` holds where they go in each clip, and `weapons.state` gives their place at any time. A kid export writes the same tracks to `LooseTracks.cs`. In the game the lines follow the real target, so the lengths of throws are only examples.
+- All contacts match Astra's `WeaponRow`, and `StrikeClipTests` compares them.
+- **In Unity.** Every weapon part is a plain mesh named `Prop_*` under `Socket_Hand_R` in `Kid.fbx`, and the wrap is `Prop_Snare` on the sparring partner's hips. The import hides them all. `WeaponAnimator` shows the selected weapon and moves its loose parts. `HitReactions` shows the wrap. Not done: no gameplay plays `StaffJab`, and there are no weapon attacks near the floor.
+- **Charge.** A charge loops until release. Let go too early and the `*Miss` clip plays: `NeedleMiss`, `NunchuckMiss`, `StaffMiss`, `PebbleMiss`, and `HeavyMiss` or `HeavyKickMiss` with bare hands. The game adds the tremble and the speed lines.
+- After a blow, the free nunchuck stick goes straight on round and meets the guard's spin at the end of the clip.
+- `build.py` checks that every weapon attack lands within 25 degrees of dead ahead and that the left fist reaches its grip.
 
 ## Findings
 

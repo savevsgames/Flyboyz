@@ -1,4 +1,5 @@
 using System;
+using Flyboyz.Presentation.Combat;
 using Flyboyz.Presentation.Flight;
 using Flyboyz.Presentation.Training;
 using Flyboyz.Runtime;
@@ -32,6 +33,8 @@ namespace Flyboyz.Editor.Build
             Transform start = Child(place, Anchor + "player_start");
             var player = Find("/PlayerRoot");
             player.transform.SetPositionAndRotation(start.position, start.rotation);
+            player.AddComponent<SparringDefense>(); // the partners fight back only when he has this
+            player.AddComponent<DefenseAnimator>();
 
             Light(place, "light.hut", 4000f, 260f);
             Light(place, "light.shaft", 100f, 90f);

@@ -127,31 +127,104 @@ namespace Flyboyz.Core
     {
         public const double Recovery = .13;
         private T active, queued;
+        public bool HasQueued => queued != null;
         // Remains the original recipient through the last contact, even after Tab.
         public T ActiveRecipient => active;
-        private double contact, second, ready;
+        private double contact, second, third, ready;
         public double FirstContact { get; private set; }
         public string Clip { get; private set; }
         public StrikeKind Kind { get; private set; }
 
-        public void Queue(T target) => queued ??= target;
+        public WeaponRow Equipment { get; private set; } = WeaponRow.For(Weapon.Unarmed);
+        private int queuedPress, currentPress, chainStep;
+        private StrikeZone queuedZone;
+        private bool waitingForTap;
+        public float ChargeProgress { get; private set; }
+        public StrikeZone Zone { get; private set; }
+        public StrikeWeight Weight { get; private set; }
+        public bool Charging { get; private set; }
+
+        public void Queue(T target, int press = 0, StrikeZone zone = StrikeZone.None)
+        {
+            if (queued != null) return;
+            queued = target;
+            queuedPress = press;
+            queuedZone = zone;
+        }
+
+        // Count from the original button edge, even if a queued attack starts later.
+        // Defer the first floor jab while a held press can still become a charge.
+        public bool Advance(double now, StrikeButton button, Func<bool> payHeavy = null, bool affordable = true)
+        {
+            waitingForTap = false;
+            if (active == null || Equipment.HoldSeconds <= 0) return false;
+            if (!Charging)
+            {
+                if (Weight != StrikeWeight.Light) return false;
+                if (!button.Heavy(currentPress, now))
+                {
+                    waitingForTap = button.Held(currentPress);
+                    return false;
+                }
+                if (!affordable)
+                {
+                    currentPress = 0;
+                    return false;
+                }
+                Charging = true;
+                Weight = StrikeWeight.Heavy;
+                Clip = "HeavyHold";
+                contact = ready = double.PositiveInfinity;
+                second = third = 0;
+            }
+            double held = button.Duration(currentPress, now);
+            if (button.Held(currentPress))
+            {
+                bool started = ChargeProgress == 0;
+                ChargeProgress = (float)Math.Min(1, held / Equipment.HoldSeconds);
+                return started;
+            }
+
+            Charging = false;
+            ChargeProgress = 0;
+            StrikeRow row = StrikeStyle.Select(Zone, Weight, chainStep);
+            bool armed = Equipment.Id != Weapon.Unarmed;
+            if (held + 1e-9 < Equipment.HoldSeconds || (payHeavy != null && !payHeavy()))
+            {
+                Clip = !armed && row.Clip == "HeavyKick" ? "HeavyKickMiss" : Equipment.MissClip;
+                active = null;
+                FirstContact = contact = double.PositiveInfinity;
+                ready = now + StrikeButton.MissSeconds;
+                return true;
+            }
+            Clip = armed ? Equipment.HeavyClip : row.Clip;
+            FirstContact = contact = now + (armed ? Equipment.HeavyContact : row.Contact);
+            ready = contact + (armed ? Equipment.Recovery : Recovery);
+            return true;
+        }
         public void CancelQueue() => queued = null;
 
         public void Reset()
         {
             active = queued = null;
             Clip = null;
+            Charging = waitingForTap = false;
+            ChargeProgress = 0;
+            currentPress = queuedPress = 0;
+            queuedZone = Zone = StrikeZone.None;
             ready = 0;
         }
 
         public T TakeContact(double now)
         {
-            if (active == null || now < contact) return null;
+            if (active == null || waitingForTap || now < contact) return null;
             T target = active;
             if (second > 0)
             {
                 contact = second;
-                second = 0;
+                second = third;
+                third = 0;
+                if (Equipment.Id == Weapon.Nunchucks) currentPress = 0; // a landed flurry cannot turn into a charge
             }
             else active = null;
             return target;
@@ -162,14 +235,33 @@ namespace Flyboyz.Core
             if (active != null || now < ready) return null;
             T target = queued;
             queued = null;
+            currentPress = queuedPress;
+            Zone = queuedZone;
             return target;
         }
 
         public void Start(T target, StrikeKind kind, bool near, double now,
-            float elevation = 0, bool groundStance = false)
+            float elevation = 0, bool groundStance = false, int count = 1, Weapon weapon = Weapon.Unarmed)
         {
+            Equipment = WeaponRow.For(weapon);
+            chainStep = count;
+            waitingForTap = false;
+            ChargeProgress = 0;
+            Charging = false;
+            Weight = StrikeWeight.Light;
             Kind = kind;
             active = target;
+            third = 0;
+            if (weapon != Weapon.Unarmed)
+            {
+                bool alternate = Equipment.AlternateClip != null && count % 3 == 2;
+                Clip = alternate ? Equipment.AlternateClip : Equipment.LightClip;
+                FirstContact = contact = now + (alternate ? Equipment.AlternateContact : Equipment.Contact);
+                second = alternate && Equipment.Second > 0 ? now + Equipment.Second : 0;
+                third = alternate && Equipment.Third > 0 ? now + Equipment.Third : 0;
+                ready = Math.Max(contact, Math.Max(second, third)) + Equipment.Recovery;
+                return;
+            }
             bool punch = kind == StrikeKind.Punch;
             double delay;
             // The floor takes priority over steep angles. A jab is one command with two contacts.
@@ -179,6 +271,11 @@ namespace Flyboyz.Core
                 (Clip, delay) = punch ? ("StrikeUppercut", .38) : ("StrikeFlipKick", .34);
             else if (elevation < -50)
                 (Clip, delay) = punch ? ("StrikeHammer", .42) : ("StrikeDiveStomp", .40);
+            else if (near && Zone != StrikeZone.None)
+            {
+                var row = StrikeStyle.Select(Zone, Weight, count);
+                (Clip, delay) = (row.Clip, row.Contact);
+            }
             else if (near)
                 (Clip, delay) = punch ? ("StrikePunch", .18) : ("StrikeSide", .20);
             else

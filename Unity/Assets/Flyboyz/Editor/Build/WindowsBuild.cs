@@ -33,8 +33,25 @@ namespace Flyboyz.Editor.Build
         [MenuItem("Flyboyz/Build Windows training")]
         public static void BuildTraining() => Build(new[] { TrainingScene.Path }, TrainingPath);
 
+        /// <summary>A build of the whole opening. Make the opening scene first.</summary>
+        [MenuItem("Flyboyz/Build Windows opening")]
+        public static void BuildOpening() =>
+            Build(new[] { "Assets/Flyboyz/Scenes/Opening.unity" }, "Builds/Opening/Flyboyz.exe");
+
+        [MenuItem("Flyboyz/Build Windows story")]
+        public static void BuildStory() => Build(StoryScenes.Paths, "Builds/Story/Flyboyz.exe");
+
+        [MenuItem("Flyboyz/Build Windows club finale")]
+        public static void BuildFinale() => Build(new[] { ClubFinaleScene.Path }, "Builds/ClubFinale/Flyboyz.exe");
+
         private static void Build(string[] scenes, string output)
         {
+            string missing = scenes.FirstOrDefault(scene => !File.Exists(scene));
+            if (missing != null)
+            {
+                throw new FileNotFoundException("Make this scene before building it: " + missing);
+            }
+
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

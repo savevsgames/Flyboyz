@@ -17,19 +17,61 @@ namespace Flyboyz.Runtime
         private FlightBuild? pendingBuild;
         private FlightCapsule capsule;
         public FlightBuild Build => actorBuild;
+        [System.Serializable]
+        public sealed class Response
+        {
+            [Range(1, 80)] public float cruise, boost;
+            [Range(1, 800)] public float start, turn, brake;
+
+            public Response(FlightTuning preset)
+            {
+                cruise = preset.Cruise;
+                boost = preset.Boost;
+                start = preset.Acceleration;
+                turn = preset.Turn;
+                brake = preset.Brake;
+            }
+
+            public FlightTuning Read()
+            {
+                float normal = Mathf.Clamp(cruise, 1, 80);
+                return new FlightTuning(normal, Mathf.Clamp(boost, normal, 80),
+                    Mathf.Clamp(start, 1, 800), Mathf.Clamp(brake, 1, 800), Mathf.Clamp(turn, 1, 800));
+            }
+        }
+
         [SerializeField] private Profile profile = Profile.Precise;
+        [SerializeField] private Response precise = new Response(FlightTuning.Precise);
+        [SerializeField] private Response swift = new Response(FlightTuning.Swift);
+        public Response LiveResponse => profile == Profile.Swift ? swift : precise;
         [SerializeField] private bool usePreviewKeyboard = true;
 
         [SerializeField] private BoostTuning boostTuning = BoostTuning.Default;
         private readonly FlightStamina stamina = new FlightStamina();
-        private FlightTuning Tuning => profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
+        private FlightTuning Tuning => LiveResponse.Read();
         public float CruiseSpeed => Tuning.Cruise;
+        public FlyTime Clock { get; } = new FlyTime();
+        public double EnemyTime => Clock.EnemyTime(Time.timeAsDouble);
+        internal bool HoldForCharge { get; set; }
+        internal bool TrySpendStamina(float cost)
+        {
+            if (!stamina.TrySpend(cost, boostTuning, HeavyStrike.RefillDelay)) return false;
+            if (!stamina.Available && Clock.Active) Clock.Set(Time.timeAsDouble, true, true, false);
+            return true;
+        }
+
+        private void Spend(bool movingBoost)
+        {
+            stamina.Step(movingBoost, boostTuning, Time.fixedDeltaTime, Clock.Active);
+            if (Clock.Active && !stamina.Available) Clock.Set(Time.timeAsDouble, true, true, false);
+        }
         public float Stamina => stamina.Value;
         public bool IsBoosting => stamina.IsBoosting;
         public bool CanBoost => stamina.Available;
 
         private CharacterController body;
         private NVec heading = NVec.UnitZ;
+        internal NVec Heading => heading;
         private NVec wish;
         private bool boost, lowHover;
         private readonly FlightGround ground = new FlightGround();
@@ -131,9 +173,12 @@ namespace Flyboyz.Runtime
         {
             CancelApproach();
             resumeVelocity = Velocity;
-            evadeVelocity = direction.normalized * Mathf.Max(17.5f, Velocity.magnitude);
+            evadeLeft = SparringRing.EvadeDuration;
+            evadeVelocity = direction.normalized * SparringRing.EvadeSpeed(Velocity.magnitude, false);
+            PartnerFraction(transform.position, evadeVelocity * evadeLeft, true, out _, out bool breakthrough);
+            if (breakthrough)
+                evadeVelocity = direction.normalized * SparringRing.EvadeSpeed(Velocity.magnitude, true);
             Velocity = evadeVelocity;
-            evadeLeft = .20f;
         }
 
         internal void EndEvade()
@@ -142,17 +187,69 @@ namespace Flyboyz.Runtime
             evadeLeft = 0;
         }
 
+        private float PartnerFraction(Vector3 from, Vector3 travel, bool push,
+            out Vector3 nearest, out bool breakthrough)
+        {
+            nearest = default;
+            float yielding = 1;
+            float fraction = 1;
+            foreach (var target in Targetable.Active)
+            {
+                if (target.gameObject.scene != gameObject.scene ||
+                    !target.TryGetComponent<PracticeEnemy>(out var partner) ||
+                    !partner.isActiveAndEnabled || partner.IsKnockedOut || target.transform.IsChildOf(transform)) continue;
+                Vector3 at = partner.transform.position;
+                float entry = SparringRing.PilotFraction(ToCore(from), ToCore(travel), ToCore(at));
+                if (entry >= fraction) continue;
+                if (push && SparringRing.Yields(partner.IsLightweight, partner.IsStaggered, partner.IsThrown))
+                {
+                    yielding = Mathf.Min(yielding, entry);
+                    continue;
+                }
+                fraction = entry;
+                nearest = at;
+            }
+            breakthrough = yielding < fraction;
+            return fraction;
+        }
+
+        // Partners have no physics colliders. Keep the world sweep and restrict
+        // its requested segment against every partner, including non-targets.
+        private CollisionFlags MovePilot(Vector3 travel, bool push = false, bool slide = false)
+        {
+            Vector3 from = transform.position;
+            float fraction = PartnerFraction(from, travel, push, out var partner, out _);
+            var flags = body.Move(travel * fraction);
+            if (flags != CollisionFlags.None)
+            {
+                // A wall can redirect the controller off the requested segment.
+                Vector3 actual = transform.position - from;
+                float safe = PartnerFraction(from, actual, push, out _, out _);
+                if (safe < 1) flags |= body.Move(actual * (safe - 1));
+            }
+            if (fraction >= 1) return flags;
+            if (slide)
+            {
+                // Sweep the remaining tangent once against the world and *all*
+                // partners. Another blocker ends this move, as does a strike dash.
+                Vector3 tangent = ToUnity(SparringRing.Slide(ToCore(transform.position),
+                    ToCore(travel * (1 - fraction)), ToCore(partner)));
+                if (tangent.sqrMagnitude > 1e-10f) flags |= MovePilot(tangent, push);
+            }
+            return flags | CollisionFlags.Sides;
+        }
+
         private void StepEvade()
         {
             float duration = Mathf.Min(Time.fixedDeltaTime, evadeLeft);
             Vector3 delta = evadeVelocity * duration;
-            body.Move(delta);
+            MovePilot(delta, push: true, slide: true);
             current = transform.position;
-            if ((current - previous - delta).sqrMagnitude > .0004f || evadeLeft - duration < .00001f)
+            if (Vector3.Dot(current - previous, delta) < delta.sqrMagnitude * .5f || evadeLeft - duration < .00001f)
                 EndEvade();
             else evadeLeft -= duration;
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
-            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+            Spend(false);
         }
 
         private StrikeApproach approach;
@@ -160,6 +257,7 @@ namespace Flyboyz.Runtime
         private Vector3 approachOrigin;
 
         internal void CancelApproach() => destination = null;
+        internal Vector3 ReelDrift { get; set; }
 
         internal void Approach(Targetable target, string clip, double now, double contact)
         {
@@ -175,8 +273,9 @@ namespace Flyboyz.Runtime
         private bool StepApproach()
         {
             if (destination == null) return false;
+            var goalPoint = destination.Aim.position;
             if (!destination.isActiveAndEnabled ||
-                Physics.Linecast(current, destination.Aim.position, 1 << 6, QueryTriggerInteraction.Ignore))
+                Physics.Linecast(current, goalPoint, 1 << 6, QueryTriggerInteraction.Ignore))
             {
                 CancelApproach();
                 return false;
@@ -184,21 +283,22 @@ namespace Flyboyz.Runtime
             Vector3 goal = approachOrigin + ToUnity(approach.Offset(Time.fixedTimeAsDouble));
             Vector3 travel = goal - current;
             // Stop if a partner moves away. A blocked sweep never retries through or around cover.
-            if (Vector3.Distance(goal, destination.Aim.position) > Vector3.Distance(current, destination.Aim.position) + .001f)
+            if (Vector3.Distance(goal, goalPoint) > Vector3.Distance(current, goalPoint) + .001f)
             {
                 CancelApproach();
                 return false;
             }
-            if (travel.sqrMagnitude > 1e-10f) body.Move(travel);
+            if (travel.sqrMagnitude > 1e-10f) MovePilot(travel);
             current = transform.position;
             Velocity = Vector3.zero;
             ground.Observe(SampleFloor(), NVec.Zero, lowHover);
-            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+            Spend(false);
             if ((current - goal).sqrMagnitude > .0004f || Time.fixedTimeAsDouble >= approach.Contact)
                 CancelApproach();
             return true;
         }
 
+        public Vector3 CurrentDrift { get; set; }
         private void FixedUpdate()
         {
             if (pendingSpawn.HasValue)
@@ -215,17 +315,38 @@ namespace Flyboyz.Runtime
                 transform.position = pendingSpawn.Value;
                 body.enabled = true;
                 pendingSpawn = null;
+                ReelDrift = Vector3.zero;
                 previous = current = transform.position;
                 presentationRoot.localPosition = Vector3.zero;
                 Velocity = Vector3.zero;
                 ClearInput();
                 ground.Reset(SampleFloor());
                 stamina.Reset();
+                Clock.Set(Time.timeAsDouble, false, false, true);
                 PoseReset?.Invoke();
                 return;
             }
 
             previous = current;
+            if (HoldForCharge)
+            {
+                Velocity = ReelDrift = CurrentDrift = Vector3.zero;
+                ground.Observe(SampleFloor(), NVec.Zero, lowHover);
+                Spend(false);
+                return;
+            }
+            if (ReelDrift.sqrMagnitude > 0)
+            {
+                MovePilot(ReelDrift, slide: true);
+                previous = current = transform.position;
+                ReelDrift = Vector3.zero;
+            }
+            if (CurrentDrift.sqrMagnitude > 0)
+            {
+                MovePilot(CurrentDrift);
+                previous = current = transform.position;
+                CurrentDrift = Vector3.zero;
+            }
             if (IsEvading)
             {
                 StepEvade();
@@ -246,7 +367,7 @@ namespace Flyboyz.Runtime
             }
             WallNormal = SecondWallNormal = Vector3.zero;
             if (!walking) travel = SweepWalls(travel);
-            var flags = body.Move(travel);
+            var flags = MovePilot(travel, push: fast, slide: true);
             if (WallNormal != Vector3.zero) flags |= CollisionFlags.Sides;
             if ((flags & CollisionFlags.Above) != 0) ground.CancelLift();
             // A side sweep across a triangle seam can move the capsule vertically
@@ -254,7 +375,7 @@ namespace Flyboyz.Runtime
             if ((flags & CollisionFlags.Sides) != 0 && travel.y == 0f)
             {
                 float drift = transform.position.y - previous.y;
-                if (Mathf.Abs(drift) > 1e-6f) body.Move(Vector3.down * drift);
+                if (Mathf.Abs(drift) > 1e-6f) MovePilot(Vector3.down * drift);
             }
             current = transform.position;
             var actual = ToCore(current - previous);
@@ -262,10 +383,11 @@ namespace Flyboyz.Runtime
                 Velocity = ToUnity(FlightGround.WalkVelocity(step, actual));
             else
                 Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
-                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime));
+                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime,
+                        ToCore(WallNormal), ToCore(SecondWallNormal)));
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
-            stamina.Step(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
-                actual.LengthSquared() > 1e-8f, boostTuning, Time.fixedDeltaTime);
+            Spend(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
+                actual.LengthSquared() > 1e-8f);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
         }
 

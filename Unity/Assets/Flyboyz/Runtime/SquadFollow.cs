@@ -9,6 +9,7 @@ namespace Flyboyz.Runtime
     [DisallowMultipleComponent, DefaultExecutionOrder(50)]
     public sealed class SquadFollow : MonoBehaviour
     {
+        internal SquadSupport Support { get; set; }
         private readonly SquadFormation formation = new SquadFormation();
         private readonly V[] positions = new V[SquadFormation.Count];
         private readonly SquadMotion[] motion = new SquadMotion[SquadFormation.Count];
@@ -17,7 +18,12 @@ namespace Flyboyz.Runtime
         private SquadClearance clear;
         private V heading, previous;
         private int checking;
+        // Left behind this far for this long, a veteran catches up through the level
+        // and the others. Permission still applies, so closed mission gates hold.
+        private const float LostGap = 6, LostSeconds = 3;
+        private readonly float[] lost = new float[SquadFormation.Count];
         public SquadClearance Permission { get; set; }
+        internal VeteranExit Exit { get; set; }
         public bool Regroup { get; private set; }
         public bool Regrouped { get; private set; }
         public SquadMotion Motion(int slot) => motion[slot];
@@ -43,6 +49,7 @@ namespace Flyboyz.Runtime
         {
             formation.Reset();
             Array.Clear(motion, 0, motion.Length);
+            Array.Clear(lost, 0, lost.Length);
             previous = CorePosition(transform.position);
             heading = CorePosition(transform.forward);
             Regrouped = false;
@@ -95,11 +102,21 @@ namespace Flyboyz.Runtime
                 if (roots[i] == null || (holds != null && holds[i] == null)) return;
                 positions[i] = CorePosition(roots[i].position);
             }
+            if (Regroup) formation.AssignRegroup(positions, heading);
             for (int i = 0; i < roots.Length; i++)
             {
+                if (Support != null && Support.State((Veteran)i) == Duty.Away) continue;
+                if (Exit != null && !Exit.Joined(i)) continue;
                 checking = i;
-                var goal = holds == null ? SquadFormation.Slot(i, leader, heading, Regroup) :
+                var goal = holds == null ? formation.Goal(i, leader, heading, Regroup) :
                     CorePosition(holds[i].position);
+                if (Support != null && !Regroup && holds == null) goal = CorePosition(Support.Goal(i, World(goal)));
+                float gap = V.Distance(positions[i], goal);
+                if (holds != null) lost[i] = 0;
+                else if (lost[i] < LostSeconds) lost[i] = gap > LostGap ? lost[i] + Time.fixedDeltaTime : 0;
+                // Aim at the pilot's own free place, since the slot itself can lie in a wall.
+                else if (V.Distance(positions[i], leader) < 4 && Free(SquadFormation.Actor(i), positions[i])) lost[i] = 0;
+                else goal = leader;
                 var step = formation.Step(i, positions[i], goal, Regroup, Time.fixedDeltaTime, clear);
                 motion[i] = step.Motion;
                 roots[i].position = World(step.Position);
@@ -118,19 +135,32 @@ namespace Flyboyz.Runtime
             return V.DistanceSquared(offset, nearest) >= clearance * clearance;
         }
 
+        private static bool Free(string id, V at)
+        {
+            var body = new FlightCapsule(FlightBuild.Adult, id == SquadFormation.Scout ? .705f : .762f);
+            Vector3 center = World(at) + Vector3.up * body.CenterY;
+            Vector3 axis = Vector3.up * (body.Height * .5f - body.Radius);
+            return !Physics.CheckCapsule(center - axis + Vector3.up * FlightMotor.WallInset, center + axis,
+                body.Radius + FlightCapsule.Skin, 1 << 6, QueryTriggerInteraction.Ignore);
+        }
+
         private bool Clear(string id, V from, V to)
         {
             if (Permission != null && !Permission(id, from, to)) return false;
+            if (lost[checking] >= LostSeconds) return true;
             V delta = to - from;
             if (!Passes(from, delta, previous, pilot != null && pilot.Build == FlightBuild.Adult ? 1.9f : 1.65f)) return false;
             for (int i = 0; i < positions.Length; i++)
-                if (i != checking && !Passes(from, delta, positions[i])) return false;
+                if (i != checking && (Support == null || Support.State((Veteran)i) != Duty.Away) && !Passes(from, delta, positions[i])) return false;
 
             var body = new FlightCapsule(FlightBuild.Adult, id == SquadFormation.Scout ? .705f : .762f);
             float radius = body.Radius + FlightCapsule.Skin;
             Vector3 center = World(from) + Vector3.up * body.CenterY;
             Vector3 axis = Vector3.up * (body.Height * .5f - body.Radius);
-            Vector3 a = center - axis, b = center + axis, move = World(delta);
+            // PhysX includes exact floor contact in CheckCapsule. Lift just the sole
+            // by the flight sweep inset, retaining full side and helmet clearance.
+            Vector3 a = center - axis + Vector3.up * FlightMotor.WallInset;
+            Vector3 b = center + axis, move = World(delta);
             const int world = 1 << 6;
             const QueryTriggerInteraction ignore = QueryTriggerInteraction.Ignore;
             return !Physics.CheckCapsule(a, b, radius, world, ignore) &&

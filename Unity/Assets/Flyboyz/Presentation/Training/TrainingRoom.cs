@@ -55,6 +55,38 @@ namespace Flyboyz.Presentation.Training
             {
                 Partners[i].Configure(player, spots[i].position);
             }
+
+            // Without the room's size they stand at their places and never circle or take turns.
+            if (player.TryGetComponent(out SparringDefense defense))
+            {
+                Collider floor = Box("arena.floor"), ceiling = Box("arena.ceiling");
+                if (floor == null || ceiling == null)
+                {
+                    Debug.LogError("TrainingRoom found no arena.floor or arena.ceiling, so the partners stand still.", this);
+                    return;
+                }
+
+                Bounds inside = floor.bounds;
+                inside.SetMinMax(
+                    new Vector3(inside.min.x, inside.max.y, inside.min.z),
+                    new Vector3(inside.max.x, ceiling.bounds.min.y, inside.max.z));
+                defense.SetArena(inside);
+                player.gameObject.AddComponent<PracticeMenu>().Bind(inside, entry.position, Partners);
+            }
+        }
+
+        /// <summary>A collider of the generated room, at any depth.</summary>
+        private Collider Box(string box)
+        {
+            foreach (Collider found in entry.root.GetComponentsInChildren<Collider>())
+            {
+                if (found.name == box)
+                {
+                    return found;
+                }
+            }
+
+            return null;
         }
 
         private void Update()

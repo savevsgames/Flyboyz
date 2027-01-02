@@ -6,23 +6,24 @@ namespace Flyboyz.Core
     // Speeds in adult body lengths/s, rates in body lengths/s².
     public readonly struct FlightTuning
     {
-        public readonly float Cruise, Boost, Acceleration, Brake;
+        public readonly float Cruise, Boost, Acceleration, Brake, Turn;
 
-        public FlightTuning(float cruise, float boost, float acceleration, float brake)
+        public FlightTuning(float cruise, float boost, float acceleration, float brake, float? turn = null)
         {
             Cruise = cruise;
             Boost = boost;
             Acceleration = acceleration;
             Brake = brake;
+            Turn = turn ?? acceleration;
             Validate();
         }
 
-        public static FlightTuning Precise => new FlightTuning(10, 20, 50, 80);
-        public static FlightTuning Swift => new FlightTuning(12, 26, 60, 52);
+        public static FlightTuning Precise => new FlightTuning(20, 40, 200, 320, 400);
+        public static FlightTuning Swift => new FlightTuning(24, 52, 240, 208, 480);
 
         internal void Validate()
         {
-            if (!(Cruise > 0 && Boost >= Cruise && Acceleration > 0 && Brake > 0)
+            if (!(Cruise > 0 && Boost >= Cruise && Acceleration > 0 && Brake > 0 && Turn > 0) || float.IsInfinity(Turn)
                 || float.IsInfinity(Boost) || float.IsInfinity(Acceleration) || float.IsInfinity(Brake))
                 throw new ArgumentException("Flight tuning requires positive finite rates and boost >= cruise.");
         }
@@ -59,8 +60,14 @@ namespace Flyboyz.Core
                 + Vector3.UnitY * local.Y + forward * local.Z;
         }
 
+        public static bool Redirecting(Vector3 velocity, Vector3 wish)
+        {
+            float product = velocity.LengthSquared() * wish.LengthSquared();
+            return product > 1e-6f && Vector3.Dot(velocity, wish) < .98f * (float)Math.Sqrt(product);
+        }
+
         // Integrate to the instant target speed is reached, then coast for the rest of the tick.
-        public static FlightStep Step(Vector3 velocity, Vector3 wish, bool boost, FlightTuning tuning, float dt)
+        public static FlightStep Step(Vector3 velocity, Vector3 wish, bool boost, FlightTuning tuning, float dt, bool continuingTurn = false)
         {
             tuning.Validate();
             if (!(dt > 0) || float.IsInfinity(dt)) throw new ArgumentOutOfRangeException(nameof(dt));
@@ -68,7 +75,8 @@ namespace Flyboyz.Core
             if (wish.LengthSquared() > 1) wish = Vector3.Normalize(wish);
             Vector3 target = wish * (boost ? tuning.Boost : tuning.Cruise);
             Vector3 delta = target - velocity;
-            float rate = target.LengthSquared() < velocity.LengthSquared() ? tuning.Brake : tuning.Acceleration;
+            float rate = target != Vector3.Zero && (continuingTurn || Redirecting(velocity, wish))
+                ? tuning.Turn : target.LengthSquared() < velocity.LengthSquared() ? tuning.Brake : tuning.Acceleration;
             float duration = delta.Length() / rate;
             float ramp = Math.Min(duration, dt);
             Vector3 next = duration <= dt ? target : velocity + delta * (dt / duration);
@@ -91,15 +99,37 @@ namespace Flyboyz.Core
             return travel + normal * Math.Max(0, inward - Math.Max(0, room));
         }
 
+        // Choose the nearest legal horizontal velocity for two upright faces.
+        // Reversing away from either wall and climbing along both remain legal.
+        private static Vector3 CornerVelocity(Vector3 velocity, Vector3 a, Vector3 b)
+        {
+            a.Y = b.Y = 0;
+            a = Vector3.Normalize(a);
+            b = Vector3.Normalize(b);
+            float va = Vector3.Dot(velocity, a), vb = Vector3.Dot(velocity, b);
+            if (va >= 0 && vb >= 0) return velocity;
+            Vector3 alongA = velocity - a * va;
+            if (va < 0 && Vector3.Dot(alongA, b) >= 0) return alongA;
+            Vector3 alongB = velocity - b * vb;
+            if (vb < 0 && Vector3.Dot(alongB, a) >= 0) return alongB;
+            return new Vector3(0, velocity.Y, 0);
+        }
+
         // Infer the blocked horizontal direction from the sweep, not individual triangle normals.
         // Keep the end-of-tick velocity (not the average speed) on unobstructed axes.
-        public static Vector3 AfterContact(FlightStep step, Vector3 actual, float dt)
+        public static Vector3 AfterContact(FlightStep step, Vector3 actual, float dt,
+            Vector3 firstWall = default, Vector3 secondWall = default)
         {
             Vector3 velocity = step.Velocity;
             Vector3 lost = step.Displacement - actual;
             lost.Y = 0;
             float into = Vector3.Dot(velocity, lost);
-            if (lost.LengthSquared() > 1e-8f && into > 0)
+            // At a corner the combined displacement loss looks like one diagonal
+            // face. Projecting onto that fictitious tangent leaves alternating
+            // sideways speed as acceleration changes direction inside the tick.
+            if (Math.Abs(firstWall.X * secondWall.Z - firstWall.Z * secondWall.X) > .0001f)
+                velocity = CornerVelocity(velocity, firstWall, secondWall);
+            else if (lost.LengthSquared() > 1e-8f && into > 0)
                 velocity -= lost * (into / lost.LengthSquared());
 
             // A wall seam must never turn horizontal motion into lift. Keep reversals

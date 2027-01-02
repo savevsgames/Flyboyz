@@ -17,14 +17,15 @@ namespace Flyboyz.Tests.PlayMode
     {
         [UnityTest, Timeout(30000)]
         public IEnumerator HeHoldsTheSelectedWeapon(
-            [Values(Weapon.Staff, Weapon.Pebble, Weapon.Reel)] Weapon weapon)
+            [Values(Weapon.Staff, Weapon.Pebble, Weapon.Reel, Weapon.Needle, Weapon.Nunchucks)] Weapon weapon)
         {
             yield return StartAt(12f, 0f);
             PilotWeaponry gear = Armed(weapon);
             yield return Hold(0.3f);
-            Assert.That(flight.GetComponent<WeaponAnimator>().Shown, Is.EqualTo(weapon.ToString()));
+            Assert.That(flight.GetComponent<WeaponAnimator>().Shown, Is.EqualTo(Stem(weapon)));
             string held = weapon == Weapon.Staff ? "Prop_Staff"
-                : weapon == Weapon.Pebble ? "Prop_PebbleGrip" : "Prop_FlyPaperReel";
+                : weapon == Weapon.Pebble ? "Prop_PebbleGrip"
+                : weapon == Weapon.Reel ? "Prop_FlyPaperReel" : "Prop_" + weapon;
             Assert.That(Prop(held).gameObject.activeInHierarchy, Is.True);
             Assert.That(Prop(weapon.ToString()).gameObject.activeSelf, Is.False, "the plain shape");
             Capture("Weapon" + weapon);
@@ -36,11 +37,11 @@ namespace Flyboyz.Tests.PlayMode
 
         [UnityTest, Timeout(30000)]
         public IEnumerator HeChargesAndStrikesWithTheWeapon(
-            [Values(Weapon.Staff, Weapon.Pebble)] Weapon weapon)
+            [Values(Weapon.Staff, Weapon.Pebble, Weapon.Needle, Weapon.Nunchucks)] Weapon weapon)
         {
             yield return StartAt(12f, 0f);
             Armed(weapon);
-            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 2.5f));
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 2f));
             WeaponRow row = WeaponRow.For(weapon);
             var targeting = flight.GetComponent<TargetLock>();
             try
@@ -48,16 +49,16 @@ namespace Flyboyz.Tests.PlayMode
                 yield return Hold(0.1f);
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 targeting.SetCombatInput(false, true, StrikeZone.None);
-                yield return WaitFor(() => flightAnimator.Clip == weapon + "Charge", 0.6f);
+                yield return WaitFor(() => flightAnimator.Clip == Stem(weapon) + "Charge", 0.6f);
                 yield return Hold(0.15f);
-                AssertPlaying(weapon + "Charge");
+                AssertPlaying(Stem(weapon) + "Charge");
                 Capture(weapon + "Charge");
                 yield return Hold(0.3f);
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 targeting.SetCombatInput(false, false, StrikeZone.None);
                 yield return WaitFor(() => flightAnimator.Clip == row.HeavyClip, 0.5f);
                 Assert.That(flightAnimator.Clip, Is.EqualTo(row.HeavyClip));
-                yield return Hold((float)row.Contact);
+                yield return Hold((float)row.HeavyContact);
                 Capture(row.HeavyClip + "Contact");
             }
             finally
@@ -138,9 +139,13 @@ namespace Flyboyz.Tests.PlayMode
             gear.Teach(Weapon.Staff);
             gear.Teach(Weapon.Pebble);
             gear.Teach(Weapon.Reel);
+            gear.Teach(Weapon.Needle);
+            gear.Teach(Weapon.Nunchucks);
             Assert.That(gear.Select(weapon), Is.True);
             return gear;
         }
+
+        private static string Stem(Weapon weapon) => weapon == Weapon.Nunchucks ? "Nunchuck" : weapon.ToString();
 
         private Transform Prop(string name) =>
             flight.GetComponentsInChildren<Transform>(true).First(part => part.name == name);

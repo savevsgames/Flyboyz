@@ -24,7 +24,7 @@ namespace Flyboyz.Presentation.Combat
         private const float HangSeconds = 0.12f;
         private const float HangLength = 0.45f;
 
-        // The start of the clip names, and for the selectable ones also the name in the Weapon enum.
+        // The start of the clip names, the held part, the loose part and its line.
         private static readonly string[][] Models =
         {
             new[] { "Needle", "Prop_Needle", null, null },
@@ -119,15 +119,8 @@ namespace Flyboyz.Presentation.Combat
 
             if (stem == ReelStem && loadedLine != null && loadedLine.Snared != null)
             {
-                if (loadedLine.Passive)
-                {
-                    facing = flight.Velocity;
-                    return "ReelPayOut";
-                }
-
-                facing = loadedLine.Snared.Aim.position - transform.position;
-                return loadedLine.Snared.TryGetComponent(out PracticeEnemy enemy) && enemy.ReelWeight == ReelWeight.Heavy
-                    ? "ReelTow" : "ReelPull";
+                facing = loadedLine.Passive ? flight.Velocity : loadedLine.Snared.Aim.position - transform.position;
+                return loadedLine.PilotLoop;
             }
 
             string guard = stem + "Guard";
@@ -206,7 +199,9 @@ namespace Flyboyz.Presentation.Combat
             gear == null || !gear.isActiveAndEnabled ? null
             : gear.Selected == Weapon.Staff ? "Staff"
             : gear.Selected == Weapon.Pebble ? "Pebble"
-            : gear.Selected == Weapon.Reel ? ReelStem : null;
+            : gear.Selected == Weapon.Reel ? ReelStem
+            : gear.Selected == Weapon.Needle ? "Needle"
+            : gear.Selected == Weapon.Nunchucks ? "Nunchuck" : null;
 
         /// <summary>The models come hidden inside the character, on his hand.</summary>
         private bool FindModels()
@@ -253,7 +248,7 @@ namespace Flyboyz.Presentation.Combat
         /// <summary>PilotWeaponry makes a plain shape under the same hand. It is a new one after every change.</summary>
         private void HidePlainShape()
         {
-            Transform plain = shown.Held.parent.Find(shown.Stem);
+            Transform plain = shown.Held.parent.Find(shown.Stem == "Nunchuck" ? nameof(Weapon.Nunchucks) : shown.Stem);
             if (plain != null && plain.gameObject.activeSelf)
             {
                 plain.gameObject.SetActive(false);

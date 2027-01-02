@@ -13,7 +13,7 @@ namespace Flyboyz.Runtime
         private Action save;
         private GameObject shape;
         private InputActionMap bound;
-        private readonly InputAction[] equipment = new InputAction[4];
+        private readonly InputAction[] equipment = new InputAction[6];
         public Weapon Selected => kit?.Current ?? Weapon.Unarmed;
 
         public void Bind(CampaignProgress progress, Action saveLesson)
@@ -88,7 +88,18 @@ namespace Flyboyz.Runtime
                 piece.transform.localScale = size;
             }
 
-            if (Selected == Weapon.Staff)
+            if (Selected == Weapon.Needle)
+            {
+                Part(PrimitiveType.Cylinder, Vector3.up * .5f, new Vector3(.035f, .7f, .035f));
+                Part(PrimitiveType.Cube, Vector3.up * .12f, new Vector3(.32f, .04f, .04f));
+            }
+            else if (Selected == Weapon.Nunchucks)
+            {
+                Part(PrimitiveType.Cylinder, Vector3.zero, new Vector3(.055f, .33f, .055f));
+                Part(PrimitiveType.Cube, new Vector3(.12f, .33f, 0), new Vector3(.24f, .015f, .015f));
+                Part(PrimitiveType.Cylinder, Vector3.right * .24f, new Vector3(.055f, .33f, .055f));
+            }
+            else if (Selected == Weapon.Staff)
                 Part(PrimitiveType.Cylinder, Vector3.zero, new Vector3(.055f, .9f, .055f));
             else if (Selected == Weapon.Pebble)
             {

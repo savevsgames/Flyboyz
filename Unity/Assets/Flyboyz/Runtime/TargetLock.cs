@@ -36,6 +36,8 @@ namespace Flyboyz.Runtime
         private readonly List<Targetable> sweep = new List<Targetable>();
 
         private FlyPaperLine reel;
+        public FlyPaperLine ActiveLine => WeaponSlot == Weapon.Reel && reel && !reel.Loaded ? reel : null;
+        public event Action<Vector3> ReelHooked;
         private void Impact(Targetable contact)
         {
             WeaponRow row = strikes.Equipment;
@@ -197,7 +199,7 @@ namespace Flyboyz.Runtime
             if (strike && WeaponSlot == Weapon.Reel && reel != null && !reel.Loaded)
             {
                 if (reel.Passive) reel.Release();
-                else reel.TryHook(Candidate, view);
+                else if (reel.TryHook(Candidate, view)) ReelHooked?.Invoke(view.forward);
                 strikes.CancelQueue();
                 return;
             }

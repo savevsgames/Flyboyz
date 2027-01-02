@@ -32,7 +32,7 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | Gameplay/Menu | M opens and closes the game menu. Time crawls at 5% and never stops, no stamina is spent and the lock stays | GameMenu shows style, gear and keys, and is the only code that sets Time.timeScale. |
 | Gameplay/SwitchTarget | Tab changes the lock without attacking | TargetLock.Current is the lock. Candidate previews the next strike. TargetChanged sends the new Targetable or null. Aim and Radius drive the marker. |
 | Gameplay/LaunchKick and Gameplay/GrabThrow | Q requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
-| Gameplay/Equipment1 through Gameplay/Equipment4 | Number keys 1–4 select equipment slots | No equipment assigned yet |
+| Gameplay/Equipment1 through Gameplay/Equipment6 | Number keys 1–6 select learned equipment | Fists, staff, pebble, reel, needle, nunchucks |
 | Gameplay/LockTarget | Right click without a lock locks the creature at the reticle | TargetLock.Lockable is what it would lock now, and lights the reticle. |
 | Gameplay/Strike | Left click requests a punch or kick on the locked creature, or without a lock on the one at the reticle. Under a lock, direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
 | Gameplay/Block | Right click held under a lock blocks that enemy's attacks | Reserved for the combat executor |

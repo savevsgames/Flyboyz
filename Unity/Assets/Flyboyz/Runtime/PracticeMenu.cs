@@ -48,7 +48,7 @@ namespace Flyboyz.Runtime
             centre = new GameObject("Practice curtain").transform;
             centre.position = room.center;
             centre.rotation = Quaternion.Euler(0, 180, 0);
-            var hook = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var hook = FlightPrimitive.Make(PrimitiveType.Sphere);
             hook.name = "Practice tether";
             hook.GetComponent<Collider>().enabled = false;
             hook.transform.SetParent(centre, false);
@@ -56,7 +56,7 @@ namespace Flyboyz.Runtime
             hook.AddComponent<GrappleAnchor>();
             for (int i = 0; i < team.Length; i++)
             {
-                var ally = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var ally = FlightPrimitive.Make(PrimitiveType.Cube);
                 ally.name = ((Veteran)i).ToString();
                 ally.GetComponent<Collider>().enabled = false;
                 ally.transform.localScale = new Vector3(.65f, .8f, .6f);

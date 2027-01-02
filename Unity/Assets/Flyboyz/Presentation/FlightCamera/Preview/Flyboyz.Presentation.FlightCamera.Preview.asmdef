@@ -1,7 +1,7 @@
 {
     "name": "Flyboyz.Presentation.FlightCamera.Preview",
     "rootNamespace": "Flyboyz.Presentation.FlightCamera.Preview",
-    "references": ["Flyboyz.Presentation"],
+    "references": ["Flyboyz.Presentation", "Flyboyz.Runtime"],
     "autoReferenced": false,
     "defineConstraints": ["UNITY_EDITOR"],
     "noEngineReferences": false

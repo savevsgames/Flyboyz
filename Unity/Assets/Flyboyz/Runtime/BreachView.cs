@@ -59,16 +59,12 @@ namespace Flyboyz.Runtime
 
         private Transform Sheet(Piece part, Color tint)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var go = FlightPrimitive.Make(PrimitiveType.Cube, tint);
             go.name = part.key;
             go.GetComponent<Collider>().enabled = false;
             go.transform.SetParent(effects.transform,false);
             go.transform.position = V(part.centre);
             if (part.size != null && part.size.Length == 3) go.transform.localScale = V(part.size);
-            var paint = new MaterialPropertyBlock();
-            paint.SetColor("_BaseColor",tint);
-            paint.SetColor("_Color",tint);
-            go.GetComponent<Renderer>().SetPropertyBlock(paint);
             return go.transform;
         }
 

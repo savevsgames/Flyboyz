@@ -1,6 +1,6 @@
 using Flyboyz.Presentation.Targeting;
 using UnityEngine;
-using UnityEngine.Rendering;
+using Flyboyz.Runtime;
 using NVector3 = System.Numerics.Vector3;
 
 namespace Flyboyz.Presentation.FlightCamera.Preview
@@ -142,18 +142,11 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
 
         private static GameObject Shape(PrimitiveType type, string name, Transform parent, NVector3 position, NVector3 size)
         {
-            GameObject shape = GameObject.CreatePrimitive(type);
+            GameObject shape = FlightPrimitive.Make(type);
             shape.name = name;
             shape.transform.SetParent(parent, false);
             shape.transform.localPosition = ToUnity(position);
             shape.transform.localScale = ToUnity(size);
-
-            // Primitives ship with a built-in pipeline material. Use the active pipeline's own when there is one.
-            RenderPipelineAsset pipeline = GraphicsSettings.currentRenderPipeline;
-            if (pipeline != null && pipeline.defaultMaterial != null)
-            {
-                shape.GetComponent<Renderer>().sharedMaterial = pipeline.defaultMaterial;
-            }
 
             return shape;
         }

@@ -32,7 +32,13 @@ namespace Flyboyz.Runtime
             follow.Support = this;
             pilot = GetComponent<FlightController>();
             pilot.PoseReset += Retry;
-            for (int i = 0; i < roots.Length; i++) Rally((Veteran)i);
+            for (int i = 0; i < roots.Length; i++)
+            {
+                var story = StoryPlayer.Active;
+                if (story != null && story.Current != null && !StoryTable.WithPilot(story.Ledger, story.Current, i))
+                    Leave((Veteran)i);
+                else Rally((Veteran)i);
+            }
             Retry();
         }
 

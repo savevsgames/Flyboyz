@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
 using System.Text.Json;
 using Flyboyz.Core;
 using static Flyboyz.Core.StoryChapter;
@@ -18,13 +20,12 @@ var slot = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 try
 {
     var route = new StoryRoute(ProgressFile.Load(slot));
-    void Reload(StoryChapter expected)
+    void Reload(string expected)
     {
         ProgressFile.Save(slot, route.Save);
         route = new StoryRoute(ProgressFile.Load(slot));
         Check(route.Chapter == expected && !route.Replaying, "continue " + expected);
-        foreach (StoryChapter c in Enum.GetValues<StoryChapter>())
-            Check(route.Reached(c) == (c <= expected && c < Finished), "menu gate " + c);
+        Check(route.Reached(expected) == (expected != Finished), "menu gate");
         if (expected != Opening) Check(route.Playing.Rank(Talent.Strength) == 1, "lost rank");
         Console.WriteLine("Saved and restored " + expected);
     }
@@ -60,6 +61,8 @@ try
     legacy.MarkOnce(MissionSession.Surface);
     new WeaponKit(legacy).Teach(Weapon.Staff);
     legacy.MarkOnce(StoryRoute.Archive);
+    legacy.MarkOnce(StoryTable.Title);
+    legacy.MarkOnce(StoryRoute.Leak);
     Check(new StoryRoute(legacy).Frontier == Attic, "pre-flashback archive save");
     var attic = new AtticMission();
     attic.Dialogue.Skip();
@@ -70,6 +73,8 @@ try
     attic.Dialogue.Skip();
     attic.Tick(0,false,false);
     Check(attic.Step == AtticStep.Complete && route.Complete(Attic), "attic escape");
+    Reload(Return);
+    Check(route.Complete(Return), "resupply");
     Reload(Crossing);
     Check(!route.Complete(Crossing), "cannot skip chase");
     session = new MissionSession(route.Playing, rooms, flood);
@@ -84,13 +89,13 @@ try
     session.Dialogue.Skip();
     chase.Tick(.02f, chase.Target, true, false);
     Check(route.Complete(Crossing), "clue");
-    Reload(Return);
+    Reload(Mill);
     Check(route.Select(Attic) && route.Replaying, "replay attic");
     Check(route.Complete(Attic) && route.Replaying && !route.Playing.HasSeen(BasketMission.Caught), "fresh chase");
     Check(route.Save.HasSeen(BasketMission.Clue), "saved clue unchanged");
+    Check(route.Complete(Return), "replay resupply");
     route.Playing.MarkOnce(BasketMission.Clue);
     Check(route.Complete(Crossing) && !route.Replaying && route.Playing == route.Save, "return to real ledger");
-    Check(route.Complete(Return), "resupply");
     Reload(Mill);
     var kit = new WeaponKit(route.Playing);
     Check(kit.Select(Weapon.Staff) && kit.Select(Weapon.Pebble) && kit.Select(Weapon.Reel), "mill loadout");
@@ -102,11 +107,61 @@ try
         route.Frontier == Finished, "replay preserves completed run");
     Check(route.Select(Opening) && route.Replaying && route.Playing.OpeningStep == 0, "fresh Dad");
     Check(!route.Playing.HasSeen(MissionSession.Surface), "no future story leaked");
-    foreach (StoryChapter c in Enum.GetValues<StoryChapter>())
+    foreach (var c in StoryTable.Rows.Select(r=>r.Id))
     {
         if (c == Finished) continue;
         Check(route.Select(c) && route.Replaying && new StoryRoute(route.Playing).Frontier == c, "replay " + c);
     }
     Reload(Finished);
+    var rows = StoryTable.Rows.ToList();
+    var extra = new StoryRow("chapter.test", "Inserted", "Test.unity", "event.test.end");
+    rows.Insert(rows.FindIndex(r => r.Id == Attic), extra);
+    var moved = new StoryRoute(route.Save,rows);
+    Check(moved.Chapter == extra.Id && moved.Complete(extra.Id) && moved.Chapter == Finished, "insert once");
+    rows.Remove(extra);
+    rows.Reverse();
+    Check(new StoryRoute(route.Save,rows).Frontier == Finished, "remove and reorder");
+    var earlier = new CampaignProgress();
+    foreach (var row in rows.Where(r => r.Id != Return)) row.Seed(earlier);
+    Check(new StoryRoute(earlier,rows).Frontier == Return, "old clue without gear");
+    var live = new CampaignProgress();
+    foreach (var row in StoryTable.Rows)
+    {
+        ProgressFile.Save(slot, live);
+        var body = File.ReadAllText(slot).Replace("Flyboyz 2\n","Flyboyz 1\n");
+        File.WriteAllText(slot,body);
+        Check(new StoryRoute(ProgressFile.Load(slot)).Chapter == row.Id,"v1 " + row.Id);
+        row.Seed(live);
+    }
+    Check(live.Points == 5, "before rally");
+    foreach (var fact in StoryTable.Rally) live.MarkOnce(fact);
+    Check(live.Points == StoryTable.Budget && live.Points == 6,"six rewards");
+    live.CombatProbe = () => CampaignProgress.Threat(false,false,30,true);
+    Check(!live.Spend(Talent.Strength) && CampaignProgress.Threat(true,false,99,false) &&
+        CampaignProgress.Threat(false,true,99,false), "combat gate");
+    live.CombatProbe = () => CampaignProgress.Threat(false,false,30,false);
+    foreach (Talent t in Enum.GetValues<Talent>()) for(int i=0;i<2;i++) Check(live.Spend(t),"spend after fight");
+    ProgressFile.Save(slot, live);
+    var full = ProgressFile.Load(slot);
+    Check(full.Points == 0 && full.Rank(Talent.Toughness)==2,"load events before ranks");
+    string stats = Path.ChangeExtension(slot,".stats");
+    File.WriteAllText(stats,"record");
+    File.WriteAllText(stats+".bak","backup");
+    string ext = ProgressFile.NewGame(slot);
+    foreach(var file in new[] { slot,slot+".bak",stats,stats+".bak" })
+    {
+        Check(File.Exists(file+ext),"archive");
+        File.Delete(file+ext);
+    }
+    Check(new StoryRoute(ProgressFile.Load(slot)).Frontier == Opening,"new game");
+    using var names = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Names.json")));
+    var events = names.RootElement.GetProperty("event").EnumerateArray().Select(v=>v.GetString()).ToHashSet();
+    var ids = names.RootElement.GetProperty("chapter").EnumerateArray().Select(v=>v.GetString()).ToHashSet();
+    foreach(var row in StoryTable.Rows)
+        Check(ids.Contains(row.Id) && row.Facts.Concat(row.Rewards).All(events.Contains) &&
+            (row.Requires == null || row.Facts.Contains(row.Requires)), "unregistered " + row.Id);
+    var lessons = StoryTable.Rows.SelectMany(r=>r.Gear).Concat(StoryTable.ReservedGear).ToHashSet();
+    foreach(var w in Enum.GetValues<Weapon>())
+        if (w >= Weapon.Staff) Check(lessons.Contains(WeaponRow.For(w).Lesson),"missing lesson "+w);
 }
 finally { File.Delete(slot); File.Delete(slot + ".bak"); }

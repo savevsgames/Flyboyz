@@ -25,6 +25,7 @@ namespace Flyboyz.Tests.PlayMode
             progress.Advance(5, RescueCheckpoint.Regrouped);
             progress.MarkOnce(MissionSession.Ambush);
             progress.MarkOnce(MissionSession.Surface);
+            progress.MarkOnce(StoryTable.Title);
             var background = InputSystem.settings.backgroundBehavior;
             var editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
             string previous = StoryPlayer.TestSavePath;

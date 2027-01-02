@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using Flyboyz.Core;
 using Flyboyz.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -9,8 +11,9 @@ namespace Flyboyz.Editor.Build
 {
     public static class StoryScenes
     {
-        internal static readonly string[] Paths = { StoryPlayer.Menu, OpeningScene.Path,
-            StoryPlayer.Safehouse, CurtainRailScene.Path, StoryPlayer.Lab, AtticScene.Path, MarketMillScene.Path };
+        internal static readonly string[] Paths = new[] { StoryPlayer.Menu }.Concat(StoryTable.Rows
+            .SelectMany(row => new[] { row.Scene, row.Memory }).Where(scene => scene != null)
+            .Select(scene => StoryPlayer.Folder + scene)).Distinct().ToArray();
 
         [MenuItem("Flyboyz/Make story scenes")]
         public static void Generate()

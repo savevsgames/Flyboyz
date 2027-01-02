@@ -206,7 +206,7 @@ namespace Flyboyz.Tests.PlayMode
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 yield return WaitFor(() => flightAnimator.Clip == "PebbleSlam", 0.5f);
                 Assert.That(flightAnimator.Clip, Is.EqualTo("PebbleSlam"));
-                yield return Hold(0.36f);
+                yield return LogThrow(partner, 0.36f);
                 for (float t = 0f; t < 0.1f; t += Time.deltaTime)
                 {
                     Transform line = Prop("Prop_PebbleLine");
@@ -224,6 +224,25 @@ namespace Flyboyz.Tests.PlayMode
             {
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        /// <summary>Writes where everything is on every frame of a throw, to explain a line that points the wrong way.</summary>
+        private IEnumerator LogThrow(HitReactions partner, float seconds)
+        {
+            Animator body = Prop("Prop_PebbleGrip").GetComponentInParent<Animator>();
+            Transform line = Prop("Prop_PebbleLine");
+            Transform stone = Prop("Prop_PebbleFree");
+            Transform aim = partner.GetComponent<Targetable>().Aim;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                yield return null;
+                AnimatorStateInfo state = body.IsInTransition(0)
+                    ? body.GetNextAnimatorStateInfo(0) : body.GetCurrentAnimatorStateInfo(0);
+                Debug.Log($"PebbleThrow t={t:0.000} frame={Time.deltaTime:0.000} clip={flightAnimator.Clip}"
+                    + $" state={state.normalizedTime * state.length:0.000} body={body.transform.eulerAngles:0.0}"
+                    + $" hand={line.position:0.00} stone={stone.position:0.00} line={line.lossyScale:0.00}"
+                    + $" aim={aim.position:0.00} target={flight.GetComponent<StrikeAnimator>().Target}");
             }
         }
 

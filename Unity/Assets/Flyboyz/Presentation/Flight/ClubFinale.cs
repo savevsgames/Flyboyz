@@ -49,6 +49,7 @@ namespace Flyboyz.Presentation.Flight
             pilot = GetComponent<FlightController>();
             driver = GetComponent<FlightInputDriver>();
             Approach = new ClubApproach(id => Point(Socket(floor,id)), id => Point(Socket(ranks,id)));
+            Approach.BeginCall(StoryPlayer.Active?.Ledger);
             var gap = World(Approach.Gap);
             const float w = ClubApproach.HalfWidth, h = ClubApproach.HalfHeight;
             var gold = new Color(1,.65f,.08f);
@@ -86,6 +87,16 @@ namespace Flyboyz.Presentation.Flight
                 team[i].position = World(Approach.Start) + new Vector3(i*2-3,0,-3);
         }
 
+        public bool OnRadio => Approach?.Radio.HazardsPaused == true;
+        public void Answer()
+        {
+            var keys = Keyboard.current;
+            if (keys == null || StoryPlayer.Active == null) return;
+            bool skip = keys.backspaceKey.wasPressedThisFrame;
+            if ((skip || keys.enterKey.wasPressedThisFrame) && Approach.Answer(StoryPlayer.Active.Ledger, skip))
+                StoryPlayer.Active.Save();
+        }
+
         // The driver supplies only live gameplay input, respecting the M menu and pause.
         public void Read(InputActionMap map)
         {
@@ -96,7 +107,7 @@ namespace Flyboyz.Presentation.Flight
 
         private void LateUpdate()
         {
-            if (handedOver || driver.Paused) return;
+            if (handedOver || driver.Paused || OnRadio) return;
             if (escaped)
             {
                 handedOver = true;
@@ -147,6 +158,12 @@ namespace Flyboyz.Presentation.Flight
         private void OnGUI()
         {
             if (Approach == null || works || handedOver || !Camera.main || Time.timeScale < .5f) return;
+            if (Approach.Radio.Current is OpeningLine line)
+            {
+                string who = line.Speaker == AtticMission.Mom ? "MOM" : "DAD";
+                HudPanel.Instructions($"WALKIE-TALKIE    /    {who}    •    Enter   Next    Backspace   Skip\n{line.Text}");
+                return;
+            }
             label ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             label.fontSize = Mathf.Clamp(Screen.width / 80, 13, 24);
             var aim = World(Approach.Goal);

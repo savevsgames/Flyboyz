@@ -129,7 +129,27 @@ Check(mission.Step == ClubStep.Outside, "valid crossing before deadline on late 
 Console.WriteLine("Club escape passed both tank orders, chain timing, blast sweeps, retries and lookout at 20/40/80 U/s and 30/60/144 Hz.");
 
 var floor = layout["room.shiter.study_floor"];
-var approach = new ClubApproach(key => Find(floor,"socket."+key), key => Find(ranks,"socket."+key));
+ClubApproach Front() => new ClubApproach(key => Find(floor,"socket."+key), key => Find(ranks,"socket."+key));
+var approach = Front();
+approach.BeginCall(null);
+Check(!approach.Radio.HazardsPaused, "standalone trial");
+foreach (bool skipCall in new[] { false, true })
+{
+    var ledger = new CampaignProgress();
+    var radioFront = Front();
+    radioFront.BeginCall(ledger);
+    Check(radioFront.Radio.HazardsPaused && radioFront.Radio.Current?.Speaker == AtticMission.Mom, "Mom opens radio");
+    if (!skipCall)
+    {
+        Check(!radioFront.Answer(ledger,false) && !ledger.HasSeen(ClubApproach.Call), "wait for Dad");
+        Check(radioFront.Radio.Current?.Speaker == RescueMission.Dad && radioFront.Radio.Current.Value.Text.Contains("proud"), "Dad answers");
+    }
+    Check(radioFront.Answer(ledger,skipCall) && ledger.HasSeen(ClubApproach.Call), "record radio once");
+    Check(!radioFront.Answer(ledger,true) && !radioFront.Radio.HazardsPaused, "release controls without duplicate saves");
+    var resume = Front();
+    resume.BeginCall(ledger);
+    Check(!resume.Radio.HazardsPaused, "resume at the door");
+}
 var boss = new MantisDuel(key => Find(duel,"socket."+key));
 Check(approach.Handoff == mission.Start && mission.Lookout == boss.Entry, "shared sockets");
 Check(Clear(approach.Start, approach.Gap, body) && Clear(approach.Gap, approach.Aisle, body) &&

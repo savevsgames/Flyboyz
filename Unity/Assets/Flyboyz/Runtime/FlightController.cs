@@ -191,7 +191,8 @@ namespace Flyboyz.Runtime
                 for (int i = 0; i < count; i++)
                 {
                     RaycastHit hit = wallHits[i];
-                    if (hit.distance >= nearest) continue;
+                    // Initial overlaps can report the opposite of travel as a synthetic normal.
+                    if (hit.distance <= 0 || hit.distance >= nearest) continue;
                     Vector3 candidate = ToUnity(FlightMotor.ClipWall(ToCore(travel), ToCore(hit.normal), hit.distance));
                     if ((travel - candidate).sqrMagnitude < 1e-12f) continue;
                     nearest = hit.distance;

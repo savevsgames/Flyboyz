@@ -119,11 +119,12 @@ internal static class Program
             Check(drift < .01f, "tangent drift");
         }
         var move = new Vector3(.1f, .2f, .3f);
-        var slide = FlightMotor.ClipWall(move, -Vector3.UnitX, 0);
-        Near(FlightMotor.ClipWall(slide, -Vector3.UnitZ, 0), Vector3.UnitY * .2f, "corner");
-        Near(FlightMotor.ClipWall(move, Vector3.UnitX, 0), move, "release");
-        Near(FlightMotor.ClipWall(move, -Vector3.UnitY, 0), move, "ceiling unchanged");
-        Near(FlightMotor.ClipWall(move, -Vector3.Normalize(Vector3.One), 0), move, "bore unchanged");
+        Near(FlightMotor.ClipWall(Forward, -Forward, 0), Forward, "ignore synthetic overlap normal");
+        var slide = FlightMotor.ClipWall(move, -Vector3.UnitX, .001f);
+        Near(FlightMotor.ClipWall(slide, -Vector3.UnitZ, .001f), Vector3.UnitY * .2f, "corner");
+        Near(FlightMotor.ClipWall(move, Vector3.UnitX, .001f), move, "release");
+        Near(FlightMotor.ClipWall(move, -Vector3.UnitY, .001f), move, "ceiling unchanged");
+        Near(FlightMotor.ClipWall(move, -Vector3.Normalize(Vector3.One), .001f), move, "bore unchanged");
     }
 
     static void CheckStamina()

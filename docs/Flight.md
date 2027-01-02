@@ -33,7 +33,7 @@ With 0.04 skin the effective top is 0.676 above the root and the bottom remains 
 
 The motor now removes blocked horizontal momentum using requested minus resolved travel. A triangle normal cannot add climb speed. For a level side contact only, a vertical correction uses a second collision-checked sweep if Unity displaced the capsule. Do not assign the transform to correct a slide.
 
-P1-FLIGHT-01 also covers the original Flyboyz PlayMode suite from Fable at 25e6311 and Astra's seam regression checks. Run Flyboyz.Tests.PlayMode.Flight including all 36 wall cases. At Swift boost 15 degrees, require the same final height error below 0.01 as every other angle. The cloud checks simulate contact response only. Unity must verify actual sweep behaviour.
+P1-FLIGHT-01 also covers the original Flyboyz PlayMode suite from Fable at 25e6311 and Astra's seam regression checks. Run Flyboyz.Tests.PlayMode.Flight including all 280 wall cases. At Swift boost 15 degrees, require the same final height error below 0.01 as every other angle. The cloud checks simulate contact response only. Unity must verify actual sweep behaviour.
 
 ## Walking and low hover
 
@@ -54,4 +54,6 @@ P1-FLIGHT-01 covers the original FlightStamina code and tests. No imported asset
 
 ### Tall capsule and wall seams
 
-An established level side slide that loses over half its expected tangent travel gets one more collision sweep in the same tick. The previous resolved slide supplies the tangent. Only the missing distance is requested with at most 0.001 units of outward clearance. Takeoff, respawn, reversal and loss of side contact discard this history. Check Swift boost at 5°, 10°, 12°, 15°, 18° and 20° through the seam near z 99.5. Retain the 95% speed and 0.01 height limits. SlideRetryStopsAtRealCorner checks the second sweep cannot cross a perpendicular wall.
+In free flight, sweep the upright capsule against World before moving. The query radius includes the skin minus 0.002 U so the cast can start close to a wall. Reserve 0.010 U outside the skin and clip only the inward displacement. Look ahead up to three tick lengths plus 0.02 U to detect shallow approaches. The second cast handles another wall. CharacterController.Move still checks the entire final path. Slopes, floor, ceiling and nonvertical bore facets use the existing controller response.
+
+Run WallSlideKeepsSpeedAndStaysOutside in both profiles, cruise and boost, at 14 wall angles with level travel and ±10° / ±20° along the face. Keep at least 95% tangent speed and less than 0.01 U drift from the intended line. Failure reports include position and both sweep normals. Run SlideRetryStopsAtRealCorner and the round and box tube tests as well. The cloud harness simulates analytic planes. Only Unity can verify the actual triangle seam.

@@ -172,9 +172,9 @@ P["block_hit"] = pose(P["block"], hips=(-24, 0, 0), chest=(14, 0, 0), head=(16, 
                       stroke=(20, 30), sweep=-10, scarf=(0, -.5, .35))
 P["parry_in"] = pose(P["guard"], hips=(8, -30, 0), chest=(2, -12, 0), head=(-4, 40, 0), lid=20, world=("arm_L",),
                      arm_L=((-.05, .95, .20), (-.60, .35, .72)))
-P["parry_out"] = pose(P["guard"], hips=(6, 34, -6), chest=(0, 16, 0), head=(-2, -46, 4), lid=18, world=("arm_L",),
-                      arm_L=((.86, .48, .18), (.62, .42, .66)), arm_R=((.55, -.60, -.58), (.05, .85, .50)),
-                      leg_L=((.50, .70, -.50), (.15, -.20, -.96)), stroke=(10, 46), scarf=(-.8, .4, -.3))
+P["parry_out"] = pose(P["guard"], hips=(4, 30, 14), chest=(0, 14, 6), head=(-2, -40, -14), lid=18, world=("arm_L",),    # reads past his wings from behind
+                      arm_L=((.96, .20, .20), (.72, -.05, .69)), arm_R=((.55, -.60, -.58), (.05, .85, .50)),
+                      leg_L=((.66, .50, -.56), (.50, -.10, -.86)), stroke=(38, 8), sweep=22, scarf=(1, .3, -.3))
 P["parried"] = pose(P["hurt"], hips=(-30, 30, 12), chest=(-14, 10, 0), head=(6, -26, 0), lid=40, world=("arm_L", "arm_R"),
                     arm_R=((.88, -.30, .36), (.70, -.35, .62)), arm_L=((.90, .05, -.42), (.75, .30, -.58)),
                     leg_L=((.48, .78, -.40), (.25, .10, -.96)), leg_R=((.52, .30, -.80), (.25, -.45, -.86)))

@@ -100,6 +100,21 @@ class Training:
             strip("rim","gold",r-.12,r,seat-2,seat,a,b,False)
             strip("mouth.trim","ice",bore/2,bore/2+.45,y-3,y+3,b-.1,b,False)
             strip("shaft.guide","ice",r-.1,r,y,seat-4,z+5,z+6,False)
+        # From the seat the wall opening is nearly edge-on. The catch floor
+        # carries a broad arrow pointing forward to the same cyan jambs.
+        box("dive.stem","ice",-r*.085,r*.085,bottom,bottom+.04,z-r*.64,z+r*.30,False)
+        for step in range(5):
+            half = r*(.50-.09*step)
+            tip = z+r*(.30+.12*step)
+            box(f"dive.tip.{step}","ice",-half,half,bottom,bottom+.04,tip,tip+r*.12,False)
+        for i in range(4):
+            # A pair of contracting brackets below the seat. No surface
+            # projects across the mouth or into the clear collision envelope.
+            x = bore/2 + 1 + i*1.6
+            base = y+bore/2+1+i*4
+            for sign in (-1,1):
+                box(f"dive.bracket.{i}.{sign}","ice",sign*x-.7,sign*x+.7,
+                    base,base+1.6,b-.12,b,False)
         self.tunnel("pipe", "mouth", b, end)
         self.frame("outlet",link,y-link/2,y+link/2,end,end+1,"brass")
         self.tunnel("link","entry",end+1,face)
@@ -107,6 +122,18 @@ class Training:
         self.tunnel("arena",None,face,face+rd)
         far = face+rd
         box("arena.end","stone",-rw/2,rw/2,y-rh/2,y+rh/2,far,far+1)
+        # Flush 4 U floor marks. Leave the original gold approach unobscured.
+        floor = y-rh/2
+        for i in range(1,int(rw/4)+1):
+            x = -rw/2+4*i
+            if x >= rw/2-.1:
+                break
+            box(f"grid.long.{i}","ice",x-.03,x+.03,floor,floor+.012,face,far,False)
+        for i in range(1,int(rd/4)+1):
+            line = face+4*i
+            if line >= far-.1:
+                break
+            box(f"grid.cross.{i}","ice",-rw/2,rw/2,floor,floor+.016,line-.03,line+.03,False)
         # The screen and the runway share three gold bars. The last bar is
         # directly below a hover point inside strike range of all three roots.
         self.strike_point = (0, y, face+9)

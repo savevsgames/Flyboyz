@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Unity/Assets/Flyboyz/Core/TargetSelection.cs" Link="TargetSelection.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/PracticeHealth.cs" Link="PracticeHealth.cs" />
   </ItemGroup>
 </Project>

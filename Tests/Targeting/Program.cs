@@ -108,6 +108,21 @@ internal static class Program
         sequence.Queue("b");
         sequence.Reset();
         Check(sequence.TakeContact(4) == null && sequence.TakeReady(4) == null, "clear cancels both");
+        var partners = new[] { new PracticeHealth(), new PracticeHealth(), new PracticeHealth() };
+        foreach (var partner in partners)
+        {
+            Check(partner.Remaining == 4 && !partner.IsStaggered(0), "fresh partner");
+            Check(partner.Apply(StrikeKind.Punch, 1) && partner.Remaining == 3, "punch");
+            Check(partner.IsStaggered(1.29) && !partner.IsStaggered(1.3), "stagger expires");
+            Check(partner.Apply(StrikeKind.Punch, 1.4) && partner.Apply(StrikeKind.Kick, 1.8), "finish");
+            Check(partner.KnockedOut && !partner.IsStaggered(1.81) &&
+                !partner.Apply(StrikeKind.Kick, 2) && partner.Remaining == 0, "only one knockout");
+        }
+        foreach (var partner in partners)
+        {
+            partner.Reset();
+            Check(!partner.KnockedOut && partner.Remaining == 4 && !partner.IsStaggered(0), "replay");
+        }
         var chain = new StrikeChain();
         Check(chain.Press(0) == StrikeKind.Punch && chain.Press(.25) == StrikeKind.Punch &&
             chain.Press(.6) == StrikeKind.Kick && chain.Count == 3, "punch punch kick");

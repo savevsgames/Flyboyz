@@ -133,6 +133,8 @@ Until they are decided, E interacts, F grabs and throws, Q is the launching kick
 - Fired at an enemy, it ensnares it and interrupts its flight.
 - A weak enemy, such as a fruit fly, can be dragged down. A stronger one drags the kid along, and he can hold on while it flies.
 - The other end of the rope can be attached to something with a hook, and that loads a new rope.
+- It can also bring down larger creatures. The kid flies laps around the legs with the line until they're wrapped, and the creature falls.
+- Proposed: the first creature he trips is Stiltz the walking stick, on his long thin legs, at a harvest site. Dr. Longlegs could be the bigger version at the club.
 - Fable's reading, for a first test: the hook can go on a wall, a human object or another enemy, so two enemies can end up tied together. It never pulls the kid to a fixed point, because he can fly there.
 
 Greg may want something with more range too. For January, Fable suggests the first four, and the other two if there's time.

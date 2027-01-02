@@ -119,7 +119,9 @@ namespace Flyboyz.Presentation.Flight
                 var at = Socket(duel,"club.view");
                 driver.SetStart(at, Quaternion.LookRotation(Socket(duel,"flight.3") - at).eulerAngles.y);
                 pilot.RequestSpawn(at);
-                gameObject.AddComponent<MantisEncounter>().Configure(duel);
+                var finale = gameObject.AddComponent<MantisEncounter>();
+                finale.Configure(duel);
+                finale.BurningClub = ranks.Find("glow");
                 return;
             }
             if (works) return;
@@ -169,10 +171,10 @@ namespace Flyboyz.Presentation.Flight
                     "Fly through the gold slit! You can leave the assassins behind.",
                 _ => "Follow the aisle through the club to the tank seals."
             };
-            GUI.Box(new Rect(Screen.width*.1f, 14, Screen.width*.8f, label.fontSize*3.5f), "MOTH ASSASSINS\n"+hint, label);
+            HudPanel.Instructions("MOTH ASSASSINS\n"+hint);
             var pos = new Rect(Mathf.Clamp(uv.x*Screen.width - 76, 4, Screen.width-156),
                 Mathf.Clamp((1-uv.y)*Screen.height + 36, 105, Screen.height-48), 152, 42);
-            GUI.Box(pos, (uv.z < 0 ? "Turn   " : "+   ") + Vector3.Distance(aim, transform.position).ToString("0.0") + " U", label);
+            HudPanel.Marker(pos, (uv.z < 0 ? "Turn   " : "+   ") + Vector3.Distance(aim, transform.position).ToString("0.0") + " U", label);
         }
     }
 }

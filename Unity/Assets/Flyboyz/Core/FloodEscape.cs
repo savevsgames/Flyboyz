@@ -127,6 +127,15 @@ namespace Flyboyz.Core
             Drift = default;
         }
 
+        public Vector3 FanApproach => (fanMin + fanMax) * .5f - Vector3.UnitZ * 12;
+        public Vector3 RetryFan()
+        {
+            if (Hit != EscapeHit.Fan || mission.Checkpoint != RescueCheckpoint.Regrouped) return Retry();
+            Reset();
+            time = fan.safeStart; // Green at once, so that flying on always gets him through.
+            return FanApproach;
+        }
+
         public Vector3 Retry()
         {
             mission.Retry();

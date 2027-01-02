@@ -39,6 +39,20 @@ EscapeHit Fan(double wait, double duration)
 Check(Fan(0,.02) == EscapeHit.Fan && Fan(1,.1) == EscapeHit.None);
 Check(Fan(2.9,.2) == EscapeHit.Fan && Fan(5,.2) == EscapeHit.None);
 Check(Fan(1,8) == EscapeHit.Fan);
+// Holding W after a hit must get him through, at cruise and at boost.
+foreach (float speed in new[] { 20f, 40f })
+{
+    var run = new FloodEscape(new RescueMission(RescueCheckpoint.Regrouped), data);
+    Check(run.Step(a,b,.02,false) == EscapeHit.Fan);
+    Vector3 at = run.RetryFan();
+    Check(run.FanClear);
+    while (at.Z < 33)
+    {
+        Vector3 next = at + Vector3.UnitZ * speed * .02f;
+        Check(run.Step(at,next,.02,false) == EscapeHit.None);
+        at = next;
+    }
+}
 foreach (RescueCheckpoint cp in Enum.GetValues<RescueCheckpoint>())
 {
     var sim = new FloodEscape(new RescueMission(cp),data);

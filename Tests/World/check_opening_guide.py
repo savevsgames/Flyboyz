@@ -22,7 +22,7 @@ class Guide(unittest.TestCase):
                 (read(prefix+'OpeningRooms')['rooms'] + park,
                  sum((groups[k] for k in ('Arrival','Scan','Briefing','Training','Ceremony','Seal')), []), 'adult'),
                 (read('RescueRooms')['rooms'], [(25,-108,-46)] + groups['Release'], 'kid'),
-                (read(prefix+'SettledRooms')['rooms'] + park[:1],
+                (read('VeteranRooms')['rooms'] + [r for r in read(prefix+'SettledRooms')['rooms'] if r['key'] not in ('room.shiter.serum_lab','room.shiter.hangar')] + park[:1],
                  [(37,-108,-44)] + groups['Reunion'] + groups['_'], 'kid')):
                 boxes = list(solids(rooms))
                 for a, b in pairwise(points):

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Flyboyz.Presentation.Combat;
 using Flyboyz.Runtime;
 using NUnit.Framework;
 using UnityEngine;
@@ -19,6 +20,43 @@ namespace Flyboyz.Tests.PlayMode
         {
             creatures.ForEach(Object.DestroyImmediate);
             creatures.Clear();
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator APartnersWingsThinOutInFirstPerson()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.3f));
+            try
+            {
+                Renderer wings = null;
+                foreach (Renderer part in partner.GetComponentsInChildren<Renderer>(true))
+                {
+                    wings = part.name == "Wings" ? part : wings;
+                }
+
+                Assert.That(wings, Is.Not.Null);
+                int membrane = System.Array.FindIndex(wings.sharedMaterials, m => m.renderQueue >= 3000);
+                var block = new MaterialPropertyBlock();
+                yield return PressLock();
+                yield return Hold(0.5f);
+                wings.GetPropertyBlock(block, membrane);
+                Assert.That(block.isEmpty, Is.True, "normal from behind him");
+                yield return Scroll(14);
+                yield return null;
+                Capture("FirstPersonWings");
+                wings.GetPropertyBlock(block, membrane);
+                Assert.That(block.GetColor("_BaseColor").a,
+                    Is.LessThan(wings.sharedMaterials[membrane].GetColor("_BaseColor").a * 0.5f));
+                yield return Scroll(-10);
+                yield return null;
+                wings.GetPropertyBlock(block, membrane);
+                Assert.That(block.isEmpty, Is.True, "normal again after zooming out");
+            }
+            finally
+            {
+                Object.DestroyImmediate(partner.gameObject);
+            }
         }
 
         [UnityTest, Timeout(60000)]

@@ -23,14 +23,31 @@ namespace Flyboyz.Runtime
         public int Health => state.Remaining;
         private double Now => player != null ? player.EnemyTime : Time.timeAsDouble;
         private double brokenUntil = double.NegativeInfinity;
+        [SerializeField, Min(0)] private float coverSeconds = ZoneCover.Seconds;
+        private readonly ZoneCover cover = new ZoneCover();
+        public StrikeZone CoveredZone => IsKnockedOut ? StrikeZone.None : cover.At(Now) & ~GuardedZones;
         public StrikeZone GuardedZones => StrikeStyle.Guarded(State);
         internal bool BreakingOut => pressure.Guarding(Now);
         private double downUntil = double.NegativeInfinity;
         private EnemyThrow thrown;
         public bool IsLightweight { get; set; }
+        [SerializeField] private ReelWeight reelWeight = ReelWeight.Equal;
+        public ReelWeight ReelWeight { get => IsLightweight ? ReelWeight.Weak : reelWeight; set => reelWeight = value; }
+        public bool IsSnared { get; internal set; }
+        internal void Snare(float seconds)
+        {
+            IsSnared = true;
+            thrown = null;
+            Velocity = Vector3.zero;
+            pressure.Reset();
+            FinishAttack(false);
+            downUntil = Math.Max(downUntil, Now + seconds);
+            Awareness.Struck();
+            Staggered?.Invoke();
+        }
         private bool hideWhenLanded;
         public bool IsThrown => thrown != null;
-        private bool Down => IsThrown || Now < downUntil;
+        private bool Down => IsThrown || Now < downUntil || (IsSnared && ReelWeight != ReelWeight.Heavy);
         public bool IsStaggered => Down || Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
         public bool IsKnockedOut => state.KnockedOut;
 
@@ -71,7 +88,7 @@ namespace Flyboyz.Runtime
 
         internal bool Defends(StrikeKind kind, StrikeZone zone, StrikeWeight weight)
         {
-            var outcome = StrikeStyle.Resolve(State, zone, weight);
+            var outcome = cover.Contact(State, zone, weight, Now, coverSeconds);
             if (outcome == AttackOutcome.GuardBroken)
             {
                 pressure.Reset();
@@ -96,7 +113,8 @@ namespace Flyboyz.Runtime
         {
             if (player == null || direction.sqrMagnitude < 1e-8f || !(distance > 0)) return;
             KnockDown();
-            thrown = new EnemyThrow(player, this, direction.normalized, distance);
+            thrown = new EnemyThrow(player, this, direction.normalized, distance,
+                target != null && target.LastWeight == StrikeWeight.Heavy);
         }
 
         // Only encounter-owned bodies retire. Training leaves its partner on the floor.
@@ -142,11 +160,13 @@ namespace Flyboyz.Runtime
         private void Restore()
         {
             thrown = null;
+            IsSnared = false;
             hideWhenLanded = false;
             downUntil = double.NegativeInfinity;
             Velocity = Vector3.zero;
             Awareness.Reset();
             state.Reset(StartingHealth);
+            cover.Reset();
             brokenUntil = double.NegativeInfinity;
             pressure.Reset();
             FinishAttack(false);

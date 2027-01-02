@@ -6,7 +6,7 @@ ATLAS · #28 · Isolated inspection after release, with the fan open and the rin
 
 Keep the kid at anchor.shiter.pod_05 facing +Z. Place the reveal camera at **(12.5, −117, −55)** facing −Z, five units out from his face at root height. The local socket.wake in EscapeLab marks this position. Use the same coordinates to inspect the earlier closed-leaf lab without regenerating it. The 0.2 U camera probe has clear line of sight. Check helmet, wings, near clip and veteran occlusion in Unity.
 
-Use this fixed view only for the stationary wake-up. Cut away **before** he moves toward the lens. For a pull-out shot, track the camera forward with him, maintaining that five-unit lead. Once his root reaches Z −53.5 the full chase offset clears the lip. Cut to chase there. On Rescued restore go directly to staging. Fable owns the shots and Astra owns control transfer. No camera or spawn changes here.
+Use this fixed view only for the stationary wake-up. Cut away **before** he moves toward the lens. For a pull-out shot, track the camera forward with him, maintaining that five-unit lead. Once his root reaches Z −53.5 the full chase offset clears the lip. Cut to chase there. On Rescued restore go directly to staging. The opening holds this view for the kid's first line after the rescue, then cuts to the chase view at staging (`OpeningShots.Waking`). Fable owns the shots and Astra owns control transfer. No camera or spawn changes here.
 
 ## Flight card
 

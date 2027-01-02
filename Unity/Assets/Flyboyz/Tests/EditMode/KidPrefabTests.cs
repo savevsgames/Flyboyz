@@ -70,6 +70,30 @@ namespace Flyboyz.Tests.EditMode
         }
 
         [Test]
+        public void HeCarriesEveryWeaponHiddenInHisRightHand()
+        {
+            Transform hand = Part("Socket_Hand_R");
+            foreach (string name in new[]
+            {
+                "Needle", "Nunchucks", "NunchucksFree", "Staff", "PebbleGrip", "PebbleFree", "PebbleLine",
+                "FlyPaperReel", "FlyPaperHead", "FlyPaperLine"
+            })
+            {
+                Transform prop = hand.Find("Prop_" + name);
+                Assert.That(prop, Is.Not.Null, name);
+                Assert.That(prop.gameObject.activeSelf, Is.False, name);
+                Assert.That(prop.localPosition.magnitude, Is.LessThan(0.35f), name);
+            }
+
+            foreach (string name in new[] { "PebbleLine", "FlyPaperLine" })
+            {
+                Transform line = hand.Find("Prop_" + name);
+                Vector3 end = line.TransformPoint(line.GetComponent<MeshFilter>().sharedMesh.bounds.center);
+                Assert.That(Vector3.Distance(line.position, end), Is.EqualTo(0.5f).Within(0.02f), name + " is one unit long");
+            }
+        }
+
+        [Test]
         public void HoverFacesForwardAtTheExpectedSize()
         {
             KidImport.LoadClips().First(clip => clip.name == "Hover").SampleAnimation(kid, 0f);

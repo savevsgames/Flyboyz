@@ -31,7 +31,7 @@ namespace Flyboyz.Presentation.Flight
         // Keep boosted flares conservative for either profile.
         private static readonly FlightTuning Fastest = FlightTuning.Swift;
 
-        // Easing out of a descent, below the 104 units/s² the weaker brake can manage.
+        // Easing out of a descent, below the 208 units/s² the weaker brake can manage.
         private const float FlareRate = 75f;
         private const float FlareSoftness = 4.5f;
 

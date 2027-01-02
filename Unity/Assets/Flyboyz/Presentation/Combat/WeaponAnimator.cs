@@ -17,6 +17,7 @@ namespace Flyboyz.Presentation.Combat
     public sealed class WeaponAnimator : MonoBehaviour
     {
         private const string ReelStem = "Reel";
+        private const string NunchuckStem = "Nunchuck";
         private const float ReelFireDone = 0.34f; // he braces after the shot, then starts to pull
         private const float GuardBelowSpeed = 1f;
         private const float GuardEndsAtSpeed = 2.5f;
@@ -28,7 +29,7 @@ namespace Flyboyz.Presentation.Combat
         private static readonly string[][] Models =
         {
             new[] { "Needle", "Prop_Needle", null, null },
-            new[] { "Nunchuck", "Prop_Nunchucks", "Prop_NunchucksFree", null },
+            new[] { NunchuckStem, "Prop_Nunchucks", "Prop_NunchucksFree", null },
             new[] { "Staff", "Prop_Staff", null, null },
             new[] { "Pebble", "Prop_PebbleGrip", "Prop_PebbleFree", "Prop_PebbleLine" },
             new[] { ReelStem, "Prop_FlyPaperReel", "Prop_FlyPaperHead", "Prop_FlyPaperLine" }
@@ -125,13 +126,14 @@ namespace Flyboyz.Presentation.Combat
 
             string guard = stem + "Guard";
             float limit = pose == guard ? GuardEndsAtSpeed : GuardBelowSpeed;
-            if (targeting == null || targeting.Current == null || flight.IsGrounded || flightAnimator.InStance
+            Targetable locked = targeting != null ? targeting.Current : null;
+            if ((locked == null && stem != NunchuckStem) || flight.IsGrounded || flightAnimator.InStance
                 || flight.Velocity.sqrMagnitude > limit * limit)
             {
                 return null;
             }
 
-            facing = targeting.Current.Aim.position - transform.position;
+            facing = locked != null ? locked.Aim.position - transform.position : flightAnimator.Facing;
             return guard;
         }
 
@@ -201,7 +203,7 @@ namespace Flyboyz.Presentation.Combat
             : gear.Selected == Weapon.Pebble ? "Pebble"
             : gear.Selected == Weapon.Reel ? ReelStem
             : gear.Selected == Weapon.Needle ? "Needle"
-            : gear.Selected == Weapon.Nunchucks ? "Nunchuck" : null;
+            : gear.Selected == Weapon.Nunchucks ? NunchuckStem : null;
 
         /// <summary>The models come hidden inside the character, on his hand.</summary>
         private bool FindModels()
@@ -248,7 +250,7 @@ namespace Flyboyz.Presentation.Combat
         /// <summary>PilotWeaponry makes a plain shape under the same hand. It is a new one after every change.</summary>
         private void HidePlainShape()
         {
-            Transform plain = shown.Held.parent.Find(shown.Stem == "Nunchuck" ? nameof(Weapon.Nunchucks) : shown.Stem);
+            Transform plain = shown.Held.parent.Find(shown.Stem == NunchuckStem ? nameof(Weapon.Nunchucks) : shown.Stem);
             if (plain != null && plain.gameObject.activeSelf)
             {
                 plain.gameObject.SetActive(false);
@@ -265,7 +267,15 @@ namespace Flyboyz.Presentation.Combat
             LooseTrack track = clipStem == shown.Stem ? LooseTrack.For(clip) : null;
             bool reel = shown.Stem == ReelStem;
             float reach = 0f;
-            bool tracked = track != null && track.Sample(ClipTime(clip), out direction, out length, out reach);
+            float seconds = ClipTime(clip);
+            bool still = flight == null || flight.Velocity.sqrMagnitude < GuardEndsAtSpeed * GuardEndsAtSpeed;
+            if (track == null && shown.Stem == NunchuckStem && still)
+            {
+                track = LooseTrack.For("NunchuckGuard"); // never idle in his hand, whatever the rest of him does
+                seconds = Time.time;
+            }
+
+            bool tracked = track != null && track.Sample(seconds, out direction, out length, out reach);
             if (reel && (!tracked || loadedLine != null))
             {
                 shown.Rest(loadedLine == null); // in the barrel, or out on the line that FlyPaperLine owns

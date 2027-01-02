@@ -212,6 +212,9 @@ P["heavykick_wind"] = pose(P["guard"], hips=(-18, 0, 0), chest=(16, 0, 0), head=
                            leg=((.20, .86, .46), (.05, .28, -.96)), arm=((.85, -.30, .42), (.50, -.20, .84)), stroke=(34, 14), scarf=(0, .4, .6))
 P["heavykick_hit"] = pose(P["guard"], hips=(-62, 0, 0), chest=(6, 0, 0), head=(44, 0, 0), lid=20, foot=-8, world=("leg_L", "leg_R"),
                           leg=((.10, .99, .04), (-.02, 1, .03)), arm=((.80, -.45, -.38), (.50, -.50, -.70)), stroke=(8, 30), plane=30, sweep=16, scarf=(0, 1, -.1))
+P["heavykick_hold"] = pose(P["guard"], hips=(26, -34, 0), chest=(-10, -10, 0), head=(-12, 42, 0), lid=24, world=("leg_R", "arm_L", "arm_R"),     # the leg is drawn back and out, clear of him from behind
+                           leg_R=((.52, -.82, -.24), (.35, -.60, .72)), leg_L=((.16, .62, -.77), (.05, -.45, -.88)),
+                           arm_L=((.55, .78, -.10), (.05, .80, .60)), arm_R=((.85, .10, -.20), (.45, .60, .66)), stroke=(40, 10), sweep=22, scarf=(-.3, .8, .2))
 P["guard_broken"] = pose(P["hurt"], hips=(-38, 0, 0), chest=(-16, 0, 0), head=(-12, 0, 8), lid=50, world=("arm_L", "arm_R"),
                          arm=((.86, -.12, .50), (.62, -.40, .67)), leg=((.44, .82, -.36), (.25, .25, -.93)), stroke=(34, 12), sweep=-10, scarf=(0, -.6, .4))
 P["hook_R_hit"] = pose(P["guard"], hips=(44, 10, -28), chest=(10, 6, -10), head=(-44, -14, 34), lid=20, world=("arm_R", "arm_L", "leg_R"),    # arm and leg show on the striking side, the scarf on the other
@@ -391,6 +394,19 @@ P["run_reach"] = pose(P["brake"], hips=(-6, 0, 0), chest=(0, 0, 0), head=(4, 0, 
 STEP = .5                                            # seconds for two steps
 
 # clip: (loops, [(seconds, pose)]). Hit frames are the keys named *_hit.
+def between(a, b, k):
+    """A pose part of the way from a to b. Limb directions do not need to be unit length."""
+    def mix(x, y):
+        return tuple(mix(i, j) for i, j in zip(x, y)) if isinstance(x, tuple) else x + (y - x) * k
+    a, b = ({**{l + s: p[l] for l in LIMBS for s in ("_L", "_R")}, **p} for p in (a, b))
+    return {n: mix(a[n], b[n]) if n in a and b[n] is not None and a[n] is not None and n not in ("world", "flat") else v for n, v in b.items()}
+
+
+# Let go too early: half the swing, and his weight runs past it.
+for _miss, _from, _to, _k in (("heavy", "heavy_hold", "heavypunch_hit", .55), ("heavykick", "heavykick_hold", "lowkick_hit", .6), ("needle", "needle_charge", "needle_cleave_hit", .5),
+                              ("nunchuck", "nunchuck_charge", "nunchuck_smash_hit", .55), ("staff", "staff_charge", "staff_slam_hit", .5), ("pebble", "pebble_charge", "pebble_slam_hit", .5)):
+    P[_miss + "_miss"] = pose(between(P[_from], P[_to], _k), lid=46)
+
 CLIPS = {
     "Hover": (True, [(0, "hover"), (2, "hover")]),
     "Stand": (True, [(0, "stand"), (2, "stand")]),
@@ -468,7 +484,10 @@ CLIPS = {
     "Parried": (False, [(0, "guard"), (.08, "parried"), (.60, "parried"), (.90, "guard")]),
     "HeavyHold": (True, [(0, "heavy_hold"), (1, "heavy_hold")]),
     "HeavyPunch": (False, [(0, "heavy_hold"), (.20, "heavypunch_hit"), (.40, "heavypunch_hit"), (.85, "guard")]),
-    "HeavyKick": (False, [(0, "heavy_hold"), (.12, "heavykick_wind"), (.28, "heavykick_hit"), (.48, "heavykick_hit"), (.95, "guard")]),
+    "HeavyHoldKick": (True, [(0, "heavykick_hold"), (1, "heavykick_hold")]),
+    "HeavyMiss": (False, [(0, "heavy_hold"), (.16, "heavy_miss"), (.26, "heavy_miss"), (.55, "guard")]),
+    "HeavyKickMiss": (False, [(0, "heavykick_hold"), (.18, "heavykick_miss"), (.28, "heavykick_miss"), (.60, "guard")]),
+    "HeavyKick": (False, [(0, "heavykick_hold"), (.12, "heavykick_wind"), (.28, "heavykick_hit"), (.48, "heavykick_hit"), (.95, "guard")]),
     "GuardBroken": (False, [(0, "block"), (.08, "guard_broken"), (.90, "guard_broken"), (1.2, "guard")]),
     "StrikeHookRight": (False, [(0, "guard"), (.10, "hook_R_wind"), (.22, "hook_R_hit"), (.34, "hook_R_hit"), (.62, "guard")]),
     "StrikeHookLeft": (False, [(0, "guard"), (.10, "hook_L_wind"), (.22, "hook_L_hit"), (.34, "hook_L_hit"), (.62, "guard")]),
@@ -486,20 +505,24 @@ WEAPON_CLIPS = {
     "NeedleThrust": (False, [(0, "needle_guard"), (.11, "needle_thrust_wind"), (.20, "needle_thrust_hit"), (.32, "needle_thrust_hit"), (.58, "needle_guard")]),
     "NeedleCharge": (True, [(0, "needle_charge"), (1, "needle_charge")]),
     "NeedleCleave": (False, [(0, "needle_charge"), (.20, "needle_cleave_hit"), (.30, "needle_cleave_follow"), (.44, "needle_cleave_follow"), (.85, "needle_guard")]),
+    "NeedleMiss": (False, [(0, "needle_charge"), (.16, "needle_miss"), (.26, "needle_miss"), (.55, "needle_guard")]),
     "NunchuckGuard": (True, [(0, "nunchuck_guard"), (1, "nunchuck_guard")]),
-    "NunchuckWhip": (False, [(0, "nunchuck_guard"), (.08, "nunchuck_wind"), (.16, "nunchuck_hit"), (.26, "nunchuck_back_wind"), (.55, "nunchuck_guard")]),
-    "NunchuckFlurry": (False, [(0, "nunchuck_guard"), (.08, "nunchuck_wind"), (.16, "nunchuck_hit"), (.23, "nunchuck_back_wind"), (.30, "nunchuck_back_hit"), (.37, "nunchuck_wind"), (.44, "nunchuck_hit"), (.54, "nunchuck_back_wind"), (.85, "nunchuck_guard")]),
+    "NunchuckWhip": (False, [(0, "nunchuck_guard"), (.08, "nunchuck_wind"), (.16, "nunchuck_hit"), (.24, "nunchuck_hit"), (.44, "nunchuck_guard"), (.55, "nunchuck_guard")]),
+    "NunchuckFlurry": (False, [(0, "nunchuck_guard"), (.08, "nunchuck_wind"), (.16, "nunchuck_hit"), (.23, "nunchuck_back_wind"), (.30, "nunchuck_back_hit"), (.37, "nunchuck_wind"), (.44, "nunchuck_hit"), (.52, "nunchuck_hit"), (.72, "nunchuck_guard"), (.85, "nunchuck_guard")]),
     "NunchuckCharge": (True, [(0, "nunchuck_charge"), (1, "nunchuck_charge")]),
-    "NunchuckSmash": (False, [(0, "nunchuck_charge"), (.20, "nunchuck_smash_hit"), (.40, "nunchuck_smash_hit"), (.85, "nunchuck_guard")]),
+    "NunchuckSmash": (False, [(0, "nunchuck_charge"), (.20, "nunchuck_smash_hit"), (.30, "nunchuck_smash_hit"), (.58, "nunchuck_guard"), (.85, "nunchuck_guard")]),
+    "NunchuckMiss": (False, [(0, "nunchuck_charge"), (.16, "nunchuck_miss"), (.26, "nunchuck_miss"), (.55, "nunchuck_guard")]),
     "StaffGuard": (True, [(0, "staff_guard"), (1, "staff_guard")]),
     "StaffSweep": (False, [(0, "staff_guard"), (.12, "staff_sweep_wind"), (.24, "staff_sweep_hit"), (.34, "staff_sweep_follow"), (.42, "staff_sweep_follow"), (.72, "staff_guard")]),
     "StaffJab": (False, [(0, "staff_guard"), (.13, "staff_jab_wind"), (.24, "staff_jab_hit"), (.34, "staff_jab_hit"), (.62, "staff_guard")]),
     "StaffCharge": (True, [(0, "staff_charge"), (1, "staff_charge")]),
     "StaffSlam": (False, [(0, "staff_charge"), (.24, "staff_slam_hit"), (.32, "staff_slam_follow"), (.48, "staff_slam_follow"), (.90, "staff_guard")]),
+    "StaffMiss": (False, [(0, "staff_charge"), (.18, "staff_miss"), (.28, "staff_miss"), (.60, "staff_guard")]),
     "PebbleGuard": (True, [(0, "pebble_guard"), (1, "pebble_guard")]),
     "PebbleThrow": (False, [(0, "pebble_guard"), (.12, "pebble_wind"), (.22, "pebble_throw_hit"), (.34, "pebble_throw_hit"), (.50, "pebble_haul"), (.80, "pebble_guard")]),
     "PebbleCharge": (True, [(0, "pebble_charge"), (1, "pebble_charge")]),
     "PebbleSlam": (False, [(0, "pebble_charge"), (.32, "pebble_slam_hit"), (.50, "pebble_slam_hit"), (.66, "pebble_haul"), (1, "pebble_guard")]),
+    "PebbleMiss": (False, [(0, "pebble_charge"), (.20, "pebble_miss"), (.30, "pebble_miss"), (.60, "pebble_guard")]),
     "ReelGuard": (True, [(0, "reel_guard"), (1, "reel_guard")]),
     "ReelFire": (False, [(0, "reel_guard"), (.10, "reel_aim"), (.14, "reel_fire_hit"), (.22, "reel_aim"), (.36, "reel_aim"), (.60, "reel_pull_a")]),
     "ReelPull": (True, [(0, "reel_pull_a"), (.25, "reel_pull_b"), (.5, "reel_pull_a")]),

@@ -14,6 +14,8 @@ namespace Flyboyz.Presentation.Combat
     public sealed class StrikeAnimator : MonoBehaviour
     {
         private const string Charge = "HeavyHold";
+        private const string KickCharge = "HeavyHoldKick";
+        private const float WindUpSeconds = 0.25f; // slow enough to see him load up
 
         private FlightAnimator animator;
         private FlightInputDriver driver;
@@ -41,6 +43,11 @@ namespace Flyboyz.Presentation.Combat
             if (!TryGetComponent(out weapons))
             {
                 weapons = gameObject.AddComponent<WeaponAnimator>();
+            }
+
+            if (!TryGetComponent(out ChargeEffect _))
+            {
+                gameObject.AddComponent<ChargeEffect>();
             }
         }
 
@@ -107,11 +114,11 @@ namespace Flyboyz.Presentation.Combat
             if (targeting.StrikeClip == Charge)
             {
                 charging = target;
-                chargeClip = weapons.ChargeClip ?? Charge;
-                if (!animator.HoldMove(chargeClip, facing))
+                chargeClip = weapons.ChargeClip ?? (kind == StrikeKind.Kick ? KickCharge : Charge);
+                if (!animator.HoldMove(chargeClip, facing, WindUpSeconds))
                 {
                     chargeClip = Charge;
-                    animator.HoldMove(Charge, facing);
+                    animator.HoldMove(Charge, facing, WindUpSeconds);
                 }
             }
             else

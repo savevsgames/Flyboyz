@@ -140,6 +140,9 @@
   "Parried": 0.9,
   "HeavyHold": 1,
   "HeavyPunch": 0.85,
+  "HeavyHoldKick": 1,
+  "HeavyMiss": 0.55,
+  "HeavyKickMiss": 0.6,
   "HeavyKick": 0.95,
   "GuardBroken": 1.2,
   "StrikeHookRight": 0.62,
@@ -154,20 +157,24 @@
   "NeedleThrust": 0.58,
   "NeedleCharge": 1,
   "NeedleCleave": 0.85,
+  "NeedleMiss": 0.55,
   "NunchuckGuard": 1,
   "NunchuckWhip": 0.55,
   "NunchuckFlurry": 0.85,
   "NunchuckCharge": 1,
   "NunchuckSmash": 0.85,
+  "NunchuckMiss": 0.55,
   "StaffGuard": 1,
   "StaffSweep": 0.72,
   "StaffJab": 0.62,
   "StaffCharge": 1,
   "StaffSlam": 0.9,
+  "StaffMiss": 0.6,
   "PebbleGuard": 1,
   "PebbleThrow": 0.8,
   "PebbleCharge": 1,
   "PebbleSlam": 1,
+  "PebbleMiss": 0.6,
   "ReelGuard": 1,
   "ReelFire": 0.6,
   "ReelPull": 0.5,
@@ -200,6 +207,7 @@
   "Knockback",
   "Block",
   "HeavyHold",
+  "HeavyHoldKick",
   "NeedleGuard",
   "NeedleCharge",
   "NunchuckGuard",
@@ -3006,8 +3014,17 @@
   "HeavyPunch": {
    "ScarfTails": 0.96
   },
+  "HeavyHoldKick": {
+   "ScarfTails": 0.13
+  },
+  "HeavyMiss": {
+   "ScarfTails": 0.88
+  },
+  "HeavyKickMiss": {
+   "ScarfTails": 0.63
+  },
   "HeavyKick": {
-   "ScarfTails": 0.24
+   "ScarfTails": 0.28
   },
   "GuardBroken": {
    "ScarfTails": 0.27
@@ -3050,18 +3067,24 @@
   "NeedleCleave": {
    "ScarfTails": 0.92
   },
+  "NeedleMiss": {
+   "ScarfTails": 0.71
+  },
   "NunchuckGuard": {
    "ScarfTails": 0.81
   },
   "NunchuckWhip": {
-   "ScarfTails": 0.65
+   "ScarfTails": 0.94
   },
   "NunchuckFlurry": {
-   "ScarfTails": 0.77
+   "ScarfTails": 0.88
   },
   "NunchuckSmash": {
-   "ScarfTails": 0.96,
-   "Helmet": 0.15
+   "ScarfTails": 0.88,
+   "Helmet": 0.12
+  },
+  "NunchuckMiss": {
+   "ScarfTails": 0.82
   },
   "StaffGuard": {
    "ScarfTails": 0.58
@@ -3078,6 +3101,9 @@
   "StaffSlam": {
    "ScarfTails": 0.82
   },
+  "StaffMiss": {
+   "ScarfTails": 0.68
+  },
   "PebbleGuard": {
    "ScarfTails": 0.87
   },
@@ -3090,6 +3116,9 @@
   "PebbleSlam": {
    "ScarfTails": 0.9,
    "Helmet": 0.13
+  },
+  "PebbleMiss": {
+   "ScarfTails": 0.79
   },
   "ReelGuard": {
    "ScarfTails": 0.81

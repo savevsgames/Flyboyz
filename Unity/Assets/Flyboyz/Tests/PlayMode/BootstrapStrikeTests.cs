@@ -45,7 +45,8 @@ namespace Flyboyz.Tests.PlayMode
                 "NunchuckGuard", "NunchuckWhip", "NunchuckFlurry", "NunchuckCharge", "NunchuckSmash",
                 "StaffGuard", "StaffSweep", "StaffJab", "StaffCharge", "StaffSlam",
                 "PebbleGuard", "PebbleThrow", "PebbleCharge", "PebbleSlam", "ReelGuard",
-                "ReelFire", "ReelPull", "ReelTow", "ReelPayOut", "ReelHook")]
+                "ReelFire", "ReelPull", "ReelTow", "ReelPayOut", "ReelHook",
+                "HeavyHoldKick", "HeavyMiss", "HeavyKickMiss", "NeedleMiss", "NunchuckMiss", "StaffMiss", "PebbleMiss")]
             string clip)
         {
             yield return StartAt(12f, 0f);

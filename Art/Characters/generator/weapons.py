@@ -181,21 +181,33 @@ def spin(turns, elevation, length=None, side=0.0, level=False):
     return at
 
 
+def whirl(start, end, turns, side):
+    """Keys that carry a blow landing straight ahead on round, and end upright where the guard's spin takes over."""
+    out = []
+    for i in range(1, round(turns * 8) + 1):
+        k = i / (turns * 8)
+        a = math.tau * (.25 + i / 8)
+        out.append((round(start + (end - start) * k, 3), (.12 + (side - .12) * math.sin(math.pi * k), math.sin(a), math.cos(a))))
+    return out
+
+
 AHEAD, UP = (0, 1, .30), (.12, 0, 1)
 # What the loose part does: (seconds, direction as out to his right, forward and up, length of line).
 # The nunchucks' free stick turns about the top of the held one. The other two are points at the end of a line.
 FREE = {
     "NunchuckGuard": spin(2, 0, side=.12),
-    "NunchuckWhip": [(0, UP), (.08, (.35, -.90, .15)), (.16, (-.06, .99, .05)), (.26, (-.85, .20, -.45)), (.36, (-.10, .60, -.78)), (.46, (.10, .98, .0)), (.55, UP)],
+    "NunchuckWhip": [(0, UP), (.08, (.35, -.90, .15)), (.16, (-.06, .99, .05)), *whirl(.16, .55, .75, .30)],
     "NunchuckFlurry": [(0, UP), (.08, (.35, -.90, .15)), (.16, (-.06, .99, .05)), (.23, (-.92, -.05, .35)), (.30, (.06, .99, .0)), (.37, (.55, -.80, .20)), (.44, (-.06, .99, .05)),
-                       (.54, (-.85, .20, -.45)), (.64, (-.10, .60, -.78)), (.75, (.10, .98, .0)), (.85, UP)],
+                       *whirl(.44, .85, .75, .30)],
     "NunchuckCharge": spin(3, 0, side=.20),
-    "NunchuckSmash": [(0, UP), (.08, (.10, -.75, .66)), (.14, (.04, .05, 1)), (.20, (0, .99, .05)), (.30, (0, .50, -.87)), (.48, (0, .35, -.94)), (.66, (.10, .98, -.10)), (.85, UP)],
+    "NunchuckSmash": [(0, UP), (.08, (.10, -.75, .66)), (.14, (.04, .05, 1)), (.20, (0, .99, .05)), *whirl(.20, .85, 1.75, .35)],
+    "NunchuckMiss": [(0, UP), (.08, (.10, -.60, .75)), (.16, (.15, .55, .80)), (.24, (.20, .95, -.20)), (.34, (.25, .10, -1)), (.42, (.25, -.95, -.30)), (.55, UP)],
     "PebbleGuard": spin(2, .30, .62, level=True),
     "PebbleThrow": [(0, AHEAD, .62), (.06, (.95, .10, .30), .62), (.12, (.25, -.92, .35), .62), (.17, (.30, -.10, .95), .66), (.22, (0, .98, .20), .75), (.32, (0, 1, -.02), 3), (.36, (0, 1, -.03), 3),
                     (.58, (.10, .95, -.28), .75), (.80, AHEAD, .62)],
     "PebbleCharge": spin(3, .34, .80, level=True),
     "PebbleSlam": [(0, AHEAD, .80), (.08, (.92, .05, .35), .90), (.16, (.15, -.90, .42), 1.1), (.24, (.05, -.05, 1), 1.4), (.32, (0, .98, -.16), 1.8), (.50, (0, .95, -.32), 1.8), (.76, (.15, .94, -.30), .80), (1, AHEAD, .62)],
+    "PebbleMiss": [(0, AHEAD, .80), (.10, (.60, -.75, .25), .75), (.20, (.45, .60, -.65), .70), (.34, (.20, .55, -.80), .62), (.60, AHEAD, .62)],
     "ReelFire": [(.14, (0, 1, .05), .10), (.22, (0, 1, .0), 3), (.60, (0, 1, .0), 3)],
     "ReelPull": [(0, (0, 1, .0), 2.6), (.5, (0, 1, .0), 2.6)],
     "ReelTow": [(0, (0, 1, .16), 2.4), (1, (0, 1, .16), 2.4)],

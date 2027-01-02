@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using Flyboyz.Core;
 using Flyboyz.Presentation.Combat;
+using Flyboyz.Presentation.SpeedEffect;
 using Flyboyz.Runtime;
 using NUnit.Framework;
 using UnityEngine;
@@ -53,18 +54,46 @@ namespace Flyboyz.Tests.PlayMode
                 yield return Hold(0.15f);
                 AssertPlaying(Stem(weapon) + "Charge");
                 Capture(weapon + "Charge");
-                yield return Hold(0.3f);
+                yield return WaitFor(() => flight.GetComponent<ChargeEffect>().Progress >= 1f, 2f);
+                yield return Hold(0.1f);
+                Assert.That(rig.GetComponent<SpeedEffectDriver>().ChargeAmount, Is.EqualTo(1f), "the lines are the meter");
+                Assert.That(rig.GetComponent<SpeedEffectDriver>().Amount, Is.Zero, "he stays in place");
+                Capture(weapon + "ChargeReady");
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 targeting.SetCombatInput(false, false, StrikeZone.None);
                 yield return WaitFor(() => flightAnimator.Clip == row.HeavyClip, 0.5f);
                 Assert.That(flightAnimator.Clip, Is.EqualTo(row.HeavyClip));
                 yield return Hold((float)row.HeavyContact);
                 Capture(row.HeavyClip + "Contact");
+                Assert.That(flight.GetComponent<ChargeEffect>().Progress, Is.Zero);
             }
             finally
             {
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator TheNunchucksKeepSpinning()
+        {
+            yield return StartAt(12f, 0f);
+            Armed(Weapon.Nunchucks);
+            foreach (string clip in new[] { "NunchuckWhip", "NunchuckFlurry", "NunchuckSmash" })
+            {
+                Assert.That(flightAnimator.PlayMove(clip, Vector3.forward), Is.True);
+                yield return WaitFor(() => flightAnimator.Clip != clip, 2f);
+                Assert.That(flightAnimator.Clip, Is.EqualTo("NunchuckGuard"), "after " + clip);
+                Quaternion before = Prop("Prop_NunchucksFree").rotation;
+                float turned = 0f;
+                for (float t = 0f; t < 0.3f; t += Time.deltaTime)
+                {
+                    yield return null;
+                    turned += Quaternion.Angle(before, Prop("Prop_NunchucksFree").rotation);
+                    before = Prop("Prop_NunchucksFree").rotation;
+                }
+
+                Assert.That(turned, Is.GreaterThan(120f), "degrees in 0.3 s after " + clip);
             }
         }
 

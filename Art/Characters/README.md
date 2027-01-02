@@ -6,7 +6,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | --- | --- |
 | `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
-| `generator/poses.py` | Poses as limb directions, 107 clips, travel, launch, throw and foot data, wing and scarf motion |
+| `generator/poses.py` | Poses as limb directions, 114 clips, travel, launch, throw and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
 | `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
@@ -198,6 +198,8 @@ From Greg's list of January 2, 2027. He approved the first four and asked for th
 - **Loose parts.** The free nunchuck stick, the pebble and the fly paper are parts of their own. `weapons.FREE` holds where they go in each clip, and `weapons.state` gives their place at any time. A kid export writes the same tracks to `LooseTracks.cs`. In the game the lines follow the real target, so the lengths of throws are only examples.
 - All contacts match Astra's `WeaponRow`, and `StrikeClipTests` compares them.
 - **In Unity.** Every weapon part is a plain mesh named `Prop_*` under `Socket_Hand_R` in `Kid.fbx`, and the wrap is `Prop_Snare` on the sparring partner's hips. The import hides them all. `WeaponAnimator` shows the selected weapon and moves its loose parts. `HitReactions` shows the wrap. Not done: no gameplay plays `StaffJab`, and there are no weapon attacks near the floor.
+- **Charge.** A charge loops until release. Let go too early and the `*Miss` clip plays: `NeedleMiss`, `NunchuckMiss`, `StaffMiss`, `PebbleMiss`, and `HeavyMiss` or `HeavyKickMiss` with bare hands. The game adds the tremble and the speed lines.
+- After a blow, the free nunchuck stick goes straight on round and meets the guard's spin at the end of the clip.
 - `build.py` checks that every weapon attack lands within 25 degrees of dead ahead and that the left fist reaches its grip.
 
 ## Findings

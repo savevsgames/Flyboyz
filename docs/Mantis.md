@@ -8,9 +8,13 @@ Generate Bootstrap, then use **Flyboyz → Make Mantis scene**. Play the generat
 
 The countdown shows seconds on the player’s clock at the current Fly Time rate. The parry lasts 0.25 player seconds even when Fly Time stretches the windup and opening.
 
+## How he looks
+
+Run **Flyboyz → Import Evil Mantis** once after a new export. `MantisEncounter` then shows that character, and keeps its plain shapes only when he has not been imported. `MantisAnimator` picks a clip for each beat, and each clip lasts exactly as long as its beat, so change the clip in `mantis_poses.py` when a time in `MantisDuel.cs` changes. His own arms reach about 1.9 U. When a swing lands he darts forward to cover the rest of its 4 or 9 U and springs back. Only the picture moves. The target and its collider stay where the fight puts them.
+
 ## Verification
 
-Run `dotnet run --project Tests/Mantis -c Release -p:NuGetAudit=false` for the JanuarySites flight corridor, failed reads and a clean fight using GuardWindow and StrikeSequence at 30, 60 and 144 Hz. Run MantisTests in Unity Play Mode after generating the scene for the first counter and R. Play all phases manually to check pursuit, blade timing, eye visibility and camera clearance. A separate story handoff, character art and sound remain outstanding.
+Run `dotnet run --project Tests/Mantis -c Release -p:NuGetAudit=false` for the JanuarySites flight corridor, failed reads and a clean fight using GuardWindow and StrikeSequence at 30, 60 and 144 Hz. Run MantisTests in Unity Play Mode after generating the scene for the first counter and R. Play all phases manually to check pursuit, blade timing, eye visibility and camera clearance. A separate story handoff and sound remain outstanding.
 
 ## Asset record P8-MANTIS-01
 

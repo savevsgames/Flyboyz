@@ -23,6 +23,9 @@ namespace Flyboyz.Runtime
         public int Health => state.Remaining;
         private double Now => player != null ? player.EnemyTime : Time.timeAsDouble;
         private double brokenUntil = double.NegativeInfinity;
+        [SerializeField, Min(0)] private float coverSeconds = ZoneCover.Seconds;
+        private readonly ZoneCover cover = new ZoneCover();
+        public StrikeZone CoveredZone => IsKnockedOut ? StrikeZone.None : cover.At(Now) & ~GuardedZones;
         public StrikeZone GuardedZones => StrikeStyle.Guarded(State);
         internal bool BreakingOut => pressure.Guarding(Now);
         private double downUntil = double.NegativeInfinity;
@@ -71,7 +74,7 @@ namespace Flyboyz.Runtime
 
         internal bool Defends(StrikeKind kind, StrikeZone zone, StrikeWeight weight)
         {
-            var outcome = StrikeStyle.Resolve(State, zone, weight);
+            var outcome = cover.Contact(State, zone, weight, Now, coverSeconds);
             if (outcome == AttackOutcome.GuardBroken)
             {
                 pressure.Reset();
@@ -147,6 +150,7 @@ namespace Flyboyz.Runtime
             Velocity = Vector3.zero;
             Awareness.Reset();
             state.Reset(StartingHealth);
+            cover.Reset();
             brokenUntil = double.NegativeInfinity;
             pressure.Reset();
             FinishAttack(false);

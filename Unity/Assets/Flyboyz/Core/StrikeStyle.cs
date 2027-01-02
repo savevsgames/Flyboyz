@@ -20,6 +20,26 @@ namespace Flyboyz.Core
         }
     }
 
+    public sealed class ZoneCover
+    {
+        public const float Seconds = 1;
+        private StrikeZone zone;
+        private double until;
+        public void Reset() { zone = StrikeZone.None; until = 0; }
+        public StrikeZone At(double now) => now < until ? zone : StrikeZone.None;
+
+        public AttackOutcome Contact(EnemyState state, StrikeZone aim, StrikeWeight weight, double now, float duration)
+        {
+            var result = StrikeStyle.Resolve(state, aim, weight);
+            if (result == AttackOutcome.GuardBroken) Reset();
+            if (result != AttackOutcome.Hit || aim == StrikeZone.None) return result;
+            if (At(now) == aim) return AttackOutcome.Blocked;
+            zone = aim;
+            until = now + duration;
+            return result;
+        }
+    }
+
     public static class StrikeStyle
     {
         public const int AimBonus = 1;

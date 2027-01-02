@@ -1,7 +1,7 @@
 """Generate, check and export characters.
 
     python -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow   # Python 3.13
-    python generator/build.py kid commander veteran_heavy             # FBX and manifest
+    python generator/build.py kid sparring_partner                    # FBX and manifest
     python generator/build.py kid --check                             # checks only
     python generator/review.py                                        # review sheets
 
@@ -70,8 +70,8 @@ def inspect(name):
         "preset": name, "blender": bpy.app.version_string, "geometry": fingerprint(obs),
         "body_length": p["body_length"], "hover_body_size_w_d_h": hover, "feet_below_origin_standing": -feet,
         "wingspan_spread": round(max(v.co.x for v in obs["Wings"].data.vertices) * 2, 3), "triangles": tris, "triangles_total": sum(tris.values()),
-        "bones": [b.name for b in rig.data.bones], "clips": {c: k[-1][0] for c, (_, k) in poses.CLIPS.items()},
-        "loops": [c for c, (loop, _) in poses.CLIPS.items() if loop],
+        "bones": [b.name for b in rig.data.bones], "clips": {c: poses.CLIPS[c][1][-1][0] for c in used(p)},
+        "loops": [c for c in used(p) if poses.CLIPS[c][0]],
         "materials": [{"name": m.name, "rgba": [*flygen.MATERIALS[m.name][0], flygen.MATERIALS[m.name][2]], "roughness": flygen.MATERIALS[m.name][1]}
                       for m in sorted({m for o in obs.values() for m in o.data.materials}, key=lambda m: m.name)],
         "moves": moves, "launches": launches, "throws": throws, "assist": poses.ASSIST,
@@ -79,7 +79,7 @@ def inspect(name):
                  "step_times": [0, poses.STEP / 2], "take_off_release": .44, "landing_touch": .16},
         "feet_path": feet_path, "grounded": poses.GROUNDED,
         "floor": round(-poses.floor(rig), 4),
-        "on_floor": [c for c, keys in poses.GROUNDED.items() if keys == [(0, 1)] and c in poses.CLIPS and poses.CLIPS[c][0]], "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
+        "on_floor": [c for c, keys in poses.GROUNDED.items() if keys == [(0, 1)] and c in used(p) and poses.CLIPS[c][0]], "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
     }
     return p, rig, obs, info
 
@@ -106,11 +106,17 @@ def drop_still_curves():
     Curves.simplify = simplify
 
 
-def motion(rig, actions, start=0):
+def used(p):
+    """The clips a character carries. A preset can name the few it needs, so a minor part stays a small file."""
+    return p["clips"] or list(poses.CLIPS)
+
+
+def motion(rig, actions, names, start=0):
     """How far every bone has moved and turned from rest, every other frame of every clip."""
     out = {}
     world = rig.matrix_world
-    for clip, (_, keys) in poses.CLIPS.items():
+    for clip in names:
+        keys = poses.CLIPS[clip][1]
         rig.animation_data.action = actions[clip]
         for f in range(0, round(keys[-1][0] * poses.FPS) + 1, 2):
             bpy.context.scene.frame_set(f + start)
@@ -124,9 +130,9 @@ def export(p, rig, obs):
     folder = MODELS / p["name"]
     folder.mkdir(parents=True, exist_ok=True)
     poses.apply(rig, {})
-    for clip in poses.CLIPS:
+    for clip in used(p):
         poses.bake(rig, clip, p["body_length"])
-    moved = motion(rig, bpy.data.actions)
+    moved = motion(rig, bpy.data.actions, used(p))
     drop_still_curves()
     rig.animation_data.action = bpy.data.actions["Hover"]
     bpy.context.scene.frame_set(0)
@@ -139,7 +145,7 @@ def export(p, rig, obs):
     return path, moved
 
 
-def reimport(path, before):
+def reimport(path, before, names):
     """Read the FBX back into an empty scene and compare it with what was generated."""
     fresh()
     bpy.ops.import_scene.fbx(filepath=str(path))
@@ -147,11 +153,11 @@ def reimport(path, before):
     clips = {a.name.split("|")[-1] for a in bpy.data.actions}
     actions = {a.name.split("|")[-1]: a for a in bpy.data.actions}
     first = {round(a.frame_range[0]) for a in actions.values()}
-    after = motion(rig, actions, min(first))
+    after = motion(rig, actions, names, min(first))
     error = max(abs(x - y) for k, m in before["motion"].items() for q, w in zip(m, after[k]) for x, y in zip(q, w))
     print("largest motion difference after the FBX round trip: %.4f" % error)
-    lengths = all(abs(actions[c].frame_range[1] - actions[c].frame_range[0] - round(k[-1][0] * poses.FPS)) < .01
-                  for c, (_, k) in poses.CLIPS.items())
+    lengths = all(abs(actions[c].frame_range[1] - actions[c].frame_range[0] - round(poses.CLIPS[c][1][-1][0] * poses.FPS)) < .01
+                  for c in names)
     # Every clip must set his height itself, or the one before it shows through.
     height = all(any('"Hips"' in c.data_path and c.data_path.endswith("location") for bag in a.layers[0].strips[0].channelbags for c in bag.fcurves)
                  for a in actions.values())
@@ -162,7 +168,7 @@ def reimport(path, before):
     size = {o.name: o.dimensions.copy() for o in bpy.data.objects if o.type == "MESH"}
     return {
         "fbx_bones": {b.name for b in rig.data.bones} == before["bones"],
-        "fbx_clips": set(poses.CLIPS) <= clips,
+        "fbx_clips": set(names) <= clips,
         "fbx_hips_height": height,
         "fbx_motion": len(first) == 1 and lengths and error < MAX_MOTION_ERROR,
         "fbx_size": all((size[n] - d).length < 2e-3 for n, d in before["size"].items()),
@@ -170,7 +176,7 @@ def reimport(path, before):
 
 
 def main(args):
-    names = [a for a in args if not a.startswith("-")] or ["kid", "commander", "veteran_heavy"]
+    names = [a for a in args if not a.startswith("-")] or sorted(f.stem for f in flygen.PRESETS.glob("*.json") if f.stem != "defaults")
     ok, skeletons = True, set()
     for name in names:
         fresh()
@@ -184,7 +190,7 @@ def main(args):
             if "--glb" in args:                      # for the browser viewer, not for Unity
                 bpy.ops.export_scene.gltf(filepath=str(OUT / f"{p['name']}.glb"), export_animation_mode="ACTIONS",
                                           export_optimize_animation_size=True)
-            info["checks"].update(reimport(path, before))
+            info["checks"].update(reimport(path, before, used(p)))
             (OUT / f"{p['name']}.json").write_text(json.dumps(info, indent=1) + "\n")
         ok &= all(info["checks"].values())
         print(name, info["geometry"], info["triangles_total"], "tris", info["checks"])

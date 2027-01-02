@@ -1,7 +1,10 @@
 {
     "name": "Flyboyz.Presentation.Characters.Editor",
     "rootNamespace": "Flyboyz.Presentation.Characters.Editor",
-    "references": [],
+    "references": [
+        "Flyboyz.Runtime",
+        "Flyboyz.Presentation"
+    ],
     "includePlatforms": [
         "Editor"
     ],

@@ -99,20 +99,21 @@ def readability():
     sheet(cells, 4, labels, "chase_camera_actual_size.png")
 
 
-def shared_rig():
-    cells = []
-    for name in ("kid", "commander", "veteran_heavy"):
-        _, rig, _, cam = scene(name)
-        for n, yaw in (("stand", 30), ("punch_hit", 65), ("stand", 180)):
-            hold(rig, n)
-            cells.append(snap(cam, yaw, width=2.0, size=(420, 420)))
-    sheet(cells, 9, ["Kid", "", "", "Commander proportions", "", "", "Heavy veteran proportions"], "shared_rig.jpg")
+def squad():
+    """Dad, the kid, the four veterans and the sparring partner at one scale, from the front, side and back."""
+    cells, names = [], ("commander", "kid", "veteran_heavy", "veteran_officer", "veteran_scout", "veteran_engineer", "sparring_partner")
+    for yaw in (25, 90, 180):
+        for name in names:
+            p, rig, _, cam = scene(name)
+            hold(rig, "stand")
+            cells.append(snap(cam, yaw, width=1.9, target=(0, 0, poses.floor(rig) + .82), size=(300, 320)))
+    sheet(cells, len(names), ["Dad", "Kid", "Heavy", "Officer", "Scout", "Engineer", "Sparring partner"], "squad.jpg")
 
 
 SHEETS = {"turnaround": turnaround, "flight": lambda: pose_sheet(FLIGHT, "flight_poses.jpg"),
           "fight": lambda: pose_sheet(FIGHT, "fly_kwan_do_poses.jpg"), 
           "strikes": lambda: pose_sheet(STRIKES, "travelling_strikes.jpg"), "surface": lambda: pose_sheet(SURFACE, "perch_and_launch.jpg"),
-          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "grab": lambda: pose_sheet(GRAB, "grab_and_throw.jpg"), "walking": walking, "readability": readability, "shared_rig": shared_rig}
+          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "grab": lambda: pose_sheet(GRAB, "grab_and_throw.jpg"), "walking": walking, "readability": readability, "squad": squad}
 
 if __name__ == "__main__":
     for s in sys.argv[1:] or SHEETS:

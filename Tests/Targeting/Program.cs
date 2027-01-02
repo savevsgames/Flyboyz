@@ -51,6 +51,36 @@ internal static class Program
         samples[0] = At(2, 0, 5, 5);
         samples[1] = At(3, 0, 10, 6);
         Check(Pick(0, -right) == 1, "perspective rather than world X");
+        Check(TargetSelection.Pick(samples, 0, default, true, true) == 1, "free aim picks centre");
+        Check(Pick(0) == 0, "tracked click stays locked");
+        samples[1] = At(0, 0, -1, 3);
+        Check(TargetSelection.Pick(samples, 0, default, true, true) == 0, "free aim fallback");
+
+        var sequence = new StrikeSequence<string>();
+        using var export = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(
+            System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../../Art/Characters/export/Kid.json")));
+        foreach (var kind in new[] { StrikeKind.Punch, StrikeKind.Kick })
+        foreach (bool near in new[] { true, false })
+        {
+            sequence.Reset();
+            sequence.Start("a", kind, near, 1);
+            double when = 1 + export.RootElement.GetProperty("moves").GetProperty(sequence.Clip)
+                .GetProperty("contact_times")[0].GetDouble();
+            sequence.Queue("b");
+            sequence.Queue("c");
+            Check(sequence.TakeContact(when - .001) == null && sequence.TakeReady(when) == null, "no interruption");
+            Check(sequence.TakeContact(when) == "a" && sequence.Kind == kind, "export contact");
+            Check(sequence.TakeContact(when + .1) == null && sequence.TakeReady(when + .129) == null, "recover");
+            Check(sequence.TakeReady(when + .13) == "b" && sequence.TakeReady(2) == null, "one buffered click");
+        }
+        sequence.Start("a", StrikeKind.Kick, false, 2);
+        sequence.Queue("b");
+        sequence.CancelQueue();
+        Check(sequence.TakeContact(3) == "a" && sequence.TakeReady(3) == null, "Tab preserves outgoing hit");
+        sequence.Start("a", StrikeKind.Punch, true, 3);
+        sequence.Queue("b");
+        sequence.Reset();
+        Check(sequence.TakeContact(4) == null && sequence.TakeReady(4) == null, "clear cancels both");
         var chain = new StrikeChain();
         Check(chain.Press(0) == StrikeKind.Punch && chain.Press(.25) == StrikeKind.Punch &&
             chain.Press(.6) == StrikeKind.Kick && chain.Count == 3, "punch punch kick");

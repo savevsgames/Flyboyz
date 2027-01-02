@@ -33,12 +33,17 @@ namespace Flyboyz.Core
 
         // Indices refer to the caller's stable registration order for this frame.
         // click=false means Tab. A directional miss never redirects a strike.
-        public static int Pick(IReadOnlyList<TargetSample> samples, int current, Vector2 move, bool click)
+        public static int Pick(IReadOnlyList<TargetSample> samples, int current, Vector2 move, bool click, bool freeAim = false)
         {
             if (current < 0 || current >= samples.Count || !CanKeep(samples[current])) current = -1;
             bool directional = current >= 0 && move.LengthSquared() > .04f;
             if (directional) move = Vector2.Normalize(move);
-            if (click && current >= 0 && !directional) return current;
+            if (click && current >= 0 && !directional)
+            {
+                if (!freeAim) return current;
+                int aimed = Pick(samples, -1, default, true);
+                return aimed >= 0 ? aimed : current;
+            }
 
             Vector2 origin = current >= 0 && samples[current].View.Z > .001f
                 ? Screen(samples[current].View) : Vector2.Zero;
@@ -101,6 +106,54 @@ namespace Flyboyz.Core
             last = seconds;
             Count++;
             return Count % 3 == 0 ? StrikeKind.Kick : StrikeKind.Punch;
+        }
+    }
+
+    // One slot keeps the first early click and its intended creature across camera motion.
+    public sealed class StrikeSequence<T> where T : class
+    {
+        public const double Recovery = .13;
+        private T active, queued;
+        private double contact, ready;
+        public string Clip { get; private set; }
+        public StrikeKind Kind { get; private set; }
+
+        public void Queue(T target) => queued ??= target;
+        public void CancelQueue() => queued = null;
+
+        public void Reset()
+        {
+            active = queued = null;
+            Clip = null;
+            ready = 0;
+        }
+
+        public T TakeContact(double now)
+        {
+            if (active == null || now < contact) return null;
+            T target = active;
+            active = null;
+            return target;
+        }
+
+        public T TakeReady(double now)
+        {
+            if (active != null || now < ready) return null;
+            T target = queued;
+            queued = null;
+            return target;
+        }
+
+        public void Start(T target, StrikeKind kind, bool near, double now)
+        {
+            Kind = kind;
+            active = target;
+            double delay;
+            (Clip, delay) = kind == StrikeKind.Punch
+                ? (near ? ("StrikePunch", .18) : ("StrikeDashPunch", .34))
+                : (near ? ("StrikeSide", .20) : ("StrikeFlyingKick", .36));
+            contact = now + delay;
+            ready = contact + Recovery;
         }
     }
 }

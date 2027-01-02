@@ -15,6 +15,8 @@ namespace Flyboyz.Runtime
         private readonly List<Targetable> targets = new List<Targetable>();
         private readonly StrikeChain chain = new StrikeChain();
 
+        private readonly StrikeSequence<Targetable> strikes = new StrikeSequence<Targetable>();
+        public string StrikeClip => strikes.Clip;
         public Targetable Current { get; private set; }
         public Targetable Candidate { get; private set; }
         public event Action<Targetable> TargetChanged;
@@ -26,6 +28,7 @@ namespace Flyboyz.Runtime
         {
             Candidate = null;
             chain.Reset();
+            strikes.Reset();
             SetCurrent(null);
         }
 
@@ -41,8 +44,16 @@ namespace Flyboyz.Runtime
             !Physics.Linecast(from, to, World, QueryTriggerInteraction.Ignore);
 
         // Called once per input frame. Both camera and actor must have a clear line.
-        public void ReadInput(Transform view, Vector2 move, bool strike, bool cycle)
+        public void ReadInput(Transform view, Vector2 move, bool strike, bool cycle, bool freeAim = false)
         {
+            if (!isActiveAndEnabled) return;
+            double now = Time.timeAsDouble;
+            // Resolve before scanning. A hit listener may disable a creature or reset the player.
+            Targetable contact = strikes.TakeContact(now);
+            if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
+                !contact.transform.IsChildOf(transform) && InReach(contact) &&
+                Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
+                contact.Receive(strikes.Kind);
             if (!isActiveAndEnabled) return;
             targets.Clear();
             samples.Clear();
@@ -65,27 +76,31 @@ namespace Flyboyz.Runtime
 
             if (current == -1 && !ReferenceEquals(Current, null)) Clear();
             var held = new V2(move.x, move.y);
-            int click = TargetSelection.Pick(samples, current, held, true);
+            int click = TargetSelection.Pick(samples, current, held, true, freeAim);
             Candidate = click < 0 ? null : targets[click];
-            if (strike && Candidate != null)
+            if (strike && Candidate != null) strikes.Queue(Candidate);
+            if (cycle && !strike)
             {
-                SetCurrent(Candidate);
-                StrikeKind kind = chain.Press(Time.timeAsDouble);
-                Targetable recipient = Current;
-                StrikeRequested?.Invoke(recipient, kind, chain.Count);
-                // A lock does not grant a remote melee hit. No movement or damage writer here.
-                if (recipient != null && recipient.isActiveAndEnabled &&
-                    Vector3.Distance(transform.position, recipient.Aim.position) <= recipient.Radius + 1.25f &&
-                    Visible(transform.position, recipient.Aim.position))
-                    recipient.Receive(kind);
-            }
-            else if (cycle && !strike)
-            {
+                strikes.CancelQueue();
                 int next = TargetSelection.Pick(samples, current, held, false);
                 SetCurrent(next < 0 ? null : targets[next]);
                 int preview = TargetSelection.Pick(samples, next, held, true);
                 Candidate = preview < 0 ? null : targets[preview];
             }
+
+            Targetable recipient = strikes.TakeReady(now);
+            if (recipient == null) return;
+            int index = targets.IndexOf(recipient);
+            if (index < 0 || !TargetSelection.CanKeep(samples[index]) ||
+                (recipient != Current && samples[index].Distance > TargetSelection.Acquire)) return;
+            SetCurrent(recipient);
+            if (Current != recipient || !isActiveAndEnabled || recipient == null || !recipient.isActiveAndEnabled) return;
+            StrikeKind kind = chain.Press(now);
+            strikes.Start(recipient, kind, InReach(recipient), now);
+            StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }
+
+        private bool InReach(Targetable target) =>
+            Vector3.Distance(transform.position, target.Aim.position) <= target.Radius + 1.25f;
     }
 }

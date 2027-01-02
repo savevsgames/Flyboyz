@@ -111,7 +111,8 @@ namespace Flyboyz.Presentation.Flight
 
             // The click that recaptures the cursor must never also attack.
             Targeting.ReadInput(rig.transform, move.ReadValue<Vector2>(),
-                !resume && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame());
+                !resume && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame(),
+                freeAim: rig.TrackTarget == null);
 
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);

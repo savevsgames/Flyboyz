@@ -112,8 +112,12 @@ void Run(OpeningRooms rooms, string slot)
     s.Exit.Step(VeteranExit.Switches[1], .1, true, false);
     Check(s.Exit.Switch == 1, "live coil");
     Check(s.Retry() == VeteranExit.Wake && s.Exit.Switch == 1, "retry lost a coil");
-    s.Exit.Step(default, 2, false, false);
-    for (int i=1; i<3; i++) s.Exit.Step(VeteranExit.Switches[i], 1.1, true, false);
+    Restore(VeteranExit.First, Release, VeteranExit.Wake);
+    Check(s.Exit.Switch == 1, "reload lost first relay");
+    s.Exit.Step(VeteranExit.Switches[1], .1, true, false);
+    Restore(VeteranExit.Second, Release, VeteranExit.Wake);
+    Check(s.Exit.Switch == 2, "reload lost second relay");
+    s.Exit.Step(VeteranExit.Switches[2], .1, true, false);
     Restore("event.rescue.coils", Release, new Vector3(14,-108,-46));
     s.Exit.StrikePipe(false);
     Check(s.Exit.Count == 1 && s.Exit.Joined(2) && !s.Exit.Joined(1), "light moved pipe");
@@ -158,6 +162,8 @@ void Run(OpeningRooms rooms, string slot)
           s.Flood.FanClear && s.Flood.Step(approach, exit, .2, s.Paused) == EscapeHit.None, "fan safe window");
     Check(!s.Enter(default) && s.Enter(new Vector3(-137,-14,14)) &&
         !s.Enter(new Vector3(-137,-14,14)) && s.Retry() == MissionSession.Formation, "entrance retry");
+    Restore(MissionSession.Entrance, null, MissionSession.Formation);
+    Check(s.AtEntrance && s.NeedsAmbush, "reload skipped the fight");
     s.ClearAmbush();
     s.ClearAmbush();
     Restore(MissionSession.Ambush, null, MissionSession.Port);
@@ -167,7 +173,7 @@ void Run(OpeningRooms rooms, string slot)
     s.ReachSurface(MissionSession.Outside);
     s.ReachSurface(MissionSession.Outside);
     Restore(MissionSession.Surface, null, MissionSession.Return);
-    Check(s.Finished && writes == 14 && s.Progress.Points == 2 &&
+    Check(s.Finished && writes == 17 && s.Progress.Points == 2 &&
           s.Progress.Rank(Talent.Strength) == 1, "duplicate award, save or lost purchase");
 }
 

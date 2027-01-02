@@ -40,6 +40,11 @@ namespace Flyboyz.Tests.PlayMode
                 yield return null;
                 var guard = GameObject.Find("Mill guard").GetComponent<PracticeEnemy>();
                 var yard = GameObject.Find("Yard guard").GetComponent<PracticeEnemy>();
+                foreach (var thief in new[] { guard, yard })
+                {
+                    Assert.That(thief.transform.Find("Eyes"), Is.Not.Null);
+                    Assert.That(thief.transform.Find("Wing"), Is.Not.Null);
+                }
                 Assert.That(guard.ReelWeight, Is.EqualTo(ReelWeight.Weak));
                 Assert.That(yard.ReelWeight, Is.EqualTo(ReelWeight.Heavy));
                 pilot.RequestSpawn(guard.transform.position - 8 * Vector3.forward);

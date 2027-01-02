@@ -18,6 +18,7 @@ namespace Flyboyz.Runtime
         private SquadClearance clear;
         private V heading, previous;
         private int checking;
+        private float folded;
         // Left behind this far for this long, a veteran catches up through the level
         // and the others. Permission still applies, so closed mission gates hold.
         private const float LostGap = 6, LostSeconds = 3;
@@ -48,6 +49,7 @@ namespace Flyboyz.Runtime
         private void ResetRoute()
         {
             formation.Reset();
+            folded = 0;
             Array.Clear(motion, 0, motion.Length);
             Array.Clear(lost, 0, lost.Length);
             previous = CorePosition(transform.position);
@@ -76,6 +78,8 @@ namespace Flyboyz.Runtime
         {
             holds = null;
             Regroup = regroup;
+            folded = 0;
+            Array.Clear(lost, 0, lost.Length);
             formation.Reset();
             Regrouped = false;
         }
@@ -103,13 +107,31 @@ namespace Flyboyz.Runtime
                 positions[i] = CorePosition(roots[i].position);
             }
             if (Regroup) formation.AssignRegroup(positions, heading);
+            else if (holds == null)
+            {
+                // Probe both the wing and its path up to the pilot. Start folding
+                // while the rear rank still has room to move in from the sides.
+                folded = Mathf.Max(0, folded - Time.fixedDeltaTime);
+                for (int i = 2; i < roots.Length; i++)
+                {
+                    var wing = SquadFormation.Slot(i, leader, heading, false);
+                    if (!Free(SquadFormation.Actor(i), wing) ||
+                        Physics.SphereCast(World(wing), .5f + FlightCapsule.Skin, World(heading),
+                            out _, 5f, 1 << 6, QueryTriggerInteraction.Ignore))
+                    {
+                        folded = .5f;
+                        break;
+                    }
+                }
+            }
             for (int i = 0; i < roots.Length; i++)
             {
                 if (Support != null && Support.State((Veteran)i) == Duty.Away) continue;
                 if (Exit != null && !Exit.Joined(i)) continue;
                 checking = i;
-                var goal = holds == null ? formation.Goal(i, leader, heading, Regroup) :
-                    CorePosition(holds[i].position);
+                var goal = holds != null ? CorePosition(holds[i].position) :
+                    folded > 0 ? SquadFormation.Slot(i, leader, heading, false, true) :
+                    formation.Goal(i, leader, heading, Regroup);
                 if (Support != null && !Regroup && holds == null) goal = CorePosition(Support.Goal(i, World(goal)));
                 float gap = V.Distance(positions[i], goal);
                 if (holds != null) lost[i] = 0;

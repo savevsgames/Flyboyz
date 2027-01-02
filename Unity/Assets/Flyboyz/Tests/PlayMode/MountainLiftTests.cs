@@ -35,6 +35,13 @@ namespace Flyboyz.Tests.PlayMode
                 var pilot = lift.GetComponent<FlightController>();
                 Assert.That(lift.GetComponent<PilotWeaponry>().Selected, Is.EqualTo(Weapon.Reel));
                 Assert.That(lift.Mission.Feet.Length, Is.EqualTo(6));
+                for (int team = 0; team < 2; ++team)
+                {
+                    var group = GameObject.Find("Flask team " + team).transform;
+                    Assert.That(group.Find("Flask"), Is.Not.Null);
+                    for (int i = 0; i < 4; ++i)
+                        Assert.That(group.Find("Carrier " + i + "/Wing"), Is.Not.Null);
+                }
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 yield return null;
                 InputSystem.QueueStateEvent(mouse, new MouseState());

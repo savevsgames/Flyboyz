@@ -43,11 +43,12 @@ namespace Flyboyz.Core
             Reset();
         }
 
-        public void Reset()
+        public const string StopFact = "event.mill.stopped";
+        public void Reset(bool stopped = false)
         {
-            Step = MillStep.Divert;
-            Diverted = 0;
-            previous = Start;
+            Step = stopped ? MillStep.Climb : MillStep.Divert;
+            Diverted = stopped ? 1 : 0;
+            previous = stopped ? Switch : Start;
         }
 
         public void Hit()
@@ -87,7 +88,7 @@ namespace Flyboyz.Core
 
         public string Line => Step switch
         {
-            MillStep.Divert => "DRAFT  Conquer   Cut the feed. Starve the army.",
+            MillStep.Divert => "DRAFT  Conquer   Fruit flies are stealing the ants' grain! Cut the feed. Starve the army.",
             MillStep.Hold => "DRAFT  Kid   I've got the switch. Keep them off me!",
             MillStep.Climb or MillStep.Handle => "DRAFT  Jackpot   Every cart's stopped. Go check the funnel.",
             MillStep.Reveal or MillStep.Aim => "DRAFT  Kid   Then what's that sound?",

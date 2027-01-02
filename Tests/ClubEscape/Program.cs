@@ -129,17 +129,59 @@ Check(mission.Step == ClubStep.Outside, "valid crossing before deadline on late 
 Console.WriteLine("Club escape passed both tank orders, chain timing, blast sweeps, retries and lookout at 20/40/80 U/s and 30/60/144 Hz.");
 
 var floor = layout["room.shiter.study_floor"];
-var approach = new ClubApproach(key => Find(floor,"socket."+key), key => Find(ranks,"socket."+key));
+ClubApproach Front() => new ClubApproach(key => Find(floor,"socket."+key), key => Find(ranks,"socket."+key));
+var lessons = new CampaignProgress();
+var kit = new WeaponKit(lessons);
+Check(!ClubApproach.IssueWeapons(lessons), "do not bypass Jackpot prerequisites");
+kit.Teach(Weapon.Staff);
+kit.Teach(Weapon.Pebble);
+kit.Teach(Weapon.Reel);
+Check(ClubApproach.IssueWeapons(lessons) && kit.Learned(Weapon.Needle) && kit.Learned(Weapon.Nunchucks), "issue late weapons together");
+Check(!ClubApproach.IssueWeapons(lessons), "do not save repeated lessons");
+foreach (string fact in new[]{ ClubApproach.Entered, ClubApproach.Escaped })
+{
+    var loaded = new CampaignProgress();
+    loaded.MarkOnce(fact);
+    var inside = Front();
+    inside.Restore(loaded);
+    Check(!inside.Radio.HazardsPaused && inside.Through && inside.InsideDoor.Z > inside.Gap.Z, "resume past the recruits without replaying the call");
+    inside.Move(inside.InsideDoor);
+    inside.Move(inside.Handoff);
+    Check(inside.Step == ApproachStep.Inside, "resume reaches tanks");
+}
+var approach = Front();
+approach.BeginCall(null);
+Check(!approach.Radio.HazardsPaused, "standalone trial");
+foreach (bool skipCall in new[] { false, true })
+{
+    var ledger = new CampaignProgress();
+    var radioFront = Front();
+    radioFront.BeginCall(ledger);
+    Check(radioFront.Radio.HazardsPaused && radioFront.Radio.Current?.Speaker == AtticMission.Mom, "Mom opens radio");
+    if (!skipCall)
+    {
+        Check(!radioFront.Answer(ledger,false) && !ledger.HasSeen(ClubApproach.Call), "wait for Dad");
+        Check(radioFront.Radio.Current?.Speaker == RescueMission.Dad && radioFront.Radio.Current.Value.Text.Contains("proud"), "Dad answers");
+    }
+    Check(radioFront.Answer(ledger,skipCall) && ledger.HasSeen(ClubApproach.Call), "record radio once");
+    Check(!radioFront.Answer(ledger,true) && !radioFront.Radio.HazardsPaused, "release controls without duplicate saves");
+    var resume = Front();
+    resume.Restore(ledger);
+    Check(!resume.Radio.HazardsPaused, "resume at the door");
+}
 var boss = new MantisDuel(key => Find(duel,"socket."+key));
 Check(approach.Handoff == mission.Start && mission.Lookout == boss.Entry, "shared sockets");
 Check(Clear(approach.Start, approach.Gap, body) && Clear(approach.Gap, approach.Aisle, body) &&
     Clear(approach.Aisle, approach.Handoff, body), "aisle clears floor furniture, doors, straps and cargo");
-for (int i=0; i<MothEclipse.Count; i++)
+for (int i=0; i<ClubApproach.Recruits; i++)
 {
-    var target = approach.Curtain + MothEclipse.Slot(i);
+    var target = approach.Recruit(i);
+    if (i>0) Check(target.Z < approach.Recruit(i-1).Z && Vector3.Distance(target,approach.Recruit(i-1))>=2,"ordered queue");
     Check(Vector3.Distance(target, approach.Start) < MothEclipse.Reach &&
         Clear(approach.Start, target, Vector3.One * .92f), "all six slots visible and in reach");
 }
+foreach (bool stick in new[]{false,true})
+    Check(Clear(approach.Post(stick),approach.Post(stick),Vector3.One*1.2f),"clear doorman post");
 approach.Move(approach.Handoff);
 Check(!approach.Through, "cannot bypass closed curtain");
 approach.Reveal();
@@ -166,4 +208,4 @@ foreach (bool call in new[] {true,false})
     approach.Move(approach.Handoff + Vector3.UnitZ*6);
     Check(approach.Step == ApproachStep.Inside, "swept handoff");
 }
-Console.WriteLine("Club finale passed both entrances, six moth slots, bypass rejection, swept transit and both handoffs.");
+Console.WriteLine("Club finale passed both entrances, six recruits and two doormen, bypass rejection, swept transit and both handoffs.");

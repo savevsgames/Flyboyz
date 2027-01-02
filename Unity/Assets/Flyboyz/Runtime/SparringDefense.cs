@@ -42,6 +42,10 @@ namespace Flyboyz.Runtime
         internal bool InCombat()
         {
             if (group != null) return true;
+            if (TryGetComponent(out MountainLift lift) && lift.isActiveAndEnabled &&
+                lift.Mission != null && lift.Mission.Health > 0) return true;
+            if (TryGetComponent(out MantisEncounter duel) && duel.isActiveAndEnabled &&
+                duel.Fight != null && !duel.Fight.Done) return true;
             foreach (var target in Targetable.Active)
             {
                 if (!target || !target.TryGetComponent<PracticeEnemy>(out var enemy) ||

@@ -6,7 +6,7 @@ using V = System.Numerics.Vector3;
 
 namespace Flyboyz.Runtime
 {
-    // Standalone January survey. Never writes campaign data.
+    // The standalone survey gets an isolated kit. Story keeps its existing loadout.
     [DisallowMultipleComponent, RequireComponent(typeof(FlightController))]
     public sealed class ClubWorks : MonoBehaviour
     {
@@ -16,6 +16,8 @@ namespace Flyboyz.Runtime
         private Camera view;
         private PilotWeaponry gear;
         private Transform fire;
+        private const float FlashSeconds = .26f;
+        private float flashStart;
         private Material amber, red;
         private Transform[] bursts;
         public ClubEscape Mission { get; private set; }
@@ -34,10 +36,13 @@ namespace Flyboyz.Runtime
             pilot = GetComponent<FlightController>();
             view = Camera.main;
             Mission = new ClubEscape(id => Point(ranks.Find(id).position), id => Point(duel.Find(id).position));
-            gear = gameObject.AddComponent<PilotWeaponry>();
-            gear.Bind(new CampaignProgress(), null);
-            gear.Teach(Weapon.Staff);
-            gear.Teach(Weapon.Pebble);
+            if (!TryGetComponent(out gear)) gear = gameObject.AddComponent<PilotWeaponry>();
+            gear.Bind(StoryPlayer.Active?.Ledger ?? new CampaignProgress(), null);
+            if (StoryPlayer.Active == null)
+            {
+                gear.Teach(Weapon.Staff);
+                gear.Teach(Weapon.Pebble);
+            }
             gear.Select(Weapon.Pebble);
             red = ranks.Find("band.0").GetComponent<Renderer>().sharedMaterial;
             amber = ranks.Find("run.0").GetComponent<Renderer>().sharedMaterial;
@@ -103,6 +108,17 @@ namespace Flyboyz.Runtime
             Refresh();
         }
 
+        public static void SetProductionLine(Transform factory, bool intact)
+        {
+            factory.Find("glow").gameObject.SetActive(!intact);
+            for (int i = 0; i < 2; ++i)
+                foreach (string part in new[] { "tank.", "band.", "header." })
+                    factory.Find(part + i).gameObject.SetActive(intact);
+            for (int i = 0; i < 4; ++i)
+                foreach (string part in new[] { "run.", "straw.", "gum.", "cup.", "crate." })
+                    factory.Find(part + i).gameObject.SetActive(intact);
+        }
+
         private void Show(string id, bool value)
         {
             var part = ranks.Find(id).gameObject;
@@ -116,15 +132,7 @@ namespace Flyboyz.Runtime
             if (bursts == null)
             {
                 // A replay after reaching the lookout rebuilds the production line.
-                for (int i = 0; i < 2; ++i)
-                {
-                    Show("tank." + i, true);
-                    Show("band." + i, true);
-                    Show("header." + i, true);
-                }
-                for (int i = 0; i < 4; ++i)
-                    foreach (string part in new[] { "run.", "straw.", "gum.", "cup.", "crate." })
-                        Show(part + i, true);
+                SetProductionLine(ranks, true);
                 return;
             }
 
@@ -134,7 +142,9 @@ namespace Flyboyz.Runtime
                 float size = burst.Size(Mission.Time);
                 bool active = size > 0;
                 Transform pulse = bursts[i];
-                if (pulse.gameObject.activeSelf != active) pulse.gameObject.SetActive(active);
+                // Keep destroyed props gone. Never freeze the view inside a blast sphere.
+                bool drawBurst = active && !Mission.Failed;
+                if (pulse.gameObject.activeSelf != drawBurst) pulse.gameObject.SetActive(drawBurst);
                 if (active) pulse.localScale = Vector3.one * (size * 2);
                 if (burst.Part == "aisle") continue;
                 Show(burst.Part, !active);
@@ -163,6 +173,7 @@ namespace Flyboyz.Runtime
             {
                 bool clear = !Physics.Linecast(eye.position, fire.position, 1 << 6, QueryTriggerInteraction.Ignore);
                 Mission.Tick(Time.deltaTime, Point(at), Point(eye.position), Point(eye.forward), clear);
+                if (Mission.Step == ClubStep.Caught) flashStart = Time.unscaledTime;
                 Refresh();
                 if (Mission.Step == ClubStep.Complete) Escaped?.Invoke();
             }
@@ -189,14 +200,26 @@ namespace Flyboyz.Runtime
             if (Mission == null || !view || Time.timeScale < .5f) return;
             float scale = Mathf.Min(Screen.width / 1600f, Screen.height / 900f);
             if (scale <= 0) return;
+            if (Mission.Step == ClubStep.Caught && Time.unscaledTime-flashStart < FlashSeconds)
+            {
+                float alpha = 1-(Time.unscaledTime-flashStart)/FlashSeconds;
+                var old = GUI.color;
+                GUI.color = new Color(1,.06f,.02f,.7f*alpha);
+                float edge = Screen.height*.055f;
+                GUI.DrawTexture(new Rect(0,0,Screen.width,edge),Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0,Screen.height-edge,Screen.width,edge),Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0,edge,edge,Screen.height-2*edge),Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(Screen.width-edge,edge,edge,Screen.height-2*edge),Texture2D.whiteTexture);
+                GUI.color = old;
+            }
+            HudPanel.Instructions("INFUSION CHAMBERS\n"+TaskText());
             var matrix = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
             float width = Screen.width / scale, height = Screen.height / scale;
             panel ??= new GUIStyle(GUI.skin.box) { fontSize = 23, alignment = TextAnchor.MiddleCenter };
-            GUI.Box(new Rect((width-1000)/2, 22, 1000, 66), "INFUSION CHAMBERS\n" + TaskText(), panel);
             if (Mission.Step == ClubStep.Tanks)
             {
-                GUI.Box(new Rect((width-800)/2, height-80, 800, 50),
+                HudPanel.Marker(new Rect((width-800)/2, height-80, 800, 50),
                     $"1  Fists     2  Staff     3  Pebble      /     {gear.Selected} equipped     /     Left click to strike", panel);
                 for (int i = 0; i < valves.Length; ++i)
                     if (Mission.Integrity(i) > 0)
@@ -218,7 +241,7 @@ namespace Flyboyz.Runtime
             float x = uv.z <= 0 ? (uv.x > .5f ? 0 : width) : uv.x * width;
             float y = uv.z <= 0 ? height / 2 : (1 - uv.y) * height;
             float distance = Vector3.Distance(transform.position, p);
-            GUI.Box(new Rect(Mathf.Clamp(x - 125, 8, width - 258), Mathf.Clamp(y + 30, 94, height - 140), 250, 43),
+            HudPanel.Marker(new Rect(Mathf.Clamp(x - 125, 8, width - 258), Mathf.Clamp(y + 30, 94, height - 140), 250, 43),
                 $"{label}   {distance:0} U", panel);
         }
     }

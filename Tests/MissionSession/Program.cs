@@ -141,6 +141,7 @@ void Run(OpeningRooms rooms, string slot)
     s.ReachSurface(MissionSession.Return);
     Check(s.Paused && !s.Finished, "surface during dialogue");
     Restore(Reunion, null, s.Flood.Pocket);
+    Check(s.Progress.HasSeen("event.rescue.door") && s.Exit.Joined(0), "missing brace save");
     s.ReachSurface(MissionSession.Return);
     Check(!s.Finished && s.NeedsAmbush, "skipped engineering ambush");
     s.ClearAmbush();

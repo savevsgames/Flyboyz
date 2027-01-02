@@ -55,7 +55,11 @@ namespace Flyboyz.Core
         {
             if (restoring || checkpoint != Mission.Passage.Checkpoint) return;
             if (checkpoint == RescueCheckpoint.Rescued) Record(Extract);
-            if (checkpoint == RescueCheckpoint.Regrouped) Record(Reunion);
+            if (checkpoint == RescueCheckpoint.Regrouped)
+            {
+                Progress.MarkOnce("event.rescue.door");
+                Record(Reunion);
+            }
         }
 
         public bool Spend(Talent talent)

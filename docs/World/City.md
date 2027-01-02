@@ -55,13 +55,17 @@ Start the reveal low behind a crate slat, with just a few feet visible. Rise alo
 - Rear: six stacked strips of cutout silhouettes and wing glints, backed by dark crate openings. Occlude whole trays behind the shutter. No separate scripts, physics or pathfinding per background fly.
 - Profile worst view from the strap and lowest view down the aisle. Compare frame time, draw calls and visible repetition. Drop the far glints first. Fable owns the visual implementation. These are budgets to test.
 
-## Keep Greg’s choices open
+## What Greg has decided
 
-1. **Escape order.** A bent latch and two unlabelled exits fit either a shared breakout or a later rescue. Leave the chronology out of the clues.
-2. **Lab visit.** The short version runs 01 → 02 → 03 → 04. The reverse investigation runs 01 → 03 → 02 → 04. For a later reveal, retain the slip on the club desk and cut back to the bench. No objective depends on the TV.
-3. **Army address.** Build one room with the same freight-door socket. Connect to the club backstage or cut along the rail to 05. Do not build both.
-4. **Earlier shipments.** Show the local dispatch stopped. Empty pallet slots can mean either stock awaiting loading or previous deliveries. Leave distant outcomes and Dad’s fate unconfirmed.
-5. **Screen content.** Reserve the rectangular glow and sightline. The silhouette is an optional original performance pending Greg’s direction.
+Greg answered the open questions on January 2. Where an older line on this page or the map still offers a choice, this list wins until Atlas updates it. The full wording is in the [game design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army).
+
+1. **Escape.** They escaped together. Mantis broke his own cage first and freed the rest. The lab shows it on video feeds.
+2. **Order.** 01, then a new **safehouse**, then 02, and from there to the club. The safehouse has no place on the map yet.
+3. **Army room.** Inside Booty Upskirts. Option B at 05 is dropped.
+4. **Shipments.** Fable reads Greg's answer as nothing delivered yet when the base falls.
+5. **Screen content.** An invented film star, working name Bruce Deez, as original silhouettes. Keep the name off signs and pictures, because it may change.
+6. **Club sign.** The old name BOONY OUTSKIRTS is crossed out, with BOOTY UPSKIRTS spray painted over it. The place is abandoned and infested.
+7. **Enemy scenes.** Short cutscenes seen through a spy ladybug's eyes.
 
 ## January cut
 

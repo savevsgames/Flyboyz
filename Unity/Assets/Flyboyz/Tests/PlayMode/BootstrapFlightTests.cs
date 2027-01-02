@@ -263,7 +263,7 @@ namespace Flyboyz.Tests.PlayMode
 
             bool reset = false;
             flight.PoseReset += () => reset = true;
-            Press(Key.Backspace);
+            Press(Key.R);
             for (float t = 0f; !reset && t < 1f; t += Time.deltaTime)
             {
                 yield return null;

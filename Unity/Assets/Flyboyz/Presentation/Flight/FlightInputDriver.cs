@@ -116,7 +116,7 @@ namespace Flyboyz.Presentation.Flight
             }
 
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.
-            if (Keyboard.current != null && Keyboard.current.backspaceKey.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {
                 flight.RequestSpawn(startPosition);
             }

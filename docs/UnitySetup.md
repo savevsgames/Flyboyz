@@ -38,7 +38,7 @@ The project setup was also checked in a fresh clone of `901d692`.
 | Left click | Strike the locked creature, or the one at the reticle. Click again to chain. With a lock, hold a direction to redirect |
 | Tab | Switch without attacking. Hold a direction to choose a side |
 | Escape | Release the lock. Without a lock, pause and free the cursor. Left click then resumes without striking |
-| Backspace | Return to the start. Temporary test key, read only in `FlightInputDriver` |
+| R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
 
 `PlayerRoot` starts with three gameplay components. FlightInputDriver adds TargetLock to PlayerRoot and Targetable to the three course markers at runtime. See [the targeting trial](Targeting.md) for current limitations. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns and tilts `Visual` along the flight path, keeps him upright above about 70 degrees, where `Climb` and `Dive` take over, and plays the clip that `FlightClipSelector` picks from the speed, `IsGrounded`, `IsLowHover` and `GroundDistance`. Thresholds are constants in `FlightClipSelector.cs`.
 

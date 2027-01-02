@@ -15,11 +15,11 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("Holds the character prefab. Only this turns, never the player root.")]
         private Transform visual;
 
-        [SerializeField, Tooltip("Seconds to close most of a turn.")] private float turnTime = 0.1f;
+        [SerializeField, Tooltip("Seconds to close most of a turn.")] private float turnTime = 0.05f;
         [SerializeField, Tooltip("Slower than this horizontally, he keeps facing the same way.")]
         private float minTurnSpeed = 1f;
 
-        [SerializeField, Tooltip("Seconds to close most of a change in tilt.")] private float tiltTime = 0.1f;
+        [SerializeField, Tooltip("Seconds to close most of a change in tilt.")] private float tiltTime = 0.06f;
         [SerializeField, Range(0f, 1f), Tooltip("How much of the climb or dive angle he tilts. 0 keeps him upright.")]
         private float tiltAmount = 1f;
         [SerializeField, Tooltip("Share of a climb he tilts at normal speed, where his pose already leans head-up.")]
@@ -27,16 +27,17 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("The same for a dive, which has to overcome that lean.")]
         private float cruiseDiveTilt = 1.25f;
 
-        [SerializeField] private float fadeSeconds = 0.15f;
-        [SerializeField, Min(0f), Tooltip("Units flown before a stop plays the full air brake. 15 is 1.5 s of cruise.")]
-        private float fullStopDistance = 15f;
+        [SerializeField] private float fadeSeconds = 0.1f;
+        [SerializeField, Min(0f), Tooltip("Units flown before a stop plays the full air brake. 30 is 1.5 s of cruise.")]
+        private float fullStopDistance = 30f;
 
-        [SerializeField, Tooltip("Fade into Hover after a shorter flight.")] private float settleSeconds = 0.25f;
+        [SerializeField, Tooltip("Fade into Hover after a shorter flight.")] private float settleSeconds = 0.18f;
 
         private const float StepFadeSeconds = 0.07f; // into steps and moves, from the character notes
         private const float HoldFadeSeconds = 0.1f;
         private const float FloorTurnSpeed = 0.25f;
         private const float WalkBlendSeconds = 0.05f;
+        private const float TurnRateSeconds = 0.12f;
 
         private readonly FlightClipSelector selector = new FlightClipSelector();
         private readonly Dictionary<string, float> clipLengths = new Dictionary<string, float>();
@@ -55,6 +56,9 @@ namespace Flyboyz.Presentation.Flight
 
         /// <summary>Level direction he faces.</summary>
         public Vector3 Facing => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+
+        /// <summary>The clip HoldMove keeps, also while a PlayMove runs over it. Null when there is none.</summary>
+        public string Held => held;
 
         /// <summary>True while a clip from PlayMove or HoldMove runs.</summary>
         public bool IsMoving => move != null;
@@ -103,8 +107,14 @@ namespace Flyboyz.Presentation.Flight
         }
 
         /// <summary>Lets go of the clip from HoldMove. A clip from PlayMove still runs to its end.</summary>
-        public void EndMove()
+        /// <param name="clip">Let go only if this is the held clip. Null lets go of any.</param>
+        public void EndMove(string clip = null)
         {
+            if (clip != null && held != clip)
+            {
+                return;
+            }
+
             if (held != null && move == held)
             {
                 moveLeft = 0f;
@@ -247,7 +257,8 @@ namespace Flyboyz.Presentation.Flight
                 yaw = Mathf.Repeat(yaw + Mathf.DeltaAngle(yaw, Heading(toTarget)) * blend, 360f);
             }
 
-            turnRate = Mathf.Lerp(turnRate, step / deltaTime, blend);
+            // Smoothed on its own, so a quick body does not make the banking flicker with uneven mouse movement.
+            turnRate = Mathf.Lerp(turnRate, step / deltaTime, 1f - Mathf.Exp(-deltaTime / TurnRateSeconds));
         }
 
         private bool TryGetTarget(out Vector3 toTarget)

@@ -17,19 +17,53 @@ namespace Flyboyz.Runtime
         private FlightBuild? pendingBuild;
         private FlightCapsule capsule;
         public FlightBuild Build => actorBuild;
+        [System.Serializable]
+        public sealed class Response
+        {
+            [Range(1, 80)] public float cruise, boost;
+            [Range(1, 800)] public float start, turn, brake;
+
+            public Response(FlightTuning preset)
+            {
+                cruise = preset.Cruise;
+                boost = preset.Boost;
+                start = preset.Acceleration;
+                turn = preset.Turn;
+                brake = preset.Brake;
+            }
+
+            public FlightTuning Read()
+            {
+                float normal = Mathf.Clamp(cruise, 1, 80);
+                return new FlightTuning(normal, Mathf.Clamp(boost, normal, 80),
+                    Mathf.Clamp(start, 1, 800), Mathf.Clamp(brake, 1, 800), Mathf.Clamp(turn, 1, 800));
+            }
+        }
+
         [SerializeField] private Profile profile = Profile.Precise;
+        [SerializeField] private Response precise = new Response(FlightTuning.Precise);
+        [SerializeField] private Response swift = new Response(FlightTuning.Swift);
+        public Response LiveResponse => profile == Profile.Swift ? swift : precise;
         [SerializeField] private bool usePreviewKeyboard = true;
 
         [SerializeField] private BoostTuning boostTuning = BoostTuning.Default;
         private readonly FlightStamina stamina = new FlightStamina();
-        private FlightTuning Tuning => profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
+        private FlightTuning Tuning => LiveResponse.Read();
         public float CruiseSpeed => Tuning.Cruise;
+        public FlyTime Clock { get; } = new FlyTime();
+        public double EnemyTime => Clock.EnemyTime(Time.timeAsDouble);
+        private void Spend(bool movingBoost)
+        {
+            stamina.Step(movingBoost, boostTuning, Time.fixedDeltaTime, Clock.Active);
+            if (Clock.Active && !stamina.Available) Clock.Set(Time.timeAsDouble, true, true, false);
+        }
         public float Stamina => stamina.Value;
         public bool IsBoosting => stamina.IsBoosting;
         public bool CanBoost => stamina.Available;
 
         private CharacterController body;
         private NVec heading = NVec.UnitZ;
+        internal NVec Heading => heading;
         private NVec wish;
         private bool boost, lowHover;
         private readonly FlightGround ground = new FlightGround();
@@ -152,7 +186,7 @@ namespace Flyboyz.Runtime
                 EndEvade();
             else evadeLeft -= duration;
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
-            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+            Spend(false);
         }
 
         private StrikeApproach approach;
@@ -193,12 +227,13 @@ namespace Flyboyz.Runtime
             current = transform.position;
             Velocity = Vector3.zero;
             ground.Observe(SampleFloor(), NVec.Zero, lowHover);
-            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+            Spend(false);
             if ((current - goal).sqrMagnitude > .0004f || Time.fixedTimeAsDouble >= approach.Contact)
                 CancelApproach();
             return true;
         }
 
+        public Vector3 CurrentDrift { get; set; }
         private void FixedUpdate()
         {
             if (pendingSpawn.HasValue)
@@ -221,11 +256,18 @@ namespace Flyboyz.Runtime
                 ClearInput();
                 ground.Reset(SampleFloor());
                 stamina.Reset();
+                Clock.Set(Time.timeAsDouble, false, false, true);
                 PoseReset?.Invoke();
                 return;
             }
 
             previous = current;
+            if (CurrentDrift.sqrMagnitude > 0)
+            {
+                body.Move(CurrentDrift);
+                previous = current = transform.position;
+                CurrentDrift = Vector3.zero;
+            }
             if (IsEvading)
             {
                 StepEvade();
@@ -262,10 +304,11 @@ namespace Flyboyz.Runtime
                 Velocity = ToUnity(FlightGround.WalkVelocity(step, actual));
             else
                 Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
-                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime));
+                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime,
+                        ToCore(WallNormal), ToCore(SecondWallNormal)));
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
-            stamina.Step(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
-                actual.LengthSquared() > 1e-8f, boostTuning, Time.fixedDeltaTime);
+            Spend(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
+                actual.LengthSquared() > 1e-8f);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
         }
 

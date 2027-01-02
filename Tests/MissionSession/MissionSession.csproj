@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Game>../../Unity/Assets/Flyboyz</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)/Core/*.cs" />
+    <Compile Include="$(Game)/Runtime/OpeningInput.cs" />
+    <None Include="$(Game)/Editor/Generation/*OpeningRooms.json;$(Game)/Editor/Generation/FloodSurvey.json"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

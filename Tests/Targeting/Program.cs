@@ -2,7 +2,7 @@ using System;
 using System.Numerics;
 using Flyboyz.Core;
 
-internal static class Program
+internal static partial class Program
 {
     private static int checks;
 
@@ -15,9 +15,137 @@ internal static class Program
     private static TargetSample At(float x, float y, float z, float distance, bool clear = true) =>
         new TargetSample(new Vector3(x, y, z), distance, clear);
 
+    private static void RingChecks()
+    {
+        Vector3 low = new Vector3(-26, -11, 0), high = new Vector3(26, 11, 32);
+        var ring = new SparringRing(low, high);
+        var clock = new FlyTime();
+        clock.Set(0, true, true, true);
+        var center = new Vector3(0, 0, 16);
+        var start = center + Vector3.UnitZ * 10;
+        var close = ring.Goal(0, 3, center, start, 1.35f, 7);
+        var slow = ring.Next(start, close, 16 * .25f * clock.EnemyRate);
+        Check(Math.Abs(Vector3.Distance(start, slow) - 1) < .0001f, "focused pursuit");
+        ring.Step(.25f * clock.EnemyRate, 3, false, false, 5);
+        Vector3 slowedOrbit = ring.Goal(1, 3, center, start, 1.35f, 7);
+        ring.Reset();
+        ring.Step(.0625f, 3, false, false, 5);
+        Check(Vector3.Distance(slowedOrbit, ring.Goal(1, 3, center, start, 1.35f, 7)) < .0001f, "focused orbit");
+        Check(!SparringRing.Clear(-Vector3.UnitX * 3, Vector3.UnitX * 3, default, 1), "no partner tunnelling");
+        Check(SparringRing.Clear(Vector3.UnitX, Vector3.UnitX * 2, default, 1.85f), "can separate");
+        foreach (float radius in new[] { .30f, .75f })
+        foreach (int hz in new[] { 30, 60, 144 })
+        foreach (var player in new[] { new Vector3(0, 0, 1), new Vector3(0, 0, 16), new Vector3(24, 8, 30) })
+        {
+            ring.Reset();
+            var window = new AttackWindow();
+            float dt = 1f / hz;
+            var roots = new[] { new Vector3(-3.5f,-1,13), new Vector3(0,2,18), new Vector3(3.5f,0,13) };
+            int attacks = 0;
+            for (int tick = 0; tick < hz * 10 && attacks < 3; tick++)
+            {
+                bool Ready() => Vector3.Distance(roots[ring.Turn], player) <= radius + 1.25f;
+                ring.Step(dt, roots.Length, window.Pending, Ready(), 5);
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    if (window.Pending && i == ring.Turn) continue;
+                    Vector3 at = roots[i], goal = ring.Goal(i, roots.Length, player, at, radius + 1.05f, 7);
+                    float limit = (i == ring.Turn ? 16 : 12) * dt;
+                    Vector3 next = ring.Next(at, goal, limit);
+                    bool Clear(Vector3 point)
+                    {
+                        if (!SparringRing.Clear(at, point, player, 1.18f)) return false;
+                        for (int j = 0; j < roots.Length; j++)
+                            if (i != j && !SparringRing.Clear(at, point, roots[j], SparringRing.Separation)) return false;
+                        return true;
+                    }
+                    if (!Clear(next))
+                    {
+                        Vector3 side = Vector3.Cross(Vector3.UnitY, goal - at);
+                        if (side.LengthSquared() < .00001f) continue;
+                        next = ring.Next(at, Vector3.Clamp(at + Vector3.Normalize(side) * limit,
+                            low + Vector3.One, high - Vector3.One), limit);
+                        if (!Clear(next)) continue;
+                    }
+                    Check(next.X >= -25.36f && next.X <= 25.36f && next.Z >= .64f && next.Z <= 31.36f &&
+                        Math.Abs(next.Y) <= 10.08f && Vector3.Distance(at, next) <= limit + .00001f, "bounded pursuit");
+                    roots[i] = next;
+                }
+                var outcome = window.Step(tick * (double)dt, Ready(), GuardState.None, false);
+                if (outcome == AttackOutcome.Warning)
+                    Check(ring.Turn == attacks && Math.Abs(window.Contact - tick * (double)dt - .70) < 1e-6,
+                        $"rotation {hz} {player} expected {attacks} got {ring.Turn}");
+                if (outcome == AttackOutcome.Hit)
+                {
+                    attacks++;
+                    ring.Pass(roots.Length);
+                }
+            }
+            Check(attacks == 3, $"idle player at {player} received {attacks} attacks at {hz}");
+        }
+    }
+
     private static void Main()
     {
+        var button = new StrikeButton();
+        button.Sample(0, true, true);
+        Check(!button.Heavy(1, .149) && button.Heavy(1, .15), "charge threshold");
+        button.Sample(.2, false, false);
+        Check(button.Heavy(1, .3) && !button.Held(1), "release still charged");
+        button.Sample(.3, true, false);
+        button.Sample(.35, true, true);
+        Check(!button.Heavy(2, .7) && button.Heavy(3, .7), "independent clicks");
+        foreach (var zone in new[] { StrikeZone.None, StrikeZone.High, StrikeZone.Middle, StrikeZone.Low })
+        foreach (var weight in new[] { StrikeWeight.Light, StrikeWeight.Heavy })
+        {
+            Check(StrikeStyle.Aim(false, zone) == StrikeZone.None && StrikeStyle.Aim(true, zone) == zone, "aim scope");
+            for (int count = 1; count <= 6; count++)
+            {
+                var row = StrikeStyle.Select(zone, weight, count);
+                Check(row.Contact > .15 && row.Clip.Length > 0 &&
+                    row.Kind == (count % 3 == 0 ? StrikeKind.Kick : StrikeKind.Punch), "strike data");
+            }
+            Check(StrikeStyle.Resolve(EnemyState.Parrying, zone, weight) == AttackOutcome.Parried, "parry wins");
+            Check(StrikeStyle.Resolve(EnemyState.Blocking, zone, weight) ==
+                (zone == StrikeZone.Low ? AttackOutcome.Hit : weight == StrikeWeight.Heavy ?
+                    AttackOutcome.GuardBroken : AttackOutcome.Blocked), "guard by zone");
+        }
+        foreach (bool floor in new[] { false, true })
+        {
+            var presses = new StrikeButton();
+            var attack = new StrikeSequence<string>();
+            presses.Sample(0, true, true);
+            attack.Queue("one", presses.Generation, StrikeZone.Low);
+            attack.Queue("two", 2, StrikeZone.High);
+            Check(attack.TakeReady(0) == "one" && attack.Zone == StrikeZone.Low, "queued aim");
+            attack.Start("one", StrikeKind.Punch, true, 0, 0, floor);
+            if (floor)
+            {
+                Check(!attack.Advance(.26, presses) && attack.TakeContact(.26) == "one", "owed jab on late frame");
+            }
+            double start = floor ? .26 : .15;
+            Check(attack.Advance(start, presses) && attack.Clip == "HeavyHold", "hold transition");
+            presses.Sample(start + .01, false, false);
+            Check(!attack.Advance(start + .34, presses) && attack.TakeContact(start + .34) == null, "no light leak");
+            Check(attack.Advance(start + .36, presses) && attack.Clip == "HeavyPunch", "charged release");
+            Check(attack.TakeContact(start + .55) == null && attack.TakeContact(start + .57) == "one" &&
+                attack.TakeContact(start + 1) == null, "one heavy contact");
+        }
+        foreach (var clip in new[] { "HeavyPunch", "HeavyKick" })
+        {
+            bool punch = clip == "HeavyPunch";
+            double windup = punch ? .04 : .12;
+            double at = punch ? .20 : .28;
+            Check(StrikeApproach.TryPlan(Vector3.UnitZ * 6, .75f, clip, 0, at, .02f, out var travel) &&
+                travel.Offset(windup) == Vector3.Zero && travel.Offset(windup + .01).Z > 0 &&
+                Math.Abs(travel.Offset(at).Z - 4.7f) < .001f, "exported heavy travel");
+        }
+        var aimedPartner = new PracticeHealth();
+        Check(aimedPartner.Apply(StrikeKind.Punch, 0, StrikeStyle.AimBonus) &&
+            aimedPartner.Remaining == 2, "aim bonus once");
         var samples = new[] { At(0, 0, 10, 6), At(2, 0, 7, 3), At(0, 3, 9, 5) };
+        RingChecks();
+        PressureChecks();
         var right = Vector2.UnitX;
         var up = Vector2.UnitY;
         int Pick(int current, Vector2 held = default, bool click = true) =>
@@ -205,6 +333,15 @@ internal static class Program
             AttackWindow.Defend(EnemyState.Attacking) == AttackOutcome.Blocked &&
             AttackWindow.Defend(EnemyState.Blocking) == AttackOutcome.Blocked &&
             AttackWindow.Defend(EnemyState.Parrying) == AttackOutcome.Parried, "enemy guard");
+        foreach (double cadence in new[] { .10, .15, .20, .25, .30, .35 })
+        {
+            var partner = new PartnerPressure();
+            Check(!partner.Record(0) && partner.Record(cadence), "two contacts force guard");
+            Check(partner.Guarding(cadence * 2) && !partner.Record(cadence * 2), "no stagger loop");
+            Check(!partner.Guarding(cadence + PartnerPressure.GuardDuration), "guard expires");
+            partner.Reset();
+            Check(!partner.Record(0) && !partner.Record(.81), "spaced hits");
+        }
         var partners = new[] { new PracticeHealth(), new PracticeHealth(), new PracticeHealth() };
         foreach (var partner in partners)
         {

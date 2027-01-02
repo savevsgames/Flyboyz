@@ -77,15 +77,15 @@ namespace Flyboyz.Tests.PlayMode
             AssertPlaying(FlightClipSelector.Hover);
             Capture("Spawn");
 
-            yield return Hold(1f, Key.W);
+            yield return Hold(.51f, Key.W);
             AssertPlaying(FlightClipSelector.FlyForward);
-            Assert.That(flight.Velocity.z, Is.EqualTo(10f).Within(0.1f));
+            Assert.That(flight.Velocity.z, Is.EqualTo(20f).Within(0.1f));
             Assert.That(flight.transform.position.z, Is.InRange(8f, 11f));
             Capture("Cruise");
 
-            yield return Hold(1f, Key.W, Key.LeftShift);
+            yield return Hold(.55f, Key.W, Key.LeftShift);
             AssertPlaying(FlightClipSelector.Boost);
-            Assert.That(flight.Velocity.z, Is.EqualTo(20f).Within(0.1f));
+            Assert.That(flight.Velocity.z, Is.EqualTo(40f).Within(0.1f));
             Assert.That(flight.transform.position.z, Is.InRange(14f, 50f), "should be in the tube");
             Capture("TubeBoost");
 
@@ -153,7 +153,7 @@ namespace Flyboyz.Tests.PlayMode
         {
             foreach (float side in new[] { 1f, -1f })
             {
-                flight.RequestSpawn(Spawn + Vector3.up * 3f);
+                flight.RequestSpawn(Spawn + Vector3.up * 10f); // the turn is 13 units across and has to clear the tube
                 yield return Hold(0.5f);
                 yield return Hold(0.5f, Key.W);
 
@@ -228,7 +228,8 @@ namespace Flyboyz.Tests.PlayMode
         public IEnumerator GlidesInEveryDirectionFacingTheView()
         {
             yield return StandOnTheFloor();
-            yield return Hold(0.4f, Key.LeftAlt);
+            yield return Hold(0.05f, Key.C);
+            yield return Hold(0.4f);
             AssertPlaying(FlightClipSelector.GroundGuard);
             foreach (var (key, clip) in new[]
             {
@@ -236,7 +237,7 @@ namespace Flyboyz.Tests.PlayMode
                 (Key.A, FlightClipSelector.GroundLeft), (Key.D, FlightClipSelector.GroundRight)
             })
             {
-                yield return Hold(0.5f, Key.LeftAlt, key);
+                yield return Hold(0.5f, key);
                 AssertPlaying(clip);
                 AssertFacing(0f);
                 Assert.That(flight.IsLowHover, Is.True);
@@ -255,11 +256,13 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator ReleasingLowHoverRunsIntoAWalk()
+        public IEnumerator EndingLowHoverRunsIntoAWalk()
         {
             yield return StandOnTheFloor();
-            yield return Hold(0.6f, Key.LeftAlt, Key.W);
+            yield return Hold(0.05f, Key.C, Key.W);
+            yield return Hold(0.6f, Key.W);
             AssertPlaying(FlightClipSelector.GroundForward);
+            yield return Hold(0.05f, Key.C, Key.W);
             yield return Hold(0.3f, Key.W);
             Assert.That(flight.IsGrounded, Is.True, "Did not land, gap " + flight.GroundDistance);
             AssertPlaying(FlightClipSelector.WalkLanding);
@@ -304,6 +307,49 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(driver.Paused, Is.False);
             yield return Hold(0.3f, Key.W);
             Assert.That(flight.transform.position.z, Is.GreaterThan(1f));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator WheelZoomsFromFarBackToFirstPerson()
+        {
+            yield return StartAt(12f, 0f);
+            Transform pivot = flight.transform.Find("PresentationRoot/CameraTarget");
+            float Back() => Vector3.Distance(rig.transform.position, pivot.position);
+            float normal = Back();
+            yield return Scroll(-10);
+            Capture("ZoomFar");
+            Assert.That(Back(), Is.EqualTo(normal * 2f).Within(0.3f));
+            yield return Scroll(13);
+            Capture("ZoomNear");
+            Assert.That(Back(), Is.InRange(1.1f, 1.6f));
+            Assert.That(rig.SubjectVisibility, Is.GreaterThan(0.6f));
+            yield return Scroll(1);
+            Capture("ZoomFirstPerson");
+            Assert.That(Back(), Is.LessThan(0.15f));
+            Assert.That(visual.GetComponentInChildren<Renderer>().forceRenderingOff, Is.True);
+
+            // He still flies and fights the same from there.
+            Targetable creature = Creature(flight.transform.position + new Vector3(0.5f, 0f, 6f));
+            yield return null;
+            yield return PressLock();
+            yield return Hold(0.5f);
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature));
+            Capture("ZoomFirstPersonLock");
+            yield return Scroll(-1);
+            Assert.That(rig.SubjectVisibility, Is.GreaterThan(0.6f));
+        }
+
+        private IEnumerator Scroll(int notches)
+        {
+            for (int i = 0; i < Mathf.Abs(notches); i++)
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState { scroll = new Vector2(0f, notches > 0 ? 120f : -120f) });
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return null;
+            }
+
+            yield return Hold(0.8f);
         }
 
         [UnityTest]

@@ -27,6 +27,8 @@ namespace Flyboyz.Core
             bool floor = false;
             switch (clip)
             {
+                case "HeavyPunch": windup = .04; break;
+                case "HeavyKick": windup = .12; break;
                 case "StrikeDashPunch":
                 case "StrikeFlyingKick":
                 case "StrikeDiveStomp": windup = .10; break;

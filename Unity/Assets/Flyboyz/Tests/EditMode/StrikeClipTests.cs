@@ -53,6 +53,15 @@ namespace Flyboyz.Tests.EditMode
             Assert.That(Contacts(clip), Is.EqualTo(new[] { contact }).Within(1e-4));
         }
 
+        [Test]
+        public void EveryStyleRowLandsWithItsClip(
+            [Values(StrikeZone.None, StrikeZone.High, StrikeZone.Middle, StrikeZone.Low)] StrikeZone zone,
+            [Values] StrikeWeight weight, [Values(1, 2, 3)] int count)
+        {
+            StrikeRow row = StrikeStyle.Select(zone, weight, count);
+            Assert.That(Contacts(row.Clip), Is.EqualTo(new[] { row.Contact }).Within(1e-4), row.Clip);
+        }
+
         private static double[] Contacts(string clip)
         {
             string json = File.ReadAllText(

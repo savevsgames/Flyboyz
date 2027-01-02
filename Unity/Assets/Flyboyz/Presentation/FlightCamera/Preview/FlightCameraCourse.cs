@@ -141,8 +141,8 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
 
         private static CourseStation HighSpeed()
         {
-            // 24 units per second with a steered bend and a hard stop.
-            const float speed = 24f;
+            // 40 units per second with a steered bend and a hard stop.
+            const float speed = 40f;
             Vector3 entry = new Vector3(0f, 0f, speed * 1.5f);
             const float radius = speed / (60f * MathF.PI / 180f);
             Vector3 At(float t)

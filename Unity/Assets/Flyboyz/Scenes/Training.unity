@@ -851,13 +851,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Flight.FlightAnimator
   flight: {fileID: 1641379811}
   visual: {fileID: 469788037}
-  turnTime: 0.1
+  turnTime: 0.05
   minTurnSpeed: 1
-  tiltTime: 0.1
+  tiltTime: 0.06
   tiltAmount: 1
   cruiseClimbTilt: 0.6
   cruiseDiveTilt: 1.25
-  fadeSeconds: 0.15
+  fadeSeconds: 0.1
 --- !u!114 &1641379810
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1122,10 +1122,10 @@ MonoBehaviour:
     Height: 0.9
     FieldOfView: 60
     FastFieldOfView: 72
-    CruiseSpeed: 8
-    FastSpeed: 20
-    SpeedResponseTime: 0.35
-    LagTime: 0.1
+    CruiseSpeed: 14
+    FastSpeed: 34
+    SpeedResponseTime: 0.2
+    LagTime: 0.04
     MaxLag: 2.3
     MaxPitch: 80
     ClimbAssistPitch: 0
@@ -1153,7 +1153,7 @@ MonoBehaviour:
     LiftTime: 0.15
     LiftMaxRate: 400
     LiftFieldOfView: 78
-    SnapDistance: 10
+    SnapDistance: 20
 --- !u!114 &1644956986
 MonoBehaviour:
   m_ObjectHideFlags: 0

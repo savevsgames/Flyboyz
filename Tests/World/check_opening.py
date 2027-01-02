@@ -22,7 +22,10 @@ PREFIX = "anchor.shiter."
 def intake(bounds):
     # The park owns the wet tank wall. Start its dry sleeve on the inside face.
     end = bounds[H].low[0]-WALL
-    return skin([Box((-90,-16,-2),(MOUTH[0],-12,2)),Box((0,-18,-4),(10,-10,4)),
+    # Give a late turn 4 U of runout. Keep straight pipe and wall penetrations at 4 across.
+    pockets = [Box(tuple(v-4 for v in p),tuple(v+4 for v in p))
+               for p in LINKS["intake"].points[2:-1]]
+    return skin(pockets+[Box((-90,-16,-2),(MOUTH[0],-12,2)),Box((0,-18,-4),(10,-10,4)),
                  Box((-90,-16,-2),(-86,-12,20)),Box((-90,-66,16),(-86,-12,20)),
                  Box((-90,-66,16),(end,-62,20))],{(0,1,MOUTH[0]),(0,1,end)})
 

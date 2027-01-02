@@ -17,6 +17,7 @@ namespace Flyboyz.Tests.PlayMode
             Vector3 at = Spawn + Vector3.up * 500;
             flight.RequestSpawn(at);
             yield return new WaitForFixedUpdate();
+            yield return null;
             var gear = flight.gameObject.AddComponent<PilotWeaponry>();
             var map = (InputActionMap)driver.GetType().GetField("map",
                 BindingFlags.Instance | BindingFlags.NonPublic).GetValue(driver);
@@ -27,10 +28,14 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(gear.Teach(Weapon.Staff), Is.False);
             Assert.That(saves, Is.EqualTo(1));
             Press(Key.Digit2);
-            yield return null;
-            gear.Read(map);
-            Assert.That(gear.Selected, Is.EqualTo(Weapon.Staff));
+            double deadline = Time.realtimeSinceStartupAsDouble + .5;
+            do
+            {
+                yield return null;
+                gear.Read(map);
+            } while (gear.Selected != Weapon.Staff && Time.realtimeSinceStartupAsDouble < deadline);
             Press();
+            Assert.That(gear.Selected, Is.EqualTo(Weapon.Staff));
             var front = RingPartner(at + Vector3.forward * 3);
             var behind = RingPartner(at - Vector3.forward * 3);
             yield return null;

@@ -27,6 +27,8 @@ namespace Flyboyz.Core
             bool floor = false;
             switch (clip)
             {
+                case "HeavyPunch": windup = .04; break;
+                case "HeavyKick": windup = .12; break;
                 case "StrikeDashPunch":
                 case "StrikeFlyingKick":
                 case "StrikeDiveStomp": windup = .10; break;
@@ -53,6 +55,17 @@ namespace Flyboyz.Core
             float amount = distance - radius - .55f;
             if (amount <= 0 || (floor && amount > duration * 24)) return false;
             plan = new StrikeApproach(delta * (amount / distance), now + windup, end, contact);
+            return true;
+        }
+
+        public static bool TryGrapple(Vector3 delta, double now, out StrikeApproach plan)
+        {
+            plan = default;
+            float length = delta.Length();
+            if (!(length > 1.85f && length <= WeaponRow.For(Weapon.Grapple).Reach)) return false;
+            var travel = delta * ((length - 1.85f) / length);
+            double end = now + Math.Max(.12, travel.Length() / 24);
+            plan = new StrikeApproach(travel, now, end, end);
             return true;
         }
 

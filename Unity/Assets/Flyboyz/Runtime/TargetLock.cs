@@ -17,6 +17,64 @@ namespace Flyboyz.Runtime
 
         private readonly StrikeSequence<Targetable> strikes = new StrikeSequence<Targetable>();
         internal Targetable ActiveRecipient => strikes.ActiveRecipient;
+        private readonly StrikeButton button = new StrikeButton();
+        private bool strikeDown;
+        public StrikeZone AimZone { get; private set; }
+        public StrikeWeight Weight => strikes.Weight;
+
+        // Presentation supplies the held action states before ReadInput, never raw keys.
+        public void SetCombatInput(bool slowTime, bool strikeHeld, StrikeZone selected)
+        {
+            strikeDown = strikeHeld;
+            if (pilot == null) return;
+            pilot.Clock.Set(Time.timeAsDouble, slowTime, Current != null && Current.isActiveAndEnabled, pilot.CanBoost);
+            AimZone = StrikeStyle.Aim(pilot.Clock.Active, selected);
+        }
+
+        internal Weapon WeaponSlot { get; set; } = Weapon.Unarmed;
+        private bool PayHeavy() => pilot != null && pilot.TrySpendStamina(strikes.Equipment.Cost);
+        private readonly List<Targetable> sweep = new List<Targetable>();
+
+        private void Impact(Targetable contact)
+        {
+            WeaponRow row = strikes.Equipment;
+            Vector3 from = transform.position, focus = contact.Aim.position;
+            sweep.Clear();
+            if (row.Sweep > 0)
+            {
+                foreach (var target in Targetable.Active)
+                {
+                    if (target == contact || target.gameObject.scene != gameObject.scene ||
+                        !target.TryGetComponent<PracticeEnemy>(out var other) || !other.isActiveAndEnabled || !other.TrainsWith(pilot)) continue;
+                    var point = target.Aim.position;
+                    if (row.Sweeps(new V3(from.x,from.y,from.z), new V3(focus.x,focus.y,focus.z),
+                        new V3(point.x,point.y,point.z), target.Radius) && Visible(from, point) &&
+                        (row.Id != Weapon.Pebble || Visible(focus, point))) sweep.Add(target);
+                }
+            }
+            contact.ReceiveWeapon(strikes.Kind, from, strikes.Zone, strikes.Weight, row);
+            foreach (var target in sweep)
+                if (target != null && target.isActiveAndEnabled)
+                    target.ReceiveWeapon(strikes.Kind, from, StrikeZone.None, strikes.Weight, row);
+        }
+
+        private void AdvanceCharge(double now)
+        {
+            var actor = strikes.ActiveRecipient;
+            if (actor == null || !actor.isActiveAndEnabled)
+            {
+                if (strikes.Charging) InterruptStrike();
+                return;
+            }
+            if (!strikes.Advance(now, button, PayHeavy)) return;
+            if (pilot != null)
+            {
+                pilot.CancelApproach();
+                if (!strikes.Charging && strikes.Equipment.Id == Weapon.Unarmed) pilot.Approach(actor, strikes.Clip, now, strikes.FirstContact);
+            }
+            StrikeRequested?.Invoke(actor, strikes.Kind, chain.Count);
+        }
+
         public string StrikeClip => strikes.Clip;
         public Targetable Current { get; private set; }
         public Targetable Candidate { get; private set; }
@@ -33,6 +91,7 @@ namespace Flyboyz.Runtime
 
         public void Clear()
         {
+            SetCombatInput(false, false, StrikeZone.None);
             Candidate = Lockable = null;
             InterruptStrike();
             SetCurrent(null);
@@ -50,6 +109,7 @@ namespace Flyboyz.Runtime
         {
             // A destroyed Unity object compares equal to null. Still signal the release.
             if (ReferenceEquals(Current, target)) return;
+            if (target == null) SetCombatInput(false, false, StrikeZone.None);
             Current = target;
             TargetChanged?.Invoke(target);
         }
@@ -63,15 +123,18 @@ namespace Flyboyz.Runtime
         {
             if (!isActiveAndEnabled) return;
             double now = Time.timeAsDouble;
+            button.Sample(now, strike, strikeDown);
+            AdvanceCharge(now);
             // Resolve before scanning. A hit listener may disable a creature or reset the player.
             // Drain both jab contacts if a slow frame crossed both marks.
             Targetable contact;
             while (!ReferenceEquals(contact = strikes.TakeContact(now), null))
             {
                 if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
-                    !contact.transform.IsChildOf(transform) && InReach(contact) &&
+                    !contact.transform.IsChildOf(transform) && InReach(contact, strikes.Equipment) &&
                     Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
-                    contact.Receive(strikes.Kind, transform.position);
+                    Impact(contact);
+                AdvanceCharge(now);
                 if (!isActiveAndEnabled) return;
             }
             targets.Clear();
@@ -115,9 +178,11 @@ namespace Flyboyz.Runtime
             int click = TargetSelection.Pick(samples, current, held, true, freeAim && !lockOn);
             if (click < 0) click = lockable;
             Candidate = click < 0 ? null : targets[click];
+            if (strike && !lockOn && WeaponSlot == Weapon.Grapple && Current == null &&
+                pilot != null && strikes.ActiveRecipient == null && GrappleAnchor.TryAttach(pilot, view)) return;
             if (strike && Candidate != null)
             {
-                strikes.Queue(Candidate);
+                strikes.Queue(Candidate, button.Generation, Candidate == Current ? AimZone : StrikeZone.None);
                 lockNext |= Current != null;
             }
             if (cycle && !strike)
@@ -144,17 +209,17 @@ namespace Flyboyz.Runtime
             StrikeKind kind = chain.Press(now);
             Vector3 delta = recipient.Aim.position - transform.position;
             float elevation = Mathf.Atan2(delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
-            strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance);
-            if (pilot != null) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
+            strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance, chain.Count, WeaponSlot);
+            if (pilot != null && WeaponSlot == Weapon.Unarmed) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
             StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }
 
         // Would a strike started here connect? Partners add the assisted approach. Marks only, never a rule.
         public bool CanReach(Targetable target) => InReach(target) ||
-            (target.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled &&
+            (WeaponSlot == Weapon.Unarmed && target.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled &&
                 Vector3.Distance(transform.position, target.Aim.position) <= StrikeApproach.Range);
 
-        private bool InReach(Targetable target) =>
-            Vector3.Distance(transform.position, target.Aim.position) <= target.Radius + 1.25f;
+        private bool InReach(Targetable target, WeaponRow row = null) =>
+            Vector3.Distance(transform.position, target.Aim.position) <= target.Radius + (row ?? WeaponRow.For(WeaponSlot)).Reach;
     }
 }

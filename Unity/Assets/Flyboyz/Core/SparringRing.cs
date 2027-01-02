@@ -8,7 +8,43 @@ namespace Flyboyz.Core
     {
         private readonly Vector3 low, high;
         private static readonly Vector3 Margin = new Vector3(.64f, .92f, .64f);
-        public const float Separation = 1.85f;
+        public const float Separation = 1.85f, PilotSpacing = 1.18f;
+
+        public const float EvadeDuration = .20f;
+
+        // A standing dodge normally covers 3.5 U. When it would end inside a
+        // yielding swarm, clear the outer edge of a 3.84 U orbit in the same time.
+        public static float EvadeSpeed(float speed, bool breakthrough) =>
+            Math.Max(speed, breakthrough ? 26f : 17.5f);
+
+        public static bool Yields(bool lightweight, bool staggered, bool thrown) =>
+            lightweight || staggered || thrown;
+
+        public static Vector3 Slide(Vector3 at, Vector3 remaining, Vector3 partner)
+        {
+            Vector3 normal = at - partner;
+            float length = normal.LengthSquared();
+            if (length < 1e-10f) return remaining;
+            return remaining - normal * (Math.Min(0, Vector3.Dot(remaining, normal)) / length);
+        }
+
+        // Entry fraction against a stationary partner during this pilot substep.
+        // Even a sweep with two clear endpoints can cross the whole body.
+        public static float PilotFraction(Vector3 from, Vector3 travel, Vector3 partner)
+        {
+            Vector3 offset = partner - from;
+            float ahead = Vector3.Dot(offset, travel);
+            if (ahead <= 0) return 1; // tangential, stationary or already separating
+            float lengthSquared = travel.LengthSquared();
+            float room = offset.LengthSquared() - PilotSpacing * PilotSpacing;
+            if (room <= 0) return 0;
+            double discriminant = (double)ahead * ahead - (double)lengthSquared * room;
+            if (discriminant <= 0) return 1;
+            // Use the conjugate root to avoid cancellation near contact.
+            double entry = room / (ahead + Math.Sqrt(discriminant));
+            return entry >= 1 ? 1 : (float)Math.Max(0, entry - .0001 / Math.Sqrt(lengthSquared));
+        }
+
         public int Turn { get; private set; }
         private double phase;
         private float pursuit;
@@ -62,6 +98,8 @@ namespace Flyboyz.Core
             }
             return Vector3.Clamp(goal, low, high);
         }
+
+        public Vector3 Clamp(Vector3 point) => Vector3.Clamp(point, low, high);
 
         public Vector3 Next(Vector3 current, Vector3 goal, float distance)
         {

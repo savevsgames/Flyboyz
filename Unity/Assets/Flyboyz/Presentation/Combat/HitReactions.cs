@@ -14,8 +14,10 @@ namespace Flyboyz.Presentation.Combat
     }
 
     /// <summary>
-    /// Shows what a PracticeEnemy does: its attacks, blocks and parries, and how it takes a hit. Turns it to face the
-    /// player. A knocked out one drops to the floor and stays there until the reset. Only the picture moves: health and the root belong to PracticeEnemy.
+    /// Shows what a PracticeEnemy does: its attacks, blocks and parries, and how it takes a hit. All of it runs on the
+    /// enemy clock, so it slows down in slow time. Turns it to face the player.
+    /// A knocked out one drops to the floor and stays there until the reset. Only the picture moves: health and the
+    /// root belong to PracticeEnemy.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PracticeEnemy))]
@@ -28,6 +30,7 @@ namespace Flyboyz.Presentation.Combat
         private const float FallAcceleration = 18f;
         private const float DeepestFall = 40f;
         private const float WallGap = 0.6f;
+        private const float TravelSpeed = 1.5f; // slower than this he hovers
         private const float SplatSeconds = 0.3f; // into KnockbackImpact, flat with arms and legs out
 
         [SerializeField, Tooltip("Holds the character. Only this turns and slides, never the root.")]
@@ -60,17 +63,20 @@ namespace Flyboyz.Presentation.Combat
         private static readonly string[] BlockHit = { "BlockHit" };
         private static readonly string[] Parry = { "Parry" };
         private static readonly string[] Parried = { "Parried" };
+        private static readonly string[] GuardBroken = { "GuardBroken" };
 
         private readonly Dictionary<string, float> clipLengths = new Dictionary<string, float>();
         private PracticeEnemy enemy;
         private Targetable target;
         private SparringDefense defense;
+        private FlightController player;
         private int attacks;
         private Animator animator;
         private string[] playing;
         private int step;
         private float stepLeft;
         private Vector3 offset, offsetGoal;
+        private Vector3 travel; // smoothed, in combat seconds like PracticeEnemy.Velocity
         private Vector3 away = Vector3.forward; // level direction of the last blow
         private float fallSpeed;
 
@@ -89,6 +95,29 @@ namespace Flyboyz.Presentation.Combat
         /// <summary>The one place that decides what a hit it survives looks like.</summary>
         public static HitReaction Choose(StrikeKind kind) =>
             kind == StrikeKind.Kick ? HitReaction.Launched : HitReaction.Flinch;
+
+        /// <summary>
+        /// The clip for flying at a world velocity while facing the opponent. Null when a hover fits: slow, or backing off.
+        /// </summary>
+        public static string TravelClip(Vector3 velocity, Vector3 facing)
+        {
+            float speed = velocity.magnitude;
+            if (speed < TravelSpeed)
+            {
+                return null;
+            }
+
+            if (Mathf.Abs(velocity.y) > 0.7f * speed)
+            {
+                return velocity.y > 0f ? "Climb" : "Dive";
+            }
+
+            velocity.y = facing.y = 0f;
+            float angle = Vector3.SignedAngle(facing, velocity, Vector3.up);
+            return Mathf.Abs(angle) <= 50f ? "FlyForward"
+                : Mathf.Abs(angle) >= 130f ? null
+                : angle > 0f ? "BankRight" : "BankLeft";
+        }
 
         /// <summary>Starts a reaction from its beginning, cutting into the current one.</summary>
         public void React(HitReaction reaction)
@@ -180,7 +209,8 @@ namespace Flyboyz.Presentation.Combat
         {
             if (!IsDown && enemy.State != EnemyState.Attacking)
             {
-                Begin(outcome == AttackOutcome.Parried ? Parry : BlockHit);
+                Begin(outcome == AttackOutcome.Parried ? Parry
+                    : outcome == AttackOutcome.GuardBroken ? GuardBroken : BlockHit);
             }
         }
 
@@ -195,9 +225,9 @@ namespace Flyboyz.Presentation.Combat
             {
                 Begin(Parried);
             }
-            else if (outcome == AttackOutcome.Interrupted)
+            else if (outcome == AttackOutcome.Interrupted && System.Array.IndexOf(Attacks, playing) >= 0)
             {
-                Rest();
+                Rest(); // a strike that interrupts him has already started its own reaction, which plays on
             }
         }
 
@@ -225,7 +255,8 @@ namespace Flyboyz.Presentation.Combat
         {
             direction.y = 0f;
             away = direction.sqrMagnitude > 0.01f ? direction.normalized : -Facing();
-            React(Choose(kind));
+            // Already blocking again means he broke out of a string of hits, so he is not thrown or dazed.
+            React(enemy.State == EnemyState.Blocking ? HitReaction.Flinch : Choose(kind));
         }
 
         private void Drop() => React(HitReaction.KnockedOut);
@@ -234,7 +265,7 @@ namespace Flyboyz.Presentation.Combat
         {
             playing = null;
             IsDown = HasLanded = false;
-            offset = offsetGoal = Vector3.zero;
+            offset = offsetGoal = travel = Vector3.zero;
             visual.position = transform.position;
             visual.rotation = Quaternion.LookRotation(Facing());
             animator.speed = 1f;
@@ -244,7 +275,9 @@ namespace Flyboyz.Presentation.Combat
 
         private void Update()
         {
-            float deltaTime = Time.deltaTime;
+            float rate = player != null ? player.Clock.EnemyRate : 1f;
+            float deltaTime = Time.deltaTime * rate;
+            animator.speed = rate;
             if (defense == null && opponent != null && opponent.TryGetComponent(out SparringDefense found))
             {
                 Listen(found); // only on the player in scenes where partners fight back
@@ -269,7 +302,10 @@ namespace Flyboyz.Presentation.Combat
                 }
             }
 
-            string idle = enemy.State == EnemyState.Blocking ? "Block" : IdleClip();
+            travel = Vector3.Lerp(travel, enemy.Velocity, Blend(0.1f, deltaTime));
+            string moving = TravelClip(travel, Facing());
+            string idle = enemy.State == EnemyState.Blocking ? "Block"
+                : moving != null && clipLengths.ContainsKey(moving) ? moving : IdleClip();
             if (playing == null && Clip != idle)
             {
                 Play(idle, idle == "Block" ? GuardFadeSeconds : IdleFadeSeconds);
@@ -355,8 +391,12 @@ namespace Flyboyz.Presentation.Combat
         {
             if (opponent == null)
             {
-                var player = FindAnyObjectByType<FlightController>();
+                player = FindAnyObjectByType<FlightController>();
                 opponent = player != null ? player.transform : null;
+            }
+            else if (player == null)
+            {
+                opponent.TryGetComponent(out player);
             }
 
             Vector3 toward = opponent != null ? opponent.position - visual.position : Vector3.zero;

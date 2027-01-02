@@ -1,6 +1,6 @@
 namespace Flyboyz.Core
 {
-    public enum AttackOutcome { None, Warning, Interrupted, Countered, Evaded, Hit, Blocked, Parried }
+    public enum AttackOutcome { None, Warning, Interrupted, Countered, Evaded, Hit, Blocked, Parried, GuardBroken }
     public enum EnemyState { Open, Blocking, Parrying, Attacking }
     public enum GuardState { None, Parry, Block }
 
@@ -50,7 +50,7 @@ namespace Flyboyz.Core
             Contact = next = 0;
         }
 
-        public AttackOutcome Step(double now, bool eligible, GuardState guard, bool evading)
+        public AttackOutcome Step(double now, bool eligible, GuardState guard, bool evading, double recovery = Recovery)
         {
             if (!Pending)
             {
@@ -61,11 +61,20 @@ namespace Flyboyz.Core
             }
             if (eligible && now < Contact) return AttackOutcome.None;
             Pending = false;
-            next = now + Duration(!evading && eligible && guard == GuardState.Parry);
+            next = now + (!evading && eligible && guard == GuardState.Parry ? CounteredRecovery : recovery);
             if (evading) return AttackOutcome.Evaded;
             if (!eligible) return AttackOutcome.Interrupted;
             if (guard == GuardState.Parry) return AttackOutcome.Countered;
             return guard == GuardState.Block ? AttackOutcome.Blocked : AttackOutcome.Hit;
+        }
+
+        // Resolution of an interrupted swing starts a recovery clock of its own.
+        // It must never shorten an existing guard break on the same enemy clock.
+        public static EnemyState AfterSwing(double now, double resolvedAt, bool countered,
+            double brokenUntil, bool pressured)
+        {
+            if (now < brokenUntil) return EnemyState.Open;
+            return pressured ? EnemyState.Blocking : RecoveryState(now - resolvedAt, countered);
         }
 
         public static EnemyState RecoveryState(double elapsed, bool countered = false)

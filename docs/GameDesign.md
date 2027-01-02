@@ -21,7 +21,8 @@ Quarryton sits between mountains, a lake and an impact crater. The houseflies li
 Play the military stakes straight. A decorated officer can give a solemn briefing from a wristwatch while ant mechanics haul a single battery with a crane. Humans carry on with their day. An ordinary hand can end a battle without its owner ever seeing the war.
 
 - **Flyboyz.** American airborne squad identity, olive field gear, winged star, improvised equipment. The kid's oversized star helmet and red scarf make him readable from behind. Scarf origin and names of the five are open.
-- **The Scout.** One of the four professionals, and female. She is a stealth master and young, the youngest member of the squad other than the kid. As he grows up, she and the kid "might end up being good friends and be able to relate to one another" (Greg, January 1). Give her anthropomorphic feminine qualities, with a look that is practical and suits her age. Name open.
+- **The kid.** About 15 or 16 in human terms, a scrawny version of his father.
+- **The Scout.** One of the four professionals, and female. She is a stealth master, about 18 in human terms, and the youngest member of the squad other than the kid. She is like a big sister to him on the team, and as he grows up they might become good friends who can relate to one another. He has an innocent crush on her that he keeps to himself. She treats him as a little brother, and nothing romantic happens between them. Give her anthropomorphic feminine qualities and a practical look. Name open.
 - **The enemy.** Evil Mantis is a patient martial arts master who rescued Dr. Longlegs from the lab. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters occupies the abandoned Booty Upskirts club.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
 

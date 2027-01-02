@@ -8,18 +8,20 @@ from check_room_bake import solids
 from headquarters import BODIES,swept_hit
 from survey_shapes import block,write
 
-SIZES = dict(bench=(160,72,116),floor=(150,54,124),duel=(76,38,84),
-             ranks=(144,64,112),fields=(200,64,120))
+SIZES = dict(bench=(160,72,116),floor=(150,54,124),duel=(112,54,104),
+             ranks=(144,64,196),fields=(200,64,120),mill=(96,56,132))
 ROUTES = dict(
     bench=[(30,24,6),(30,24,28),(30,24,44),(73,10,54),(96,7,54),(106,6,66),(106,6,76),(102,20,76),(140,22,76),(140,22,106)],
     floor=[(75,16,5),(75,16,43),(44,21,64),(72,15,88),(102,18,94),(75,15,119)],
-    duel=[(38,9,5),(22,13,35),(25,17,59),(57,13,70),(38,9,81)],
-    ranks=[(72,35,4),(72,35,22),(72,8,33),(72,8,81),(72,15,107)],
-    fields=[(100,15,4),(100,22,33),(100,23,82),(100,34,115)])
+    duel=[(0,35,52),(25,22,52),(42,18,24),(76,18,24),(94,16,52),(114,16,52)],
+    ranks=[(72,35,4),(72,35,22),(72,8,33),(72,8,81),(72,15,107),(72,16,130),(72,34,150),(121,35,150),(144,35,150)],
+    fields=[(100,15,4),(100,22,33),(100,23,82),(100,34,115)],
+    mill=[(48,12,5),(48,12,34),(22,25,46),(22,42,72),(48,42,90),(77,32,112),(77,32,128)])
 
 
 SHIFT = (3,0,124)
 SPY = [((56,26,119),(75,6,88)),((108,18,88),(103,5,95)),((96,25,19),(72,19,81))]
+RIM = (165,0,222)
 FEEDS = ("bent_cage","three_allies","group_exit")
 
 
@@ -49,13 +51,14 @@ def make(k):
         add("flicker",(30,24,99.8),(42,25,.3),"ice",False)
         add("clip",(100,12,66),(40,2,9),"brass")
         add("clip.heel",(81,6,66),(2,12,9))
-        add("slip",(106,1,66),(25,2,12),"amber")
+        add("archive",(106,1,66),(25,2,12),"amber")
         # Three recording screens, clear of the movie screen and its sightline.
         mark("playback",(102,20,76))
         for i,label in enumerate(FEEDS):
             x = 102+(i-1)*20
             add("feed."+label,(x,20,94),(18,12,1),"ice",False)
             add("stand."+label,(x,13,95),(19,26,1))
+        mark("clue",(106,6,66),(0,-1,0))  # Preserve local inspection alias.
         add("poster",(61,25,102),(12,20,1),"amber",False)
         for i in range(9):
             x = 64+i*10
@@ -66,7 +69,7 @@ def make(k):
         add("collar",(65,3,47),(9,6,9),"brass")
         mark("eye",(30,24,28))
         mark("screen",(30,24,100),(0,0,-1))
-        mark("clue",(106,6,66),(0,-1,0))
+        mark("archive",(106,6,66),(0,-1,0))
     elif k=="floor":
         # Two fragments frame the 16 U opening into the ranks at world Z 124.
         for i,x in enumerate((33.5,116.5)):
@@ -86,12 +89,13 @@ def make(k):
         mark("report",(75,6,88))
         mark("cutoff",(107,9,95),(1,0,0))
     elif k=="duel":
-        add("spindle",(38,11,42),(7,22,7),"brass")
-        for i in (0,1):
-            add(f"shutter.{i}",(14+i*48,17,83),(28,34,2))
-        add("latch",(53,12,79),(5,6,4),"amber")
-        add("header",(38,29,83),(20,10,2),"red")
-        mark("catch",(53,12,74))
+        add("post",(58,16,52),(8,32,8),"steel")
+        add("reflector",(58,32,52),(10,8,18),"amber",False)
+        for i in (-1,1):
+            add(f"rail.{i}",(56,9,52+i*47),(112,3,3))
+            add(f"rock.{i}",(108,12,52+i*30),(8,24,40))
+        mark("club.view",(42,18,24),(-1,0,0))
+        mark("retreat",(105,16,52),(1,0,0))
     elif k=="ranks":
         # One box per tray. A 16 U aisle and two 12 U crosscuts stay empty.
         for i,x in enumerate((36,108)):
@@ -103,6 +107,37 @@ def make(k):
         add("buckle",(104,31,19),(12,6,7),"deck")
         mark("spy.buckle",SPY[2][0])
         mark("dispatch",(72,12,108))
+        for i,x in enumerate((22,122)):
+            add(f"tank.{i}",(x,29,180),(26,58,24),"steel")
+            add(f"band.{i}",(x,47,180),(26.1,3,24.1),"red",False)
+        for i,x in enumerate((24,48,96,120)):
+            add(f"cup.{i}",(x,10,125),(14,20,14),"ice")
+            add(f"gum.{i}",(x,20.5,125),(16,1,16),"brass")
+            add(f"straw.{i}",(x,34,125),(2,26,2),"amber")
+            add(f"run.{i}",(x,47,146),(2,2,42),"amber")
+            add(f"crate.{i}",(x,7,111),(16,14,10),"deck")
+        for i,x in enumerate((35,109)):
+            add(f"header.{i}",(x,47,167),(30,2,2),"amber")
+        # East vent, 14 by 14. Keep the cliff bridge away from the sightline above.
+        for i,(a,b) in enumerate(((0,143),(157,196))):
+            add(f"wall.{i}",(144,32,(a+b)/2),(1,64,b-a))
+        add("sill",(144,14,150),(1,28,14))
+        add("hood",(144,53,150),(1,22,14))
+        add("escape.walk",(153,27,150),(18,1,14),"deck")
+        add("glow",(138,79,180),(10,30,12),"red",False)
+        mark("vent",(144,35,150),(1,0,0))
+    elif k=="mill":
+        for i,x in enumerate((12,84)):
+            add(f"rail.{i}",(x,4,62),(3,8,112))
+        add("bowl",(48,24,64),(34,12,32),"brass")
+        add("throat",(48,14,64),(12,8,12),"steel")
+        add("cart",(48,5,64),(22,10,24),"deck")
+        add("handle",(25,33,64),(12,2,4),"amber")
+        add("bracket",(31,30,64),(2,8,4),"steel")
+        add("bypass",(80,15,88),(12,30,20),"brass")
+        add("bypass.flow",(80,19,77),(8,18,1),"amber",False)
+        mark("handle",(22,37,64),(0,-1,0))
+        mark("divert",(48,9,43))
     else:
         for i in range(10):
             x = 10+20*i
@@ -122,9 +157,13 @@ def payload():
     ranks["origin"] = world(ranks["origin"])
     for part in ranks["parts"]+ranks["markers"]:
         part["centre"] = world(part["centre"])
+    duel = rooms[list(SIZES).index("duel")]
+    for item in [duel,*duel["parts"],*duel["markers"]]:
+        key = "origin" if item is duel else "centre"
+        item[key] = [x+d for x,d in zip(item[key],RIM)]
     cameras = [dict(eye=a,lookAt=b) for a,b in SPY[:2]]
     cameras.append(dict(eye=world(SPY[2][0]),lookAt=world(SPY[2][1])))
-    return dict(proposal=True,rooms=rooms,feeds=FEEDS,spy=cameras,rankOffset=SHIFT)
+    return dict(proposal=True,rooms=rooms,feeds=FEEDS,spy=cameras,rankOffset=SHIFT,rimOffset=RIM,archive=["escape","staff_complaint"])
 
 
 class January(unittest.TestCase):
@@ -142,7 +181,7 @@ class January(unittest.TestCase):
 
     def test_views(self):
         for k,a,b,body in [("bench",(30,24,28),(30,24,96),(3,3,3)),
-                           ("duel",(38,10,62),(38,10,94),(4,4,4)),
+                           ("duel",(90,16,52),(114,16,52),(4,4,4)),
                            ("fields",(100,23,82),(138,30,88),(0,0,0))]:
             self.assertFalse(any(swept_hit(a,b,s,body) for s in solids([make(k)])),k)
 
@@ -158,7 +197,7 @@ class January(unittest.TestCase):
             self.assertFalse(any(swept_hit((106,6,76),(102,20,76),s,body) for s in boxes))
 
     def test_threshold_and_spy(self):
-        _,floor,_,ranks,_ = payload()["rooms"]
+        _,floor,_,ranks,_,_ = payload()["rooms"]
         boxes = list(solids([floor,ranks]))
         for body in BODIES.values():
             route = (*ROUTES["floor"],(75,24,124),*(world(p) for p in ROUTES["ranks"]))
@@ -168,6 +207,18 @@ class January(unittest.TestCase):
             if i==2:
                 a,b = world(a),world(b)
             self.assertFalse(any(swept_hit(a,b,s,(.2,.2,.2)) for s in boxes),i)
+
+    def test_escape_and_fire_view(self):
+        _,_,duel,ranks,_,mill = payload()["rooms"]
+        boxes = list(solids([ranks,duel]))
+        path = [world(ROUTES["ranks"][-1])]+[tuple(x+d for x,d in zip(p,RIM)) for p in ROUTES["duel"]]
+        for body in BODIES.values():
+            for a,b in pairwise(path):
+                self.assertFalse(any(swept_hit(a,b,s,body) for s in boxes),(a,b))
+        eye = next(m["centre"] for m in duel["markers"] if m["key"]=="club.view")
+        glow = next(p["centre"] for p in ranks["parts"] if p["key"]=="glow")
+        self.assertFalse(any(swept_hit(eye,glow,s,(.2,.2,.2)) for s in boxes))
+        self.assertFalse(any(swept_hit((22,37,64),(22,34.2,64),s,(0,0,0)) for s in solids([mill])))
 
     def test_ranks(self):
         for z in (35,73):

@@ -43,6 +43,8 @@ The project setup was also checked in a fresh clone of `901d692`.
 | Escape | Release the lock. Without a lock, pause and free the cursor. Left click then resumes without striking |
 | R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
 
+To picture the M menu, run a build with `-menuPicture <file.png> -screen-fullscreen 0 -screen-width 1920 -screen-height 1080`. It opens the menu, saves the window there and closes. It does not work in batch mode.
+
 `PlayerRoot` starts with three gameplay components. FlightInputDriver adds TargetLock to PlayerRoot and Targetable to the three course markers at runtime. See [the targeting trial](Targeting.md) for current limitations. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns and tilts `Visual` along the flight path, keeps him upright above about 70 degrees, where `Climb` and `Dive` take over, and plays the clip that `FlightClipSelector` picks from the speed, `IsGrounded`, `IsLowHover` and `GroundDistance`. Thresholds are constants in `FlightClipSelector.cs`.
 
 `LookFlight` turns the view's pitch into level and climb input. Within 6° of the horizon he flies exactly level, and from 15° he follows the true angle. Its angles and heights are constants in one place. The `Climb` action has no key, so Space is bound to Evade and left Ctrl to SlowTime. In `Bootstrap` the camera's climb assist is off (`ClimbAssistPitch` 0, `ClimbAssistMinSpeed` 1000), because W would follow a tilt the player did not choose.

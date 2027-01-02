@@ -122,3 +122,7 @@ Rebuild with Flyboyz → Make opening scene. Output is the generated Opening.uni
 ### P2-PRIMITIVE-01 · ASTRA · January 2, 2027
 
 Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Generated/Survey/deck.mat, using the existing Unity URP Lit shader. Original project setup by ASTRA with Codex for Unity 6000.7.1f1. FlightPrimitive.Make shares this resource and uses per-renderer tint. No new package, imported artwork or shader source. Keep the material in Resources for player builds. Project, game and trailer use under existing Unity terms. Disclose AI assistance.
+
+### P6-ATTIC-02 · ASTRA · January 2, 2027
+
+Original attic ambush by ASTRA with Codex. AtticDirector.Eclipse reuses the P8-MOTH-01 wings and P2-PRIMITIVE-01 shapes in Unity 6000.7.1f1. A procedural spider uses spheres and eight cube legs. Temporary lamp dimming and a GUI tint suggest the eclipse. Generated in Attic at runtime, deterministic, no imported assets. Game and trailer use, disclose AI assistance.

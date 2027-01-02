@@ -8,6 +8,7 @@ static void Check(bool ok)
 {
     if (!ok) throw new Exception("Opening assertion failed");
 }
+TriggerChecks.Run(args.Length == 0 ? null : args[0]);
 var names = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Names.json"))).RootElement;
 var m = new OpeningMission();
 foreach (string id in new[] { Arrival, Scan, Briefing, Training, Ceremony, Seal, Extract, Release })

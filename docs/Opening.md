@@ -17,3 +17,11 @@ Use a single OpeningMission and pass its Passage to rescue logic (or inject a re
 The first seven IDs use event.opening and the last two event.rescue. Use anchor.shiter for marks. Atlas supplies OpeningRooms.json. Start the escort on Dad, switch to WaitMark when non-null, resume following on the trip to ceremony and release on seal. Reapply after pose reset. Protected has no active pilot. Resume as the kid only on extraction. No new scene or prefab.
 
 Run dotnet run --project Tests/Opening and python Tools/check_names.py --require-exports.
+
+## Interaction
+
+Deserialize the triggers subset of OpeningRooms.json with JsonUtility, then create OpeningTriggers and OpeningInput with the enabled Gameplay map (Interact is E). Sample in survey coordinates once per active frame. Reset previous to current on teleport. Drive the scanner barrier from GateOpen. Supply standing from the motor, latch drill completion until accepted and pass KidFollow.AtMark at seal. Only arrival sweeps the segment. Other triggers require current occupancy. Only successful transitions emit Fired.
+
+With #88 share RescueLevel.Mission, pass RescueLevel.UseFork and a delegate calling RescueLevel.Seal with Dad and pod_05. These callbacks enforce physical reach and apply stage changes. Extraction comes separately from the squad. Never also call Complete on a transition handled by the level.
+
+Run dotnet run --project Tests/Opening -- path/to/OpeningRooms.json to check Atlas placements.

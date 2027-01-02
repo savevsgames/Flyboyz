@@ -144,7 +144,7 @@ namespace Flyboyz.Tests.PlayMode
         {
             look.enabled = finished;
             CornerShading().SetActive(finished);
-            GameObject.Find("/light.arena.1").GetComponent<Light>().shadows = finished ? LightShadows.Soft : LightShadows.None;
+            GameObject.Find("/light.arena.0").GetComponent<Light>().shadows = finished ? LightShadows.Soft : LightShadows.None;
 
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
             {

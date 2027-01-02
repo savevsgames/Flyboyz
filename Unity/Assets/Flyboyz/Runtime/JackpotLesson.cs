@@ -45,13 +45,11 @@ namespace Flyboyz.Runtime
                 new Vector3(half.X, half.Y, half.Z) * 2);
             GetComponent<SparringDefense>().BindHealth(ledger, () =>
                 pilot.RequestSpawn(lesson.Ready ? stance.position : mitt.Find("socket.plan.2").position));
-            proxy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            proxy = FlightPrimitive.Make(PrimitiveType.Capsule, new Color(.24f,.4f,.16f));
             proxy.name = "Jackpot";
             proxy.GetComponent<Collider>().enabled = false;
             proxy.transform.SetParent(coach, false);
             proxy.transform.localScale = new Vector3(.8f, .7f, .8f);
-            var pipe = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
-            if (pipe != null) proxy.GetComponent<Renderer>().sharedMaterial = pipe.defaultMaterial;
             for (int i = 0; i < studs.Length; i++)
             {
                 int index = i;

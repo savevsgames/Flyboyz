@@ -140,6 +140,9 @@
   "Parried": 0.9,
   "HeavyHold": 1,
   "HeavyPunch": 0.85,
+  "HeavyHoldKick": 1,
+  "HeavyMiss": 0.55,
+  "HeavyKickMiss": 0.6,
   "HeavyKick": 0.95,
   "GuardBroken": 1.2,
   "StrikeHookRight": 0.62,
@@ -148,7 +151,37 @@
   "StrikeLowPunch": 0.55,
   "StrikeLowKick": 0.62,
   "AttackPunch": 1.2,
-  "AttackKick": 1.2
+  "AttackKick": 1.2,
+  "NeedleGuard": 1,
+  "NeedleSlash": 0.58,
+  "NeedleThrust": 0.58,
+  "NeedleCharge": 1,
+  "NeedleCleave": 0.85,
+  "NeedleMiss": 0.55,
+  "NunchuckGuard": 1,
+  "NunchuckWhip": 0.55,
+  "NunchuckFlurry": 0.85,
+  "NunchuckCharge": 1,
+  "NunchuckSmash": 0.85,
+  "NunchuckMiss": 0.55,
+  "StaffGuard": 1,
+  "StaffSweep": 0.72,
+  "StaffJab": 0.62,
+  "StaffCharge": 1,
+  "StaffSlam": 0.9,
+  "StaffMiss": 0.6,
+  "PebbleGuard": 1,
+  "PebbleThrow": 0.8,
+  "PebbleCharge": 1,
+  "PebbleSlam": 1,
+  "PebbleMiss": 0.6,
+  "ReelGuard": 1,
+  "ReelFire": 0.6,
+  "ReelPull": 0.5,
+  "ReelTow": 1,
+  "ReelPayOut": 1,
+  "ReelHook": 0.75,
+  "Snared": 0.5
  },
  "loops": [
   "Hover",
@@ -173,7 +206,21 @@
   "Stunned",
   "Knockback",
   "Block",
-  "HeavyHold"
+  "HeavyHold",
+  "HeavyHoldKick",
+  "NeedleGuard",
+  "NeedleCharge",
+  "NunchuckGuard",
+  "NunchuckCharge",
+  "StaffGuard",
+  "StaffCharge",
+  "PebbleGuard",
+  "PebbleCharge",
+  "ReelGuard",
+  "ReelPull",
+  "ReelTow",
+  "ReelPayOut",
+  "Snared"
  ],
  "materials": [
   {
@@ -257,6 +304,16 @@
    "roughness": 0.55
   },
   {
+   "name": "Copper",
+   "rgba": [
+    0.48,
+    0.17,
+    0.06,
+    1
+   ],
+   "roughness": 0.4
+  },
+  {
    "name": "Eye",
    "rgba": [
     0.52,
@@ -295,6 +352,36 @@
     1
    ],
    "roughness": 0.6
+  },
+  {
+   "name": "Floss",
+   "rgba": [
+    0.78,
+    0.84,
+    0.82,
+    1
+   ],
+   "roughness": 0.6
+  },
+  {
+   "name": "FlyPaper",
+   "rgba": [
+    0.93,
+    0.5,
+    0.035,
+    1
+   ],
+   "roughness": 0.25
+  },
+  {
+   "name": "FlyPaperDark",
+   "rgba": [
+    0.62,
+    0.25,
+    0.015,
+    1
+   ],
+   "roughness": 0.3
   },
   {
    "name": "Forearm",
@@ -357,6 +444,16 @@
    "roughness": 0.85
   },
   {
+   "name": "Pebble",
+   "rgba": [
+    0.2,
+    0.19,
+    0.18,
+    1
+   ],
+   "roughness": 0.9
+  },
+  {
    "name": "Scarf",
    "rgba": [
     0.62,
@@ -365,6 +462,26 @@
     1
    ],
    "roughness": 0.8
+  },
+  {
+   "name": "Steel",
+   "rgba": [
+    0.2,
+    0.21,
+    0.22,
+    1
+   ],
+   "roughness": 0.45
+  },
+  {
+   "name": "SteelBright",
+   "rgba": [
+    0.46,
+    0.49,
+    0.53,
+    1
+   ],
+   "roughness": 0.25
   },
   {
    "name": "WingBlur",
@@ -415,6 +532,26 @@
     1
    ],
    "roughness": 0.6
+  },
+  {
+   "name": "Wood",
+   "rgba": [
+    0.52,
+    0.32,
+    0.14,
+    1
+   ],
+   "roughness": 0.85
+  },
+  {
+   "name": "WoodPale",
+   "rgba": [
+    0.7,
+    0.5,
+    0.27,
+    1
+   ],
+   "roughness": 0.9
   }
  ],
  "moves": {
@@ -485,12 +622,12 @@
     1
    ],
    "contact": [
-    -0.099,
-    0.07,
-    0.393
+    0.049,
+    0.068,
+    0.356
    ],
-   "reach": 0.393,
-   "aim_error_deg": 17.1,
+   "reach": 0.356,
+   "aim_error_deg": 13.2,
    "contact_times": [
     0.22
    ],
@@ -515,12 +652,12 @@
     1
    ],
    "contact": [
-    0.099,
-    0.07,
-    0.393
+    -0.049,
+    0.068,
+    0.356
    ],
-   "reach": 0.393,
-   "aim_error_deg": 17.1,
+   "reach": 0.356,
+   "aim_error_deg": 13.2,
    "contact_times": [
     0.22
    ],
@@ -1471,6 +1608,236 @@
    "lift": 0,
    "past": 0,
    "length": 0.75
+  },
+  "NeedleSlash": {
+   "weapon": "needle",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.032,
+    0.088,
+    1.009
+   ],
+   "reach": 1.009,
+   "aim_error_deg": 5.3,
+   "contact_times": [
+    0.18
+   ],
+   "length": 0.58
+  },
+  "NeedleThrust": {
+   "weapon": "needle",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.003,
+    0.059,
+    1.253
+   ],
+   "reach": 1.253,
+   "aim_error_deg": 2.7,
+   "contact_times": [
+    0.2
+   ],
+   "length": 0.58
+  },
+  "NeedleCleave": {
+   "weapon": "needle",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.114,
+    0.02,
+    1.005
+   ],
+   "reach": 1.005,
+   "aim_error_deg": 6.6,
+   "contact_times": [
+    0.2
+   ],
+   "length": 0.85
+  },
+  "NunchuckWhip": {
+   "weapon": "nunchucks",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.077,
+    0.172,
+    0.79
+   ],
+   "reach": 0.79,
+   "aim_error_deg": 13.4,
+   "contact_times": [
+    0.16
+   ],
+   "length": 0.55
+  },
+  "NunchuckFlurry": {
+   "weapon": "nunchucks",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.077,
+    0.172,
+    0.79
+   ],
+   "reach": 0.79,
+   "aim_error_deg": 13.4,
+   "contact_times": [
+    0.16,
+    0.3,
+    0.44
+   ],
+   "length": 0.85
+  },
+  "NunchuckSmash": {
+   "weapon": "nunchucks",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.117,
+    0.078,
+    0.825
+   ],
+   "reach": 0.825,
+   "aim_error_deg": 9.7,
+   "contact_times": [
+    0.2
+   ],
+   "length": 0.85
+  },
+  "StaffSweep": {
+   "weapon": "staff",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.141,
+    0.035,
+    0.911
+   ],
+   "reach": 0.911,
+   "aim_error_deg": 9.0,
+   "contact_times": [
+    0.24
+   ],
+   "length": 0.72
+  },
+  "StaffJab": {
+   "weapon": "staff",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.191,
+    0.022,
+    1.096
+   ],
+   "reach": 1.096,
+   "aim_error_deg": 9.9,
+   "contact_times": [
+    0.24
+   ],
+   "length": 0.62
+  },
+  "StaffSlam": {
+   "weapon": "staff",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.123,
+    0.024,
+    1.107
+   ],
+   "reach": 1.107,
+   "aim_error_deg": 6.5,
+   "contact_times": [
+    0.24
+   ],
+   "length": 0.9
+  },
+  "PebbleThrow": {
+   "weapon": "pebble",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.066,
+    0.042,
+    3.484
+   ],
+   "reach": 3.484,
+   "aim_error_deg": 1.3,
+   "contact_times": [
+    0.32
+   ],
+   "length": 0.8
+  },
+  "PebbleSlam": {
+   "weapon": "pebble",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.128,
+    -0.28,
+    2.256
+   ],
+   "reach": 2.256,
+   "aim_error_deg": 7.8,
+   "contact_times": [
+    0.32
+   ],
+   "length": 1
+  },
+  "ReelFire": {
+   "weapon": "reel",
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.182,
+    0.269,
+    3.511
+   ],
+   "reach": 3.511,
+   "aim_error_deg": 5.3,
+   "contact_times": [
+    0.22
+   ],
+   "length": 0.6
   }
  },
  "launches": {
@@ -2645,22 +3012,28 @@
    "ScarfTails": 0.04
   },
   "HeavyPunch": {
-   "ScarfTails": 0.96,
-   "Helmet": 0.04
+   "ScarfTails": 0.96
+  },
+  "HeavyHoldKick": {
+   "ScarfTails": 0.13
+  },
+  "HeavyMiss": {
+   "ScarfTails": 0.88
+  },
+  "HeavyKickMiss": {
+   "ScarfTails": 0.63
   },
   "HeavyKick": {
-   "ScarfTails": 0.24
+   "ScarfTails": 0.28
   },
   "GuardBroken": {
    "ScarfTails": 0.27
   },
   "StrikeHookRight": {
-   "ScarfTails": 0.79,
-   "Helmet": 0.11
+   "ScarfTails": 0.53
   },
   "StrikeHookLeft": {
-   "ScarfTails": 0.68,
-   "Helmet": 0.11
+   "ScarfTails": 0.53
   },
   "StrikeHighPunch": {
    "ScarfTails": 0.59
@@ -2678,6 +3051,93 @@
   "AttackKick": {
    "ScarfTails": 0.54,
    "Arms": 0.16
+  },
+  "NeedleGuard": {
+   "ScarfTails": 0.71
+  },
+  "NeedleSlash": {
+   "ScarfTails": 0.56
+  },
+  "NeedleThrust": {
+   "ScarfTails": 0.83
+  },
+  "NeedleCharge": {
+   "ScarfTails": 0.16
+  },
+  "NeedleCleave": {
+   "ScarfTails": 0.92
+  },
+  "NeedleMiss": {
+   "ScarfTails": 0.71
+  },
+  "NunchuckGuard": {
+   "ScarfTails": 0.81
+  },
+  "NunchuckWhip": {
+   "ScarfTails": 0.94
+  },
+  "NunchuckFlurry": {
+   "ScarfTails": 0.88
+  },
+  "NunchuckSmash": {
+   "ScarfTails": 0.88,
+   "Helmet": 0.12
+  },
+  "NunchuckMiss": {
+   "ScarfTails": 0.82
+  },
+  "StaffGuard": {
+   "ScarfTails": 0.58
+  },
+  "StaffSweep": {
+   "ScarfTails": 0.59
+  },
+  "StaffJab": {
+   "ScarfTails": 0.74
+  },
+  "StaffCharge": {
+   "ScarfTails": 0.16
+  },
+  "StaffSlam": {
+   "ScarfTails": 0.82
+  },
+  "StaffMiss": {
+   "ScarfTails": 0.68
+  },
+  "PebbleGuard": {
+   "ScarfTails": 0.87
+  },
+  "PebbleThrow": {
+   "ScarfTails": 0.96
+  },
+  "PebbleCharge": {
+   "ScarfTails": 0.74
+  },
+  "PebbleSlam": {
+   "ScarfTails": 0.9,
+   "Helmet": 0.13
+  },
+  "PebbleMiss": {
+   "ScarfTails": 0.79
+  },
+  "ReelGuard": {
+   "ScarfTails": 0.81
+  },
+  "ReelFire": {
+   "ScarfTails": 0.58
+  },
+  "ReelPull": {
+   "ScarfTails": 0.5
+  },
+  "ReelTow": {
+   "Helmet": 0.1,
+   "ScarfTails": 0.94
+  },
+  "ReelPayOut": {
+   "ScarfTails": 1.0
+  },
+  "ReelHook": {
+   "ScarfTails": 0.74
   }
  },
  "checks": {
@@ -2685,6 +3145,8 @@
   "loops_close": true,
   "wing_clearance": true,
   "strikes_aim_true": true,
+  "weapons_aim_true": true,
+  "both_hands_reach": true,
   "throws_aim_true": true,
   "boots_on_floor": true,
   "walking_boots_hold": true,
@@ -2693,6 +3155,7 @@
   "fbx_clips": true,
   "fbx_hips_height": true,
   "fbx_motion": true,
+  "fbx_props": true,
   "fbx_size": true
  }
 }

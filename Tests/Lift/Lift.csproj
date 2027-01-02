@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Game>../../Unity/Assets/Flyboyz</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)/Core/*.cs" />
+    <None Include="$(Game)/Editor/Generation/LiftStudy.json" Link="LiftStudy.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

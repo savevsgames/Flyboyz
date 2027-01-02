@@ -30,8 +30,8 @@ The project setup was also checked in a fresh clone of `901d692`.
 | W, S | Fly where the camera points, up and down included, or straight back from it. Release to brake and hover |
 | A, D | Fly sideways, always level |
 | Left Shift, held | Boost while stamina lasts |
-| C | Near-ground stance on or off: he glides with his boots at the floor, facing the view. Taking off or boosting ends it |
-| Left Ctrl, held under a lock | Slow time while stamina lasts. Move the mouse up or down to aim high, middle or low. A yellow diamond is open, a white box is guarded and needs a heavy attack, a small cross has no way through |
+| C | Near-ground stance on or off: he glides with his boots at the floor, facing the view. From the air he sinks to a floor up to 40 units below, and slides off a ledge that catches him. An arrow over a line at the bottom of the screen shows that it is on. It turns cyan and rests on the line once the floor holds him, which happens from half a unit up. Taking off or boosting ends it |
+| Left Ctrl, held under a lock | Slow time while stamina lasts. Move the mouse up or down to aim high, middle or low. A yellow diamond is open, a white box is guarded and needs a heavy attack, a cross has no way through |
 | W A S D on the floor | Walk. Release to stand |
 | On the floor, look up more than 25° and W, or press Shift | Take off |
 | Look down more than 30° and W near the floor | Land and walk. Shallower skims over the floor at full speed |
@@ -39,9 +39,12 @@ The project setup was also checked in a fresh clone of `901d692`.
 | Right click | Lock the creature at the reticle. Under a lock, hold to block and tap to parry (not built yet) |
 | Left click | Strike the locked creature, or the one at the reticle. Click again to chain. Hold for a heavy attack, which breaks a guard. With a lock, hold a direction to redirect |
 | Tab | Switch without attacking. Hold a direction to choose a side |
-| M | Game menu: style, gear and keys, with time at a crawl. M or Escape closes it |
+| M | Game menu: style, the gear he has learned to use and the keys, with time at a crawl. M or Escape closes it |
+| Tab in the M menu | Switch between gear and settings. Up and Down pick a setting. Left and Right change camera speed (0.25× to 3×), invert vertical look, adjust effects volume (0–100%) or toggle pilot health. Closing the menu saves these device settings independently of the campaign. Mouse aiming in Fly Time still follows the physical direction of the flick. |
 | Escape | Release the lock. Without a lock, pause and free the cursor. Left click then resumes without striking |
 | R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
+
+To picture the M menu, run a build with `-menuPicture <file.png> -screen-fullscreen 0 -screen-width 1920 -screen-height 1080`. It opens the menu, saves the window there and closes. It does not work in batch mode.
 
 `PlayerRoot` starts with three gameplay components. FlightInputDriver adds TargetLock to PlayerRoot and Targetable to the three course markers at runtime. See [the targeting trial](Targeting.md) for current limitations. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns and tilts `Visual` along the flight path, keeps him upright above about 70 degrees, where `Climb` and `Dive` take over, and plays the clip that `FlightClipSelector` picks from the speed, `IsGrounded`, `IsLowHover` and `GroundDistance`. Thresholds are constants in `FlightClipSelector.cs`.
 

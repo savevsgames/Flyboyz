@@ -187,17 +187,12 @@ internal static partial class Program
             attack.Queue("two", 2, StrikeZone.High);
             Check(attack.TakeReady(0) == "one" && attack.Zone == StrikeZone.Low, "queued aim");
             attack.Start("one", StrikeKind.Punch, true, 0, 0, floor);
-            if (floor)
-            {
-                Check(!attack.Advance(.26, presses) && attack.TakeContact(.26) == "one", "owed jab on late frame");
-            }
-            double start = floor ? .26 : .15;
-            Check(attack.Advance(start, presses) && attack.Clip == "HeavyHold", "hold transition");
-            presses.Sample(start + .01, false, false);
-            Check(!attack.Advance(start + .34, presses) && attack.TakeContact(start + .34) == null, "no light leak");
-            Check(attack.Advance(start + .36, presses) && attack.Clip == "HeavyPunch", "charged release");
-            Check(attack.TakeContact(start + .55) == null && attack.TakeContact(start + .57) == "one" &&
-                attack.TakeContact(start + 1) == null, "one heavy contact");
+            Check(!attack.Advance(.12, presses) && attack.TakeContact(.12) == null, "no jab leak while deciding");
+            Check(attack.Advance(.16, presses) && attack.Clip == "HeavyHold", "hold transition");
+            Check(!attack.Advance(1.2, presses) && attack.ChargeProgress == 1 && attack.TakeContact(1.2) == null, "wait for release");
+            presses.Sample(1.3, false, false);
+            Check(attack.Advance(1.3, presses) && attack.Clip == "HeavyPunch", "charged release");
+            Check(attack.TakeContact(1.49) == null && attack.TakeContact(1.51) == "one" && attack.TakeContact(2) == null, "one heavy contact");
         }
         foreach (var clip in new[] { "HeavyPunch", "HeavyKick" })
         {

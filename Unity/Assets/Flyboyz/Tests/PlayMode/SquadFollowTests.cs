@@ -85,5 +85,42 @@ namespace Flyboyz.Tests.PlayMode
             }
             finally { Object.DestroyImmediate(group); }
         }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator AVeteranLeftBehindAWallCatchesUp()
+        {
+            var group = new GameObject("Squad test");
+            try
+            {
+                var leader = new GameObject("Pilot").transform;
+                leader.SetParent(group.transform);
+                leader.position = Vector3.up * 500;
+                var squad = leader.gameObject.AddComponent<SquadFollow>();
+                var roots = new Transform[4];
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    roots[i] = new GameObject(SquadFormation.Actor(i)).transform;
+                    roots[i].SetParent(group.transform);
+                    var slot = SquadFormation.Slot(i, default, System.Numerics.Vector3.UnitZ, false);
+                    roots[i].position = leader.position + new Vector3(slot.X, slot.Y, slot.Z);
+                }
+                squad.Configure(roots);
+                var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wall.transform.SetParent(group.transform);
+                wall.transform.position = leader.position;
+                wall.transform.localScale = new Vector3(50, 50, .1f);
+                wall.layer = 6;
+                Physics.SyncTransforms();
+                leader.position += Vector3.forward * 20;
+                squad.Permission = (_, from, to) => to.Z < 0;
+                for (int i = 0; i < 250; i++) yield return new WaitForFixedUpdate();
+                foreach (var root in roots) Assert.That(root.position.z, Is.LessThan(0), "a mission gate still holds");
+                squad.Permission = null;
+                for (int i = 0; i < 200; i++) yield return new WaitForFixedUpdate();
+                foreach (var root in roots)
+                    Assert.That(Vector3.Distance(root.position, leader.position), Is.LessThan(8));
+            }
+            finally { Object.DestroyImmediate(group); }
+        }
     }
 }

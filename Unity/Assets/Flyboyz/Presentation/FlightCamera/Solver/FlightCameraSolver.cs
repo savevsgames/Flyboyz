@@ -101,6 +101,8 @@ namespace Flyboyz.Presentation.FlightCamera
         private float ground;
         private float shortfall;
         private float returnDelay;
+        private float peek;
+        private float peekRoom;
         private float zoom = 1f;
         private float scale = 1f;
         private FlightCameraPose pose;
@@ -237,6 +239,7 @@ namespace Flyboyz.Presentation.FlightCamera
             sideRate = 0f;
             sideChoice = 1f;
             speedBlend = 0f;
+            peek = -1f;
             shortfall = 0f;
             returnDelay = 0f;
             scale = zoom;
@@ -505,6 +508,8 @@ namespace Flyboyz.Presentation.FlightCamera
             arm += right * (tuning.TrackShoulder * Near * side * trackBlend);
             fieldOfView = Lerp(fieldOfView, MathF.Max(fieldOfView, tuning.LiftFieldOfView), LiftBlend);
 
+            arm = Peek(arm, obstruction, dt);
+
             // Sweep from the real pivot so the camera always keeps a clear line to the character.
             float reach = arm.Length();
             Vector3 direction = reach > 1e-4f ? arm / reach : -forward;
@@ -531,6 +536,12 @@ namespace Flyboyz.Presentation.FlightCamera
                 shortfall += (needed - shortfall) * Blend(dt, tuning.ReturnTime);
             }
 
+            if (peek > 0f)
+            {
+                // Rising shortens the arm. What the longer arm lost to the wall must not be taken off again.
+                shortfall = MathF.Min(shortfall, MathF.Max(needed, reach - pose.Distance));
+            }
+
             shortfall = MathF.Min(shortfall, reach);
             float distance = reach - shortfall;
 
@@ -541,6 +552,40 @@ namespace Flyboyz.Presentation.FlightCamera
             pose.FieldOfView = fieldOfView;
             pose.Distance = distance;
             pose.SubjectVisibility = SmoothStep(tuning.FadeEnd, tuning.FadeStart, distance);
+        }
+
+        /// <summary>
+        /// A wall behind him pushes the camera in along its arm until his helmet and wings fill the view. In free look
+        /// rise over his head instead and look past him. Tracking has Lift for this.
+        /// </summary>
+        private Vector3 Peek(Vector3 arm, ICameraObstruction obstruction, float dt)
+        {
+            float length = arm.Length();
+            bool settled = peek < 0f; // after a snap there is nothing to ease from
+            peek = MathF.Max(peek, 0f);
+            float want = 0f;
+            if (obstruction != null && !targetKnown && length > tuning.PeekEnd)
+            {
+                // Only for a wall. SkimSurfaces has dealt with a floor or ceiling, which leaves room straight behind him.
+                float room = obstruction.ClearDistance(pivot, arm / length, tuning.ProbeRadius, length);
+                room = MathF.Max(room, MathF.Min(roomBehind, length));
+                peekRoom = settled || room < peekRoom ? room : peekRoom + (room - peekRoom) * Blend(dt, tuning.ReturnTime);
+                if (room < length - 0.01f)
+                {
+                    want = 1f - SmoothStep(tuning.PeekEnd, tuning.PeekStart, peekRoom);
+                }
+            }
+
+            peek = settled ? want : peek + (want - peek) * Blend(dt, tuning.PeekTime);
+            if (peek < 0.001f)
+            {
+                return arm;
+            }
+
+            // Along the view's own axes, so he keeps his place on screen whether the player looks up or down.
+            float height = MathF.Min(tuning.PeekHeight, MathF.Max(rise, 0f));
+            Vector3 over = Direction(yaw, Pitch + 90f) * height - Direction(yaw, Pitch) * MathF.Max(peekRoom - tuning.ProbeSkin, 0f);
+            return Vector3.Lerp(arm, over, peek);
         }
 
         private Vector3 Trail()

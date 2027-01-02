@@ -1,8 +1,10 @@
 # Quarryton from a fly’s eye
 
-**ATLAS · January 2 · Proposed city plan for Greg.** The valley has three ways to get your bearings. Follow the stripe of lake light west to the ballpark. Look for the twin exhaust plumes below the mountain saddle to find the lab. Face the bite out of the crater rim to pick out the club’s broken crown. From the grass at home plate you can see irrigation wheels turning beyond the fence. Show those same wheels through the loading door at the end.
+**ATLAS · January 2 · Proposed city plan for Greg.** The valley has three ways to get your bearings. Follow the stripe of lake light west to the ballpark. Look for the twin exhaust plumes below the mountain saddle to find the lab. Face the bite out of the crater rim to pick out the club’s broken crown. From the grass at home plate you can see irrigation wheels turning beyond the fence. Find the same wheels again when the first swarm strikes the farms.
 
 ![Quarryton route map with the park west, research lab north, club east and crops south](City.svg)
+
+> **Greg reviewed the places on January 2.** His [review](../GameDesign.md#gregs-review-of-the-places) wins over older text and studies. The rows and views for 02, 04, 05, 06, 10, R1 and R2 below follow it. The geometry has not changed yet.
 
 **Greg’s direction**, from [Game Design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army), establishes the insect-sized cast, mountains, lake, crater, base, club, lab, young captive watching martial arts on a scientist’s TV, the two uses of the serum, and a roomful of fruit flies destined for food crops in crates. The [roadmap](../Roadmap.md) supplies the delivery targets. **Atlas proposes** every street position, route, prop, original local name, dimension and encounter staging below. The household and perimeter are existing design proposals. The story follows Greg’s decisions below. The household leg is Fable’s suggested placement.
 
@@ -14,13 +16,13 @@ This is a route diagram. Keep real object scale within each playable pocket, the
 |---|---|---:|---:|
 | 01 → 01S | Follow chalk into the bleacher shadow and duck beneath a glove lace | 128 | 6.4 / 3.2 |
 | 01S → 02 | Leave by the thumb seam. Follow sprinkler flashes to the twin vents | 205 | 10.3 / 5.1 |
-| 02 → 03 | Track lint caught in dryer vents to the kitchen blind | 148 | 7.4 / 3.7 |
-| 03 → 04 | Follow the awning to a crossed-out sign below the broken crown | 188 | 9.4 / 4.7 |
-| 02 → 04 | Optional shortcut along a sagging wire if the household is cut | 216 | 10.8 / 5.4 |
-| 04 → 05 | Inside the club, pass through the torn mirror backing into the ranks | 12 | 0.6 / 0.3 |
-| 05 → 06 | Follow the internal dispatch line to the showdown and the view across the fields | 174 | 8.7 / 4.4 |
-| 01S → 07 → 02 | Optional detour via reed tops and a mooring rope | 128 + 158 | 14.3 / 7.2 |
-| 04 → 08 | Optional scouting loop to the rim, returning by the same spillway | 145 each way | 7.3 / 3.6 |
+| 02 → 03 → 09 | Follow the dryer lint and duck under the market blind | 148 + 127 | 13.8 / 6.9 |
+| 09 → R1 → R2 | Chase the empty carts to the mill, then follow the ski line uphill | 144 + 178 | 16.1 / 8.1 |
+| R2 → 06 → 10 | Follow the irrigation channel downhill and the medical pennant across the fields | 220 + 130 | 17.5 / 8.8 |
+| 10 → 04 → 05 | Approach from the back fence. Slip through the gap in the club mirror | 184 + 12 | 9.8 / 4.9 |
+| 05 → 11 | Leave through the side vent and follow the broken guardrail to the rim | 162 | 8.1 / 4.1 |
+
+The red path is the proposed January cut. If time is short, cut 03 and R2 via the dotted links, keeping the questioning at 09 and a second failed stand on the farm. Optional 07 and 08 are geography studies. The four harvest sites below are proposed spaces. No trip skips the archive or the captured fly.
 
 ## Rooms worth remembering
 
@@ -31,21 +33,42 @@ Dimensions are clear width × height × depth in adult lengths, except the overa
 | 01 · Diamond and hut | 200 × 350 × 220 hut, 44 throat | Dad follows loose plank nails and drops through the seat. A ball seam, torn grass tips and chalk dust anchor the return. The kid brings four veterans up past the grates beside the fence. | Blue tank, then HQ. Reunite and reach 01S. |
 | 01 · S.H.I.T.E.R. | 52 × 74 × 40 hall, 42 × 19 × 28 lab | A wristwatch teaches the dive Dad later cannot lead. Visit the hangar pad, folding bunks, three-bar gym, suspended cell and I8 table. Seal 05, escape past that displaced watch. [Seven-room plan](Headquarters.md) and [flight card](EscapeRing.md). | Two grates into the same grass, then 01S. |
 | 01S · Safehouse | 42 × 22 × 68 | Under the third bleacher on the park’s northeast edge, enter a discarded catcher’s mitt through a torn seam. Five flies hide in its thumb, plan around a lost button and tire of waiting for scouts. | Thumb seam to 02. |
-| 02 · Research bench | 160 × 72 × 116 | Watch the recorded escape beside ten empty cages, look through the worn mesh toward the TV, then work along a curling delivery slip to the crate seal. A pen clip shields the squad while the kid reads the underside. | Dryer duct to 03 or wire to 04. |
-| 03 · Kitchen sill | 80 × 36 × 96 | A human’s swat reaches the gap between a cup and a stack of recipe books. Draw the Banditos into the gap and climb out, or stay under the book cover. Sunlight through the striped blind marks the exit. | 02 or 04. |
-| 04 · Club frontage | 84 × 42 × 96 | Find the infested doorway under the painted-over name and broken crown. A discarded signboard blocks the direct view. Fly around its right edge to pick a flank before using the squad against the moth eclipse. | Main floor or optional 08. |
-| 04 · Booty Upskirts main floor | 150 × 54 × 124 | A cracked mirror doubles the crown light above Mantis’s practice mat. For the enemy report, frame two messengers against the mirror. Later redirect roaches past steaming cap baths, follow a cable under the turntable and interrupt Longlegs’s machine. | Through the mirror backing into 05. |
-| 04 · Showdown and dispatch | 76 × 38 × 84 | The record spindle breaks the centre line. Draw Mantis off it, vary the rhythm and use Dad’s reversal. Drop the loading shutter by the crate latch. Frame the held crate and fields together. | 06 through the shutter. |
-| 05 · Army room inside 04 | 144 × 64 × 112 | A packing strap is both a balcony and a descent line. Fly the central aisle, see ranks charging the seams, then follow a ratcheting buckle to the dispatch control. | 04 showdown, then 06. |
-| 06 · South fields | 200 × 64 × 120 foreground | A sprinkler wheel throws moving bands of shade over berry rows and vegetable beds. A split fruit beside an intact row makes the threat understandable. Match the crate stencil to produce bins. In January, see this through the shutter. | Ending or optional later playable inspection. |
-| 07 · Proposed ferry landing | 72 × 30 × 88 | Dive through the orange life ring to avoid spray. Follow frayed cord above the reeds. | Alternative link from 01S to 02. |
-| 08 · Proposed rim culvert | 44 × 26 × 112 | Choose between bent grille teeth and bolt heads above a spillway. Use the screw thread as a climbing guide. | Return to the 04 frontage. |
+| 02 · Research bench | 160 × 72 × 116 | Hover beneath the pen clip at the archive control. Watch the breakout and the staff complaint at three screens beside ten empty cages. | Kitchen or direct to 09. |
+| 03 · Kitchen sill | 80 × 36 × 96 | Draw the Banditos across the swat lane between a cup and recipe books or sneak behind the spine. | Striped blind to the fruit stall. |
+| 09 · Fruit stall | 54 × 32 × 76 | Catch a fruit fly spoiling the display. Drive it under an overturned berry basket. The Scout covers the second hole while the kid questions it. | Cart track to R1. |
+| 06 · Local farms | 200 × 64 × 120 | Follow the irrigation wheel down to the first treated swarm stripping fruit. Save one picker’s basket. From above, the next beds are already lost. | The squad splits. Medical pennant to 10. |
+| 10 · Fly hospital | 52 × 26 × 62 | Ward behind a clock dial, with many insects wounded in the attack. Land on the watch strap beside Dad. The kid calls the four back together after leaving his bedside. | Rear fence to the club. |
+| 04 · Club frontage | 84 × 42 × 96 | Reassemble below the crossed-out sign. Fruit flies stand in line to join the army. Use the hoarding to reach the door from the right, where Smitty and Stiltz are the doormen. | Enter the club. |
+| 04 · Main floor | 150 × 54 × 124 | The ladybug spies on the mat. Later, redirect roaches past the cap baths and pass through the mirror backing. | Into 05. |
+| 05 · Ranks and works inside 04 | 144 × 64 × 196 | Follow a strap over the ranks to the paper-cup infusion chambers, giant tanks and the line of packing crates. Interrupt the launch. | Side vent to the lookout. |
+| 11 · Rim lookout | 112 × 54 × 104 | Circle a damaged roadside reflector. Fight Mantis on the ledge above the burning club. | He retreats into the split rim. |
+| 07 · Proposed ferry landing | 72 × 30 × 88 | Dive through a life ring, follow the rope. | Optional approach to 02. |
+| 08 · Proposed rim culvert | 44 × 26 × 112 | Climb a bolt thread past a split grille. | Optional scouting route from R4. |
+
+### Four harvest failures
+
+Greg set the failed attempts and Jackpot teaching the kid weapons. The assignments, sites and cargo below are proposals. Ants are never the enemy. Use sealed, unmarked cargo for the antidote supply. Give the player a visible local success before showing how the larger plan fails.
+
+| Site and size | Human object and proposed action | How the plan fails |
+|---|---|---|
+| R1 · Town market mill, 96 × 56 × 132 | The ants grind their grain here, and Mantis’s fruit flies steal it for the army. Fly past the grain funnel’s high handle, cross over the drop and divert a stolen cart. | The carts stop, but a second chute keeps feeding the line. Follow the thieves uphill. |
+| R2 · Mountain lift, 92 × 70 × 112 | Teams of fruit flies carry sealed flasks by rope along the ski line. The humans’ lift stays untouched, or they would notice. Knock one team away from its flask with the floss pebble. | That flask stops. A second team is already on its way down to the farms. |
+| R3 · Town bakehouse, 72 × 44 × 92 | Sweep a ring of crumb collectors off the bent whisk with the splinter staff. | The whisk clears and a rolling tray carries the remaining food out under the door. Optional between R1 and R2. |
+| R4 · Mountain quarry, 96 × 84 × 108 | Use the unarmed heavy punch to redirect a sentry into the survey bob and block a sealed cargo trail. | The main path closes. A hidden crew switches to the culvert. Optional after R2. |
+
+**January priority.** Build R1 first, R2 second. Commander Conquer, the second in command, loses the squad as the missions fail. At the mill everyone follows his signal. By the farm the kid has to go back for the others and bring them together. At the farm, show the first treated attackers while the ladybug sees the rest still queued inside the club. Dad was found only after the kid left for the lab. Deliver that news here, at the kid’s lowest point. At the ward he is alive, in a coma, with the best fly doctors. Let the ticking carry the pause. Give the kid the next decision, gathering the four and choosing the assault route.
 
 ### Two screens, two memories
 
-From the young mantis’s worn practice spot (30,24,28), look north through the opening at Z 40 to the scientist’s television at (30,24,100). Keep a 6 × 6 sight corridor. Greg’s fictional star is a white man who moved to Japan and learned karate. Show his moustache, plain yellow jumpsuit, original stance and face in the movie and on a poster beside the set. Leave his name off all props. Repeat the stance in scuffs on the cage floor.
+From the young mantis’s worn practice spot (30,24,28), look north through the opening at Z 40 to the scientist’s television at (30,24,100). Keep a 6 × 6 sight corridor. Greg’s fictional star is a white man who moved to Japan and learned karate. Show his moustache, plain yellow jumpsuit, original stance and face in the movie and on a poster beside the set. Leave his name off all props. Repeat the stance in scuffs on the cage floor. Mantis built himself a small training dojo and a meditation area in the cage from what he could reach. Keep the lab around it slightly white and sterile, not futuristic.
 
-To the east, nine empty cages run along the near edge of the bench. Hover at (102,20,76) looking north to three security monitors on the back rail. In the first recording Mantis bends his own cage with his new strength. The second shows him using karate to free Dr. Longlegs, Smitty the dung beetle and Stiltz the walking stick. The wide feed shows roughly six more prisoners escaping with them. Turn back to look at the same bent wires in the quiet room. Match a purple Rillbasket label under the pen clip to the club delivery hatch. The label is a proposed clue.
+To the east, nine empty cages run along the near edge of the bench. Hover at (102,20,76) looking north to three security monitors on the back rail. In the first recording Mantis bends his own cage with his new strength. The second shows him using karate to free Dr. Longlegs, Smitty the dung beetle and Stiltz the walking stick. The wide feed shows roughly six more prisoners escaping with them. Turn back to look at the same bent wires in the quiet room. At (106,6,66) hold position under the pen clip to access the security archive. The nearby monitors replay the escape, then a separate staff recording. Researchers complain that the bar they used to visit on the edge of town was shut down. That establishes a possible hiding place. At 09 the captive describes the crossed-out sign and the route used by the collectors. Only together do those clues point the squad toward the abandoned club. No packaging clue.
+
+### The works and the exit
+
+Beyond the ranks, Longlegs’s two giant tanks tower over the infusion chambers, each made from a plain paper cup. Oversized straws, uneven gum seals, empty positions in the queue and a shudder through the line tell the story of the painful gas treatment. Some do not survive. Paint **INFUSION CHAMBERS** on the queue sign and repeat it above the last cup, facing the packing line. On the far side, treated flies queue beside open shipping crates. Use abstract visual states only.
+
+After the Flyboyz destroy the tanks, the high sign goes dark, the mirror falls across the old route and the room fills with light from below. The kid follows the exposed right wall, climbs past the cups and turns east out of the vent. Mantis is already heading for a roadside reflector above the crater. From the lookout, turn back to frame the burning club below the rail. The kid blinds Mantis in one eye and wins. Leave the gap on the far side open for Mantis to escape and fight again.
 
 ### What the ladybug can see
 
@@ -57,7 +80,7 @@ Three proposed short cuts use the spy’s eye height. Keep her knowledge separat
 
 ### A crowd with one shared motion
 
-Start the reveal low behind a crate slat, with just a few feet visible. Rise along the strap until lines fill the room. Leave a 16 U flight aisle and two 12 U crossings. A tug on the buckle sets off a ripple through the ranks. The nearest flies shove at the mesh while the back rows keep formation.
+Start the reveal low behind a crate slat, with just a few feet visible. Rise along the strap until lines fill the room. Leave a 16 U flight aisle and two 12 U crossings. A tug on the buckle sets off a ripple through the ranks. The nearest flies shove at the mesh while the back rows keep formation. They are excited, like an army before a battle. Only a few foam at the mouth.
 
 - Foreground proposal: at most 12 individually animated flies near the aisle. Only gameplay participants get bodies or targeting.
 - Middle: eight reusable trays of 8 × 12 low-detail silhouettes, sharing a small set of poses. Vary tray phase, not per-fly updates. Hide the repetition with lid shadows.
@@ -69,7 +92,7 @@ Start the reveal low behind a crate slat, with just a few feet visible. Rise alo
 Greg answered the open questions on January 2. The full wording is in the [game design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army).
 
 1. **Escape.** They escaped together. Mantis broke his own cage first and freed the rest. The lab shows it on video feeds.
-2. **Order.** 01, then a new **safehouse**, then 02, and from there to the club. The proposed site is 01S.
+2. **Order.** 01, then a new **safehouse**, then 02, questioning, failed harvest raids, the farms, Dad’s ward and the assault. The proposed site is 01S.
 3. **Army room.** 05 is inside Booty Upskirts.
 4. **Shipments.** Fable reads Greg's answer as nothing delivered yet when the base falls.
 5. **Screen content.** An original, unnamed-on-screen film star as described in the game design. He can appear on the films and posters. Keep the name off them, because it may change.
@@ -82,9 +105,9 @@ Greg answered the open questions on January 2. The full wording is in the [game 
 |---|---|---|
 | M1–M3, January 2–9 | 01 entry, scanner, atrium, training, all branches and five pods | Ballpark beyond the nearby fence |
 | M4, January 9–12 | Same damaged rooms, blocked return, bypass, both escape choices and sunny reunion | Wider park exploration |
-| M5, January 12–15 | Ladybug report view, 01S planning, 02 cage and recordings, 03 decision and 04 approach | Extra streets and optional searches. |
-| M6, January 15–18 | Club interior, visible army and crates at one address, both opponents, secured shipment and 06 view | Walkable fields, ferry and culvert |
-| M7 to release | Test readability, final fight, retries, timing and ending | Freeze new systems January 18. Merge frontage into main floor first. Keep the five requested scenes legible. |
+| M5, January 12–15 | 01S plan, 02 archive, 09 capture, R1, 06 attack and 10 ward | Cut 03 first, then R2 if needed. Defer R3 and R4. |
+| M6, January 15–18 | Club assault, works, interrupted shipment, vent escape and 11 victory | Ferry and culvert |
+| M7 to release | Test readability, final fight, retries, timing and ending | Freeze new systems January 18. Merge frontage into main floor first. Preserve the ward and the final fight. |
 
 Budget active play against the roadmap’s 8–11, 5–7, 8–11 and 11–15 minute bands. These transitions account for seconds. Measure investigation, rescue and combat separately. Do not stretch the distances to fill time.
 
@@ -185,7 +208,7 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Look from the low worn corner of the cage straight through one mesh opening to the TV.
 - The screen sits seventy-two body lengths down the sightline. A pen clip towers nearby.
 - Screen flicker cuts across a strip of cold daylight under the blind.
-- Repeat the bent-wire angle in floor scratches beside a curled purple freight label.
+- Repeat the bent-wire angle in floor scratches beside the archive control.
 - Let a lonely practice spot tell the story. Show the moustached star in yellow on the TV and its neighbouring poster.
 
 ### 02 · Recorded breakout
@@ -194,7 +217,7 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Nine small open cages echo the bent bars of the larger one behind the viewer.
 - Cold monitor light catches each sprung latch. Keep the film’s warm yellow separate.
 - Show one broken cage, three recognisable allies and the wider escape in successive frames.
-- The jubilant movement on screen makes the empty bench feel abruptly still.
+- Cut to staff complaining about their shuttered bar. The party has a lead, not an address.
 
 ### 03 · Household crossing
 
@@ -209,8 +232,8 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Approach from the south, then move right until the twin door lights separate.
 - A signboard twenty-eight bodies high initially hides the entire entry.
 - Dusk on the crater rim leaves a red glow beneath a broken gold crown.
-- A missing tooth, two straight lamps and an irregular moth silhouette identify the approach.
-- Suggest a once noisy doorway that goes quiet when the squad arrives.
+- A missing tooth, two straight lamps and a long line of fruit flies identify the approach.
+- Smitty and Stiltz stand at the door and welcome the recruits. The line goes quiet when the squad arrives.
 
 ### 04 · The painted sign
 
@@ -236,13 +259,21 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Repeat dark circles, coiled cables and triangular mirror shards.
 - Keep a still clear patch for the master amid the disorder around Longlegs.
 
-### 04 · Showdown and shutter
+### 05 · Longlegs’s works
 
-- Hover on the rim looking across the spindle toward the crate latch.
-- The spindle is a pillar above concentric grooves that run under the fighters.
-- Warm daylight leaks in a shrinking strip under the freight shutter.
-- Dark vinyl rings surround a polished centre. A bright catch sits against dirty steel.
-- Leave clear negative space for the reversal, then reveal the fields in the gap.
+- Look down from the strap toward the narrow east vent.
+- Frame the **INFUSION CHAMBERS** sign between two tanks nearly sixty bodies high. Under it, the infusion chambers resolve into ordinary paper cups.
+- A pulse inside the cups throws straw shadows onto the low rafters.
+- Plain white rims, ragged pink gum, dull steel and the square mouths of crates.
+- Let the next fly hesitate at an empty space where a neighbour stood.
+
+### 11 · Rim lookout
+
+- Face back over the kid’s shoulder toward the burning club below the roadside rail.
+- A reflector post is a tower, and its chipped base shelters the turn.
+- Fire warms one side of the fighters while cold dawn outlines the other.
+- Split rails frame a narrow retreat into dark stone behind Mantis.
+- Hold the final wide shot long enough to see the beaten master get away.
 
 ### 05 · Army room behind the club mirror
 
@@ -252,13 +283,62 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Sour yellow wing highlights make a repeated pattern over dark bodies and violet freight marks.
 - One impatient wave moves toward the opening. Catch the broken mirror backing at the threshold.
 
-### 06 · Food crops
+### 06 · Local farms
 
-- Look south through the loading gap toward fruit beds and vegetable rows.
-- A berry fills the near corner while the hub of an irrigation wheel cuts the horizon.
-- Sunlight returns after the dark club. Droplets throw small white flashes.
-- Green parallel rows meet red fruit and the purple stamp on a waiting bin.
-- Hold the view long enough to connect this harvest to the fields glimpsed at the park.
+- Fly between two berry rows facing the irrigation wheel from the park.
+- A single berry fills one side of the frame as the treated flies arrive.
+- Sun flashes in the spray and then disappears behind a thick formation of troops, not a tornado.
+- Strip one red row to bare green stems beside a full basket.
+- The saved fruit looks painfully small as the next bed falls.
+
+### 09 · Market questioning
+
+- Look up through the inverted basket from the captured fly’s height.
+- One square in its mesh can admit a pursuer.
+- Moving bands of shade cross the fruit stand.
+- A red pulp trail stops under a pale wicker arch guarded by the Scout.
+- The busy market outside makes the sudden stillness inside conspicuous.
+
+### R1 · Market mill
+
+- Fly low behind the cart and look up at the funnel handle.
+- A grain funnel spans the central lane like a roof. Flour and grain say what the ants make here.
+- Side light reveals a second stream of stolen grain beyond the lip.
+- Brass rails divide around the dark mouth of the chute.
+- The empty cart is a brief victory before the bypass comes into view.
+
+### R2 · Mountain lift
+
+- Hover beside the ski line looking down into the valley. The humans’ lift hangs still above.
+- A flask as big as a building passes below it, carried on ropes by a team of fruit flies.
+- Snow glare gives way to blue shade under an empty chair.
+- The line of pylons leads down toward the green fields.
+- The far team and its load are already beyond reach.
+
+### R3 · Bakehouse
+
+- Peer between whisk wires toward the crack beneath the door.
+- One crumb is a boulder in the path.
+- Yellow oven light catches flour suspended in the air.
+- Silver loops crowd the foreground above a dark tray.
+- The tray slips away as the last collector is driven off.
+
+### R4 · Quarry ledge
+
+- Face the plumb line from the mouth of a granite cleft.
+- The pointed weight hangs higher than the squad can stack.
+- Hard noon light cuts the cliff into bright and dark halves.
+- A stripe of survey tape draws the eye toward the hidden grille.
+- The procession resumes in shadow below the blocked path.
+
+### 10 · Fly hospital
+
+- Land on the watch strap and look along the bed toward Dad.
+- The second hand passes above the ward like a slow beam.
+- Cool reflected light softens the edge of the dial.
+- A folded white cloth, a brass wheel and the still outline of his hands.
+- Other wounded insects fill the beds on both sides, with a few visitors.
+- Let the squad wait outside. Dad does not wake on this visit. Later he and Mom call the kid over walkie-talkie.
 
 ### 07 · Proposed ferry landing
 

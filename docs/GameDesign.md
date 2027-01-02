@@ -27,7 +27,7 @@ Play the military stakes straight. A decorated officer can give a solemn briefin
 - **Jackpot.** A veteran and the engineer, who loves gadgets. Over time he teaches the kid to use new weapons, which is how they unlock.
 - **Commander Conquer.** The second in command, a veteran with a moustache. He tries to take the lead after Dad, but can't keep the squad together.
 - **The enemy.** Evil Mantis is a patient martial arts master and a natural leader. He broke out of his cage first and then freed Dr. Longlegs and the others. In Greg's words he is "like magneto - powerful and wants to protect insect kind over humanity". The I8 wants to live in harmony with humans. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters is an abandoned, "infested" club. Its old name, Boony Outskirts, is crossed out, and Booty Upskirts is spray painted over it.
-- **The fruit fly army.** Bred immune to pesticide. They fill a whole room in formation, like a legion, practically foaming at the mouth to get out and ruin food crops all over the world.
+- **The fruit fly army.** Bred immune to pesticide. They fill a whole room in formation, like a legion, excited to get out and ruin food crops all over the world. Greg's "foaming at the mouth" means eager, like an army before a battle. A few may really foam, but not all of them.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
 
 ## Backstory: the cage, the serum and the army
@@ -44,25 +44,55 @@ Greg set this on January 2, and answered the open questions the same night.
 - **Why the base is attacked.** Mantis's side has its breakthrough and needs to test it. Destroying S.H.I.T.E.R. delays the I8 while they do.
 - **What Mantis needs.** Insects harvest resources for him around the town, in the mountains and elsewhere. They feed his mass army and go into the antidote.
 - **The attack on the local crops.** Mantis tests the army on Quarryton first. The fruit flies that have had the antidote attack the local crops and farms, while the rest line up for theirs and Mantis prepares the shipping crates.
+- **The family home.** The kid and his dad grew up in the attic of a family house with a white picket fence. In Greg's words, "They lived a perfect fly life among their humans living the american dream". The human father is a reporter, and the human mother works at the lab in town. The kid and Dad did their training in that house. It's the kid's home base emotionally, even with his dad gone.
+- **The flashback.** One day the kid and his dad were spying, and overheard the couple talking about the chemicals that leaked at the lab. It's another reason the kid thinks of the lab.
 - **The spy ladybug.** The player sees glimpses of Mantis's progress as short cutscenes, through the eyes of a spy ladybug.
 
-**The story order:** the base falls, the five reunite in the sunshine, and then they regroup at a **safehouse** where they can lie low, talk and plan. They don't know where he is and are tired of waiting for scouts to return, so they go to the **lab** for clues.
+**The story order:** the base falls, the kid helps each veteran on the way out, the five fight their way into the sunshine together, and then they regroup at a **safehouse** where they can lie low, talk and plan. They don't know where he is and are tired of waiting for scouts to return, so they go to the **lab** for clues.
 
 Greg set the rest on January 2 as well:
 
 1. **They don't go straight to the club.** They have to put the pieces together: the lab's video archive, and questioning a fruit fly that they catch causing trouble around town.
-2. **They try to stop him in several ways,** at the places where his insects harvest resources, and they always fail. The squad comes apart. Commander Conquer can't hold it together, so it's up to the kid to bring them all back from the edge and lead the assaults.
-3. **Dad is alive.** He's in a coma. They find him passed out only after the kid has left for the lab. The kid learns it when he is at his lowest: his dad has been found, and is in the fly hospital with the best fly doctors.
-4. **They blow up the club.** Dr. Longlegs has hooked giant tanks to the **infusion chambers**, made from plain paper cups with straws and gum seals, where the fruit flies breathe in the antidote. The Flyboyz blow the tanks and the whole place up.
-5. **The final fight.** Mantis escapes the explosion and falls back. The kid tries to stop him, blinds him in one eye and wins. Mantis retreats, to fight again in a later story.
+2. **After the lab, the kid goes home** and tells his mom. She rushes off to find out what happened. He lies down and almost falls asleep, then wakes up just in time to avoid an assassination attempt. Evil Mantis knows who he is, and there would be more. He can't stay there any more. Evil Mantis has to be stopped.
+3. **They try to stop him in several ways,** at the places where his insects harvest resources, and they always fail. The squad comes apart. Commander Conquer can't hold it together, so it's up to the kid to bring them all back from the edge and lead the assaults.
+4. **Dad is alive.** He's in a coma. They find him passed out only after the kid has left for the lab. The kid learns it when he is at his lowest: his dad has been found, and is in the fly hospital with the best fly doctors.
+5. **They blow up the club.** Dr. Longlegs has hooked giant tanks to the **infusion chambers**, made from plain paper cups with straws and gum seals, where the fruit flies breathe in the antidote. The Flyboyz blow the tanks and the whole place up.
+6. **The final fight.** Mantis escapes the explosion and falls back. The kid tries to stop him, blinds him in one eye and wins. Mantis retreats, to fight again in a later story.
 
-**Places Greg wants as scenes:** S.H.I.T.E.R., the safehouse, the lab with the cage and the video feeds, places where Mantis's insects harvest resources, the local farms, the fly hospital, the Booty Upskirts headquarters, and inside it the room that holds the army. The rest of the city is in the proposed [city plan](World/City.md).
+**Places Greg wants as scenes:** S.H.I.T.E.R., the family home with its attic, the safehouse, the lab with the cage and the video feeds, places where Mantis's insects harvest resources, the local farms, the fly hospital, the Booty Upskirts headquarters, and inside it the room that holds the army. The rest of the city is in the proposed [city plan](World/City.md).
+
+### Greg's review of the places
+
+Greg reviewed the concept pictures on January 2. Where this differs from older text or from a study, this wins.
+
+- **The attic is the human family's storage space.** It holds Christmas ornaments, a rocking horse the kids are too old for, photo albums, toys and clothes. The fly family lives among those things, for example with a fly-sized kitchen table beside a stack of cookbooks. There is no dollhouse, neither inside nor in a view from outside. The training course is good as it is.
+- **The assassination attempt.** The Moth Assassins never work alone. They work with spiders: the moths block out the light, and the spiders strike in the darkness. The kid is lying down and relaxing while they sneak up on him, and he has to fight his way out.
+- **The club front belongs to the fruit flies.** They stand in line, waiting to get in. Smitty the dung beetle and Stiltz the walking stick are the doormen, and welcome the soldiers to Mantis's army. Moths are not the focus there.
+- **The ants are good guys.** They never work for Mantis.
+- **The lab** is slightly more white and sterile, but not futuristic. Mantis's old cage has an Asian-inspired theme: he built himself a training dojo and a meditation area there, and pretended to be like Bruce Deez.
+- **The attack on the farms** is a thick formation of troops, not a tornado.
+- **The fly hospital** is full of insects wounded in the attack, not only Dad. Mom can still be visiting. She and Dad call the kid together over walkie-talkie and tell him that Dad is proud of him.
+- **The mountain lift.** Teams carry the loads along the line of the ski lift. They don't use the lift itself, because the humans would notice.
+- **S.H.I.T.E.R., the safehouse and the fruit stall** are good as drawn.
+
+**Fable's reading of the review, not Greg's words:**
+
+- **The market mill is the ants' own mill.** They grind grain there, and Mantis's fruit flies steal it to feed the army. Greg asked what is happening in that picture, and this is the proposed answer.
+- At the mountain lift, fruit flies carry the loads.
+- Mantis stands on two legs in all of his scenes.
+- **Stiltz can be both the doorman and the creature at the lift.** The lift comes first. The kid trips him there, he gets up after the kid has left, and he's back at the club door for the assault. Smitty stands there alone in between.
+- **Dad and the call.** Dad is in a coma when the kid hears that he's alive. So the call comes later, after Dad has woken up, just before the assault on the club.
+- At the club front, the way in is through the line and past the two doormen. The moths' eclipse formation moves to the attic, where the spiders join it.
 
 **Fable's reading, not Greg's words:**
 
 - No crate has been delivered when the base falls, because the breakthrough is still being tested. That keeps the goal of stopping the first shipment.
 - "He", whose whereabouts the flies don't know, is Mantis.
-- The household crossing comes after the lab, and it's a good place to catch the fruit fly.
+- **The safehouse and the home both fit.** The squad regroups at the safehouse before the lab, as Greg set first. After the lab the kid slips away to the family home by himself. The attack there drives him back to the safehouse, which is his base from then on.
+- "After the lab" is the lab in town, not the serum lab inside the base. "His mom" is his fly mother. The human mother is the one who works at the lab.
+- Proposed: his mom is the one who finds Dad. She rushes off to find out what happened, and the news from the fly hospital comes from her at the kid's lowest point.
+- Proposed: the flashback plays at the safehouse, when the squad asks where to look and the kid remembers. It can be short and playable, with the kid and Dad on a curtain rail above the couple.
+- The household crossing comes after that, and it's a good place to catch the fruit fly.
 - For January, one or two resource sites are enough to show the plans failing. The hospital can be a short scene.
 - "Blow up the tanks" replaces the earlier ending, where the squad only locks the shipment in. The crates that are waiting burn with the club, so nothing leaves town.
 
@@ -76,7 +106,7 @@ Third-person single-player action. The player controls Dad for the introduction 
 | Camera | Stable horizon, shorten the boom near walls, return smoothly in open space | Keep the kid and incoming threat visible in a tube, under a ledge and above a target. |
 | Fly-Kwan-Do | Aim a direction and strike. Assist toward a visible reachable target. Chain up, down or across. Counter an incoming hit to redirect momentum. | Show the next target before committing. Never pull the player through a wall or past an enemy they chose. |
 | Fly Time | A well-timed evade briefly slows threats and exposes a counter or escape window | A rising audio cue and readable pose should work without colour alone. |
-| Gadgets | Try a floss grapple to pull toward an anchor or swing a light enemy into a hazard | Reuse a few interactions across rooms. Test the grapple against ordinary flight. |
+| Gadgets | Snare an enemy with the fly paper reel, then reel it in, drag it down or hold on | Reuse a few interactions across rooms. Keep a snared enemy and the line easy to read in a crowd. |
 | Human reactions | Buzz near a human, lure pursuers into the swat path, evade at the last moment | Show the wind-up and affected space. Offer a way around it. |
 
 **Proposed first bindings.** Mouse look. W flies where the player looks, S reverses it, A and D strafe level. Hold Shift to boost. C turns the near-ground stance on and off, and E interacts. Hold left Ctrl for slow time. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
@@ -106,6 +136,8 @@ Until they are decided, E interacts, F grabs and throws, Q is the launching kick
 **What the serum gives him.** Greg, January 2: the kid is stronger and faster than before, or he couldn't fight adult bugs.
 
 - One fruit fly is now easy for him. Many at once are still a challenge, and can need a special move or a gadget. So can the other insects who joined Mantis.
+- A heavy attack has to be charged, set by Greg on January 2. He holds the button, hovers in place and pulls back his fist, weapon or leg while the speed lines build up around him. After 1 to 1.5 seconds, depending on the weapon, the attack is ready and hits properly. If he's hit while charging, he takes the damage and the attack is lost.
+- Fable's reading: letting go too early is a miss as well.
 - By the end, his heavy punch sends many things flying, and it costs stamina. He never carries a shield.
 - Dad's weapon of choice was his fists, but he could use anything.
 
@@ -116,9 +148,18 @@ Until they are decided, E interacts, F grabs and throws, Q is the launching kick
 | 1 | Unarmed | The base style, with the heavy punch | From the start |
 | 2 | Toothpick splinter staff | Reach, and sweeps that clear a circle around him | Safehouse |
 | 3 | Dental floss with a pebble | A "lasso rock throw" that reaches far and knocks back a group | Before the first swarm of fruit flies |
-| 4 | Floss grapple launcher | Pulls him to an anchor, or pulls a light enemy to him | Before the first resource site |
+| 4 | Fly paper reel | Snares an enemy, reels it in or drags it down, or carries him along behind a stronger one | Before the first resource site |
 | 5 | Sewing needle blade | Fast and precise, best at the weak points in slow time | After the squad comes back together |
 | 6 | Nunchucks of floss and toothpick pieces | Fast chains that are hard to block | Before the assault on the club |
+
+**The fly paper reel.** Greg replaced the grapple launcher on January 2, because "it doesnt make sense, he flies". In his words it's "a sticky fly paper tipped weapon that you can fire at something and reverse the reel to pull it in", and "a chaos weapon that lets you mess with the balance of things it ensnares".
+
+- Fired at an enemy, it ensnares it and interrupts its flight.
+- A weak enemy, such as a fruit fly, can be dragged down. A stronger one drags the kid along, and he can hold on while it flies.
+- The other end of the rope can be attached to something with a hook, and that loads a new rope.
+- It can also bring down larger creatures. The kid flies laps around the legs with the line until they're wrapped, and the creature falls.
+- Proposed: the first creature he trips is Stiltz the walking stick, on his long thin legs, at the mountain lift. He's back at the club door later. Dr. Longlegs could be the bigger version at the club.
+- Fable's reading, for a first test: the hook can go on a wall, a human object or another enemy, so two enemies can end up tied together. It never pulls the kid to a fixed point, because he can fly there.
 
 Greg may want something with more range too. For January, Fable suggests the first four, and the other two if there's time.
 
@@ -145,9 +186,29 @@ Secret Headquarters of Information Technology and Experimental Research. Build o
 2. **Meet the unit.** The kid follows. Talk to other flies, meet the four pros and visit the different branches of the base. Keep required conversations short. Optional exchanges can reward exploration.
 3. **Train together.** Fly the course, spar with the squad, practise a counter and direct a coordinated move. Preview selected late abilities through veteran skill and training equipment. The serum has yet to be administered. Dad demonstrates a redirection the kid cannot master.
 4. **Report to General Fliesenhover.** Four veterans take chambers 01–04. Dad prepares for 05. When the attack hits, the player acts to save his son. Dad seals the kid inside instead. Stay behind the glass as the world goes blue. Transfer control to the kid once.
-5. **Get out.** The sealed pods survive the initial surge. Let that wave drain into lower spaces before sustained inflow raises the water. The pros pull the kid out, realize who is missing and disagree about Dad's decision. The normal exit has caved in.
-6. **Regroup and escape.** Follow a veteran to a jammed bulkhead. The kid slips through a small crack, operates the release from the far side and reunites with the four. Cross the flooding atrium and find a separate emergency route to daylight.
-7. **Hold on the diamond.** Five battered flies. Sunshine, a ball rolling past and a game still in progress. Give the player a quiet beat before cutting away.
+5. **Get out of the pod.** The sealed pods survive the initial surge. Let that wave drain into lower spaces before sustained inflow raises the water. The kid comes out, and they realize who is missing. The normal exit has caved in.
+6. **Help each veteran.** They're all being heroes somewhere in the flooding base. The kid isn't rescuing them. He lends each one a hand with a job. See [The way out](#the-way-out-with-the-veterans).
+7. **Fight to the surface.** All five leave together. Near the entrance there's no more flooding, and fruit flies wait there to finish off the survivors. Fight up through the outhouse and burst into the open air.
+8. **The title.** The cutscene starts in the sunshine, with the game still in progress. The camera flies out and the title appears.
+9. **Cut to the enemy.** Evil Mantis and Dr. Longlegs plot together and look over their progress against pesticide, while they infuse test fruit flies to finish the formula.
+
+### The way out with the veterans
+
+Greg set this on January 2: "the veterans are all fighting and doing hero stuff and he has to help each of them out rather than save them". He approved the four jobs, the fight at the entrance, the title and the cut to the enemy the same day. It replaces the quiet reunion on the diamond and the earlier step where the squad waits for the kid at the lift.
+
+| Veteran | Job (approved) | What the kid does (proposed play) |
+| --- | --- | --- |
+| Jackpot | Bypass the power coils to open the flood door | Fly between the coils while they're off, and hit each switch |
+| Lt. Tiny | Shift a broken pipe out of the way | Adds his own brute force with his first charged heavy attack. It's the first sign of what the serum did to him |
+| The Scout | Get trapped flies out through a narrow vent | Be her second pair of wings. He slips through the gap, opens it from the far side and leads them out. It can reuse the crack and release that are already built |
+| Commander Conquer | Hold a door against the water, and not admit that he can't do it alone | Put his shoulder to the door beside him until everyone is through |
+
+- The fan that is already built can stay as an obstacle on the way up, after the four jobs.
+- Proposed: the order is fixed, because the water rises behind him. Each veteran joins when the job is done and flies with him from then on.
+- Proposed: the Scout gets him out of the pod, since the others have already gone to help. That keeps her line about the gap.
+- Every veteran stays capable. Each was holding on without him, and each job goes faster with two.
+- The fight at the entrance is the first one with the whole squad. Keep it short and winnable, with the fruit flies that are already in the game.
+- The later part of the story still stands: after the failed plans the squad comes apart, and the kid brings them back. It needs to be a different kind of scene, about trust and not about finishing jobs in danger, or it repeats the opening.
 
 ### Geometry for the first greybox
 
@@ -168,11 +229,11 @@ Use cubes for rooms and agents, icospheres for threats, cylinders for tubes and 
 
 ### State and recovery
 
-Proposed sequence: arrival → clearance → training → ceremony → sealed pod → rescue → bypass → regroup → surface. Trigger events by completed objectives. Save who is controlled, companion positions, objective, door states and flood phase together. On retry restore a safe pocket with time to orient. Never replay the sacrifice or require a companion trapped behind a sealed door. Pause hazard progression during mandatory dialogue.
+Proposed sequence: arrival → clearance → training → ceremony → sealed pod → rescue → the veterans' jobs → regroup → entrance fight → surface → title → enemy cutaway. Trigger events by completed objectives. Save who is controlled, companion positions, objective, door states and flood phase together. On retry restore a safe pocket with time to orient. Never replay the sacrifice or require a companion trapped behind a sealed door. Pause hazard progression during mandatory dialogue.
 
 ## From survivor to leader
 
-**Enemy cutaway.** Seen through the spy ladybug's eyes. Smitty the dung beetle and Stiltz the walking stick report the I8 destroyed and Fliesenhover drowned. This is their report. The player learns later that Dad is alive. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
+**Enemy cutaway.** It follows the title. Evil Mantis and Dr. Longlegs infuse test fruit flies to finish the formula. The rest is a proposal: it's seen through the spy ladybug's eyes, and Smitty the dung beetle and Stiltz the walking stick report the I8 destroyed and Fliesenhover drowned. This is their report. The player learns later that Dad is alive. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
 
 **First contribution.** At the safehouse, after the diamond, the kid spots a flaw in the veterans' assault plan. Tie it to something the player learned in training. They laugh because his father would have caught it too. After arguing over sending him home, they agree he can stay. He wants to make Dad proud.
 
@@ -184,12 +245,13 @@ Proposed sequence: arrival → clearance → training → ceremony → sealed po
 
 | Encounter | New decision | Completion |
 | --- | --- | --- |
-| Safehouse | Rest, talk and plan with the squad. Jackpot hands over the staff | Decide to search the lab |
+| Safehouse | Rest, talk and plan with the squad. Jackpot hands over the staff. Flashback to the family home | Decide to search the lab |
 | The lab | Find the cage, hack the video feeds and search the archive | Learn who Mantis is, and that the staff had a bar on the edge of town |
+| Family home | Tell his mom, rest in the attic, then wake up in time and use its training spots against the moths and spiders | He leaves home, and knows that Mantis is after him |
 | Household crossing | Lure the Mosquito Banditos into a swat or sneak through cover. Catch a fruit fly and question it | Put the pieces together: where he is and what he needs |
 | Resource sites and local farms | Attack what Mantis needs, with a different weapon each time | Each plan fails. The squad comes apart |
 | The lowest point | The kid alone, until word comes that Dad is alive | He brings each veteran back and leads |
-| Club perimeter | Break the Moth Assassins' eclipse formation using slow time or squad support | Restore a sightline to the entrance |
+| Club front | Get through the line of fruit flies and past the doormen, Smitty and Stiltz, using slow time or squad support | Reach the entrance |
 | Booty Upskirts | Redirect durable cockroaches near their improvised hot tubs, then reach Longlegs's tanks | Blow up the tanks and get out |
 | Evil Mantis | Vary timing against a master who counters repetition. Finish with Dad's move and the heavy punch | Mantis loses an eye and retreats. The army never leaves town |
 

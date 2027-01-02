@@ -28,6 +28,6 @@ What the [roadmap](Roadmap.md#playtest-record) asks to record for each session. 
 
 **Feedback, paraphrased.** The test went really well. Without a reticle it is hard to click on things. Stopping after a short flight is too abrupt: he makes a full mid-air stop even when he has hardly moved. Greg suggests a full stop only after about one or two seconds of flight, and a half stop or no stop animation below that.
 
-**Resulting changes.** A reticle, right click to lock, left click to attack, and block, parry and dodge on Q, E and R. See the fighting controls in the [game design](GameDesign.md#flight-and-combat). A softer stop after short flights.
+**Resulting changes.** A reticle, right click to lock, left click to attack, and a block, a parry and a dodge. See the fighting controls in the [game design](GameDesign.md#flight-and-combat). A softer stop after short flights.
 
 **Still to look at.** With his back to a wall and a target high above him, or under a low ceiling, the camera may lose one of them (#31).

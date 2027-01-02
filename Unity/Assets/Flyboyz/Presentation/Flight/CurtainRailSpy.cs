@@ -46,7 +46,7 @@ namespace Flyboyz.Presentation.Flight
             resetting = false;
             if (StoryPlayer.Active != null && memory.Done) return;
             memory.Reset();
-            dad.position = Spawn + Vector3.left * 1.5f;
+            if (dad) dad.position = Spawn + Vector3.left * 1.5f;
         }
 
         private bool Covered(int i) => Physics.Linecast(World(RailSpy.Eyes(i)), transform.position,
@@ -76,7 +76,7 @@ namespace Flyboyz.Presentation.Flight
             for (int i = 0; i < heads.Length; i++) heads[i].forward = World(memory.Facing(i));
             // Dad crosses only once the kid has found the next fold.
             Vector3 perch = World(RailSpy.Perch((memory.Heard + 1) / 2));
-            dad.position = Vector3.MoveTowards(dad.position, perch + Vector3.left * 1.5f, 15 * dt);
+            if (dad) dad.position = Vector3.MoveTowards(dad.position, perch + Vector3.left * 1.5f, 15 * dt);
         }
 
         private void BuildStudy()

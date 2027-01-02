@@ -14,7 +14,7 @@ namespace Flyboyz.Runtime
         private Targetable boss;
         private Renderer eye;
         private Transform left, right;
-        private readonly MaterialPropertyBlock tint = new MaterialPropertyBlock();
+        private MaterialPropertyBlock tint;
         private static readonly Color Shell = new Color(.18f,.6f,.22f);
         private static readonly Color Amber = new Color(1,.57f,.04f);
         private static readonly Color Signal = new Color(1,.08f,.02f);
@@ -72,6 +72,7 @@ namespace Flyboyz.Runtime
 
         private void Paint(Renderer part, Color color)
         {
+            tint ??= new MaterialPropertyBlock();
             tint.SetColor("_BaseColor", color);
             tint.SetColor("_Color", color);
             part.SetPropertyBlock(tint);

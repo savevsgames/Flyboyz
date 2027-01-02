@@ -1,0 +1,9 @@
+# The way out with the veterans
+
+ATLAS · Placement contract proposed for Astra on #18. VeteranExit.json in Editor/Generation uses world XYZ. Read jobs in array order. Veteran is the assisting actor root, marks are pilot roots, obstacle and rest are centres of moving volumes with full size XYZ. Scout uses the existing vent leaf and far_fork release, so her rest and size are null. The coil markers are the fly-through centres between the active faces. Existing sockets remain valid.
+
+The pilot wakes at 05. Keep the first camera clear. After the pod, turn west through the three coil gaps then hook east behind them. Move the door into the south pocket before flying through. Strike beside Tiny and lower the pipe beneath the passage. Keep everyone back until the Scout’s vent opens. Escort the trapped pair through the passage while the kid and Commander Conquer hold the door up. Use passLane single file, then follow service. Water stays behind the current job. Never fill the dry entrance. Mission timing, safe retries, joins and hazard state belong to Astra.
+
+After service take the normal ring route through the fan and the west grass route as far as hatch[0]. Turn south below grade at hatch[1]. Keep the old grates for inspection. The dry entrance is a separate gallery on the west side of the tank. Form up facing +X for the first squad encounter. Fly through the dry port above the reservoir, up the seat and out the plank gap. Camera keys start at the inside of that gap. Follow the polyline before adding easing, lift clear of the fence before crossing, finish looking west across the diamond. Keep the upper sky free for the title. Fable owns actual camera motion.
+
+Rebuild with python Tests/World/check_veteran_exit.py --write then without flags. Original ATLAS data with ChatGPT/Codex for Greg, January 2, 2027. No actors or new media.

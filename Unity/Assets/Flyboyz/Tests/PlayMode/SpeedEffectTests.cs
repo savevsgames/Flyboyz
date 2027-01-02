@@ -164,8 +164,8 @@ namespace Flyboyz.Tests.PlayMode
             Object.Destroy(target);
             Debug.Log($"SPEED MSAA {GameSamples()}x: largest change near him {near:0.000}, anywhere {all:0.000}");
             Assert.That(all, Is.GreaterThan(0.2f), "the effect shows");
-            // The effect averages the samples before his wings draw over them, so wing edges differ by up to 0.055.
-            Assert.That(near, Is.LessThan(0.1f), "he looks the same with and without it");
+            // The effect never draws in the sharp area. The limit only allows for 8-bit rounding.
+            Assert.That(near, Is.LessThan(0.01f), "he looks the same with and without it");
         }
 
         // Times whole frames drawn back to back at 1080p, waiting for the graphics card each time.

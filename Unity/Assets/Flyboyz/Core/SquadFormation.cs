@@ -31,7 +31,7 @@ namespace Flyboyz.Core
 
         private struct Member
         {
-            public Vector3 Previous, Waypoint;
+            public Vector3 Previous, Waypoint, Goal;
             public float Stalled;
             public bool HasSample, Detouring;
         }
@@ -79,13 +79,17 @@ namespace Flyboyz.Core
             if (!(dt > 0 && dt <= .1f)) throw new ArgumentOutOfRangeException(nameof(dt));
             if (!(Vector3.DistanceSquared(current, goal) < float.PositiveInfinity)) throw new ArgumentException("Invalid root");
             ref Member member = ref members[slot];
-            if (Vector3.Distance(current, goal) <= Arrival)
+            float gap = Vector3.Distance(current, goal);
+            bool moving = member.HasSample && goal != member.Goal &&
+                Vector3.Distance(goal, member.Goal) <= 30f * dt;
+            member.Goal = goal;
+            if (gap <= (moving ? .00001f : Arrival))
             {
-                member = default;
+                member = new Member { HasSample = true, Previous = current, Goal = goal };
                 return new SquadStep(current, SquadMotion.Holding);
             }
 
-            bool stalled = member.HasSample && Vector3.DistanceSquared(current, member.Previous) < .000001f;
+            bool stalled = member.HasSample && current == member.Previous && gap > Arrival;
             member.Stalled = stalled ? member.Stalled + dt : 0;
             member.HasSample = true;
             member.Previous = current;
@@ -101,6 +105,9 @@ namespace Flyboyz.Core
             Vector3 target = member.Detouring ? member.Waypoint : goal;
             Vector3 offset = target - current;
             float speed = regroup ? 22f : 14f;
+            // Catch up with a boosting pilot without accelerating into a stationary hold.
+            if (moving && !member.Detouring)
+                speed += (30f - speed) * Math.Clamp((gap - 2) / 4, 0, 1);
             Vector3 next = current + offset * Math.Min(1, speed * dt / offset.Length());
             if (!clear(id, current, next)) return new SquadStep(current, SquadMotion.Blocked);
             var mode = regroup ? SquadMotion.Regrouping : SquadMotion.Following;

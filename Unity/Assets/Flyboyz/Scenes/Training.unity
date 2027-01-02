@@ -812,6 +812,8 @@ GameObject:
   - component: {fileID: 1641379810}
   - component: {fileID: 1641379809}
   - component: {fileID: 1641379813}
+  - component: {fileID: 1900000061}
+  - component: {fileID: 1900000067}
   m_Layer: 7
   m_Name: PlayerRoot
   m_TagString: Untagged
@@ -931,6 +933,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d26c5e6a9904438cbbf3c385f1b59dd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Combat.StrikeAnimator
+--- !u!114 &1900000061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1641379807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f925c0ce19f24070a43dc4397dd1307c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Runtime::Flyboyz.Runtime.SparringDefense
+--- !u!114 &1900000067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1641379807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b369d41146143bc8e05b786c7bb8771, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Combat.DefenseAnimator
 --- !u!1 &1644956980
 GameObject:
   m_ObjectHideFlags: 0

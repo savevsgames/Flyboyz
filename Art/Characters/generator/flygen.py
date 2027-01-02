@@ -59,6 +59,12 @@ MATERIALS = {
     "WoodPale": ((0.70, 0.50, 0.27), 0.9, 1),
     "Floss": ((0.78, 0.84, 0.82), 0.6, 1),
     "Pebble": ((0.20, 0.19, 0.18), 0.9, 1),
+    "FlyPaper": ((0.93, 0.50, 0.035), 0.25, 1),
+    "FlyPaperDark": ((0.62, 0.25, 0.015), 0.3, 1),
+    "Denim": ((0.060, 0.115, 0.215), 0.9, 1),
+    "DenimDark": ((0.035, 0.065, 0.125), 0.9, 1),
+    "Butter": ((0.78, 0.62, 0.34), 0.9, 1),
+    "Tan": ((0.30, 0.17, 0.085), 0.8, 1),
     "Scarf": ((0.62, 0.018, 0.018), 0.8, 1),
     "WingMembrane": ((0.66, 0.80, 0.88), 0.15, 0.46),
     "WingLilac": ((0.80, 0.66, 0.88), 0.15, 0.46),
@@ -504,6 +510,20 @@ def headwear(m, p, hc, h, bones):
         m.add(ellipsoid(at(0, .010, .002), size(.137, .131, .142), Matrix.Rotation(math.radians(-14), 3, "X"), 24, 10, span=(0, 84)), "Leather", top)
         for s in (1, -1):
             m.add(ellipsoid(at(s * .128, .040, -.050), size(.018, .044, .062), box=.7, seg=14, rings=8), "Leather", top)
+    elif style == "headscarf":                       # a strip of red cloth knotted on top, with a curl of fur at the front
+        m.add(ellipsoid(at(0, .012, .002), size(.139, .134, .143), Matrix.Rotation(math.radians(-16), 3, "X"), 24, 10, span=(0, 82)), "Scarf", top)
+        m.add(torus(at(0, .008, .050), (0, .26, 1), .129 * h, .014 * h, 28, 8, squash=(1.05, 1)), "Scarf", top)
+        knot = at(0, -.078, .142)
+        m.add(ellipsoid(knot, size(.026, .022, .022), seg=10, rings=6), "Scarf", top)
+        for s in (1, -1):
+            q = [knot + size(s * x, y, z) for x, y, z in ((.010, 0, .004), (.040, -.010, .040), (.082, -.004, .052), (.078, .004, .018), (.040, .006, -.006))]
+            m.add(slab(q, V((0, 1, .25)), .012 * h), "Scarf", top, True)
+        for a, z in [(math.tau * (i + .5 * (row % 2)) / 14, z) for row, z in enumerate((.35, .62, .85)) for i in range(14)]:      # dots
+            n = V((math.sqrt(1 - z * z) * math.sin(a), -math.sqrt(1 - z * z) * math.cos(a), z))
+            if n.y > -.62:
+                m.add(ellipsoid(at(0, .012, .002) + V((n.x * .139, n.y * .134, n.z * .143)) * h, .0085 * h, seg=6, rings=4), "Insignia", top)
+        for i in range(3):
+            m.add(torus(at(-.024 + .024 * i, -.126, .084 + .006 * (i == 1)), (1, .2 * (i - 1), 0), .011 * h, .0075 * h, 14, 6), "Chitin", top)
     elif style == "welder":                          # mask flipped up off the face
         tilt = Matrix.Rotation(math.radians(-78), 3, "X")
         mid = at(0, -.030, .134)
@@ -710,6 +730,26 @@ def character(p):
     if not p["field_gear"]:                          # plain: no pouches, badges, flags or brass
         gear = Module("Gear")
         gear.add(torus((0, 0.003, -0.015), (0, 0, 1), 0.103, 0.016, squash=(w, 0.93)), "OliveDark", "Hips")
+    if p["dungarees"]:                               # bib, straps and turned-up cuffs, with a thread spool and safety pin to hand
+        gear.add(ellipsoid((0, -.014, .096), (.138 * w, .112, .086), seg=24, rings=12, box=.7), "Camo1", "Chest")
+        gear.add(ellipsoid((0, -.122, .100), (.046 * w, .012, .036), seg=14, rings=8, box=.4), "Camo3", "Chest")
+        gear.add(lathe((0, .004, -.040), (0, 0, 1), [(0, 0), (.118, 0), (.114, .030), (.108, .075), (.112, .110), (0, .110)], 24, squash=(w * 1.10, .98)), "Camo1", "Hips")
+        for s in (1, -1):
+            pts = [V((s * .078 * w, -.112, .150)), V((s * .088 * w, -.096, .205)), V((s * .086 * w, -.040, .268)), V((s * .080 * w, .060, .262)), V((s * .060 * w, .125, .170))]
+            for p0, p1 in zip(pts, pts[1:]):
+                gear.add(limb(p0, p1, .016, .016, 8, 0), "Camo1", "Chest")
+            gear.add(ellipsoid(pts[0] + V((0, -.016, 0)), (.015, .008, .015), seg=12, rings=6), "Brass", "Chest")
+        _, at, along, n = b["LegLower_L"]
+        along = along.normalized()
+        gear.pair(lathe(at + along * n * .44, along, [(0, 0), (.052 * girth, 0), (.056 * girth, .010), (.054 * girth, n * .16), (0, n * .16)], 16), "Insignia", "LegLower")
+        c = V((.108 * w * wide, -.052, -.050))
+        gear.add(lathe(c, (0, 0, 1), [(0, 0), (.024, 0), (.024, .008), (.014, .010), (.014, .048), (.024, .050), (.024, .058), (0, .058)], 14), "Wood", "Hips")
+        gear.add(lathe(c + V((0, 0, .010)), (0, 0, 1), [(0, 0), (.021, 0), (.021, .038), (0, .038)], 14), "FlagRed", "Hips")
+        pin = V((-.112 * w * wide, -.056, -.040))
+        for p0, p1 in ((V((0, 0, .030)), V((-.006, 0, -.050))), (V((.014, 0, .030)), V((.012, 0, -.045)))):
+            gear.add(limb(pin + p0, pin + p1, .0045, .0045, 6, 0), "SteelBright", "Hips")
+        gear.add(ellipsoid(pin + V((.007, 0, .032)), (.014, .007, .010), seg=10, rings=6), "SteelBright", "Hips")
+        gear.add(torus(pin + V((.003, 0, -.050)), (0, 1, 0), .009, .0045, 12, 6), "SteelBright", "Hips")
     if p["chest_pad"]:
         gear.add(ellipsoid((0, -.010, .120), (.178 * w, .158, .140), seg=20, rings=10, box=.7), "Pad", "Chest")
         for stem, r, t in (("ArmLower", .046, .30), ("LegLower", .066, .16)):

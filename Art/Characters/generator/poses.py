@@ -6,6 +6,9 @@ so a strike lands dead ahead whatever the torso does. `flat` turns the soles to 
 surface whatever the shins do: 0 is the floor, -90 a wall ahead. `_L`/`_R` keys override the symmetric one. Turns are
 (pitch forward, yaw left, bank right) in degrees. Root never moves: gameplay
 owns translation, heading and the real flight path.
+
+`grip` is the direction, in the heading frame, of what his right hand holds. `barrel` also settles which way it
+faces. `second` puts his left fist on it, that many units up from the right one.
 """
 import math
 
@@ -212,11 +215,78 @@ P["heavykick_hit"] = pose(P["guard"], hips=(-62, 0, 0), chest=(6, 0, 0), head=(4
 P["guard_broken"] = pose(P["hurt"], hips=(-38, 0, 0), chest=(-16, 0, 0), head=(-12, 0, 8), lid=50, world=("arm_L", "arm_R"),
                          arm=((.86, -.12, .50), (.62, -.40, .67)), leg=((.44, .82, -.36), (.25, .25, -.93)), stroke=(34, 12), sweep=-10, scarf=(0, -.6, .4))
 P["hook_R_hit"] = pose(P["guard"], hips=(44, 10, -28), chest=(10, 6, -10), head=(-44, -14, 34), lid=20, world=("arm_R", "arm_L", "leg_R"),    # arm and leg show on the striking side, the scarf on the other
-                       arm_R=((.97, .20, -.08), (-.25, .95, -.20)), arm_L=((.10, .50, -.86), (-.30, .55, .78)),
+                       arm_R=((.94, .30, -.14), (-.42, .88, -.22)), arm_L=((.10, .50, -.86), (-.30, .55, .78)),
                        leg_L=((.10, .60, -.79), (.05, -.50, -.86)), leg_R=((.84, -.20, -.50), (.70, -.45, -.55)), stroke=(4, 20), plane=80, sweep=24, scarf=(.8, .5, -.1))
 P["hook_R_wind"] = pose(P["guard"], hips=(8, -26, 24), chest=(0, -12, 10), head=(-4, 36, -28), lid=20, world=("arm_R",),
                         arm_R=((.98, -.20, -.10), (.72, .55, .42)), stroke=(40, 10), sweep=20)
 P["hook_L_hit"], P["hook_L_wind"] = flipped(P["hook_R_hit"]), flipped(P["hook_R_wind"])
+
+# ---- Found weapons: a guard, light attacks, a charge and a heavy attack each ----
+def armed(base=None, **kw):
+    return pose(P["guard"] if base is None else base, **{"world": ("arm_R",), **kw})
+
+
+P["needle_guard"] = armed(arm_R=((.72, .30, -.62), (.10, .95, .05)), grip=(-.15, .62, .77), arm_L=((.82, .10, -.10), (.35, .35, .85)))
+P["needle_slash_wind"] = armed(P["needle_guard"], hips=(10, -44, 10), chest=(0, -14, 4), head=(-6, 54, -12), arm_R=((.88, -.30, .36), (.45, .10, .88)), grip=(.62, -.62, .48))
+P["needle_slash_hit"] = armed(P["needle_guard"], hips=(40, 22, -10), chest=(8, 14, -4), head=(-36, -32, 12), arm_R=((.45, .88, -.05), (-.10, .99, -.05)), grip=(-.10, .99, -.06),
+                              arm_L=((.75, -.55, -.35), (.30, -.50, -.80)), leg_L=((.20, .55, -.80), (.05, -.55, -.83)), leg_R=((.35, -.50, -.80), (.10, -.50, -.86)), stroke=(8, 30), plane=70, sweep=14, scarf=(.3, 1, 0))
+P["needle_slash_follow"] = armed(P["needle_slash_hit"], hips=(34, 44, -16), chest=(8, 26, -6), head=(-28, -60, 18), arm_R=((-.35, .92, -.25), (-.80, .50, -.30)), grip=(-.93, .05, -.36))
+P["needle_thrust_wind"] = armed(P["needle_guard"], hips=(18, -48, 0), chest=(0, -14, 0), head=(-10, 58, 0), arm_R=((.70, -.65, -.25), (.05, .92, .38)), grip=(-.04, 1, .04), arm_L=((.30, .90, .10), (-.10, .95, .25)))
+P["needle_thrust_hit"] = armed(P["needle_guard"], hips=(62, 30, 0), chest=(8, 24, 0), head=(-50, -44, 0), lid=22, arm_R=((.12, .99, .05), (-.02, .99, -.14)), grip=(-.03, 1, .03),
+                               arm_L=((.75, -.60, -.10), (.45, -.70, -.50)), leg_L=((.20, .35, -.92), (.05, -.55, -.83)), leg_R=((.25, -.55, -.80), (.10, -.35, -.93)), stroke=(4, 20), plane=80, sweep=24, scarf=(0, 1, .05))
+P["needle_charge"] = armed(P["needle_guard"], hips=(-10, -20, 8), chest=(-8, -8, 4), head=(14, 28, -10), lid=24, arm_R=((.80, .10, .60), (.05, -.10, .99)), grip=(.45, -.72, .52), second=-.075,
+                           leg_L=((.25, .92, -.20), (.05, -.45, -.88)), leg_R=((.45, -.20, -.87), (.10, -.75, -.65)), stroke=(38, 10), sweep=24, scarf=(0, .8, .1))
+P["needle_cleave_hit"] = armed(P["needle_guard"], hips=(58, 0, 0), chest=(14, 0, 0), head=(-54, 0, 0), lid=24, arm_R=((.24, .95, .05), (-.30, .94, -.10)), grip=(0, .99, -.10), second=-.075,
+                               leg=((.24, .10, -.96), (.08, -.60, -.80)), stroke=(4, 20), plane=80, sweep=24, scarf=(0, 1, .3))
+P["needle_cleave_follow"] = armed(P["needle_cleave_hit"], hips=(66, 0, 0), arm_R=((.28, .70, -.66), (-.30, .45, -.84)), grip=(0, .25, -.97))
+
+P["nunchuck_guard"] = armed(hips=(12, -18, 0), head=(-8, 20, 0), arm_R=((.92, .10, -.38), (.40, .80, .45)), grip=(.15, .55, .82), arm_L=((.45, .80, -.40), (-.25, .62, .74)))
+P["nunchuck_wind"] = armed(P["nunchuck_guard"], hips=(10, -44, 12), chest=(0, -14, 4), head=(-6, 54, -14), arm_R=((.90, -.35, .25), (.45, -.10, .89)), grip=(.45, -.45, .77))
+P["nunchuck_hit"] = armed(P["nunchuck_guard"], hips=(38, 20, -10), chest=(8, 14, -4), head=(-34, -30, 12), arm_R=((.45, .88, -.10), (-.05, .99, .05)), grip=(-.12, .96, .22),
+                          arm_L=((.75, -.50, -.40), (.10, .40, .90)), leg_L=((.20, .55, -.80), (.05, -.55, -.83)), leg_R=((.35, -.50, -.80), (.10, -.50, -.86)), stroke=(8, 30), plane=70, sweep=14, scarf=(.3, 1, 0))
+P["nunchuck_back_wind"] = armed(P["nunchuck_hit"], hips=(24, 48, -14), chest=(4, 24, -6), head=(-20, -62, 16), arm_R=((-.20, .94, .10), (-.90, .25, .35)), grip=(-.80, -.20, .55))
+P["nunchuck_back_hit"] = armed(P["nunchuck_hit"], hips=(36, -20, 10), chest=(8, -12, 4), head=(-32, 30, -12), arm_R=((.05, .99, .0), (-.10, .98, .10)), grip=(.0, .98, .20))
+P["nunchuck_charge"] = armed(P["nunchuck_guard"], hips=(-4, -34, 14), chest=(-6, -14, 6), head=(8, 46, -16), lid=24, arm_R=((.86, -.25, .44), (.25, -.05, .97)), grip=(.20, -.30, .93),
+                             arm_L=((.40, .88, .05), (-.10, .95, .25)), leg_L=((.25, .92, -.20), (.05, -.45, -.88)), leg_R=((.45, -.20, -.87), (.10, -.75, -.65)), stroke=(40, 10), sweep=24, scarf=(0, .8, .1))
+P["nunchuck_smash_hit"] = armed(P["nunchuck_hit"], hips=(60, 10, 0), chest=(12, 10, 0), head=(-54, -18, 0), lid=24, arm_R=((.28, .95, .05), (-.05, .99, -.05)), grip=(-.05, .99, .0),
+                                leg=((.24, .10, -.96), (.08, -.60, -.80)), stroke=(4, 20), plane=80, sweep=24, scarf=(0, 1, .3))
+
+P["staff_guard"] = armed(hips=(10, -30, 0), chest=(2, -10, 0), head=(-8, 36, 0), arm_R=((.72, .05, -.69), (.05, .90, .0)), grip=(-.66, .48, .58), second=.26)
+P["staff_sweep_wind"] = armed(P["staff_guard"], hips=(12, -72, 8), chest=(0, -28, 4), head=(-6, 92, -10), arm_R=((.55, -.80, -.20), (.40, -.55, .20)), grip=(.90, -.05, .25), second=None, arm_L=((.40, .90, -.10), (-.35, .90, .25)))
+P["staff_sweep_hit"] = armed(P["staff_guard"], hips=(30, -14, -8), chest=(6, -6, -4), head=(-26, 16, 10), lid=20, arm_R=((.75, .05, -.62), (-.45, .88, .0)), grip=(-.04, 1, .0), second=.15,
+                             leg_L=((.20, .55, -.80), (.05, -.55, -.83)), leg_R=((.35, -.50, -.80), (.10, -.50, -.86)), stroke=(8, 30), plane=60, sweep=14, scarf=(.4, 1, 0))
+P["staff_sweep_follow"] = armed(P["staff_sweep_hit"], hips=(20, 46, -14), chest=(4, 20, -6), head=(-16, -56, 16), arm_R=((.45, .80, -.30), (-.50, .85, .0)), grip=(-.96, .10, -.05), second=None, arm_L=((.85, .20, -.30), (.30, .85, .30)))
+P["staff_jab_wind"] = armed(P["staff_guard"], hips=(14, -40, 0), chest=(0, -16, 0), head=(-8, 52, 0), arm_R=((.55, -.75, -.35), (.20, -.20, -.40)), grip=(-.08, .99, .10), second=.24)
+P["staff_jab_hit"] = armed(P["staff_sweep_hit"], hips=(50, -10, 0), chest=(8, -6, 0), head=(-44, 14, 0), arm_R=((.45, .60, -.62), (-.20, .96, .15)), grip=(-.03, 1, .0), second=.07, stroke=(4, 20), plane=80, sweep=24, scarf=(0, 1, .05))
+P["staff_charge"] = armed(P["staff_guard"], hips=(-12, -8, 0), chest=(-10, 0, 0), head=(18, 8, 0), lid=24, arm_R=((.62, .10, .78), (-.25, -.05, .96)), grip=(.16, -.82, .55), second=-.14,
+                          leg_L=((.25, .92, -.20), (.05, -.45, -.88)), leg_R=((.45, -.20, -.87), (.10, -.75, -.65)), stroke=(38, 10), sweep=24, scarf=(0, .8, .1))
+P["staff_slam_hit"] = armed(P["staff_sweep_hit"], hips=(58, 0, 0), chest=(14, 0, 0), head=(-54, 0, 0), lid=24, arm_R=((.24, .95, .05), (-.25, .95, -.10)), grip=(0, .99, -.08), second=-.14,
+                            leg=((.24, .10, -.96), (.08, -.60, -.80)), stroke=(4, 20), plane=80, sweep=24, scarf=(0, 1, .3))
+P["staff_slam_follow"] = armed(P["staff_slam_hit"], hips=(64, 0, 0), arm_R=((.26, .80, -.55), (-.25, .70, -.68)), grip=(0, .55, -.84))
+
+P["pebble_guard"] = armed(hips=(8, -14, 0), head=(-6, 16, 0), arm_R=((.80, .05, .60), (.15, .10, .98)), grip=(.10, .15, .98), arm_L=((.50, .78, -.35), (-.10, .95, .25)))
+P["pebble_wind"] = armed(P["pebble_guard"], hips=(4, -40, 10), chest=(-2, -14, 4), head=(0, 50, -12), arm_R=((.85, -.40, .34), (.35, -.45, .82)), grip=(.25, -.50, .83))
+P["pebble_throw_hit"] = armed(P["pebble_guard"], hips=(50, 26, 0), chest=(8, 20, 0), head=(-42, -38, 0), lid=20, arm_R=((.18, .98, .05), (-.02, 1, .04)), grip=(0, .97, .24),
+                              arm_L=((.75, -.50, -.35), (.40, -.30, -.85)), leg_L=((.20, .35, -.92), (.05, -.55, -.83)), leg_R=((.25, -.55, -.80), (.10, -.35, -.93)), stroke=(6, 24), plane=78, sweep=20, scarf=(0, 1, .05))
+P["pebble_haul"] = armed(P["pebble_guard"], hips=(-8, -20, 6), head=(8, 24, -6), arm_R=((.80, -.20, -.10), (.10, .85, .50)), grip=(.0, .70, .70))
+P["pebble_charge"] = armed(P["pebble_guard"], hips=(-8, -18, 6), chest=(-6, -6, 2), head=(12, 24, -8), lid=24, arm_R=((.62, .0, .80), (.05, .0, 1)), grip=(.05, .0, 1),
+                           leg_L=((.25, .92, -.20), (.05, -.45, -.88)), leg_R=((.45, -.20, -.87), (.10, -.75, -.65)))
+P["pebble_slam_hit"] = armed(P["pebble_throw_hit"], hips=(60, 8, 0), chest=(14, 6, 0), head=(-56, -12, 0), lid=24, arm_R=((.22, .96, -.05), (-.05, .95, -.28)), grip=(0, .95, -.28), scarf=(0, 1, .4))
+
+P["reel_guard"] = armed(hips=(8, -20, 0), head=(-6, 22, 0), arm_R=((.62, .45, -.64), (-.10, .99, .12)), grip=(0, .05, 1), barrel=(0, 1, .05), arm_L=((.45, .70, -.55), (-.45, .88, .15)))
+P["reel_aim"] = armed(P["reel_guard"], hips=(6, -30, 0), head=(-4, 32, 0), lid=26, arm_R=((.35, .93, -.05), (-.05, .99, .06)), barrel=(0, 1, 0), arm_L=((.35, .85, -.40), (-.55, .82, .15)))
+P["reel_fire_hit"] = armed(P["reel_aim"], hips=(-14, -26, 0), chest=(-4, -6, 0), head=(18, 30, 0), arm_R=((.42, .85, .32), (.0, .90, .42)), grip=(0, -.20, .98), barrel=(0, .98, .20), leg=((.25, .85, -.45), (.08, .10, -.99)), scarf=(0, -.3, .5))
+P["reel_pull_a"] = armed(P["reel_guard"], hips=(-30, -20, 0), chest=(-4, -6, 0), head=(32, 24, 0), lid=26, arm_R=((.55, .78, -.30), (-.05, .99, .05)), grip=(0, .0, 1), barrel=(0, 1, .0),
+                         arm_L=((.30, .90, .20), (-.45, .70, .55)), leg=((.28, .90, -.33), (.10, .55, -.83)), stroke=(10, 46), plane=20, scarf=(0, .5, -.6))
+P["reel_pull_b"] = armed(P["reel_pull_a"], hips=(-38, -26, 4), head=(40, 30, -4), arm_R=((.75, .25, -.60), (-.05, .99, .12)), arm_L=((.55, .60, -.58), (-.60, .78, .10)))
+P["reel_tow_a"] = armed(P["forward"], hips=(76, 0, -8), head=(-60, 0, 6), lid=6, arm_R=((-.05, .99, .10), (-.30, .95, .05)), grip=(0, .05, 1), barrel=(0, 1, .05), second=-.02, leg=((.30, .0, -.95), (.10, -.25, -.96)), stroke=(2, 18), plane=84, sweep=26, scarf=(0, 1, .2))
+P["reel_tow_b"] = armed(P["reel_tow_a"], hips=(66, 6, 14), head=(-52, -4, -10), leg_L=((.45, .30, -.84), (.10, -.10, -.99)), leg_R=((.30, -.25, -.92), (.20, -.60, -.77)))
+P["reel_payout"] = armed(P["forward"], hips=(50, 0, -34), chest=(4, -14, 0), head=(-34, 10, 16), lid=16, arm_R=((.88, -.25, -.30), (.55, -.75, -.25)), grip=(.20, .25, .95), barrel=(.30, -.95, .0),
+                         arm_L=((.34, .90, -.28), (-.10, .99, .05)), world=("arm_L", "arm_R"))
+P["reel_hook_wind"] = armed(P["reel_guard"], hips=(20, -10, 0), arm_L=((.55, -.20, -.80), (-.10, .75, -.65)))
+P["reel_hook_hit"] = armed(P["reel_guard"], hips=(40, -34, 0), chest=(6, -14, 0), head=(-32, 44, 0), world=("arm_L", "arm_R"), arm_R=((.80, -.25, -.54), (.20, .75, .62)), arm_L=((.10, .99, .0), (-.06, 1, .0)))
+P["snared_a"] = pose(hips=(14, 14, 10), chest=(6, 0, 4), head=(-10, -8, 8), lid=8, arm=((.16, .04, -.99), (-.30, .25, -.92)), leg=((.03, .18, -.98), (-.01, -.20, -.98)), stroke=(-34, 8), sweep=-10, plane=20, scarf=(0, .3, .8))
+P["snared_b"] = pose(P["snared_a"], hips=(-10, -16, -12), chest=(-6, 0, -6), head=(14, 12, -10), leg=((.03, .50, -.86), (-.01, -.65, -.76)))
 
 # ---- Perch on a surface, then launch off it ---------------------------------
 P["reach_ahead"] = pose(P["guard"], hips=(-40, 0, 0), chest=(4, 0, 0), head=(34, 0, 0), flat=-90, world=("leg_L", "leg_R"),
@@ -409,8 +479,36 @@ CLIPS = {
     "AttackKick": (False, [(0, "guard"), (.20, "attack_kick_wind"), (.55, "attack_kick_wind"), (.70, "attack_kick_hit"), (.95, "attack_kick_hit"), (1.2, "guard")]),
 }
 
-# Posed and checked, but not exported until the aimed strikes are agreed.
-DRAFTS = set()
+# Weapon clips, drafts until Greg has seen them. Staff, pebble and reel land on the contact times in Astra's WeaponRow.
+DRAFTS = {
+    "NeedleGuard": (True, [(0, "needle_guard"), (1, "needle_guard")]),
+    "NeedleSlash": (False, [(0, "needle_guard"), (.09, "needle_slash_wind"), (.18, "needle_slash_hit"), (.27, "needle_slash_follow"), (.34, "needle_slash_follow"), (.58, "needle_guard")]),
+    "NeedleThrust": (False, [(0, "needle_guard"), (.11, "needle_thrust_wind"), (.20, "needle_thrust_hit"), (.32, "needle_thrust_hit"), (.58, "needle_guard")]),
+    "NeedleCharge": (True, [(0, "needle_charge"), (1, "needle_charge")]),
+    "NeedleCleave": (False, [(0, "needle_charge"), (.20, "needle_cleave_hit"), (.30, "needle_cleave_follow"), (.44, "needle_cleave_follow"), (.85, "needle_guard")]),
+    "NunchuckGuard": (True, [(0, "nunchuck_guard"), (1, "nunchuck_guard")]),
+    "NunchuckWhip": (False, [(0, "nunchuck_guard"), (.08, "nunchuck_wind"), (.16, "nunchuck_hit"), (.26, "nunchuck_back_wind"), (.55, "nunchuck_guard")]),
+    "NunchuckFlurry": (False, [(0, "nunchuck_guard"), (.08, "nunchuck_wind"), (.16, "nunchuck_hit"), (.23, "nunchuck_back_wind"), (.30, "nunchuck_back_hit"), (.37, "nunchuck_wind"), (.44, "nunchuck_hit"), (.54, "nunchuck_back_wind"), (.85, "nunchuck_guard")]),
+    "NunchuckCharge": (True, [(0, "nunchuck_charge"), (1, "nunchuck_charge")]),
+    "NunchuckSmash": (False, [(0, "nunchuck_charge"), (.20, "nunchuck_smash_hit"), (.40, "nunchuck_smash_hit"), (.85, "nunchuck_guard")]),
+    "StaffGuard": (True, [(0, "staff_guard"), (1, "staff_guard")]),
+    "StaffSweep": (False, [(0, "staff_guard"), (.12, "staff_sweep_wind"), (.24, "staff_sweep_hit"), (.34, "staff_sweep_follow"), (.42, "staff_sweep_follow"), (.72, "staff_guard")]),
+    "StaffJab": (False, [(0, "staff_guard"), (.13, "staff_jab_wind"), (.24, "staff_jab_hit"), (.34, "staff_jab_hit"), (.62, "staff_guard")]),
+    "StaffCharge": (True, [(0, "staff_charge"), (1, "staff_charge")]),
+    "StaffSlam": (False, [(0, "staff_charge"), (.24, "staff_slam_hit"), (.32, "staff_slam_follow"), (.48, "staff_slam_follow"), (.90, "staff_guard")]),
+    "PebbleGuard": (True, [(0, "pebble_guard"), (1, "pebble_guard")]),
+    "PebbleThrow": (False, [(0, "pebble_guard"), (.12, "pebble_wind"), (.22, "pebble_throw_hit"), (.34, "pebble_throw_hit"), (.50, "pebble_haul"), (.80, "pebble_guard")]),
+    "PebbleCharge": (True, [(0, "pebble_charge"), (1, "pebble_charge")]),
+    "PebbleSlam": (False, [(0, "pebble_charge"), (.32, "pebble_slam_hit"), (.50, "pebble_slam_hit"), (.66, "pebble_haul"), (1, "pebble_guard")]),
+    "ReelGuard": (True, [(0, "reel_guard"), (1, "reel_guard")]),
+    "ReelFire": (False, [(0, "reel_guard"), (.10, "reel_aim"), (.14, "reel_fire_hit"), (.22, "reel_aim"), (.36, "reel_aim"), (.60, "reel_pull_a")]),
+    "ReelPull": (True, [(0, "reel_pull_a"), (.25, "reel_pull_b"), (.5, "reel_pull_a")]),
+    "ReelTow": (True, [(0, "reel_tow_a"), (.5, "reel_tow_b"), (1, "reel_tow_a")]),
+    "ReelPayOut": (True, [(0, "reel_payout"), (1, "reel_payout")]),
+    "ReelHook": (False, [(0, "reel_guard"), (.14, "reel_hook_wind"), (.30, "reel_hook_hit"), (.44, "reel_hook_hit"), (.75, "reel_guard")]),
+    "Snared": (True, [(0, "snared_a"), (.25, "snared_b"), (.5, "snared_a")]),
+}
+CLIPS.update(DRAFTS)
 
 # Travel for gameplay to apply. The clips stay in place: whoever owns PlayerRoot moves it.
 # toward: direction of the target from him, as (right, up, forward). tip: bone that lands the blow.
@@ -504,6 +602,54 @@ def off_back(d, torso):
     return d.normalized()
 
 
+def gripped(socket, w, along, barrel):
+    """Turn his right hand so that what it holds runs `along`. barrel also settles which way it faces, for the reel."""
+    if barrel is None:
+        return (w @ socket @ V((0, 1, 0))).rotation_difference(along) @ w
+    fire = point(barrel, -1)
+    up = (along - fire * along.dot(fire)).normalized()
+    return Matrix((up.cross(-fire), up, -fire)).transposed().to_quaternion() @ socket.inverted()
+
+
+def chain(rig, turns, bone, lift=0.0):
+    """Matrix of one bone under local turns, without touching the scene."""
+    b, out = rig.data.bones[bone], Matrix.Identity(4)
+    while b:
+        rel = b.parent.matrix_local.inverted() @ b.matrix_local if b.parent else b.matrix_local
+        own = turns.get(b.name, Quaternion()).to_matrix().to_4x4()
+        if b.name == "Hips":
+            own = Matrix.Translation((0, lift, 0)) @ own
+        out, b = rel @ own @ out, b.parent
+    return out
+
+
+def second_hand(rig, out, at, share):
+    """Bring his left fist to a point `at` units along what the right one holds. share eases it in and out."""
+    grip, rest = chain(rig, out, "Socket_Hand_R"), {b.name: b.matrix_local.to_quaternion() for b in rig.data.bones}
+    along = (grip.to_3x3() @ V((0, 1, 0))).normalized()
+    goal, chest = grip.translation + along * at, chain(rig, out, "Chest").to_quaternion() @ rest["Chest"].inverted()
+    shoulder, elbow, wrist, palm = (rig.data.bones[n].head_local for n in ("ArmUpper_L", "ArmLower_L", "Hand_L", "Socket_Hand_L"))
+    a, c, fist = (elbow - shoulder).length, (wrist - elbow).length, (palm - wrist).length
+    root, low = chain(rig, out, "ArmUpper_L").translation, None
+    for _ in range(4):                               # the fist reaches past the wrist along the forearm
+        d = goal - (low * fist if low else V()) - root
+        n = max(abs(a - c) + .01, min(d.length, (a + c) * .998))
+        d.normalize()
+        bend = math.acos(max(-1, min(1, (a * a + n * n - c * c) / (2 * a * n))))
+        out_down = chest @ V((.75, .25, -.60))
+        pole = (out_down - d * out_down.dot(d)).normalized()
+        up = d * math.cos(bend) + pole * math.sin(bend)
+        low = (d * n - up * a).normalized()
+    axis = (elbow - shoulder).normalized()
+    upper = (chest @ axis).rotation_difference(up) @ chest
+    lower = (upper @ axis).rotation_difference(low) @ upper
+    held = lower @ rest["Socket_Hand_L"] @ V((0, 1, 0))
+    hand = held.rotation_difference(along if held.dot(along) > 0 else -along) @ lower
+    for n, w, parent in (("ArmUpper_L", upper, chest), ("ArmLower_L", lower, upper), ("Hand_L", hand, lower)):
+        out[n] = out[n].slerp(rest[n].inverted() @ parent.inverted() @ w @ rest[n], share)
+    return (goal - root).length - a - c - fist       # above zero he cannot reach it
+
+
 def solve(rig, ps, scarf_phase=None):
     """Turn one pose into {bone: local quaternion}."""
     rest = {b.name: b.matrix_local.to_quaternion() for b in rig.data.bones}
@@ -539,6 +685,8 @@ def solve(rig, ps, scarf_phase=None):
             w = (parent @ axis[n]).rotation_difference(aim[n]) @ parent
         else:
             w = parent @ plain.get(n, Quaternion())
+        if n == "Hand_R" and "grip" in ps:
+            w = gripped(rest["Socket_Hand_R"], w, point(ps["grip"], -1), ps.get("barrel"))
         world[n] = w
         out[n] = rest[n].inverted() @ parent.inverted() @ w @ rest[n]
     return out
@@ -639,6 +787,10 @@ def sample(rig, clip, t):
     qb.update(wing_turns(rig, pb, t * WINGBEAT))
     breathe = math.sin(math.tau * t / end) if loops else 0
     out = {n: qa[n].slerp(qb[n], k) for n in qa}
+    both = [(ps["second"], w) for ps, w in ((pa, 1 - k), (pb, k)) if ps.get("second") is not None and w > 0]
+    if both:                                         # two hands on one weapon
+        share = sum(w for _, w in both)
+        second_hand(rig, out, sum(at * w for at, w in both) / share, share)
     if clip in PLANTED:
         return out, 0
     firm = ramp(GROUNDED[clip], t) if clip in GROUNDED else 0

@@ -163,35 +163,40 @@ Stun length, push strength, what is heavy enough to hold still and when he count
 
 ## The squad and the sparring partner
 
-Greg approved these as a starting point on January 1, 2027. Sheets: [squad](review/squad.jpg), and [the three he named on January 2](review/veterans.jpg), which still await his approval in this form. Units are body lengths, standing, without wings or scarf.
+Greg approved these as a starting point on January 1, 2027. Sheets: [squad](review/squad.jpg), and [the three he named on January 2](review/veterans.jpg), which he approved the same day in this form. Units are body lengths, standing, without wings or scarf.
 
 | Preset | Who | Soles below root | Height | Recognise them by |
 | --- | --- | --- | --- | --- |
 | `commander` | Dad, `actor.dad` | 0.762 | 1.57 | Bare head, swept-back fur, rank on the shoulders |
 | `veteran_heavy` | Lt. Tiny, the bruiser | 0.845 | 1.75 | Tallest and widest, steel shoulder plates, wrapped and studded fists, bandana, bandolier |
 | `veteran_officer` | Commander Conquer, second in command | 0.768 | 1.58 | Beret, big waxed moustache, brass cord, two rank bars, dog tags |
+| `mom` | The kid's mom, a first look. Lives in the attic of the family home | 0.694 | 1.50 | Red dotted headscarf in the same cloth as his scarf, dungarees, rolled sleeves, thread spool and safety pin on the belt |
 | `veteran_scout` | The Scout, a woman of about 18, the youngest after the kid, stealth master | 0.705 | 1.53 | Flying cap, goggles, jaw-length fur, lashes, covered plate vest, narrow waist, dark green kit |
 | `veteran_engineer` | Jackpot, the gadget engineer | 0.652 | 1.43 | Raised welding mask, yellow goggles, gadget arm with a dial, lucky seven coin, belt tools, power pack |
 | `sparring_partner` | Training opponent, no story role | 0.715 | 1.52 | Mustard headguard, chest pad and gloves |
 
-- The veterans are drafts. Which one is `actor.veteran_01` to `_04` is open.
+- Mom is a first look, and the veterans are not exported yet. Sheet: [the family](review/family.jpg). Which veteran is `actor.veteran_01` to `_04` is open.
 - Only the kid and the sparring partner are exported for Unity so far. A preset's `clips` list limits an export to the clips it needs.
 - **Sparring partner.** Run **Flyboyz > Import Sparring Partner** after an export. For a character with no materials yet, run it twice. The second run rewrites the opaque materials once, and later runs change nothing. Place `SparringPartner.prefab` in the air, or with its root 0.715 above a floor, and call `PracticeEnemy.Configure` on it. `HitReactions` turns it to face the player and follows `PracticeEnemy`. A punch makes it flinch, a kick it survives launches and dazes it, and a knockout drops it flat on its back until the reset. `HitReactions.Choose` decides between the first two. Only the picture moves. It has no collider and does not attack.
 
 ## Found weapons
 
-Drafts for Greg to approve, from his list of January 2, 2027. He wants no shield for the kid. Sheet: [weapons](review/weapons.jpg). `generator/weapons.py` makes them with the characters' primitives and materials, in world units.
+From Greg's list of January 2, 2027. He approved the first four and asked for the fly paper reel in place of a grapple launcher. No shield for the kid. Sheets: [weapons](review/weapons.jpg), [attacks](review/weapon_moves.jpg), [fly paper](review/fly_paper.jpg) and [tripping something big](review/tripwire.jpg). `generator/weapons.py` makes them with the characters' primitives and materials, in world units.
 
-| Weapon | Made from | Length |
-| --- | --- | --- |
-| `needle` | Half a sewing needle with the eye as pommel, red thread grip, bent staple guard | 1.07 |
-| `nunchucks` | Two toothpick pieces and dental floss | 0.28 a stick |
-| `staff` | A toothpick splinter, whittled at one end, with floss grips | 1.40 |
-| `pebble` | A grain of gravel on floss, to whirl and throw like a lasso | 0.62 of line |
-| `launcher` | Floss spool, pen spring and a hook of bent staples | 0.5 |
+| Weapon | Made from | Guard | Light attacks, with contact in seconds | Charge and heavy attack |
+| --- | --- | --- | --- | --- |
+| `needle` | Half a sewing needle, red thread grip, bent staple guard | `NeedleGuard` | `NeedleSlash` .18, `NeedleThrust` .20 | `NeedleCharge`, `NeedleCleave` .20 |
+| `nunchucks` | Two toothpick pieces and dental floss | `NunchuckGuard` | `NunchuckWhip` .16, `NunchuckFlurry` .16 .30 .44 | `NunchuckCharge`, `NunchuckSmash` .20 |
+| `staff` | A toothpick splinter with floss grips | `StaffGuard` | `StaffSweep` .24, `StaffJab` .24 | `StaffCharge`, `StaffSlam` .24 |
+| `pebble` | A grain of gravel on floss | `PebbleGuard` | `PebbleThrow` .32 | `PebbleCharge`, `PebbleSlam` .32 |
+| `reel` | A bobbin of fly paper, a pen barrel and spring, a match, half a safety pin | `ReelGuard` | `ReelFire` .22 | None yet |
 
-- Each runs along local Y from the middle of its grip, and hangs on `Socket_Hand_R`. The launcher fires along the socket's -Z. The staff lies across both fists.
-- `weapons.equip` holds one in a still pose, for pictures. There are no weapon clips, Unity exports or registered names yet. The free nunchuck stick and the floss are one fixed piece, so they need bones or runtime rope before they can swing.
+- **Reel.** `ReelFire` shoots the sticky end, `ReelPull` loops while he hauls, `ReelTow` loops while something stronger drags him, `ReelPayOut` loops while he flies a circle with the line behind him, and `ReelHook` clips the tail to something solid so a new bobbin can go in. `Snared` is the loop for whoever is caught, on any preset. The line is a wide twisted gold strip, so it reads from far away.
+- Each weapon runs along local Y from the middle of his right fist, and hangs on `Socket_Hand_R`. The reel fires along the socket's -Z. The staff and the needle's heavy attack put the left fist on the weapon too.
+- **Loose parts.** The free nunchuck stick, the pebble and the fly paper are parts of their own. `weapons.FREE` holds where they go in each clip, and `weapons.state` gives their place at any time. In the game, the lines should follow the real target. The lengths in the drafts are only examples.
+- Staff, pebble and reel contacts match Astra's `WeaponRow`. Needle and nunchucks have no row yet, so their times are proposals.
+- These clips are in `poses.DRAFTS`, so no export carries them yet. Not done: Unity exports, registered names, the runtime line, and attacks near the floor.
+- `build.py` checks that every weapon attack lands within 25 degrees of dead ahead and that the left fist reaches its grip.
 
 ## Findings
 

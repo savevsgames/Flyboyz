@@ -95,6 +95,30 @@ def make(k):
         add("lintel",(75,47,124),(16,14,2))
         mark("spy.mirror",SPY[0][0],(0,0,-1))
         mark("spy.console",SPY[1][0],(-1,0,0))
+        # Scuffed sign over the former dance floor. The chipped end points to the mirror.
+        add("old.sign",(75,39,39),(54,10,2),"brass")
+        for i in range(5):
+            add(f"strike.{i}",(57+i*9,36+i*1.5,37.8),(9,1.2,.4),"red",False)
+        for i,x in enumerate((52,98)):
+            add(f"hanger.{i}",(x,49,39),(.8,10,.8),"steel")
+        for i in range(6):
+            for j in range(4):
+                add(f"tile.{i}.{j}",(50+i*10,.1,20+j*8),(9.9,.2,7.9),
+                    "deck" if (i+j)%2 else "steel",False)
+        add("counter",(22,6,76),(13,12,52),"brass")
+        add("top",(22,13,76),(16,2,54),"deck")
+        add("footrail",(31,2,76),(1,1,52),"brass")
+        for i,z in enumerate((58,66,74)):
+            add(f"glass.{i}",(26,16,z),(4,4,4),"steel")
+            add(f"rim.{i}",(26,18.2,z),(4.3,.4,4.3),"ice",False)
+            add(f"mouth.{i}",(26,18.45,z),(3.3,.1,3.3),"deck",False)
+        for i,z in enumerate((57,69,81,93)):
+            height = 9+i%3*3
+            add(f"bottle.{i}",(18,14+height/2,z),(6,height,6),"steel")
+            add(f"neck.{i}",(18,17+height,z),(2,6,2),"brass")
+            add(f"cap.{i}",(18,20.5+height,z),(2.6,1,2.6),"red")
+            add(f"label.{i}",(21.1,18,z),(.2,3,4),"ice",False)
+        mark("bar",(37,22,68),(-1,0,0))
         add("mat",(75,1,88),(48,2,32),"brass")
         for i in range(3):
             x = 24+51*i
@@ -244,6 +268,14 @@ class January(unittest.TestCase):
         glow = next(p["centre"] for p in ranks["parts"] if p["key"]=="glow")
         self.assertFalse(any(swept_hit(eye,glow,s,(.2,.2,.2)) for s in boxes))
         self.assertFalse(any(swept_hit((22,37,64),(22,34.2,64),s,(0,0,0)) for s in solids([mill])))
+
+    def test_bar(self):
+        r = make("floor")
+        self.assertEqual(sum(p["key"].startswith("tile.") for p in r["parts"]),24)
+        for a,b in [((75,16,5),(75,16,43)),((75,16,43),(37,22,68)),
+                    ((37,22,68),(72,15,88)),((72,15,88),(75,24,124))]:
+            for body in BODIES.values():
+                self.assertFalse(any(swept_hit(a,b,s,body) for s in solids([r])))
 
     def test_ranks(self):
         for z in (35,73):

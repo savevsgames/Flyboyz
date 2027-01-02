@@ -1,0 +1,3 @@
+{"guards":[{"room":"room.shiter.study_bench","eye":[70,8,66],"forward":[0.9984603532054125,-0.05547001962252291,0.0],"visible":[96,7,54],"cover":"clip.heel","approach":[89,6,56],"covered":[[89,6,66],[106,6,66],[117,6,66]],"exit":[117,6,76]},
+{"room":"room.shiter.proposal_home","eye":[28,15,44],"forward":[-0.9879195263882261,-0.15496776884521193,0.0],"visible":[6,10,43],"cover":"book.spine","approach":[-23,7,12],"covered":[[-23,7,24],[-23,7,44],[-23,7,64]],"exit":[-23,7,76]},
+{"room":"room.shiter.proposal_club","eye":[0,12,78],"forward":[0.0,-0.09480909262799544,-0.9954954725939521],"visible":[25,20,48],"cover":"hoarding","approach":[-25,12,36],"covered":[[-15,8,36],[0,8,36],[15,8,36]],"exit":[25,20,48]}]}

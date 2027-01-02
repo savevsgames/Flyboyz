@@ -17,15 +17,7 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField] private FlightCameraRig rig;
         [SerializeField, Tooltip("Degrees per mouse count.")] private float mouseSensitivity = 0.1f;
 
-        private FlightAnimator pose;
-        private InputActionMap map;
-        private InputAction move, look, climb, boost, lowHover, strike, pause;
-        private InputAction switchTarget, counter, evade, block;
-        private SparringDefense defense;
-        public TargetLock Targeting { get; private set; }
-        private Vector3 startPosition;
-        private float startYaw;
-        private InputAction lockTarget, zoom, slowTime, openMenu;
+        private InputAction slowTime, openMenu;
         private GameMenu menu;
         private readonly LowHoverToggle hover = new LowHoverToggle();
         private readonly ZoneAim aim = new ZoneAim();
@@ -36,6 +28,16 @@ namespace Flyboyz.Presentation.Flight
 
         /// <summary>Where slow time aims, from -1 (low) to 1 (high).</summary>
         public float AimHeight => aim.Height;
+
+        private FlightAnimator pose;
+        private InputActionMap map;
+        private InputAction move, look, climb, boost, lowHover, strike, pause;
+        private InputAction switchTarget, counter, evade, block;
+        private SparringDefense defense;
+        public TargetLock Targeting { get; private set; }
+        private Vector3 startPosition;
+        private float startYaw;
+        private InputAction lockTarget, zoom;
 
         /// <summary>True while the cursor is free and the player's input is ignored. The world keeps running.</summary>
         public bool Paused { get; private set; }
@@ -48,6 +50,9 @@ namespace Flyboyz.Presentation.Flight
             climb = map.FindAction("Climb", true);
             boost = map.FindAction("Boost", true);
             lowHover = map.FindAction("LowHover", true);
+            slowTime = map.FindAction("SlowTime", true);
+            openMenu = map.FindAction("Menu", true);
+            if (menu == null) menu = gameObject.AddComponent<GameMenu>();
             strike = map.FindAction("Strike", true);
             switchTarget = map.FindAction("SwitchTarget", true);
             block = map.FindAction("Block", true);
@@ -60,9 +65,6 @@ namespace Flyboyz.Presentation.Flight
             pause = map.FindAction("Pause", true);
             lockTarget = map.FindAction("LockTarget", true);
             zoom = map.FindAction("Zoom", true);
-            slowTime = map.FindAction("SlowTime", true);
-            openMenu = map.FindAction("Menu", true);
-            if (menu == null) menu = gameObject.AddComponent<GameMenu>();
             map.Enable();
 
             startPosition = flight.transform.position;
@@ -183,7 +185,19 @@ namespace Flyboyz.Presentation.Flight
 
             // First, because defence and attacks both read the clock it sets.
             Targeting.SetCombatInput(slowTime.IsPressed(), !resume && strike.IsPressed(), aim.Zone);
-            if (!IsSlowTime) aim.Centre();
+
+            rig.HoldPitch = IsSlowTime && rig.TrackTarget != null;
+            if (!IsSlowTime)
+            {
+                aim.Centre();
+            }
+            else if (rig.HoldPitch)
+            {
+                // The camera holds the target in frame, so up and down choose where to hit it. Sent again before the
+                // strike is read, so a flick and a click in one frame hit the zone the flick reached.
+                aim.Add(look.ReadValue<Vector2>().y * mouseSensitivity);
+                Targeting.SetCombatInput(slowTime.IsPressed(), !resume && strike.IsPressed(), aim.Zone);
+            }
 
             if (defense == null) flight.TryGetComponent(out defense);
             if (defense != null && defense.isActiveAndEnabled)
@@ -203,15 +217,7 @@ namespace Flyboyz.Presentation.Flight
                 lockOn: lockTarget.WasPressedThisFrame());
 
             // Mouse movement is already per frame, so frame time does not belong here.
-            Vector2 turn = look.ReadValue<Vector2>() * mouseSensitivity;
-            if (IsSlowTime && rig.TrackTarget != null)
-            {
-                // The camera holds the target in frame, so up and down choose where to hit it.
-                aim.Add(turn.y);
-                turn.y = 0f;
-            }
-
-            rig.AddLook(turn);
+            rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
 
             // A notch is 1 or 120 depending on the Input System's scroll setting.
             float scroll = zoom.ReadValue<float>();

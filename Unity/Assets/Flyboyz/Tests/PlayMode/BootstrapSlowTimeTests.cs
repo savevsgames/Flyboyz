@@ -74,6 +74,42 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
+        public IEnumerator AFlickAndAClickInOneFrameHitTheNewZone()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.3f));
+            TargetLock targeting = flight.GetComponent<TargetLock>();
+            string clip = null;
+            void Note(Targetable target, StrikeKind kind, int count) => clip ??= targeting.StrikeClip;
+            targeting.StrikeRequested += Note;
+            try
+            {
+                yield return Click(MouseButton.Right);
+                yield return Hold(0.5f);
+                yield return Hold(0.1f, Key.LeftCtrl);
+                Assert.That(targeting.AimZone, Is.EqualTo(StrikeZone.Middle));
+                float pitch = ViewPitch();
+
+                // 10 degrees, past the edge of the middle, in the same event as the press.
+                InputSystem.QueueStateEvent(
+                    mouse, new MouseState { delta = new Vector2(0f, 100f) }.WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return WaitFor(() => clip != null, 0.5f);
+                Assert.That(clip, Is.EqualTo("StrikeHighPunch"));
+                Assert.That(targeting.AimZone, Is.EqualTo(StrikeZone.High));
+                Assert.That(ViewPitch(), Is.EqualTo(pitch).Within(2f), "the flick must not also tilt the camera");
+            }
+            finally
+            {
+                targeting.StrikeRequested -= Note;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                Press();
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        [UnityTest, Timeout(60000)]
         public IEnumerator TheMenuSlowsTheGameToACrawl()
         {
             yield return StartAt(12f, 0f);

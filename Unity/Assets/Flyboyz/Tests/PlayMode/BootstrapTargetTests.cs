@@ -94,6 +94,22 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator GroundJabSignalsTwoContactsFromOneStart()
+        {
+            yield return StandOnTheFloor();
+            Targetable target = Creature(flight.transform.position + Vector3.forward * 1.4f);
+            int hits = 0, starts = 0;
+            target.Hit += _ => hits++;
+            driver.Targeting.StrikeRequested += (_, _, _) => starts++;
+            yield return LockWithTab(target);
+            yield return Click();
+            yield return Hold(.4f);
+            Assert.That(driver.Targeting.StrikeClip, Is.EqualTo("StrikeGroundJab"));
+            Assert.That(starts, Is.EqualTo(1));
+            Assert.That(hits, Is.EqualTo(2));
+        }
+
+        [UnityTest]
         public IEnumerator WorldCoverBlocksSelectionAndReleasesLock()
         {
             var actor = new GameObject("Covered creature");

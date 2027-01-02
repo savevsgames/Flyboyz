@@ -73,6 +73,33 @@ internal static class Program
             Check(sequence.TakeContact(when + .1) == null && sequence.TakeReady(when + .129) == null, "recover");
             Check(sequence.TakeReady(when + .13) == "b" && sequence.TakeReady(2) == null, "one buffered click");
         }
+        foreach (var (angle, floor, punch, kick) in new[]
+        {
+            (51, false, "StrikeUppercut", "StrikeFlipKick"),
+            (-51, false, "StrikeHammer", "StrikeDiveStomp"),
+            (50, false, "StrikePunch", "StrikeSide"),
+            (-50, false, "StrikePunch", "StrikeSide"),
+            (90, true, "StrikeGroundJab", "StrikeGroundKick")
+        })
+        foreach (var kind in new[] { StrikeKind.Punch, StrikeKind.Kick })
+        {
+            sequence.Reset();
+            sequence.Start("a", kind, true, 1, angle, floor);
+            Check(sequence.Clip == (kind == StrikeKind.Punch ? punch : kick), "elevation and stance");
+            sequence.Queue("b");
+            double last = 0;
+            foreach (var mark in export.RootElement.GetProperty("moves").GetProperty(sequence.Clip)
+                .GetProperty("contact_times").EnumerateArray())
+            {
+                last = 1 + mark.GetDouble();
+                Check(sequence.TakeContact(last - .001) == null && sequence.TakeContact(last) == "a", "contact mark");
+                Check(sequence.TakeReady(last) == null, "jab cannot be interrupted");
+            }
+            Check(sequence.TakeReady(last + .129) == null && sequence.TakeReady(last + .13) == "b", "final recovery");
+        }
+        sequence.Start("a", StrikeKind.Punch, true, 1, 0, true);
+        Check(sequence.TakeContact(2) == "a" && sequence.TakeContact(2) == "a" && sequence.TakeContact(2) == null,
+            "slow frame drains jab once per mark");
         sequence.Start("a", StrikeKind.Kick, false, 2);
         sequence.Queue("b");
         sequence.CancelQueue();

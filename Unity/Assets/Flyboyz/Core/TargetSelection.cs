@@ -114,7 +114,7 @@ namespace Flyboyz.Core
     {
         public const double Recovery = .13;
         private T active, queued;
-        private double contact, ready;
+        private double contact, second, ready;
         public string Clip { get; private set; }
         public StrikeKind Kind { get; private set; }
 
@@ -132,7 +132,12 @@ namespace Flyboyz.Core
         {
             if (active == null || now < contact) return null;
             T target = active;
-            active = null;
+            if (second > 0)
+            {
+                contact = second;
+                second = 0;
+            }
+            else active = null;
             return target;
         }
 
@@ -144,16 +149,27 @@ namespace Flyboyz.Core
             return target;
         }
 
-        public void Start(T target, StrikeKind kind, bool near, double now)
+        public void Start(T target, StrikeKind kind, bool near, double now,
+            float elevation = 0, bool groundStance = false)
         {
             Kind = kind;
             active = target;
+            bool punch = kind == StrikeKind.Punch;
             double delay;
-            (Clip, delay) = kind == StrikeKind.Punch
-                ? (near ? ("StrikePunch", .18) : ("StrikeDashPunch", .34))
-                : (near ? ("StrikeSide", .20) : ("StrikeFlyingKick", .36));
+            // The floor takes priority over steep angles. A jab is one command with two contacts.
+            if (groundStance)
+                (Clip, delay) = punch ? ("StrikeGroundJab", .09) : ("StrikeGroundKick", .24);
+            else if (elevation > 50)
+                (Clip, delay) = punch ? ("StrikeUppercut", .38) : ("StrikeFlipKick", .34);
+            else if (elevation < -50)
+                (Clip, delay) = punch ? ("StrikeHammer", .42) : ("StrikeDiveStomp", .40);
+            else if (near)
+                (Clip, delay) = punch ? ("StrikePunch", .18) : ("StrikeSide", .20);
+            else
+                (Clip, delay) = punch ? ("StrikeDashPunch", .34) : ("StrikeFlyingKick", .36);
             contact = now + delay;
-            ready = contact + Recovery;
+            second = groundStance && punch ? now + .25 : 0;
+            ready = Math.Max(contact, second) + Recovery;
         }
     }
 }

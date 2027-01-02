@@ -44,17 +44,22 @@ namespace Flyboyz.Runtime
             !Physics.Linecast(from, to, World, QueryTriggerInteraction.Ignore);
 
         // Called once per input frame. Both camera and actor must have a clear line.
-        public void ReadInput(Transform view, Vector2 move, bool strike, bool cycle, bool freeAim = false)
+        public void ReadInput(Transform view, Vector2 move, bool strike, bool cycle, bool freeAim = false,
+            bool groundStance = false)
         {
             if (!isActiveAndEnabled) return;
             double now = Time.timeAsDouble;
             // Resolve before scanning. A hit listener may disable a creature or reset the player.
-            Targetable contact = strikes.TakeContact(now);
-            if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
-                !contact.transform.IsChildOf(transform) && InReach(contact) &&
-                Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
-                contact.Receive(strikes.Kind);
-            if (!isActiveAndEnabled) return;
+            // Drain both jab contacts if a slow frame crossed both marks.
+            Targetable contact;
+            while (!ReferenceEquals(contact = strikes.TakeContact(now), null))
+            {
+                if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
+                    !contact.transform.IsChildOf(transform) && InReach(contact) &&
+                    Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
+                    contact.Receive(strikes.Kind);
+                if (!isActiveAndEnabled) return;
+            }
             targets.Clear();
             samples.Clear();
             int current = -1;
@@ -74,7 +79,12 @@ namespace Flyboyz.Runtime
                 samples.Add(sample);
             }
 
-            if (current == -1 && !ReferenceEquals(Current, null)) Clear();
+            // A defeated creature can disappear on contact. Preserve recovery and a queued redirect.
+            if (current == -1 && !ReferenceEquals(Current, null))
+            {
+                if (Current == null || !Current.isActiveAndEnabled) SetCurrent(null);
+                else Clear();
+            }
             var held = new V2(move.x, move.y);
             int click = TargetSelection.Pick(samples, current, held, true, freeAim);
             Candidate = click < 0 ? null : targets[click];
@@ -96,7 +106,9 @@ namespace Flyboyz.Runtime
             SetCurrent(recipient);
             if (Current != recipient || !isActiveAndEnabled || recipient == null || !recipient.isActiveAndEnabled) return;
             StrikeKind kind = chain.Press(now);
-            strikes.Start(recipient, kind, InReach(recipient), now);
+            Vector3 delta = recipient.Aim.position - transform.position;
+            float elevation = Mathf.Atan2(delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
+            strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance);
             StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }
 

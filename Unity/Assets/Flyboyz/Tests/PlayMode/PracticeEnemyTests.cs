@@ -10,6 +10,37 @@ namespace Flyboyz.Tests.PlayMode
     public sealed partial class BootstrapFlightTests
     {
         [UnityTest, Timeout(30000)]
+        public IEnumerator ApproachUsesSweptBody([Values(false, true)] bool obstructed)
+        {
+            Vector3 where = Spawn + Vector3.forward * 7;
+            var enemy = Creature(where).gameObject.AddComponent<PracticeEnemy>();
+            enemy.Configure(flight, where);
+            if (obstructed)
+            {
+                // Clear centre ray, but a shoulder catches the edge of the wall.
+                var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                creatures.Add(wall);
+                wall.layer = 6;
+                wall.transform.position = Spawn + new Vector3(1.1f, 0, 3);
+                wall.transform.localScale = new Vector3(2, 4, .5f);
+                Physics.SyncTransforms();
+            }
+            yield return Click();
+            Assert.That(driver.Targeting.StrikeClip, Is.EqualTo("StrikeDashPunch"));
+            yield return Hold(.5f);
+            if (obstructed)
+            {
+                Assert.That(flight.transform.position.z, Is.LessThan(3f));
+                Assert.That(enemy.Health, Is.EqualTo(4));
+            }
+            else
+            {
+                Assert.That(Vector3.Distance(flight.transform.position, where), Is.EqualTo(1.3f).Within(.05f));
+                Assert.That(enemy.Health, Is.EqualTo(3));
+            }
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator ThreePartnersKnockOutAndReturnOnRespawn()
         {
             var enemies = new PracticeEnemy[3];

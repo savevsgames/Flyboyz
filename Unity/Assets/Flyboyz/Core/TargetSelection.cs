@@ -115,6 +115,7 @@ namespace Flyboyz.Core
         public const double Recovery = .13;
         private T active, queued;
         private double contact, second, ready;
+        public double FirstContact { get; private set; }
         public string Clip { get; private set; }
         public StrikeKind Kind { get; private set; }
 
@@ -167,7 +168,7 @@ namespace Flyboyz.Core
                 (Clip, delay) = punch ? ("StrikePunch", .18) : ("StrikeSide", .20);
             else
                 (Clip, delay) = punch ? ("StrikeDashPunch", .34) : ("StrikeFlyingKick", .36);
-            contact = now + delay;
+            FirstContact = contact = now + delay;
             second = groundStance && punch ? now + .25 : 0;
             ready = Math.Max(contact, second) + Recovery;
         }

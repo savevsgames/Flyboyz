@@ -24,3 +24,9 @@ Run `dotnet run --project Tests/Targeting -c Release`, then `python Tools/check_
 For each of the three world positions, add `PracticeEnemy` to a stationary unscaled actor root, subscribe the visual child, then call `Configure(player, worldPosition)`. This adds no geometry. Keep the root active. Configure and player PoseReset restore the position, facing, four HP and Targetable, then signal ResetPerformed. Rebinding removes prior subscriptions.
 
 Hit(kind, direction) supplies a world unit vector from attacker to aim. Each contact costs one HP for a punch and two for a kick. Surviving blows signal Staggered and refresh 0.30 s stagger. The last blow disables Targetable and signals KnockedOut once. Animations own the child pose. Run ThreePartnersKnockOutAndReturnOnRespawn in PlayMode.
+
+## Assisted approach
+
+Only a configured practice partner needs assisted travel. Bare markers keep their old behaviour. At strike start commit to a straight approach to a stationary partner within 10 U, stopping 0.55 U from its surface. Near punches and side kicks need no approach. Ground strikes stay level, require the aim to be within one target radius vertically and limit average travel speed to 24 U/s. A distant lock still allows a swing and manual flight, with no remote damage.
+
+FlightController owns every fixed step. Hold boost and steering during the approach, ease through the exported travel window, and arrive a physics tick before contact to allow for rendering phase. An obstructed body sweep, lost sight, reset or disabled opponent cancels assistance. The ordinary contact test still decides the hit. Check ApproachUsesSweptBody with and without a shoulder obstruction in Unity.

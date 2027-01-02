@@ -64,6 +64,11 @@ namespace Flyboyz.Presentation.FlightCamera
         public float TrackShoulder = 2.1f;
         public float TrackBlendTime = 0.2f;
 
+        // Going up and over him when a wall is close behind, in seconds and degrees per second.
+        public float LiftTime = 0.15f;
+        public float LiftMaxRate = 400f;
+        public float LiftFieldOfView = 78f;
+
         // A larger single-step move is treated as a respawn or character switch and snaps.
         public float SnapDistance = 10f;
     }

@@ -20,10 +20,12 @@ import bpy  # noqa: E402
 import check  # noqa: E402
 import flygen  # noqa: E402
 import poses  # noqa: E402
+import weapons  # noqa: E402
 
 OUT = HERE.parent / "export"
 MODELS = HERE.parents[2] / "Unity/Assets/Flyboyz/Presentation/Characters"   # one copy of each FBX, where Unity imports it
 MAX_AIM_ERROR = 25           # degrees between a strike and the direction it travels
+MAX_SLACK = 0.08             # units his left fist may fall short of a two-handed grip
 MAX_THROW_ERROR = 40               # degrees between where the hands let go, seen from the pivot, and where the body flies
 MAX_MOTION_ERROR = 0.02      # matrix entries, so about 1 degree or 0.02 units
 MAX_WING_CONTACT = 0.25      # of a clip's frames, against helmet, head, arms or legs
@@ -61,6 +63,8 @@ def inspect(name):
         "loops_close": check.loop_error(rig) < 1e-3,
         "wing_clearance": worst <= MAX_WING_CONTACT,
         "strikes_aim_true": max(m["aim_error_deg"] for m in moves.values()) <= MAX_AIM_ERROR,
+        **({"weapons_aim_true": max(d for _, d in weapons.hits(rig).values()) <= MAX_AIM_ERROR,
+            "both_hands_reach": weapons.slack(rig) <= MAX_SLACK} if name == "kid" else {}),
         "throws_aim_true": max(m["aim_error_deg"] for m in throws.values()) <= MAX_THROW_ERROR,
         "boots_on_floor": check.floor_error(rig, obs, p["body_length"]) < .03,
         "walking_boots_hold": check.walk_slide(rig, p["body_length"]) < .01,

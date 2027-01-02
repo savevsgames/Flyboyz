@@ -13,7 +13,9 @@
   "wing_width": 1.06,
   "helmet": false,
   "headwear": "beret",
-  "moustache": true,
+  "moustache": 1.3,
   "dog_tags": true,
-  "collar": true
+  "collar": true,
+  "rank_bars": 2,
+  "shoulder_cord": true
 }

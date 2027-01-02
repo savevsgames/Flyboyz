@@ -23,6 +23,8 @@ namespace Flyboyz.Runtime
         private Bounds room;
         private bool shown = true, visible, won;
         private int mode;
+        public bool CurtainRound => mode == 2;
+        public Vector3 CurtainStart => start + Vector3.forward * 16;
         private PracticeWalker walker;
         private static readonly string[] Names = { "Partners", "Fruit flies", "Moth Assassins", "Squad vs Banditos", "Stiltz" };
 
@@ -31,6 +33,7 @@ namespace Flyboyz.Runtime
             pilot = GetComponent<FlightController>();
             targeting = GetComponent<TargetLock>();
             defense = GetComponent<SparringDefense>();
+            defense.PracticeHealth(PilotPreferences.HealthOr(defense.HealthEnabled), () => StartRound(mode));
             room = bounds;
             start = entry;
             partners = originals;
@@ -40,6 +43,8 @@ namespace Flyboyz.Runtime
             gear.Teach(Weapon.Staff);
             gear.Teach(Weapon.Pebble);
             gear.Teach(Weapon.Reel);
+            gear.Teach(Weapon.Needle);
+            gear.Teach(Weapon.Nunchucks);
             combat = gameObject.AddComponent<BanditoEncounter>();
             moths = gameObject.AddComponent<MothEncounter>();
             support = gameObject.AddComponent<SquadSupport>();
@@ -89,6 +94,7 @@ namespace Flyboyz.Runtime
             moths.StopFight();
             support.enabled = follow.enabled = false;
             mode = choice;
+            centre.position = CurtainRound ? start + Vector3.forward * 12 : room.center;
             if (walker) { walker.gameObject.SetActive(false); Destroy(walker.gameObject); }
             if (mode == 4)
             {
@@ -102,7 +108,7 @@ namespace Flyboyz.Runtime
             won = false;
             foreach (var ally in team) ally.gameObject.SetActive(mode == 3);
             foreach (var partner in partners) partner.gameObject.SetActive(mode == 0);
-            pilot.RequestSpawn(start);
+            pilot.RequestSpawn(CurtainRound ? CurtainStart : start);
             if (mode == 1) combat.BeginSwarm(room);
             if (mode == 2) moths.Begin(room, centre);
             if (mode == 3)
@@ -145,14 +151,12 @@ namespace Flyboyz.Runtime
         private void OnGUI()
         {
             if (!visible) return;
-            var box = new Rect(14, Screen.height - (shown ? 218 : 46), 365, shown ? 204 : 32);
-            GUI.Box(box, "");
             string title = $"F1   PRACTICE    /    {Names[mode]}    /    {(won ? "Clear!" : gear.Selected.ToString())}";
             string text = shown ? title + "\nF2   Partners            F3   Fruit flies\nF4   Moth Assassins    F5   Fight with squad" +
                 $"\nF6   Health {(defense.HealthEnabled ? "on" : "off")}           F7   Detection {(defense.DetectionEnabled ? "on" : "off")}" +
-                "\n1   Fists     2   Staff     3   Pebble     4   Fly paper\nReel   Click enemy, then wall or other foe\nPartners   Light / equal / heavy\nLeft click   Strike / hold for heavy    Space   Dodge" +
+                "\n1   Fists     2   Staff     3   Pebble     4   Fly paper\n5   Needle    6   Nunchucks\nReel   Click enemy, then wall or other foe\nPartners   Light / equal / heavy\nLeft click   Strike / hold for heavy    Space   Dodge" +
                 "\nRight click   Lock / call squad     R   Retry\nLock + left Ctrl   Break moths    F8   Stiltz" : title;
-            GUI.Label(new Rect(box.x + 10, box.y + 5, box.width - 12, box.height - 5), text);
+            HudPanel.Practice(text);
         }
     }
 }

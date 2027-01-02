@@ -23,12 +23,24 @@ namespace Flyboyz.Runtime
         public int Wave => waves == null ? 0 : waves.Index + 1;
         public int Remaining => waves?.Remaining ?? 0;
         public bool Cleared => !spawning && waves != null && waves.Cleared;
+        internal bool NoticedPilot
+        {
+            get
+            {
+                foreach (var enemy in enemies)
+                    if (enemy != null && (enemy.Awareness.Alert || enemy.IsKnockedOut)) return true;
+                return false;
+            }
+        }
         public event Action FightCleared;
 
         private static V Point(Vector3 p) => new V(p.x, p.y, p.z);
 
         public void Begin(Bounds bounds, Vector3[] spawnPoints, params int[] waveSizes) =>
             StartWaves(bounds, spawnPoints, waveSizes, false);
+
+        internal void BeginEntrance(Bounds bounds, Vector3[] slots) =>
+            StartWaves(bounds, slots, new[] { slots.Length - 1 }, true);
 
         public void BeginSwarm(Bounds bounds, int count = FruitSwarm.DefaultCount)
         {

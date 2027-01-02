@@ -12,6 +12,23 @@ namespace Flyboyz.Runtime
         private float elapsed;
         public bool Sealing { get; private set; }
         public bool Briefing { get; set; }
+
+        private bool waking;
+
+        // The kid as pod 05 opens. The player already waits at staging, so a stand-in sits in the pod.
+        public bool Waking
+        {
+            get => waking;
+            set
+            {
+                value &= !Sealing;
+                if (waking == value) return;
+                waking = value;
+                if (child) child.gameObject.SetActive(value);
+                if (value) child.SetPositionAndRotation(pod.position, Quaternion.identity);
+            }
+        }
+
         public bool Frozen { get; set; }
 
         public void Bind(Transform player, Transform kid, Transform briefing, Transform chamber)
@@ -70,7 +87,137 @@ namespace Flyboyz.Runtime
             foreach (var part in pilot) if (part) part.forceRenderingOff = false;
         }
 
-        private void OnDisable() => Finish();
+        private const float FlightTime = 5, CloseTime = 8, EndTime = 11;
+        private float clock, savedLens;
+        private Transform stage, wide, closeUp;
+        private Camera lens;
+        private readonly Transform[] trials = new Transform[3];
+        private readonly Transform[] drops = new Transform[3];
+        public bool Ending => stage != null;
+        // Health, reticle and target marks stay off the picture.
+        public static bool HidesHud { get; private set; }
+
+        private static readonly Vector3[] Eyes = { new Vector3(-80,26,-40),
+            new Vector3(-118,26,-40),
+            new Vector3(-202,32,-40),
+            new Vector3(-226,110,-57),
+            new Vector3(-239,206,-66),
+            new Vector3(-267,222,-44),
+            new Vector3(-283,230,17) };
+        private static readonly Vector3[] Looks = { new Vector3(-118,26,-40),
+            new Vector3(-205,22,-40),
+            new Vector3(-334,12,-95),
+            new Vector3(-460,50,-60),
+            new Vector3(-505,90,0),
+            new Vector3(-505,115,20),
+            new Vector3(-510,134,25) };
+
+        public void BeginEnding(Transform set)
+        {
+            lens = Camera.main;
+            if (!lens || Ending) return;
+            savedLens = lens.fieldOfView;
+            HidesHud = true;
+            stage = set;
+            clock = 0;
+            Transform Socket(string id)
+            {
+                foreach (var t in set.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "socket." + id) return t;
+                throw new System.InvalidOperationException("Missing cutaway socket " + id);
+            }
+            wide = Socket("spy.wide");
+            closeUp = Socket("spy.close");
+            var mantis = Socket("mantis");
+            var doctor = Socket("longlegs");
+            Trim(mantis,"Mantis",Vector3.zero,new Vector3(1.6f,4,1),Color.green);
+            Trim(mantis,"Head",Vector3.up*2,new Vector3(3,1.3f,1),Color.green);
+            Trim(doctor,"Dr. Longlegs",Vector3.zero,new Vector3(2,2,1),Color.white);
+            for (int side=-1;side<=1;side+=2)
+            {
+                Trim(mantis,"Guard",new Vector3(side*1.4f,.6f,0),new Vector3(.45f,2,.6f),Color.green)
+                    .localRotation = Quaternion.Euler(0,0,side*32);
+                for (int j=0;j<4;j++)
+                    Trim(doctor,"Leg",new Vector3(side*1.6f,-.55f+j*.35f,.2f*j),new Vector3(2.8f,.14f,.15f),Color.yellow)
+                        .localRotation = Quaternion.Euler(0,0,side*(j-2)*17);
+            }
+            for (int i=0;i<trials.Length;i++)
+            {
+                Transform socket = Socket("test."+i);
+                trials[i] = Trim(socket,"Trial fly",Vector3.zero,Vector3.one*.9f,Color.black);
+                foreach (int side in new[] {-1,1})
+                    Trim(trials[i],"Wing",new Vector3(side*.64f,.35f,0),new Vector3(.66f,.23f,.25f),Color.white);
+                drops[i] = Trim(socket,"Serum",Vector3.up*3,Vector3.one*.36f,Color.cyan);
+            }
+            var light = Trim(doctor,"Task lamp",new Vector3(0,3,5),Vector3.one*.2f,Color.white).gameObject.AddComponent<Light>();
+            light.range = 25;
+            light.intensity = 900;
+        }
+
+        private void StopEnding()
+        {
+            HidesHud = false;
+            if (!Ending) return;
+            if (lens) lens.fieldOfView = savedLens;
+            stage.gameObject.SetActive(false);
+            stage = null;
+        }
+
+        public bool AdvanceEnding(bool skip)
+        {
+            if (!Ending) return false;
+            clock += Time.unscaledDeltaTime;
+            if (!skip && clock < EndTime) return false;
+            StopEnding();
+            return true;
+        }
+
+        private void FrameEnding()
+        {
+            if (!lens) return;
+            if (clock < FlightTime)
+            {
+                float t = clock / FlightTime * (Eyes.Length-1);
+                int j = Mathf.Min((int)t,Eyes.Length-2);
+                Vector3 eye = Vector3.Lerp(Eyes[j],Eyes[j+1],t-j);
+                Vector3 aim = Vector3.Lerp(Looks[j],Looks[j+1],t-j);
+                lens.fieldOfView = 65;
+                lens.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(aim-eye));
+                return;
+            }
+            stage.gameObject.SetActive(true);
+            bool detail = clock >= CloseTime;
+            Transform mark = detail ? closeUp : wide;
+            lens.fieldOfView = detail ? 51 : 55;
+            lens.transform.SetPositionAndRotation(mark.position,mark.rotation);
+            for (int i=0;i<trials.Length;i++)
+            {
+                float t = Mathf.Clamp01((clock-CloseTime-i*.26f)*1.7f);
+                drops[i].localPosition = Vector3.up*3*(1-t);
+                drops[i].gameObject.SetActive(t<1);
+                if (t >= 1) trials[i].localPosition = Vector3.up*(i==2 ? 1+.25f*Mathf.Sin(clock*15) : -.6f);
+            }
+        }
+
+        public void DrawEnding()
+        {
+            if (clock < 2) return;
+            bool title = clock < FlightTime;
+            var label = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter,
+                fontSize = Screen.height / (title ? 12 : 32), fontStyle = FontStyle.Bold };
+            label.normal.textColor = Color.white;
+            GUI.Box(new Rect(0,Screen.height*(title ? .04f : .8f),Screen.width,Screen.height*.14f),
+                title ? "FLYBOYZ" : clock < CloseTime ? "DRAFT | MANTIS     Show me your progress, Doctor." :
+                "DRAFT | DR. LONGLEGS     Watch the third one.", label);
+        }
+
+        private void OnDisable()
+        {
+            StopEnding();
+            Waking = false;
+            Finish();
+        }
+
         private void OnDestroy()
         {
             if (dad) Destroy(dad.gameObject);
@@ -80,9 +227,10 @@ namespace Flyboyz.Runtime
 
         private void LateUpdate()
         {
+            if (Ending) { FrameEnding(); return; }
             if (Sealing && !Frozen) elapsed += Time.unscaledDeltaTime;
             if (Sealing && elapsed >= Duration) Finish();
-            if (!Sealing && !Briefing) return;
+            if (!Sealing && !Briefing && !Waking) return;
             var cam = Camera.main;
             if (!cam) return;
             Vector3 eye, focus;
@@ -96,6 +244,12 @@ namespace Flyboyz.Runtime
                 door.position = p + new Vector3(0,Mathf.Lerp(1.1f,-1.95f,close),1.55f);
                 eye = p + new Vector3(2.45f,.62f,4.65f);
                 focus = p + new Vector3(-.35f,-.12f,1.12f);
+            }
+            else if (Waking)
+            {
+                // docs/World/EscapeRing.md: five units out from his face.
+                focus = pod.position;
+                eye = focus + Vector3.forward * 5;
             }
             else
             {

@@ -19,6 +19,14 @@ class PrimitiveMaterial(unittest.TestCase):
                         violations.append(f'{path.relative_to(ROOT)} line {n}')
         self.assertEqual(violations, [], 'Use FlightPrimitive.Make')
 
+    def test_no_unity_objects_in_field_initializers(self):
+        """Unity throws when a component makes these before Awake."""
+        made = re.compile(r'^\s+(?:\[.*\] *)?(?:private|public|internal|protected)[^(){};]*= *new (?:MaterialPropertyBlock|Material|Mesh|GameObject|Texture2D|RenderTexture)\(')
+        violations = [f'{path.relative_to(ROOT)} line {n}'
+                      for folder in ('Runtime', 'Presentation') for path in (ROOT / folder).rglob('*.cs')
+                      for n, line in enumerate(path.read_text().splitlines(), 1) if made.search(line)]
+        self.assertEqual(violations, [], 'Create it in Awake or on first use')
+
     def test_bundled_lit_material(self):
         asset = ROOT / 'Runtime/Resources/FlyboyzPrimitive.mat'
         self.assertEqual(list(ROOT.rglob('Resources/FlyboyzPrimitive.mat')), [asset])

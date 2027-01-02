@@ -24,6 +24,7 @@ namespace Flyboyz.Presentation.Targeting
         private TargetLock targeting;
         private SparringDefense defense;
         private Camera view;
+        private NearWings wings;
         private bool slow;
 
         private void Awake()
@@ -31,17 +32,27 @@ namespace Flyboyz.Presentation.Targeting
             rig = GetComponent<FlightCameraRig>();
             marker = GetComponent<TargetMarker>();
             view = GetComponent<Camera>();
+            if (!TryGetComponent(out wings))
+            {
+                wings = gameObject.AddComponent<NearWings>();
+            }
         }
 
         private void OnDisable()
         {
             Listen(null);
             rig.TrackTarget = null;
+            HideMarks();
+        }
+
+        private void HideMarks()
+        {
             marker.SetLocked(null);
             marker.SetCandidate(null);
             marker.SetReticle(false, false);
             marker.SetThreat(null);
             marker.HideZones();
+            wings.Watch(null, null, null);
             marker.SetHover(false, false);
             slow = false;
         }
@@ -57,6 +68,12 @@ namespace Flyboyz.Presentation.Targeting
                 {
                     Track(source.Current);
                 }
+            }
+
+            if (OpeningShots.HidesHud)
+            {
+                HideMarks();
+                return;
             }
 
             // Slow time starts by facing the target, because the camera must hold still while the mouse aims.
@@ -84,6 +101,7 @@ namespace Flyboyz.Presentation.Targeting
                 targeting != null && targeting.Lockable != null && targeting.CanReach(targeting.Lockable));
             Warn(current);
             ShowZones(current);
+            wings.Watch(driver, current, candidate);
             marker.SetHover(driver != null && driver.IsHoverOn, driver != null && driver.IsHoverHeld);
         }
 

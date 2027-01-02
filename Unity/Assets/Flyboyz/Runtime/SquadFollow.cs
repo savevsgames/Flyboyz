@@ -23,6 +23,7 @@ namespace Flyboyz.Runtime
         private const float LostGap = 6, LostSeconds = 3;
         private readonly float[] lost = new float[SquadFormation.Count];
         public SquadClearance Permission { get; set; }
+        internal VeteranExit Exit { get; set; }
         public bool Regroup { get; private set; }
         public bool Regrouped { get; private set; }
         public SquadMotion Motion(int slot) => motion[slot];
@@ -105,6 +106,7 @@ namespace Flyboyz.Runtime
             for (int i = 0; i < roots.Length; i++)
             {
                 if (Support != null && Support.State((Veteran)i) == Duty.Away) continue;
+                if (Exit != null && !Exit.Joined(i)) continue;
                 checking = i;
                 var goal = holds == null ? formation.Goal(i, leader, heading, Regroup) :
                     CorePosition(holds[i].position);

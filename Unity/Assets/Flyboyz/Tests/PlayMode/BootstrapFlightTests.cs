@@ -298,6 +298,33 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
+        public IEnumerator SinkingPastALedgeDoesNotCatchOnItsEdge(
+            [Values(0.02f, 0.1f, 0.3f)] float past, [Values(0f, 130f)] float turn)
+        {
+            const float top = 4f;
+            GameObject ledge = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                ledge.layer = 6;
+                ledge.transform.localScale = new Vector3(3f, 1f, 6f);
+                ledge.transform.position = new Vector3(Lane.x - 1.5f, top - 0.5f, Lane.z);
+                Physics.SyncTransforms();
+                flight.RequestSpawn(Lane + new Vector3(past, top + 1f, 0f));
+                yield return Hold(0.3f);
+                yield return LookTo(0f, turn);
+                yield return Hold(0.05f, Key.C);
+                yield return Hold(3f);
+                Assert.That(flight.IsLowHover, Is.True, "gap " + flight.GroundDistance);
+                Assert.That(flight.transform.position.y, Is.LessThan(1f), "still on the ledge");
+                Assert.That(flight.transform.position.x - Lane.x, Is.LessThan(1f), "pushed too far");
+            }
+            finally
+            {
+                Object.Destroy(ledge);
+            }
+        }
+
+        [UnityTest, Timeout(60000)]
         public IEnumerator EndingLowHoverRunsIntoAWalk()
         {
             yield return StandOnTheFloor();

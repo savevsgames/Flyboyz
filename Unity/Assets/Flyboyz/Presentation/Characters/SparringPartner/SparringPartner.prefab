@@ -93,6 +93,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 616d173eacee48af8dd2263e5390025c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Flyboyz.Runtime::Flyboyz.Runtime.PracticeEnemy
+  lookout: 0
+  coverSeconds: 1
+  reelWeight: 1
 --- !u!114 &621763830079811125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -196,6 +199,10 @@ PrefabInstance:
       value: SparringPartner
       objectReference: {fileID: 0}
     - target: {fileID: 3630675406121278299, guid: bf80d5dbe9e65614dbfd05ffeedc05b8, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4477058955966572590, guid: bf80d5dbe9e65614dbfd05ffeedc05b8, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}

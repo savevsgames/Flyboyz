@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Flyboyz.Presentation.Combat;
 using Flyboyz.Presentation.FlightCamera;
 using Flyboyz.Runtime;
 using UnityEngine;
@@ -9,6 +10,7 @@ namespace Flyboyz.Presentation.SpeedEffect
 {
     /// <summary>
     /// Blurs the scene along the direction of travel and draws comic speed lines while the actor flies fast.
+    /// The same lines build up while he charges a heavy attack in place, and turn gold when it is ready.
     /// The areas around the actor, the locked and next targets and every <see cref="Focus"/> entry stay sharp.
     /// While the blur is strong, this camera also draws objects at lower detail. Objects need an LOD Group or
     /// Mesh LOD for that to change anything.
@@ -43,6 +45,13 @@ namespace Flyboyz.Presentation.SpeedEffect
         [SerializeField, Tooltip("World units around the subject that stay fully sharp.")] private float sharpRadius = 1.1f;
         [SerializeField, Tooltip("World units from the subject where the effect is at full strength.")] private float blurRadius = 2.6f;
 
+        [Header("Charging a heavy attack")]
+        [SerializeField] private Color readyColor = new Color(1f, 0.78f, 0.2f);
+        [SerializeField, Range(0f, 1f), Tooltip("Share of the blur at full charge. Low, so the fight stays readable.")]
+        private float chargeBlur = 0.25f;
+        [SerializeField, Range(0f, 1f), Tooltip("Share of line slots in use at full charge.")]
+        private float chargeDensity = 0.55f;
+
         [Header("Lower detail behind the blur")]
         [SerializeField, Range(0f, 1f), Tooltip("Effect amount at which detail drops, high enough to hide the change.")]
         private float detailDropAt = 0.6f;
@@ -53,6 +62,7 @@ namespace Flyboyz.Presentation.SpeedEffect
         private Camera view;
         private FlightCameraRig rig;
         private TargetLock targeting;
+        private ChargeEffect charge;
         private Material material;
         private SpeedEffectPass pass;
         private Vector3 travel;
@@ -64,6 +74,11 @@ namespace Flyboyz.Presentation.SpeedEffect
 
         /// <summary>What is on screen now, from 0 to 1, with the comfort setting applied.</summary>
         public float Amount => amount.Value * strength;
+
+        /// <summary>The same for the build-up of a heavy attack.</summary>
+        public float ChargeAmount => charge != null ? charge.Progress * strength : 0f;
+
+        private bool ShowsCharge => ChargeAmount > Amount;
 
         /// <summary>Player comfort setting from 0 to 1.</summary>
         public float Strength
@@ -115,6 +130,12 @@ namespace Flyboyz.Presentation.SpeedEffect
 
             // Blending the velocity keeps the streaks steady through a turn and lets a reversal swing round.
             travel = Vector3.Lerp(travel, velocity, 1f - Mathf.Exp(-deltaTime / 0.06f));
+
+            // StrikeAnimator adds it, which can be after this component is enabled.
+            if (charge == null)
+            {
+                charge = flight.GetComponent<ChargeEffect>();
+            }
         }
 
         private void Clear()
@@ -125,7 +146,7 @@ namespace Flyboyz.Presentation.SpeedEffect
 
         private void BeginCamera(ScriptableRenderContext context, Camera rendering)
         {
-            if (rendering != view || Amount <= 0.001f || travel.sqrMagnitude < 0.01f)
+            if (rendering != view || (!ShowsCharge && (Amount <= 0.001f || travel.sqrMagnitude < 0.01f)))
             {
                 return;
             }
@@ -164,12 +185,18 @@ namespace Flyboyz.Presentation.SpeedEffect
         private void UpdateMaterial()
         {
             float tall = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            Vector3 direction = transform.InverseTransformDirection(travel).normalized;
-            material.SetVector(TravelId, new Vector4(direction.x, direction.y, direction.z, Amount));
+            bool charging = ShowsCharge;
+            float flash = charging ? charge.Flash : 0f;
+            Vector3 direction = transform.InverseTransformDirection(charging ? charge.Direction : travel).normalized;
+            material.SetVector(TravelId, new Vector4(
+                direction.x, direction.y, direction.z, charging ? ChargeAmount : Amount));
             material.SetVector(ViewSizeId, new Vector4(
                 tall * view.aspect, tall, 2f * tall / Mathf.Max(view.pixelHeight, 1), Time.unscaledTime % 600f));
-            material.SetVector(LookId, new Vector4(blurLength, lineOpacity, lineDensity, 0f));
-            material.SetColor(LineColorId, lineColor);
+            material.SetVector(LookId, new Vector4(
+                charging ? blurLength * chargeBlur : blurLength,
+                Mathf.Lerp(lineOpacity, 1f, flash),
+                Mathf.Lerp(charging ? chargeDensity : lineDensity, 1f, flash), 0f));
+            material.SetColor(LineColorId, charging && charge.Progress >= 1f ? readyColor : lineColor);
             material.SetColor(InkColorId, inkColor);
 
             int count = 0;

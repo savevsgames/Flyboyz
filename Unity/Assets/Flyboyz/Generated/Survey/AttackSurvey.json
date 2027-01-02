@@ -1,0 +1,11 @@
+{"cracks":[{"room":"room.shiter.serum_lab","key":"seam","centre":[17,-101.04,-62],"size":[8,0.08,0.4]},
+{"room":"room.shiter.serum_lab","key":"split","centre":[19,-101.04,-64.5],"size":[0.4,0.08,5]},
+{"room":"room.shiter.serum_lab","key":"wall","centre":[19,-105.5,-66.94],"size":[0.4,9,0.1]},
+{"room":"room.shiter.serum_lab","key":"break","centre":[17.5,-110,-66.94],"size":[3.4,0.4,0.1]},
+{"room":"room.shiter.atrium","key":"seam","centre":[8,-52.04,6],"size":[8,0.08,0.4]},
+{"room":"room.shiter.atrium","key":"split","centre":[10,-52.04,4],"size":[0.4,0.08,4]}],"water":[{"room":"room.shiter.serum_lab","key":"jet","centre":[19,-115,-66.5],"size":[1,10,1]},
+{"room":"room.shiter.atrium","key":"curtain","centre":[8,-88,6],"size":[6,72,3]}],"lights":[{"room":"room.shiter.serum_lab","key":"lamp","centre":[4.0,-101.075,-53.0]},
+{"room":"room.shiter.serum_lab","key":"anchor.shiter.pod_05.cap","centre":[12.5,-115.4,-60.0]},
+{"room":"room.shiter.atrium","key":"lamp.0","centre":[-13.0,-52.07,0.0]},
+{"room":"room.shiter.atrium","key":"lamp.1","centre":[13.0,-52.07,0.0]}],"falls":[{"room":"room.shiter.serum_lab","key":"tile","start":[21,-101.3,-59],"end":[21,-119.7,-59],"size":[3,0.6,2]},
+{"room":"room.shiter.atrium","key":"roof","start":[8,-52.5,6],"end":[8,-125.5,6],"size":[8,1,4]}],"view":{"centre":[11,-113,-49],"target":[14,-115,-59],"forward":[0.2822162605150792,-0.18814417367671946,-0.9407208683835973]}}

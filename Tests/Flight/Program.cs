@@ -26,7 +26,22 @@ internal static class Program
 
     static void Main()
     {
+        foreach (var build in new[] { FlightBuild.Kid, FlightBuild.Adult })
+        {
+            var body = new FlightCapsule(build);
+            bool adult = build == FlightBuild.Adult;
+            float half = body.Height * .5f + FlightCapsule.Skin;
+            float radius = body.Radius + FlightCapsule.Skin;
+            Check(Math.Abs(body.CenterY - half + (adult ? .762f : .504f)) < .0001f, "sole plane");
+            Check(Math.Abs(body.CenterY + half - (adult ? .878f : .676f)) < .0001f, "helmet plane");
+            Check(Math.Abs(radius - (adult ? .54f : .39f)) < .0001f, "inflated radius");
+            Check(body.Height > 2 * body.Radius && body.CenterY + half < 2, "4 unit tube");
+        }
+        var veteran = new FlightCapsule(FlightBuild.Adult, .65f);
+        Check(Math.Abs(veteran.CenterY - .17f) < .0001f, "independent adult sole");
+        Reject(() => new FlightCapsule(FlightBuild.Adult, float.NaN));
         CheckStamina();
+        CheckWallSweep();
         Near(FlightMotor.Heading(Vector3.UnitY, Vector3.UnitX), Vector3.UnitX, "vertical view");
         Near(FlightMotor.Heading(-Vector3.UnitY, default), Forward, "initial fallback");
         Near(FlightMotor.Wish(Vector3.UnitX, Vector3.UnitX), -Forward, "turned right");
@@ -42,6 +57,7 @@ internal static class Program
         {
             CheckGround(tuning);
             CheckSupport(tuning);
+            CheckBores(tuning);
             foreach (bool boost in new[] { false, true })
             foreach (int degrees in new[] { 15, 45, 75, 90 })
             {
@@ -86,6 +102,45 @@ internal static class Program
         Console.WriteLine($"{checks} checks passed");
     }
 
+    static void CheckWallSweep()
+    {
+        foreach (var tune in new[] { FlightTuning.Precise, FlightTuning.Swift })
+        foreach (bool boost in new[] { false, true })
+        foreach (int angle in new[] { 5, 10, 12, 15, 18, 20, 25, 30, 35, 40, 42, 45, 75, 90 })
+        foreach (int pitch in new[] { 0, 10, -10, 20, -20 })
+        {
+            float a = angle * MathF.PI / 180, p = pitch * MathF.PI / 180;
+            var tangent = new Vector3(0, MathF.Sin(p), MathF.Cos(p));
+            var wish = Vector3.UnitX * MathF.Sin(a) + tangent * MathF.Cos(a);
+            float expected = (boost ? tune.Boost : tune.Cruise) * MathF.Cos(a);
+            Vector3 velocity = default, position = default;
+            float min = float.MaxValue, drift = 0;
+            int contacts = 0;
+            for (int tick = 0; tick < 390; ++tick)
+            {
+                var step = FlightMotor.Step(velocity, wish, boost, tune, Dt);
+                var d = step.Displacement;
+                float hit = (6 - .39f + FlightMotor.WallInset - position.X) * d.Length() / d.X;
+                var actual = hit <= d.Length() * 3 + .02f ? FlightMotor.ClipWall(d, -Vector3.UnitX, hit) : d;
+                velocity = actual == d ? step.Velocity : FlightMotor.AfterContact(step, actual, Dt);
+                position += actual;
+                if (position.X > 5.55f && ++contacts > 1)
+                    min = Math.Min(min, Vector3.Dot(actual, tangent) / Dt);
+                drift = Math.Max(drift, Math.Abs(position.Y * tangent.Z - position.Z * tangent.Y));
+            }
+            Check(contacts > 20 && position.X <= 5.611f, "thin wall");
+            Check(min > expected * .95f - .01f, $"slide {angle} pitch {pitch} got {min} expected {expected}");
+            Check(drift < .01f, "tangent drift");
+        }
+        var move = new Vector3(.1f, .2f, .3f);
+        Near(FlightMotor.ClipWall(Forward, -Forward, 0), Forward, "ignore synthetic overlap normal");
+        var slide = FlightMotor.ClipWall(move, -Vector3.UnitX, .001f);
+        Near(FlightMotor.ClipWall(slide, -Vector3.UnitZ, .001f), Vector3.UnitY * .2f, "corner");
+        Near(FlightMotor.ClipWall(move, Vector3.UnitX, .001f), move, "release");
+        Near(FlightMotor.ClipWall(move, -Vector3.UnitY, .001f), move, "ceiling unchanged");
+        Near(FlightMotor.ClipWall(move, -Vector3.Normalize(Vector3.One), .001f), move, "bore unchanged");
+    }
+
     static void CheckStamina()
     {
         var meter = new FlightStamina();
@@ -127,7 +182,7 @@ internal static class Program
         foreach (float skin in new[] { .04f, .06f })
         foreach (int angle in new[] { 0, 5, 10, 20, 30, -30 })
         {
-            const float radius = .35f, height = .9f;
+            const float radius = .35f, height = FlightGround.CapsuleHeight;
             float normalY = MathF.Cos(angle * MathF.PI / 180);
             float center = FlightGround.CenterY(height, skin);
             // Resting height from the distance between the lower sphere centre and plane.
@@ -141,6 +196,59 @@ internal static class Program
             var actual = step.Displacement - Forward * .0003f;
             actual.Y = actual.Z * MathF.Tan(angle * MathF.PI / 180);
             Near(FlightGround.WalkVelocity(step, actual), step.Velocity, "slope contact");
+        }
+    }
+
+    // Analytic clearance checks. The Unity suite separately exercises triangle seams and camera.
+    static void CheckBores(FlightTuning tuning)
+    {
+        const float skin = .04f, radius = .35f + skin, half = FlightGround.CapsuleHeight * .5f;
+        float center = FlightGround.CenterY(2 * half, skin);
+        float top = center + half + skin;
+        Check(top > .658f && Math.Abs(half + skin - center - .504f) < .00001f, "helmet and soles");
+        foreach (bool boost in new[] { false, true })
+        {
+            Vector3 v = default, p = default;
+            for (int tick = 0; tick < 110; tick++)
+            {
+                var step = FlightMotor.Step(v, Vector3.UnitY, boost, tuning, Dt);
+                float y = Math.Min(10 - top, p.Y + step.Displacement.Y);
+                v = FlightMotor.AfterContact(step, Vector3.UnitY * (y - p.Y), Dt);
+                p.Y = y;
+            }
+            Check(Math.Abs(p.Y + top - 10) < .00001f && Math.Abs(v.Y) < .01f, "ceiling stop");
+            Check(FlightMotor.Step(v, -Vector3.UnitY, boost, tuning, Dt).Displacement.Y < -.005f, "release");
+            foreach (bool round in new[] { false, true })
+            foreach (bool scrape in new[] { false, true })
+            {
+                p = v = default;
+                var wish = scrape ? Vector3.Normalize(new Vector3(.25f, .15f, 1)) : Forward;
+                float expected = (boost ? tuning.Boost : tuning.Cruise) * wish.Z;
+                bool cruising = false;
+                float slowest = float.MaxValue;
+                for (int tick = 0; tick < 400 && p.Z < 52; tick++)
+                {
+                    var step = FlightMotor.Step(v, wish, boost, tuning, Dt);
+                    var next = p + step.Displacement;
+                    // Project both ends of the capsule axis into the bore's free cross-section.
+                    foreach (int sign in new[] { 1, -1 })
+                    {
+                        float offset = center + sign * (half - .35f);
+                        var point = new Vector2(next.X, next.Y + offset);
+                        var edge = new Vector2(2 - radius);
+                        var inside = round ? point / Math.Max(1, point.Length() / edge.X)
+                                           : Vector2.Clamp(point, -edge, edge);
+                        next.X = inside.X;
+                        next.Y = inside.Y - offset;
+                    }
+                    v = FlightMotor.AfterContact(step, next - p, Dt);
+                    float speed = (next.Z - p.Z) / Dt;
+                    cruising |= speed >= .98f * expected;
+                    if (cruising) slowest = Math.Min(slowest, speed);
+                    p = next;
+                }
+                Check(cruising && slowest > .95f * expected && p.Z >= 52, "4-unit bore");
+            }
         }
     }
 

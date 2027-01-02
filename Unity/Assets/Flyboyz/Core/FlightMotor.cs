@@ -75,6 +75,22 @@ namespace Flyboyz.Core
             return new FlightStep(next, (velocity + next) * (0.5f * ramp) + next * (dt - ramp));
         }
 
+        // Sweep the slightly inset capsule ahead, then reserve skin clearance.
+        // Clip only inward travel. A wall must not change the vertical command.
+        public const float WallInset = .002f, WallGap = .01f;
+
+        public static Vector3 ClipWall(Vector3 travel, Vector3 normal, float hitDistance)
+        {
+            if (Math.Abs(normal.Y) > .001f || hitDistance <= 0) return travel;
+            normal.Y = 0;
+            if (normal.LengthSquared() < .99f) return travel;
+            normal = Vector3.Normalize(normal);
+            float inward = -Vector3.Dot(travel, normal);
+            if (inward <= 0) return travel;
+            float room = hitDistance * (inward / travel.Length()) - WallInset - WallGap;
+            return travel + normal * Math.Max(0, inward - Math.Max(0, room));
+        }
+
         // Infer the blocked horizontal direction from the sweep, not individual triangle normals.
         // Keep the end-of-tick velocity (not the average speed) on unobstructed axes.
         public static Vector3 AfterContact(FlightStep step, Vector3 actual, float dt)

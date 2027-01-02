@@ -99,6 +99,23 @@ def planted(rig, size):
     return out
 
 
+def throws(rig, size):
+    """Release data, and the point between his hands from PlayerRoot, in Unity axes, every 0.02 s until he lets go."""
+    out = {}
+    for clip, m in poses.THROWS.items():
+        keys = []
+        for i in range(round(m["release"] / .02) + 1):
+            turns, lift = poses.sample(rig, clip, i * .02)
+            poses.apply(rig, turns, lift * size)
+            bpy.context.view_layer.update()
+            p = tip_point(rig, "Hands")
+            keys.append([round(i * .02, 2), round(-p.x, 3), round(p.z, 3), round(-p.y, 3)])
+        at = Vector(keys[-1][1:])
+        out[clip] = {**m, "aim_error_deg": round(math.degrees(at.angle(Vector(m["away"]))), 1),
+                     "length": poses.CLIPS[clip][1][-1][0], "hands_path": keys}
+    return out
+
+
 def floor_error(rig, obs, size):
     """Largest gap or dip between the lowest boot vertex and the floor while a clip is grounded."""
     worst, ob = 0, obs["Body"]

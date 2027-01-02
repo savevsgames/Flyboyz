@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using Flyboyz.Presentation.Characters.Editor;
+using Flyboyz.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -94,6 +95,45 @@ namespace Flyboyz.Tests.EditMode
                 clip.SampleAnimation(kid, clip.length * 0.5f);
                 Assert.That(Vector3.Distance(root.position, start), Is.LessThan(1e-3f), clip.name);
                 Assert.That(kid.transform.position, Is.EqualTo(Vector3.zero), clip.name);
+            }
+        }
+
+        [Test]
+        public void FloorClipsKeepTheBootsOnTheFloorAfterAnyOther()
+        {
+            AnimationClip[] clips = KidImport.LoadClips();
+            Assert.That(manifest.on_floor, Is.Not.Empty);
+            foreach (string before in new[] { "Hover", "GroundGuard", "Walk" })
+            {
+                foreach (string name in manifest.on_floor)
+                {
+                    // Sampling changes only what a clip animates, so this also finds a clip that leaves out his height.
+                    clips.First(clip => clip.name == before).SampleAnimation(kid, 0f);
+                    AnimationClip sampled = clips.First(clip => clip.name == name);
+                    foreach (float share in new[] { 0f, 0.25f, 0.5f })
+                    {
+                        sampled.SampleAnimation(kid, sampled.length * share);
+                        Assert.That(PosedBounds().min.y, Is.EqualTo(-manifest.floor).Within(0.01f), $"{name} after {before}");
+                    }
+                }
+            }
+        }
+
+        [TestCase("Stand")]
+        [TestCase("Hover")]
+        [TestCase("Walk")]
+        [TestCase("FlyForward")]
+        [TestCase("Boost")]
+        public void SolidBodyFitsBelowCeiling(string name)
+        {
+            const float skin = .04f;
+            float height = FlightGround.CapsuleHeight;
+            float top = FlightGround.CenterY(height, skin) + height * .5f + skin;
+            AnimationClip clip = KidImport.LoadClips().First(c => c.name == name);
+            for (int i = 0; i <= 12; ++i)
+            {
+                clip.SampleAnimation(kid, clip.length * i / 12f);
+                Assert.That(PosedBounds().max.y, Is.LessThan(top), name + " sample " + i);
             }
         }
 

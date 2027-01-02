@@ -21,6 +21,8 @@ Quarryton sits between mountains, a lake and an impact crater. The houseflies li
 Play the military stakes straight. A decorated officer can give a solemn briefing from a wristwatch while ant mechanics haul a single battery with a crane. Humans carry on with their day. An ordinary hand can end a battle without its owner ever seeing the war.
 
 - **Flyboyz.** American airborne squad identity, olive field gear, winged star, improvised equipment. The kid's oversized star helmet and red scarf make him readable from behind. Scarf origin and names of the five are open.
+- **The kid.** About 15 or 16 in human terms, a scrawny version of his father.
+- **The Scout.** One of the four professionals, and female. She is a stealth master, about 18 in human terms, and the youngest member of the squad other than the kid. She is like a big sister to him on the team, and as he grows up they might become good friends who can relate to one another. He has an innocent crush on her that he keeps to himself. She treats him as a little brother, and nothing romantic happens between them in this game. Greg may explore a romance in a later story, once both are adults. Give her anthropomorphic feminine qualities and a practical look. Name open.
 - **The enemy.** Evil Mantis is a patient martial arts master who rescued Dr. Longlegs from the lab. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters occupies the abandoned Booty Upskirts club.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
 
@@ -30,16 +32,33 @@ Third-person single-player action. The player controls Dad for the introduction 
 
 | System | First playable behaviour | What to watch |
 | --- | --- | --- |
-| Flight | Camera-relative horizontal movement, explicit climb and descent, brake to hover, boost with steerable recovery | Can a player stop at a hatch, reverse and look up without losing the horizon? |
+| Flight | W and S follow the view pitch, A and D strafe level. Brake to hover. Hold Shift for fast flight. | Can a player stop at a hatch, reverse and look up without losing the horizon? |
 | Camera | Stable horizon, shorten the boom near walls, return smoothly in open space | Keep the kid and incoming threat visible in a tube, under a ledge and above a target. |
 | Fly-Kwan-Do | Aim a direction and strike. Assist toward a visible reachable target. Chain up, down or across. Counter an incoming hit to redirect momentum. | Show the next target before committing. Never pull the player through a wall or past an enemy they chose. |
 | Fly Time | A well-timed evade briefly slows threats and exposes a counter or escape window | A rising audio cue and readable pose should work without colour alone. |
 | Gadgets | Try a floss grapple to pull toward an anchor or swing a light enemy into a hazard | Reuse a few interactions across rooms. Test the grapple against ordinary flight. |
 | Human reactions | Buzz near a human, lure pursuers into the swat path, evade at the last moment | Show the wind-up and affected space. Offer a way around it. |
 
-**Proposed first bindings.** Mouse look, WASD move, Space climb, Ctrl descend, Shift boost, left click strike, right click counter, Q evade, E interact. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
+**Proposed first bindings.** Mouse look. W flies where the player looks, S reverses it, A and D strafe level. Hold Shift to boost. Left Alt holds the near-ground stance, and E interacts. Left Ctrl stays free. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
 
-**Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Avoid invisible walls and arbitrary fuel limits. Let the player fly around a challenge when the route genuinely permits it.
+**Fighting controls.** Greg wants the chaining to feel like the Batman games. After playing the strike build on January 1 he set the keys below. The keys marked proposed are Fable's suggestions. Equipment is not designed yet.
+
+| Key | Action |
+| --- | --- |
+| Right click | Lock onto the creature at the reticle |
+| Tab | Switch target |
+| Left click | Attack. Keep clicking to chain punches and kicks. Hold a direction to send the chain to the creature that way |
+| Q, held | Block |
+| E | Parry, with good timing. With no attack coming, E interacts (proposed) |
+| R | Dodge |
+| F | Grab and throw in the held direction (proposed) |
+| Space | Launching kick (proposed) |
+| 1 to 4 | Equipment (proposed) |
+| Backspace | Restart, for testing (proposed) |
+
+**Timing matters, like martial arts.** In Greg's words, "you have to left click at the right time to connect well while they are not blocking/parrying/attacking you." So each enemy must clearly show when it is open, blocking, parrying or attacking. Proposed: a badly timed click costs damage or time but does not end the chain, so that chaining stays easy.
+
+**Why platforms matter.** Flight makes height accessible. Platforms offer shelter from currents, a place to operate a switch, a sightline around cover or a launch angle through moving machinery. A gap alone poses little challenge. Ordinary flight, hovering, walking and fighting are free. Moving under boost spends a full stamina bar in 6 seconds. At empty, ease to cruise. After 0.75 seconds without boosting, refill over 3 seconds. Held Shift resumes at 25%. Respawn starts full. Let the player fly around a challenge when the route genuinely permits it.
 
 See [architecture](Architecture.md) for the procedural blockout and [asset register](Assets.md) for provenance.
 
@@ -104,4 +123,4 @@ Group encounters can carry boss weight. Combine locations if needed. Preserve a 
 - Does free flight need manual banking, or is automatic visual banking enough?
 - Can the player reliably choose between a nearer target and one directly above it?
 - How long can Dad's preview last before the player misses those abilities as the kid?
-- Which squad roles, character names and signature technique belong in the final script?
+- Beyond the Scout, which squad roles, character names and signature technique belong in the final script?

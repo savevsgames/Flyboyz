@@ -27,7 +27,16 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
         /// <summary>Scripted look in degrees per second: X right, Y up.</summary>
         public Vector2 LookRate;
 
-        public Vector3? Target;
+        /// <summary>Where the creatures are, or null for none.</summary>
+        public Vector3[] Creatures;
+
+        /// <summary>Index of the tracked creature, or -1 for free look.</summary>
+        public int Locked;
+
+        /// <summary>Index of the creature marked as the next choice, or -1.</summary>
+        public int Candidate;
+
+        public Vector3? Target => Creatures != null && Locked >= 0 ? Creatures[Locked] : (Vector3?)null;
     }
 
     public sealed class CourseStation
@@ -55,7 +64,8 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
         public static readonly IReadOnlyList<CourseStation> Stations = new[]
         {
             VerticalFlight(), RapidReversals(), NarrowPassage(), Obstruction(),
-            Hover(), HighSpeed(), TargetTracking(), StableHorizon(), GroundAndTakeOff()
+            Hover(), HighSpeed(), TargetTracking(), StableHorizon(), GroundAndTakeOff(),
+            LockAndSwitch()
         };
 
         private static CourseStation VerticalFlight()
@@ -160,8 +170,9 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
             return new CourseStation("Target tracking", path.Duration, Floor(-4f), t => new CourseSample
             {
                 Pivot = path.At(t),
-                Target = t < 2f ? new Vector3(0f, 1f, 8f) : t < 4f ? new Vector3(0f, 9f, 6f)
-                    : t < 7.2f ? pass.At(t - 4f) : (Vector3?)null
+                Creatures = new[] { new Vector3(0f, 1f, 8f), new Vector3(0f, 9f, 6f), pass.At(t - 4f) },
+                Locked = t < 2f ? 0 : t < 4f ? 1 : t < 7.2f ? 2 : -1,
+                Candidate = -1
             });
         }
 
@@ -190,6 +201,29 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
             {
                 Pivot = path.At(t),
                 LookRate = new Vector2(0f, t > 2.2f && t < 3.2f ? 45f : t > 3.5f && t < 4.5f ? -45f : 0f)
+            });
+        }
+
+        private static CourseStation LockAndSwitch()
+        {
+            // Lock a creature, close in, circle it at striking range, switch to one behind and above, switch to one
+            // that darts past, then let go.
+            var first = new Vector3(-2f, 0f, 9f);
+            const float range = 3f;
+            const float speed = 10f;
+            Vector3 Circle(float t) => first + FlightCameraSolver.Direction(180f - speed * t / range / MathF.PI * 180f, 0f) * range;
+            Vector3 left = Circle(2f);
+            var close = new Path((0f, Vector3.Zero), (1.2f, Vector3.Zero), (1.8f, Circle(0f)));
+            var second = new Vector3(8f, 7f, -6f);
+            var leave = new Path((0f, left), (0.6f, left), (1.6f, Vector3.Lerp(left, second, 0.75f)), (6f, Vector3.Lerp(left, second, 0.75f)));
+            var dart = new Path((0f, new Vector3(-10f, 1f, -8f)), (5.8f, new Vector3(-10f, 1f, -8f)),
+                (7f, new Vector3(2f, 3f, -14f)), (8f, new Vector3(14f, 5f, -10f)));
+            return new CourseStation("Lock and switch", 8.5f, Floor(-4f), t => new CourseSample
+            {
+                Pivot = t < 1.8f ? close.At(t) : t < 3.8f ? Circle(t - 1.8f) : leave.At(t - 3.8f),
+                Creatures = new[] { first, second, dart.At(t) },
+                Locked = t < 0.8f ? -1 : t < 4.2f ? 0 : t < 5.8f ? 1 : t < 8f ? 2 : -1,
+                Candidate = t < 0.8f ? 0 : t < 4.2f ? 1 : t < 5.8f ? 2 : -1
             });
         }
 

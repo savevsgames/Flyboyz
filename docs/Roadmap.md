@@ -4,7 +4,7 @@ January 1, 2027 · v0.2 · [Game design](GameDesign.md)
 
 **First playable goal:** fly into S.H.I.T.E.R., chain three airborne targets at different heights and brake inside a marked landing ring. A player should want another lap before we add finished art.
 
-This is a proposed schedule. No gameplay milestone has passed yet. Greg directs the game and controls release. Astra integrates routine work on dev. Fable reviews major changes and accepts candidates for main. Astra owns movement and combat rules, encounter state and automated tests. Fable owns Unity scenes, camera, animation, builds and art integration. Invite Greg to playtest without holding up independent development. Keep a single shared playable build.
+This is a proposed schedule. No gameplay milestone has passed yet. Greg directs the game and controls release. Astra integrates routine work on dev. Fable reviews major changes and accepts candidates for main. Astra owns movement and combat rules, encounter state and automated tests. Atlas owns world design and level generation. Fable owns Unity scenes, camera, animation, builds and art integration. Invite Greg to playtest without holding up independent development. Keep a single shared playable build.
 
 [Current work](DevelopmentStatus.md) · [Packages](WorkPackages.md) · [Acceptance](Acceptance.md) · [Asset register](Assets.md)
 
@@ -47,6 +47,8 @@ M0-01 and movement design can proceed together. Agree on M0-02 before connecting
 - **January 22:** cut optional content that introduces blockers. Expand short playtime through meaningful encounters and alternate tactics. Do not count cutscenes, idle time or forced retries as gameplay.
 
 ## Playtest record
+
+Sessions are in [playtests](Playtests.md).
 
 Record build, tester, input device, hardware, start and finish, active play minutes, time spent lost, deaths, skips and first point of confusion. Ask what they thought they could do next. Keep a short list of reproducible blockers separate from preferences.
 

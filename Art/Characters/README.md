@@ -6,7 +6,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | --- | --- |
 | `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
-| `generator/poses.py` | Poses as limb directions, 54 clips, travel, launch and foot data, wing and scarf motion |
+| `generator/poses.py` | Poses as limb directions, 65 clips, travel, launch, throw and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
 | `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
@@ -58,6 +58,36 @@ Clips never move him. `Kid.json` lists, under `moves`, what the movement code ne
 - The preview uses gaps of 1.6 to 3.2 units. For longer ones, try slowing the clip between `travel` start and end instead of raising speed.
 - Collision still wins. If the sweep stops him short, treat it as a miss.
 
+### Chaining on the attack button
+
+For a punch, punch, kick chain, the next clip can start 0.13 s after contact.
+
+| Step | Target in reach | Across a gap |
+| --- | --- | --- |
+| Punch | `StrikePunch`, contact 0.18 | `StrikeDashPunch`, contact 0.34 |
+| Punch | `StrikePunchLeft`, contact 0.18 | `StrikeDashPunch` |
+| Kick | `StrikeSide`, contact 0.20 | `StrikeFlyingKick`, contact 0.36 |
+
+`StrikeLaunchKick` hits a target ahead at 0.26 s and sends it up. Near the ground, `StrikeGroundLauncher` does that job.
+
+## Grabbing, throwing and dodging
+
+Sheet: [grab and throw](review/grab_and_throw.jpg).
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `GrabReach` | Reach out and pull in. Listed in `moves` like a strike. Ends in the hold. | Hands close at 0.18 of 0.38 s |
+| `GrabHold` | Carry, loops | |
+| `ThrowAhead`, `ThrowLeft`, `ThrowRight` | Throw in that direction from his heading | Release 0.26, 0.28, 0.28 |
+| `ThrowBack` | Over his head, then he flips upright | Release 0.32 |
+| `Grabbed` | The held actor, struggling. Loops. Follow with `Knockback` once thrown. | |
+| `EvadeRoll`, `EvadeRollLeft` | Roll right or left | 0.60 s |
+| `EvadeBackflip` | Dodge backwards | 0.60 s |
+
+- **Carry what he holds.** In `throws`, `hands_path` lists `[time, x, y, z]`, the point between his hands from PlayerRoot every 0.02 s until `release`. Keep the held body's near side on that point, not its centre, or it will overlap him. In `GrabHold` use the first entry.
+- **Let go at `release`** and send the body along `away`, relative to his heading. The clips do not turn him, so a side throw leaves him facing the way he was.
+- If the grab misses, cross-fade from `GrabReach` to `Guard` after 0.22 s.
+
 ## Perching and launching
 
 He flies to a surface, lands boots first, coils and springs off. `PerchAhead` is for a wall, object or body in front. `PerchBelow` is for a top surface or an ally's hands. Sheet: [perch and launch](review/perch_and_launch.jpg).
@@ -108,14 +138,15 @@ Stun length, push strength, what is heavy enough to hold still and when he count
 - **Readability.** Helmet stripe and scarf read from behind at 5 units with a 60 degree lens, on light and dark ([actual size](review/chase_camera_actual_size.png)). In fast forward flight the wings cover part of the helmet from directly behind.
 - **Wings.** A plain up-and-down flap cut through the helmet. Leaning the stroke back with body pitch fixed it. Worst remaining contact with helmet, head, arms or legs is 14% of a clip's frames. Wings cross the scarf tails in most clips, which needs runtime scarf motion.
 - **Martial arts.** Every strike lands within 13 degrees of its travel direction for the kid, and the check fails above 25 for any preset.
-- **Shared rig.** The commander and a heavy veteran pass the same checks on all 54 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
+- **Shared rig.** The commander and a heavy veteran pass the same checks on all 65 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
 
 ## Unity
 
-Checked in Unity 6000.7.1f1 on January 1, 2027. `Kid.prefab` stands under `PlayerRoot > PresentationRoot > Visual` in Bootstrap. In Hover he measures 0.505 x 0.471 x 1.149, faces +Z and his left is -X. All 54 clips import, and no collider is on him.
+Checked in Unity 6000.7.1f1 on January 1, 2027. `Kid.prefab` stands under `PlayerRoot > PresentationRoot > Visual` in Bootstrap. In Hover he measures 0.505 x 0.471 x 1.149, faces +Z and his left is -X. The 54 clips made by then import, and no collider is on him.
 
 - `Kid.controller` has one state per clip and no transitions. Start a clip by its name, such as `animator.CrossFadeInFixedTime("StrikeFlyingKick", 0.07f)`.
 - `WingBlur` is off in the prefab.
+- His soles are `floor` (0.504) below PlayerRoot in every clip listed in `on_floor`. Every clip sets the height of the hips, so no clip inherits it from the one before.
 - The FBX round trip also matched in Blender on bones, clips, motion and size. Position and scale curves that never change are left out, which keeps the file near 6 MB.
 
 The scarf tails still cross the wings in most clips and need runtime motion. Close up, thin light edges show between some eye facets.

@@ -1,3 +1,4 @@
+using Flyboyz.Presentation.Targeting;
 using UnityEngine;
 using UnityEngine.Rendering;
 using NVector3 = System.Numerics.Vector3;
@@ -6,12 +7,12 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
 {
     /// <summary>
     /// Editor-only stand-in for the movement controller. Add it to an empty object in a disposable scene and
-    /// press Play. It builds the course, a marker and a camera, then loops the stations.
+    /// press Play. It builds the course, the creatures and a camera, then loops the stations.
     /// Disable it, or delete its object, before the runtime takes ownership of PlayerRoot.
     /// </summary>
     public sealed class FlightCameraPreview : MonoBehaviour
     {
-        [SerializeField, Range(0, 8), Tooltip("Station to play first.")]
+        [SerializeField, Range(0, 9), Tooltip("Station to play first.")]
         private int station;
 
         [SerializeField, Tooltip("Repeat one station instead of playing them all.")]
@@ -26,7 +27,8 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
         private Transform level;
         private Transform root;
         private Transform pivot;
-        private Transform target;
+        private readonly Transform[] creatures = new Transform[3];
+        private TargetMarker marker;
         private FlightCameraRig rig;
         private float time;
 
@@ -45,8 +47,11 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
             pivot = new GameObject("CameraTarget").transform;
             pivot.SetParent(presentation, false);
 
-            target = Shape(PrimitiveType.Sphere, "Target", world.transform, NVector3.Zero, NVector3.One).transform;
-            Destroy(target.GetComponent<Collider>());
+            for (int i = 0; i < creatures.Length; i++)
+            {
+                creatures[i] = Shape(PrimitiveType.Sphere, "Creature " + i, world.transform, NVector3.Zero, NVector3.One).transform;
+                Destroy(creatures[i].GetComponent<Collider>());
+            }
 
             var light = new GameObject("Light").AddComponent<Light>();
             light.type = LightType.Directional;
@@ -59,6 +64,7 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
             view.nearClipPlane = 0.1f;
             view.depth = 100f;
             rig = cameraObject.AddComponent<FlightCameraRig>();
+            marker = cameraObject.AddComponent<TargetMarker>();
 
             Begin(station);
         }
@@ -118,13 +124,20 @@ namespace Flyboyz.Presentation.FlightCamera.Preview
         private void Move(CourseSample sample)
         {
             root.position = ToUnity(sample.Pivot);
-            target.gameObject.SetActive(sample.Target.HasValue);
-            if (sample.Target.HasValue)
+            int count = sample.Creatures?.Length ?? 0;
+            for (int i = 0; i < creatures.Length; i++)
             {
-                target.position = ToUnity(sample.Target.Value);
+                creatures[i].gameObject.SetActive(i < count);
+                if (i < count)
+                {
+                    creatures[i].position = ToUnity(sample.Creatures[i]);
+                }
             }
 
-            rig.TrackTarget = sample.Target.HasValue ? target : null;
+            Transform locked = count > 0 && sample.Locked >= 0 ? creatures[sample.Locked] : null;
+            rig.TrackTarget = locked;
+            marker.SetLocked(locked);
+            marker.SetCandidate(count > 0 && sample.Candidate >= 0 ? creatures[sample.Candidate] : null);
         }
 
         private static GameObject Shape(PrimitiveType type, string name, Transform parent, NVector3 position, NVector3 size)

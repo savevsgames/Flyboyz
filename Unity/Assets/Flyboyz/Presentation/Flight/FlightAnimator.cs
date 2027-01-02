@@ -1,9 +1,13 @@
+using System.Collections.Generic;
 using Flyboyz.Runtime;
 using UnityEngine;
 
 namespace Flyboyz.Presentation.Flight
 {
-    /// <summary>Turns Visual to face the flight path and plays the clip that matches the speed.</summary>
+    /// <summary>
+    /// Turns and tilts Visual along the flight path and plays the clip that matches the movement. In the near-ground
+    /// stance he faces the view instead, so he can back away and sidestep. PlayMove puts a strike or other move on top.
+    /// </summary>
     [DisallowMultipleComponent]
     public sealed class FlightAnimator : MonoBehaviour
     {
@@ -15,15 +19,56 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField, Tooltip("Slower than this horizontally, he keeps facing the same way.")]
         private float minTurnSpeed = 1f;
 
+        [SerializeField, Tooltip("Seconds to close most of a change in tilt.")] private float tiltTime = 0.1f;
+        [SerializeField, Range(0f, 1f), Tooltip("How much of the climb or dive angle he tilts. 0 keeps him upright.")]
+        private float tiltAmount = 1f;
+
         [SerializeField] private float fadeSeconds = 0.15f;
 
+        private const float StepFadeSeconds = 0.07f; // into steps and moves, from the character notes
+        private const float FloorTurnSpeed = 0.25f;
+        private const float WalkBlendSeconds = 0.05f;
+
         private readonly FlightClipSelector selector = new FlightClipSelector();
+        private readonly Dictionary<string, float> clipLengths = new Dictionary<string, float>();
+        private TargetLock targeting;
         private Animator animator;
         private GameObject wingBlur;
-        private float startYaw, yaw, turnRate;
+        private Transform view;
+        private float startYaw, yaw, turnRate, tilt, walkSpeed;
+        private string move;
+        private float moveLeft, moveYaw;
+
+        public bool InStance => selector.InStance;
 
         /// <summary>The clip playing or fading in.</summary>
-        public string Clip => selector.Clip;
+        public string Clip => move ?? selector.Clip;
+
+        /// <summary>True while a clip from PlayMove runs.</summary>
+        public bool IsMoving => move != null;
+
+        /// <summary>
+        /// Plays one clip once from its start, turning him toward facing, then returns to the clip that fits his
+        /// movement. Calling it again cuts into the running move, even with the same clip. Only the picture changes:
+        /// travel, hits and damage belong to gameplay. Returns false when he has no such clip.
+        /// </summary>
+        /// <param name="facing">World direction. Height is ignored, and straight up or down keeps his heading.</param>
+        public bool PlayMove(string clip, Vector3 facing)
+        {
+            if (!isActiveAndEnabled || clip == null || !clipLengths.TryGetValue(clip, out float length))
+            {
+                return false;
+            }
+
+            move = clip;
+            moveLeft = length;
+            facing.y = 0f;
+            moveYaw = facing.sqrMagnitude > 1e-4f ? Heading(facing) : yaw;
+            animator.speed = 1f;
+            animator.CrossFadeInFixedTime(clip, StepFadeSeconds, 0, 0f);
+            wingBlur.SetActive(false);
+            return true;
+        }
 
         private void OnEnable()
         {
@@ -37,6 +82,12 @@ namespace Flyboyz.Presentation.Flight
                 return;
             }
 
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                clipLengths[clip.name] = clip.length;
+            }
+
+            view = Camera.main != null ? Camera.main.transform : null;
             wingBlur = blur.gameObject;
             startYaw = visual.eulerAngles.y;
             flight.PoseReset += ResetPose;
@@ -46,6 +97,10 @@ namespace Flyboyz.Presentation.Flight
         private void OnDisable()
         {
             flight.PoseReset -= ResetPose;
+            if (animator != null)
+            {
+                animator.speed = 1f;
+            }
         }
 
         private void Update()
@@ -61,35 +116,109 @@ namespace Flyboyz.Presentation.Flight
             Turn(velocity, horizontal, deltaTime);
 
             string before = selector.Clip;
-            string clip = selector.Step(horizontal, velocity.y, turnRate, deltaTime);
-            if (clip != before)
+            string clip = selector.Step(
+                new FlightMotion
+                {
+                    Horizontal = horizontal, Vertical = velocity.y, TurnRate = turnRate,
+                    Bearing = Mathf.DeltaAngle(yaw, Heading(velocity)),
+                    Grounded = flight.IsGrounded, LowHover = flight.IsLowHover, GroundDistance = flight.GroundDistance
+                },
+                deltaTime);
+
+            // The selector keeps following the movement under a move, so he returns to the right clip.
+            bool returns = false;
+            if (move != null)
             {
-                animator.CrossFadeInFixedTime(clip, fadeSeconds);
+                moveLeft -= deltaTime;
+                if (moveLeft > 0f)
+                {
+                    walkSpeed = horizontal;
+                    Tilt(velocity, horizontal, deltaTime);
+                    return;
+                }
+
+                move = null;
+                returns = true;
+            }
+
+            if (clip != before || returns)
+            {
+                bool steps = clip == FlightClipSelector.WalkTakeOff || clip == FlightClipSelector.WalkLanding;
+                animator.CrossFadeInFixedTime(clip, steps ? StepFadeSeconds : fadeSeconds, 0, selector.StartTime);
                 wingBlur.SetActive(clip == FlightClipSelector.Boost);
             }
+
+            Tilt(velocity, horizontal, deltaTime);
+
+            // Boots stay put on the floor when the clip runs at the speed he really moves.
+            walkSpeed = before == FlightClipSelector.Walk
+                ? Mathf.Lerp(walkSpeed, horizontal, 1f - Mathf.Exp(-deltaTime / WalkBlendSeconds))
+                : horizontal;
+            animator.speed = clip == FlightClipSelector.Walk
+                ? Mathf.Clamp(walkSpeed / FlightClipSelector.WalkSpeed, 0.2f, 1.7f)
+                : 1f;
         }
 
         private void Turn(Vector3 velocity, float horizontal, float deltaTime)
         {
             float blend = 1f - Mathf.Exp(-deltaTime / Mathf.Max(turnTime, 1e-3f));
             float step = 0f;
-            if (horizontal > minTurnSpeed)
+            bool stance = selector.InStance && view != null;
+            if (move != null)
             {
-                float target = Mathf.Atan2(velocity.x, velocity.z) * Mathf.Rad2Deg;
+                yaw = Mathf.Repeat(yaw + Mathf.DeltaAngle(yaw, moveYaw) * blend, 360f);
+            }
+            else if (stance || horizontal > (flight.IsGrounded ? FloorTurnSpeed : minTurnSpeed))
+            {
+                float target = stance ? view.eulerAngles.y : Heading(velocity);
                 step = Mathf.DeltaAngle(yaw, target) * blend;
                 yaw = Mathf.Repeat(yaw + step, 360f);
-                visual.rotation = Quaternion.Euler(0f, yaw, 0f);
+            }
+            else if (TryGetTarget(out Vector3 toTarget))
+            {
+                // Hovering or standing still, he keeps his eyes on the locked target. No step, so he does not bank.
+                yaw = Mathf.Repeat(yaw + Mathf.DeltaAngle(yaw, Heading(toTarget)) * blend, 360f);
             }
 
             turnRate = Mathf.Lerp(turnRate, step / deltaTime, blend);
         }
 
+        private bool TryGetTarget(out Vector3 toTarget)
+        {
+            toTarget = Vector3.zero;
+            if (targeting == null)
+            {
+                targeting = flight.GetComponent<TargetLock>(); // FlightInputDriver adds it at run time.
+            }
+
+            if (targeting == null || targeting.Current == null)
+            {
+                return false;
+            }
+
+            toTarget = targeting.Current.Aim.position - flight.transform.position;
+            return new Vector2(toTarget.x, toTarget.z).sqrMagnitude > 0.25f; // right above or below has no heading
+        }
+
+        private void Tilt(Vector3 velocity, float horizontal, float deltaTime)
+        {
+            float target = move == null && selector.FollowsPath
+                ? Mathf.Atan2(velocity.y, horizontal) * Mathf.Rad2Deg * tiltAmount
+                : 0f;
+            tilt = Mathf.Lerp(tilt, target, 1f - Mathf.Exp(-deltaTime / Mathf.Max(tiltTime, 1e-3f)));
+            visual.rotation = Quaternion.Euler(-tilt, yaw, 0f);
+        }
+
+        private static float Heading(Vector3 velocity) => Mathf.Atan2(velocity.x, velocity.z) * Mathf.Rad2Deg;
+
         private void ResetPose()
         {
             yaw = startYaw;
-            turnRate = 0f;
+            turnRate = tilt = 0f;
+            move = null;
             visual.rotation = Quaternion.Euler(0f, yaw, 0f);
             selector.Reset();
+            animator.speed = 1f;
             animator.Play(selector.Clip, 0, 0f);
             wingBlur.SetActive(false);
         }

@@ -25,6 +25,9 @@ namespace Flyboyz.Presentation.FlightCamera
 
         /// <summary>World position to keep in frame with the pivot, or null for free look.</summary>
         public Vector3? TrackTarget;
+
+        /// <summary>Any number that differs between targets, so a switch is not mistaken for a fast target.</summary>
+        public int TrackTargetId;
     }
 
     public struct FlightCameraPose
@@ -36,6 +39,12 @@ namespace Flyboyz.Presentation.FlightCamera
 
         /// <summary>Degrees above the horizon. There is no roll, so the horizon is always level.</summary>
         public float Pitch;
+
+        /// <summary>
+        /// Degrees above the horizon for flying "forward". The view pitch in free look, and the line from the pivot
+        /// to the target while tracking, because the view then aims beside and below the target.
+        /// </summary>
+        public float AimPitch;
 
         public float FieldOfView;
 
@@ -68,6 +77,21 @@ namespace Flyboyz.Presentation.FlightCamera
         private float assistRate;
         private float steepTime;
         private float trackPitchRate;
+        private float aimOffset;
+        private float aimRate;
+        private bool targetKnown;
+        private int targetId;
+        private float targetHeading;
+        private float targetPitch;
+        private float targetElevation;
+        private float nominalPitch;
+        private float roomBehind;
+        private float lift;
+        private float liftRate;
+        private bool lifting;
+        private float side = 1f;
+        private float sideRate;
+        private float sideChoice = 1f;
         private float trackBlend;
         private float speedBlend;
         private float drop;
@@ -127,11 +151,26 @@ namespace Flyboyz.Presentation.FlightCamera
             bool tracking = input.TrackTarget.HasValue && IsFinite(input.TrackTarget.Value);
             if (tracking)
             {
-                Track(input.TrackTarget.Value, dt);
+                float aim = Pitch + aimOffset;
+                Track(input.TrackTarget.Value, input.TrackTargetId != targetId, ref aim, dt);
+                aimOffset = aim - Pitch;
+                targetId = input.TrackTargetId;
             }
             else
             {
+                // Once he moves while a ceiling limits the view, the limit becomes his aim. Otherwise the view would
+                // tip back as he leaves the ceiling and bend his path without any input.
+                if (velocity.LengthSquared() > 1f)
+                {
+                    basePitch = MathF.Max(basePitch, Pitch - assistPitch);
+                }
+
                 Look(input.LookYaw, input.LookPitch, dt);
+
+                // What a released target leaves behind fades out.
+                aimOffset *= 1f - Blend(dt, tuning.TrackBlendTime);
+                aimRate = 0f;
+                targetKnown = false;
             }
 
             trackBlend += ((tracking ? 1f : 0f) - trackBlend) * Blend(dt, tuning.TrackBlendTime);
@@ -155,10 +194,19 @@ namespace Flyboyz.Presentation.FlightCamera
             yawRate = 0f;
             trackPitchRate = 0f;
             trackBlend = 0f;
+            aimRate = 0f;
+            targetKnown = false;
+            lift = 0f;
+            liftRate = 0f;
+            lifting = false;
+            side = 1f;
+            sideRate = 0f;
+            sideChoice = 1f;
             speedBlend = 0f;
             shortfall = 0f;
             returnDelay = 0f;
             FeelGround(obstruction, float.PositiveInfinity);
+            aimOffset = 0f;
         }
 
         private void FeelGround(ICameraObstruction obstruction, float dt)
@@ -169,11 +217,13 @@ namespace Flyboyz.Presentation.FlightCamera
             float floor = range;
             float lowest = range;
             float highest = range;
+            roomBehind = range;
             if (obstruction != null)
             {
                 Vector3 back = Direction(yaw + 180f, 0f);
                 float reach = obstruction.ClearDistance(
                     pivot, back, tuning.ProbeRadius, MathF.Max(tuning.FastBoomLength, tuning.BoomLength));
+                roomBehind = reach;
                 Vector3 behind = pivot + back * MathF.Max(reach - tuning.ProbeSkin, 0f);
                 floor = Surface(obstruction, pivot, -Vector3.UnitY, range);
                 lowest = MathF.Min(floor, Surface(obstruction, behind, -Vector3.UnitY, range));
@@ -197,7 +247,7 @@ namespace Flyboyz.Presentation.FlightCamera
         }
 
         private float Pitch =>
-            Clamp(basePitch + assistPitch, MathF.Max(lowestPitch, -tuning.MaxPitch), tuning.MaxPitch);
+            Clamp(basePitch + assistPitch, MathF.Max(Lerp(lowestPitch, -tuning.MaxPitch, LiftBlend), -tuning.MaxPitch), tuning.MaxPitch);
 
         private void Follow(Vector3 newPivot, float dt)
         {
@@ -224,6 +274,11 @@ namespace Flyboyz.Presentation.FlightCamera
                 assistPitch = 0f;
                 assistRate = 0f;
                 steepTime = 0f;
+                return;
+            }
+
+            if (tuning.ClimbAssistPitch <= 0f)
+            {
                 return;
             }
 
@@ -257,7 +312,7 @@ namespace Flyboyz.Presentation.FlightCamera
             assistPitch = Spring(assistPitch, want, ref assistRate, tuning.ClimbAssistTime, 120f, dt);
         }
 
-        private void Track(Vector3 target, float dt)
+        private void Track(Vector3 target, bool changed, ref float aim, float dt)
         {
             basePitch = Pitch;
             assistPitch = 0f;
@@ -267,18 +322,117 @@ namespace Flyboyz.Presentation.FlightCamera
             Vector3 offset = target - pivot;
             if (offset.LengthSquared() < 1e-4f)
             {
+                targetKnown = false;
                 return;
             }
 
-            // Heading is meaningless for a target overhead, so let go of yaw as it gets there.
             float flat = MathF.Sqrt(offset.X * offset.X + offset.Z * offset.Z);
-            float turn = WrapAngle(MathF.Atan2(offset.X, offset.Z) / DegToRad - yaw);
-            float wantYaw = yaw + turn * SmoothStep(0.5f, 2.5f, flat);
-            yaw = WrapAngle(Spring(yaw, wantYaw, ref yawRate, tuning.TrackTime, tuning.TrackMaxTurnRate, dt));
-
+            float heading = MathF.Atan2(offset.X, offset.Z) / DegToRad;
             float elevation = MathF.Atan2(offset.Y, flat) / DegToRad;
             float wantPitch = Clamp(elevation - tuning.TrackPitchBias, tuning.TrackMinPitch, tuning.MaxPitch);
-            basePitch = Spring(basePitch, wantPitch, ref trackPitchRate, tuning.TrackTime, tuning.TrackMaxTurnRate, dt);
+
+            nominalPitch = wantPitch;
+            if (lift > 0f)
+            {
+                // Lifted over him, look halfway between the two.
+                wantPitch = Lerp(wantPitch, Halfway(target), LiftBlend);
+            }
+
+            // Turn along with the same target, so circling it does not leave the view behind. The springs then
+            // only close what remains, which after a new lock or a switch is the whole turn.
+            bool carry = targetKnown && !changed;
+            float carryYaw = carry ? WrapAngle(heading - targetHeading) : 0f;
+            float carryPitch = carry ? wantPitch - targetPitch : 0f;
+            float carryAim = carry ? elevation - targetElevation : 0f;
+            targetKnown = true;
+            targetHeading = heading;
+            targetPitch = wantPitch;
+            targetElevation = elevation;
+
+            // Heading is meaningless for a target overhead, so let go of yaw as it gets there.
+            float hold = SmoothStep(0.5f, 2.5f, flat);
+            yaw = WrapAngle(yaw + Turn(carryYaw * hold, WrapAngle(heading - yaw) * hold, ref yawRate, dt));
+            basePitch += Turn(carryPitch, wantPitch - basePitch, ref trackPitchRate, dt);
+            aim += Turn(carryAim, elevation - aim, ref aimRate, dt);
+        }
+
+        /// <summary>Degrees to turn this step: what the target moved, plus a spring over the rest.</summary>
+        private float Turn(float carry, float error, ref float rate, float dt)
+        {
+            float limit = tuning.TrackMaxTurnRate * dt;
+            carry = Clamp(carry, -limit, limit);
+            float close = Spring(0f, error - carry, ref rate, tuning.TrackTime, tuning.TrackMaxTurnRate, dt);
+            return Clamp(carry + close, -limit, limit);
+        }
+
+        /// <summary>
+        /// Picks a shoulder, 1 for right and -1 for left, that keeps walls from pushing the camera in. Share is how
+        /// much of the distance it can then keep.
+        /// </summary>
+        private float ChooseSide(Vector3 behind, Vector3 right, ICameraObstruction obstruction, out float share)
+        {
+            float best = float.MinValue;
+            float chosen = sideChoice;
+            share = 0f;
+            for (int i = -2; i <= 2; i++)
+            {
+                float choice = i * 0.5f;
+                Vector3 arm = behind + right * (tuning.TrackShoulder * choice);
+                float reach = arm.Length();
+                float clear = obstruction.ClearDistance(pivot, arm / reach, tuning.ProbeRadius, reach) / reach;
+
+                // Prefer an offset, so he does not cover the target, and prefer staying where it is.
+                float score = clear + 0.1f * MathF.Abs(choice) + (choice == sideChoice ? 0.1f : 0f);
+                if (score > best)
+                {
+                    best = score;
+                    chosen = choice;
+                    share = clear;
+                }
+            }
+
+            return chosen;
+        }
+
+        private float LiftBlend => SmoothStep(0f, 20f, lift);
+
+        private float Halfway(Vector3 target)
+        {
+            Vector3 eye = pose.Position;
+            Vector3 ahead = Direction(yaw, 0f);
+            float Angle(Vector3 point) => MathF.Atan2(
+                point.Y - eye.Y, MathF.Max(Vector3.Dot(point - eye, ahead), 0.01f)) / DegToRad;
+            return Clamp((Angle(pivot) + Angle(target)) * 0.5f, -tuning.MaxPitch, tuning.MaxPitch);
+        }
+
+        /// <summary>
+        /// With a wall close behind him while tracking, there is no room to sit behind, so go up and over instead.
+        /// Turning aside would work too, but would turn his controls with it.
+        /// </summary>
+        private Vector3 Lift(Vector3 arm, bool tracking, float dt)
+        {
+            float want = 0f;
+            float length = new Vector2(tuning.BoomLength, tuning.Height).Length();
+            float level = MathF.Atan2(tuning.Height, tuning.BoomLength) / DegToRad - nominalPitch;
+            float back = MathF.Max(roomBehind - tuning.ProbeRadius, 0.05f);
+
+            // With the target high above, the view comes from below and needs little room behind.
+            if (tracking && level > -10f && back < length * MathF.Cos(level * DegToRad))
+            {
+                want = MathF.Max(MathF.Acos(back / length) / DegToRad - level, 0f);
+            }
+
+            lift = MathF.Max(Spring(lift, want, ref liftRate, tuning.LiftTime, tuning.LiftMaxRate, dt), 0f);
+            if (lift < 0.01f)
+            {
+                return arm;
+            }
+
+            // Under a low ceiling come closer, rather than back into the wall.
+            float angle = MathF.Min(level + lift, 89f);
+            float sin = MathF.Max(MathF.Sin(angle * DegToRad), 1e-3f);
+            Vector3 over = Direction(yaw + 180f, angle) * MathF.Min(length, MathF.Max(rise, 0.5f) / sin);
+            return Vector3.Lerp(arm, over, LiftBlend);
         }
 
         private void Place(ICameraObstruction obstruction, float dt)
@@ -294,7 +448,23 @@ namespace Flyboyz.Presentation.FlightCamera
             float fieldOfView = Lerp(tuning.FieldOfView, tuning.FastFieldOfView, speedBlend);
             float height = tuning.Height;
             SkimSurfaces(pitch, fieldOfView, trail.Y, dt, ref boom, ref height);
-            Vector3 arm = up * height + right * (tuning.TrackShoulder * trackBlend) - forward * boom - trail;
+            Vector3 arm = up * height - forward * boom;
+            if (targetKnown && obstruction != null)
+            {
+                // Looking past a shoulder is enough beside a wall. Go over him only when no shoulder has room.
+                ChooseSide(arm - trail, right, obstruction, out float share);
+                lifting = share < (lifting ? 0.8f : 0.6f);
+            }
+
+            arm = Lift(arm, targetKnown && lifting, dt) - trail;
+            if (targetKnown && obstruction != null)
+            {
+                sideChoice = ChooseSide(arm, right, obstruction, out _);
+            }
+
+            side = Spring(side, sideChoice, ref sideRate, tuning.LiftTime, 4f, dt);
+            arm += right * (tuning.TrackShoulder * side * trackBlend);
+            fieldOfView = Lerp(fieldOfView, MathF.Max(fieldOfView, tuning.LiftFieldOfView), LiftBlend);
 
             // Sweep from the real pivot so the camera always keeps a clear line to the character.
             float reach = arm.Length();
@@ -328,6 +498,7 @@ namespace Flyboyz.Presentation.FlightCamera
             pose.Position = pivot + direction * distance;
             pose.Yaw = yaw;
             pose.Pitch = pitch;
+            pose.AimPitch = pitch + aimOffset;
             pose.FieldOfView = fieldOfView;
             pose.Distance = distance;
             pose.SubjectVisibility = SmoothStep(tuning.FadeEnd, tuning.FadeStart, distance);

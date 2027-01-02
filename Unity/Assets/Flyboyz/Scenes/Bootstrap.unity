@@ -19847,6 +19847,7 @@ GameObject:
   - component: {fileID: 1641379811}
   - component: {fileID: 1641379810}
   - component: {fileID: 1641379809}
+  - component: {fileID: 1641379813}
   m_Layer: 7
   m_Name: PlayerRoot
   m_TagString: Untagged
@@ -19944,6 +19945,18 @@ CharacterController:
   m_SkinWidth: 0.04
   m_MinMoveDistance: 0
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1641379813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1641379807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d26c5e6a9904438cbbf3c385f1b59dd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Combat.StrikeAnimator
 --- !u!1 &1644956980
 GameObject:
   m_ObjectHideFlags: 0
@@ -19957,6 +19970,10 @@ GameObject:
   - component: {fileID: 1644956982}
   - component: {fileID: 1644956981}
   - component: {fileID: 1644956985}
+  - component: {fileID: 1644956986}
+  - component: {fileID: 1644956987}
+  - component: {fileID: 1644956988}
+  - component: {fileID: 1644956989}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -20101,7 +20118,7 @@ MonoBehaviour:
     m_Bits: 64
   tuning:
     BoomLength: 5
-    FastBoomLength: 6.5
+    FastBoomLength: 5.5
     Height: 0.9
     FieldOfView: 60
     FastFieldOfView: 72
@@ -20111,10 +20128,16 @@ MonoBehaviour:
     LagTime: 0.1
     MaxLag: 2.3
     MaxPitch: 80
-    ClimbAssistPitch: 50
+    ClimbAssistPitch: 0
     ClimbAssistDelay: 0.35
     ClimbAssistTime: 0.6
-    ClimbAssistMinSpeed: 2
+    ClimbAssistMinSpeed: 1000
+    GroundBoomLength: 4
+    GroundFullHeight: 1
+    GroundEndHeight: 2
+    GroundBlendTime: 0.35
+    GroundFrameEdge: 0.7
+    CeilingMinDistance: 5
     ProbeRadius: 0.25
     ProbeSkin: 0.02
     ReturnDelay: 0.15
@@ -20128,6 +20151,77 @@ MonoBehaviour:
     TrackShoulder: 2.1
     TrackBlendTime: 0.2
     SnapDistance: 10
+--- !u!114 &1644956986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1644956980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 496239393bf94c34969c8625a2bb5b67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Targeting.TargetMarker
+  lockedColor: {r: 1, g: 0.66, b: 0.08, a: 1}
+  candidateColor: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+  outlineColor: {r: 0.05, g: 0.04, b: 0.03, a: 0.85}
+--- !u!114 &1644956987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1644956980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82d76d2e37144d149ff783759950382e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Targeting.TargetPresenter
+  driver: {fileID: 1641379810}
+--- !u!114 &1644956988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1644956980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67d68da682864ee89fc47628a69ae640, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Stamina.StaminaMeter
+  flight: {fileID: 1641379811}
+  subject: {fileID: 2057207836}
+  readyColor: {r: 1, g: 0.78, b: 0.2, a: 1}
+  tiredColor: {r: 0.95, g: 0.25, b: 0.15, a: 1}
+  trackColor: {r: 0.05, g: 0.04, b: 0.03, a: 0.75}
+  fullDelay: 0.4
+--- !u!114 &1644956989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1644956980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd85131c501a4037a6fc92110bc3c042, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.SpeedEffect.SpeedEffectDriver
+  flight: {fileID: 1641379811}
+  subject: {fileID: 2057207836}
+  shader: {fileID: 4800000, guid: 5af3e0a356564f6ebbda152b65d2221b, type: 3}
+  strength: 1
+  blurLength: 0.16
+  lineOpacity: 0.75
+  lineDensity: 0.4
+  lineColor: {r: 1, g: 0.98, b: 0.92, a: 1}
+  inkColor: {r: 0.03, g: 0.03, b: 0.05, a: 1}
+  sharpRadius: 1.1
+  blurRadius: 2.6
+  detailDropAt: 0.6
+  detailScale: 0.4
 --- !u!1 &1666753739
 GameObject:
   m_ObjectHideFlags: 0

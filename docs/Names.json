@@ -2,10 +2,13 @@
   "actor": ["actor.dad", "actor.kid", "actor.veteran_01", "actor.veteran_02", "actor.veteran_03", "actor.veteran_04", "actor.general_fliesenhover", "actor.evil_mantis", "actor.dr_longlegs", "actor.smitty", "actor.stiltz"],
   "species": ["species.housefly", "species.fruit_fly"],
   "room": ["room.shiter.atrium", "room.shiter.hangar", "room.shiter.training", "room.shiter.barracks", "room.shiter.engineering", "room.shiter.i8_command", "room.shiter.serum_lab"],
-  "anchor": ["anchor.shiter.pod_01", "anchor.shiter.pod_02", "anchor.shiter.pod_03", "anchor.shiter.pod_04", "anchor.shiter.pod_05"],
+  "anchor": ["anchor.shiter.pod_01", "anchor.shiter.pod_02", "anchor.shiter.pod_03", "anchor.shiter.pod_04", "anchor.shiter.pod_05",
+             "anchor.shiter.player_start", "anchor.shiter.training_entry",
+             "anchor.shiter.training_enemy_01", "anchor.shiter.training_enemy_02", "anchor.shiter.training_enemy_03"],
   "Gameplay": {
     "Move": "Vector2", "Look": "Vector2", "Climb": "Axis", "Boost": "Button",
-    "Strike": "Button", "Counter": "Button", "Evade": "Button", "Interact": "Button", "Pause": "Button"
+    "Strike": "Button", "Counter": "Button", "Evade": "Button", "Interact": "Button", "Pause": "Button", "LowHover": "Button",
+    "LaunchKick": "Button", "GrabThrow": "Button", "SwitchTarget": "Button", "Equipment1": "Button", "Equipment2": "Button", "Equipment3": "Button", "Equipment4": "Button"
   },
   "clips": [
     "Hover", "Stand", "Guard", "FlyForward", "Boost", "Climb", "Dive", "BankLeft", "BankRight",
@@ -16,7 +19,9 @@
     "Walk", "WalkTakeOff", "WalkLanding",
     "GroundGuard", "GroundForward", "GroundBack", "GroundLeft", "GroundRight", "TakeOff",
     "StrikeGroundJab", "StrikeGroundSweep", "StrikeGroundKick", "StrikeGroundSlide", "StrikeGroundLauncher",
-    "Stunned", "Knockback", "KnockbackImpact"
+    "Stunned", "Knockback", "KnockbackImpact",
+    "StrikePunchLeft", "StrikeLaunchKick", "EvadeRollLeft", "EvadeBackflip",
+    "GrabReach", "GrabHold", "ThrowAhead", "ThrowBack", "ThrowLeft", "ThrowRight", "Grabbed"
   ],
   "sockets": ["Socket_Helmet", "Socket_Back", "Socket_Hand_L", "Socket_Hand_R"]
 }

@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Text.Json;
 using Flyboyz.Presentation.FlightCamera;
 using Flyboyz.Presentation.FlightCamera.Preview;
+using Flyboyz.Presentation.Targeting;
 
 // Checks the camera logic without Unity. Exit code is the number of failed checks.
 // "--trace <file>" also writes the stations at 60 frames per second for replay.
@@ -32,6 +33,10 @@ internal static class Program
         CheckHover();
         CheckHighSpeed();
         CheckTracking();
+        CheckLockAndSwitch();
+        CheckLockedSteering();
+        CheckLockedInRooms();
+        CheckMarker();
         CheckHorizon();
         CheckGround();
         CheckCeiling();
@@ -213,6 +218,195 @@ internal static class Program
         Check($"Tracking: releasing the target moves the view {release:0.0}", release < 0.1f);
     }
 
+    private static void CheckLockAndSwitch()
+    {
+        List<Frame> frames = Run(Station("Lock and switch"), 60f);
+        IEnumerable<Frame> Between(float from, float to) => frames.Where(f => f.Time > from && f.Time < to);
+        static float Off(Frame f)
+        {
+            Vector3 to = f.Input.TrackTarget.Value - f.Input.Pivot;
+            return MathF.Abs(MathF.IEEERemainder(MathF.Atan2(to.X, to.Z) * 180f / MathF.PI - f.Pose.Yaw, 360f));
+        }
+
+        float circling = Between(2.1f, 3.8f).Max(Off);
+        Check($"Lock: circling at 3 units and 10 units/s leaves the view {circling:0.0} degrees behind", circling < 3f);
+
+        float edge = Between(1.6f, 4.2f).Concat(Between(5f, 5.8f)).Concat(Between(6.6f, 8f)).Max(f => Edge(f.Pose, f.Input.TrackTarget.Value));
+        Check($"Lock: once the view has arrived the creature stays within {edge:0.00} of the frame", edge < 0.9f);
+
+        float turn = 0f, jerk = 0f, last = 0f;
+        for (int i = 1; i < frames.Count; i++)
+        {
+            float rate = MathF.IEEERemainder(frames[i].Pose.Yaw - frames[i - 1].Pose.Yaw, 360f) * 60f;
+            turn = MathF.Max(turn, MathF.Abs(rate));
+            if (frames[i].Time > 4.2f) jerk = MathF.Max(jerk, MathF.Abs(rate - last));
+            last = rate;
+        }
+
+        float arrive = Between(4.2f, 5.8f).First(f => Off(f) < 5f).Time - 4.2f;
+        Check($"Switch: reaches the next creature in {arrive:0.00} s, fastest {turn:0}/s, largest change in one frame {jerk:0}/s",
+            arrive < 0.9f && turn <= 271f && jerk < 90f);
+    }
+
+    // Holds a key as the input driver would and moves along the camera's heading and AimPitch.
+    private static void CheckLockedSteering()
+    {
+        float worst = 0f, viewOnly = 0f, slowest = 0f;
+        foreach (Vector3 direction in Sphere())
+        {
+            foreach (bool aimed in new[] { true, false })
+            {
+                Vector3 target = direction * 12f, pivot = Vector3.Zero;
+                var solver = new FlightCameraSolver(new FlightCameraTuning());
+                FlightCameraPose pose = solver.Snap(pivot, 0f, 0f, null);
+                float nearest = float.MaxValue, when = 0f;
+                for (int i = 0; i < 180; i++)
+                {
+                    pivot += FlightCameraSolver.Direction(pose.Yaw, aimed ? pose.AimPitch : pose.Pitch) * (12f / 60f);
+                    pose = solver.Step(new FlightCameraInput { Pivot = pivot, TrackTarget = target, TrackTargetId = 1 }, null, 1f / 60f);
+                    float d = Vector3.Distance(pivot, target);
+                    if (d < nearest - 1e-3f) { nearest = d; when = i / 60f; }
+                    if (d < 1f) break;
+                }
+
+                if (aimed) { worst = MathF.Max(worst, nearest); slowest = MathF.Max(slowest, when); }
+                else viewOnly = MathF.Max(viewOnly, nearest);
+            }
+        }
+
+        Check($"Locked steering: forward passes within {worst:0.0} of a creature anywhere around him in {slowest:0.0} s, {viewOnly:0.0} if it used the view pitch", worst < 1.6f);
+
+        foreach (float fps in new[] { 30f, 60f, 144f })
+        {
+            Vector3 pivot = Vector3.Zero, target = new Vector3(0f, 0f, 4f);
+            var solver = new FlightCameraSolver(new FlightCameraTuning());
+            FlightCameraPose pose = solver.Snap(pivot, 0f, 0f, null);
+            for (int i = 0; i < fps * 3f; i++)
+            {
+                pivot += FlightCameraSolver.Direction(pose.Yaw + 90f, 0f) * (10f / fps);
+                pose = solver.Step(new FlightCameraInput { Pivot = pivot, TrackTarget = target, TrackTargetId = 1 }, null, 1f / fps);
+            }
+
+            Console.WriteLine($"  Note: holding sideways at 10 units/s from 4 units is {Vector3.Distance(pivot, target):0.0} away after 3 s at {fps} fps");
+        }
+
+        // The aim must not jump when a lock starts or ends.
+        var easing = new FlightCameraSolver(new FlightCameraTuning());
+        float aim = easing.Snap(Vector3.Zero, 0f, 0f, null).AimPitch, jump = 0f;
+        for (int i = 0; i < 180; i++)
+        {
+            Vector3? target = i >= 30 && i < 120 ? new Vector3(0f, 8f, 8f) : (Vector3?)null;
+            FlightCameraPose pose = easing.Step(new FlightCameraInput { TrackTarget = target, TrackTargetId = 1 }, null, 1f / 60f);
+            jump = MathF.Max(jump, MathF.Abs(pose.AimPitch - aim));
+            aim = pose.AimPitch;
+            if (i == 179) Check($"Locked steering: aim moves at most {jump:0.0} degrees a frame and returns to the view, {pose.AimPitch - pose.Pitch:0.0} apart", jump <= 4.6f && MathF.Abs(pose.AimPitch - pose.Pitch) < 0.1f);
+        }
+    }
+
+    // Random places for him and a creature in a plain fighting room, settled for 1.5 seconds.
+    private static void CheckLockedInRooms()
+    {
+        foreach (float high in new[] { 8f, 12f })
+        {
+            BoxWorld room = Room(12f, high);
+            var random = new Random(7);
+            float R(float a) => ((float)random.NextDouble() * 2f - 1f) * a;
+            foreach (bool atWall in new[] { false, true })
+            {
+                int count = 0, squeezed = 0, hidden = 0, lost = 0;
+                float gap = float.MaxValue;
+                while (count < 100)
+                {
+                    var kid = new Vector3(R(5.5f), high * 0.5f + R(high * 0.5f - 0.7f), R(5.5f));
+                    var target = new Vector3(R(5.5f), high * 0.5f + R(high * 0.5f - 0.7f), R(5.5f));
+                    if (atWall) kid.X = MathF.Sign(kid.X) * 5.5f;
+                    Vector3 to = target - kid;
+                    if (to.Length() < 1.5f || to.Length() > 10f) continue;
+                    count++;
+                    var solver = new FlightCameraSolver(new FlightCameraTuning());
+                    FlightCameraPose pose = solver.Snap(kid, MathF.Atan2(to.X, to.Z) * 180f / MathF.PI, 0f, room);
+                    for (int i = 0; i < 90; i++)
+                    {
+                        pose = solver.Step(new FlightCameraInput { Pivot = kid, TrackTarget = target, TrackTargetId = 1 }, room, 1f / 60f);
+                        gap = MathF.Min(gap, room.Distance(pose.Position));
+                    }
+
+                    if (pose.Distance < 2f) squeezed++;
+                    if (pose.SubjectVisibility < 0.5f) hidden++;
+                    if (Edge(pose, target) > 1f) lost++;
+                }
+
+                float Percent(int n) => 100f * n / count;
+                Check($"Room 12 across and {high} high, {(atWall ? "against a wall" : "anywhere")}: closer than 2 units {Percent(squeezed):0}%, him hidden {Percent(hidden):0}%, creature off screen {Percent(lost):0}%, wall gap {gap:0.00}",
+                    Percent(squeezed) < (atWall ? 25f : 8f) && Percent(hidden) < (atWall ? 18f : 3f) && Percent(lost) < 12f && gap > 0.2f);
+            }
+        }
+
+        // Backed straight into a wall with the creature in front, the worst case before.
+        BoxWorld box = Room(12f, 8f);
+        var back = new FlightCameraSolver(new FlightCameraTuning());
+        var start = new Vector3(0f, 2f, 0f);
+        back.Snap(start, 0f, 0f, box);
+        float shown = 0f;
+        FlightCameraPose end = default;
+        for (int i = 0; i < 180; i++)
+        {
+            start.Z = MathF.Max(start.Z - 10f / 60f, -5.5f);
+            end = back.Step(new FlightCameraInput { Pivot = start, TrackTarget = new Vector3(0f, 2f, 1f), TrackTargetId = 1 }, box, 1f / 60f);
+            if (end.SubjectVisibility < 0.5f) shown += 1f / 60f;
+        }
+
+        Check($"Knocked into a wall: ends {end.Distance:0.0} units away, hidden for {shown:0.00} s, him at {Edge(end, start):0.00} and the creature at {Edge(end, new Vector3(0f, 2f, 1f)):0.00} of the frame",
+            end.Distance > 3f && shown < 0.4f && Edge(end, start) < 0.95f && Edge(end, new Vector3(0f, 2f, 1f)) < 0.95f);
+    }
+
+    private static BoxWorld Room(float across, float high)
+    {
+        float side = across * 0.5f + 0.5f, size = across + 2f;
+        return new BoxWorld(new[]
+        {
+            new CourseBox(new Vector3(0f, -0.5f, 0f), new Vector3(size, 1f, size)),
+            new CourseBox(new Vector3(0f, high + 0.5f, 0f), new Vector3(size, 1f, size)),
+            new CourseBox(new Vector3(side, high * 0.5f, 0f), new Vector3(1f, high, size)),
+            new CourseBox(new Vector3(-side, high * 0.5f, 0f), new Vector3(1f, high, size)),
+            new CourseBox(new Vector3(0f, high * 0.5f, side), new Vector3(size, high, 1f)),
+            new CourseBox(new Vector3(0f, high * 0.5f, -side), new Vector3(size, high, 1f))
+        });
+    }
+
+    private static void CheckMarker()
+    {
+        var pose = new FlightCameraSolver(new FlightCameraTuning()).Snap(Vector3.Zero, 30f, 10f, null);
+        Vector3 At(float right, float up, float forward) => pose.Position
+            + FlightCameraSolver.Direction(pose.Yaw + 90f, 0f) * right + FlightCameraSolver.Direction(pose.Yaw, pose.Pitch + 90f) * up
+            + FlightCameraSolver.Direction(pose.Yaw, pose.Pitch) * forward;
+        MarkerPlacement Place(Vector3 point, float radius = 0.5f)
+        {
+            Vector3 o = point - pose.Position;
+            return TargetMarkerLayout.Place(new Vector3(
+                Vector3.Dot(o, FlightCameraSolver.Direction(pose.Yaw + 90f, 0f)), Vector3.Dot(o, FlightCameraSolver.Direction(pose.Yaw, pose.Pitch + 90f)),
+                Vector3.Dot(o, FlightCameraSolver.Direction(pose.Yaw, pose.Pitch))), radius, pose.FieldOfView, 16f / 9f);
+        }
+
+        MarkerPlacement centre = Place(At(0f, 0f, 10f)), far = Place(At(0f, 0f, 60f)), huge = Place(At(0f, 0f, 1f), 3f);
+        Check($"Marker: fits the creature at {centre.Size:0.000}, at least {far.Size:0.000} far away, at most {huge.Size:0.00} up close",
+            centre.Visible && centre.Position.Length() < 1e-3f && centre.Size > 0.08f && far.Size >= 0.03f && huge.Size < 0.8f);
+
+        bool edges = true;
+        foreach (Vector3 direction in Sphere())
+        {
+            MarkerPlacement m = Place(pose.Position + direction * 15f);
+            Vector3 offset = direction * 15f;
+            float right = Vector3.Dot(offset, FlightCameraSolver.Direction(pose.Yaw + 90f, 0f));
+            edges &= float.IsFinite(m.Position.X) && float.IsFinite(m.Position.Y);
+            edges &= MathF.Abs(m.Position.X) < 16f / 9f && MathF.Abs(m.Position.Y) < 1f;
+            edges &= m.Visible == (Edge(pose, pose.Position + offset) <= 0.95f);
+            if (!m.Visible && MathF.Abs(right) > 1f) edges &= MathF.Sign(m.Position.X) == MathF.Sign(right);
+        }
+
+        Check("Marker: a creature off screen or behind gets an arrow on the correct side, always inside the frame", edges);
+    }
+
     private static void CheckHorizon()
     {
         // The pose cannot express roll. What can go wrong is reaching the pole, where heading flips.
@@ -312,6 +506,30 @@ internal static class Program
         for (int i = 0; i < 30; i++) press.Step(new FlightCameraInput { Pivot = new Vector3(0f, 9.8f, 0f), LookPitch = -5f }, world, 1f / 60f);
         float held = press.Pose.Pitch;
         press.Step(new FlightCameraInput { Pivot = new Vector3(0f, 9.8f, 0f), LookPitch = 5f }, world, 1f / 60f);
+        // Flying down along the view, out from under a ceiling, must hold one straight line.
+        float bend = 0f;
+        foreach (int look in new[] { -40, -70 })
+        {
+            var leave = new FlightCameraSolver(new FlightCameraTuning { ClimbAssistPitch = 0f });
+            var pivot = new Vector3(0f, 9.5f, 0f);
+            FlightCameraPose pose = leave.Snap(pivot, 0f, look, world);
+            float start = pose.AimPitch;
+            for (int i = 0; i < 40; i++)
+            {
+                pivot += FlightCameraSolver.Direction(0f, pose.AimPitch) * (10f / 60f);
+                pose = leave.Step(new FlightCameraInput { Pivot = pivot }, world, 1f / 60f);
+                bend = MathF.Max(bend, MathF.Abs(pose.AimPitch - start));
+            }
+        }
+
+        Check($"Ceiling: flying away along the view bends the path {bend:0.0} degrees", bend < 2f);
+
+        // With climb assist at zero the view only moves with the mouse, also when backing up a slope.
+        var fixedView = new FlightCameraSolver(new FlightCameraTuning { ClimbAssistPitch = 0f });
+        var back = new Vector3(0f, 2f, 0f);
+        fixedView.Snap(back, 0f, -45f, null);
+        for (int i = 0; i < 90; i++) fixedView.Step(new FlightCameraInput { Pivot = back -= FlightCameraSolver.Direction(0f, -45f) / 6f }, null, 1f / 60f);
+        Check($"Climb assist off: view stays at {fixedView.Pose.Pitch:0.0} while backing up", MathF.Abs(fixedView.Pose.Pitch + 45f) < 0.01f);
         Check($"Ceiling: looking down stops at {held:0} and comes back at once", held < -15f && press.Pose.Pitch > held + 4.9f);
     }
 
@@ -434,7 +652,7 @@ internal static class Program
             var input = new FlightCameraInput
             {
                 Pivot = sample.Pivot, LookYaw = sample.LookRate.X / rate, LookPitch = sample.LookRate.Y / rate,
-                TrackTarget = sample.Target
+                TrackTarget = sample.Target, TrackTargetId = sample.Locked
             };
             frames.Add(new Frame(i / rate, input, solver.Step(input, world, 1f / rate)));
         }
@@ -491,13 +709,16 @@ internal static class Program
     private static void WriteTrace(string path)
     {
         static float[] V(Vector3 v) => new[] { v.X, v.Y, v.Z }.Select(x => MathF.Round(x, 3)).ToArray();
+        static IEnumerable<float> Creatures(CourseSample sample) => sample.Creatures == null
+            ? Array.Empty<float>()
+            : new float[] { sample.Locked, sample.Candidate }.Concat(sample.Creatures.SelectMany(V));
         File.WriteAllText(path, JsonSerializer.Serialize(FlightCameraCourse.Stations.Select(s => new
         {
             name = s.Name,
             boxes = s.Boxes.Select(b => V(b.Center).Concat(V(b.Size)).Append(b.Yaw)),
             frames = Run(s, 60f).Select(f => V(f.Pose.Position)
                 .Concat(new[] { f.Pose.Yaw, f.Pose.Pitch, f.Pose.FieldOfView, f.Pose.SubjectVisibility }.Select(x => MathF.Round(x, 2)))
-                .Concat(V(f.Input.Pivot)).Concat(f.Input.TrackTarget.HasValue ? V(f.Input.TrackTarget.Value) : Array.Empty<float>()))
+                .Concat(V(f.Input.Pivot)).Concat(Creatures(s.Sample(f.Time))))
         })));
     }
 

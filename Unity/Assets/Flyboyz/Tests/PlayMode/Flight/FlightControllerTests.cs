@@ -21,7 +21,6 @@ namespace Flyboyz.Tests.PlayMode
         private const int WorldLayer = 6;
         private const int World = 1 << WorldLayer;
         private const float BodyRadius = 0.35f;
-        private const float BodyHalfHeight = 0.45f;
 
         private readonly List<Object> spawned = new List<Object>();
         private FlightController flight;
@@ -61,12 +60,41 @@ namespace Flyboyz.Tests.PlayMode
             MakePlayer(FlightController.Profile.Precise, Vector3.zero);
             var body = root.GetComponent<CharacterController>();
             Assert.That(body.height * .5f + body.skinWidth - body.center.y, Is.EqualTo(FlightGround.Sole).Within(.0001f));
-            Assert.That(body.height, Is.EqualTo(0.9f));
+            Assert.That(body.height, Is.EqualTo(FlightGround.CapsuleHeight));
             Assert.That(body.radius, Is.EqualTo(0.35f));
             Assert.That(body.stepOffset, Is.Zero);
             Assert.That(body.slopeLimit, Is.EqualTo(90f));
             Assert.That(body.skinWidth, Is.EqualTo(0.04f));
             Assert.That(body.minMoveDistance, Is.Zero);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator HandoffChangesFloorAndCeilingTogether()
+        {
+            Time.captureFramerate = 50;
+            Box(Vector3.down * .5f, new Vector3(40, 1, 40));
+            Box(Vector3.up * 4.5f, new Vector3(40, 1, 40));
+            MakePlayer(FlightController.Profile.Precise, Vector3.up * FlightGround.Sole);
+            var body = root.GetComponent<CharacterController>();
+            foreach (var build in new[] { FlightBuild.Adult, FlightBuild.Kid })
+            {
+                bool adult = build == FlightBuild.Adult;
+                Vector3 spawn = Vector3.up * (adult ? .70f : .504f);
+                flight.RequestSpawn(spawn, build);
+                yield return Ticks(2);
+                Assert.That(flight.Build, Is.EqualTo(build));
+                Assert.That(body.radius, Is.EqualTo(adult ? .50f : .35f));
+                Assert.That(flight.GroundDistance, Is.LessThan(.01f));
+                Assert.That(flight.IsGrounded, Is.True);
+                Fly(Vector2.zero, 1, false);
+                yield return Ticks(50);
+                Assert.That(root.position.y, Is.EqualTo(4f - (adult ? .94f : .676f)).Within(.025f));
+                Fly(Vector2.zero, 0, false);
+                flight.RequestSpawn(spawn);
+                yield return Ticks(2);
+                Assert.That(flight.Build, Is.EqualTo(build));
+                Assert.That(flight.IsGrounded, Is.True);
+            }
         }
 
         [UnityTest, Timeout(30000)]
@@ -300,7 +328,7 @@ namespace Flyboyz.Tests.PlayMode
         [UnityTest]
         public IEnumerator WallSlideKeepsSpeedAndStaysOutside(
             [Values] FlightController.Profile profile, [Values(false, true)] bool boost,
-            [Values(15f, 45f, 75f, 90f)] float degreesIntoWall)
+            [Values(5f, 10f, 12f, 15f, 18f, 20f, 45f, 75f, 90f)] float degreesIntoWall)
         {
             Time.captureFramerate = 50;
             const float face = 6f;
@@ -313,7 +341,9 @@ namespace Flyboyz.Tests.PlayMode
             float tangent = Speed(profile, boost) * Mathf.Cos(angle);
             float slowest = float.MaxValue, farthest = 0f, last = 0f;
             int touching = 0;
-            for (int i = 0; i < 220; i++)
+            // At five degrees cruise needs more than 220 ticks even to reach the wall.
+            int duration = !boost && degreesIntoWall == 5f ? 390 : 220;
+            for (int i = 0; i < duration; i++)
             {
                 yield return new WaitForFixedUpdate();
                 float along = (root.position.z - last) / Time.fixedDeltaTime;
@@ -331,9 +361,25 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(farthest, Is.LessThan(face - BodyRadius + 0.005f), "Body went into the wall");
             Assert.That(slowest, Is.GreaterThan(tangent * 0.95f - 0.01f));
 
-            // Known failure at Swift boost, 15 degrees: crossing the diagonal of the wall's face, where its two
-            // triangles meet, Unity can report a tilted contact normal, which becomes vertical speed.
+            // Crossing the face diagonal must preserve both tangent speed and altitude.
             Assert.That(Mathf.Abs(root.position.y), Is.LessThan(0.01f), "Wall pushed the actor off height");
+        }
+
+        [UnityTest]
+        public IEnumerator SlideRetryStopsAtRealCorner()
+        {
+            Time.captureFramerate = 50;
+            Box(new Vector3(6.1f, 0, 50), new Vector3(.2f, 40, 140));
+            Box(new Vector3(0, 0, 40.1f), new Vector3(40, 40, .2f));
+            MakePlayer(FlightController.Profile.Swift, Vector3.zero);
+            Fly(new Vector2(.26f, .966f), 0, true);
+            yield return Ticks(130);
+            Assert.That(root.position.x, Is.InRange(5.5f, 6f - BodyRadius + .005f));
+            Assert.That(root.position.z, Is.InRange(39.5f, 40f - BodyRadius + .005f));
+            Assert.That(flight.Velocity.magnitude, Is.LessThan(.1f));
+            Fly(Vector2.down, 0, false);
+            yield return Ticks(10);
+            Assert.That(root.position.z, Is.LessThan(39f));
         }
 
         [UnityTest]
@@ -347,7 +393,8 @@ namespace Flyboyz.Tests.PlayMode
             Fly(Vector2.zero, 1f, boost);
             yield return Ticks(110);
             var body = root.GetComponent<CharacterController>();
-            float gap = ceiling - (BodyHalfHeight + body.center.y + body.skinWidth) - root.position.y;
+            float gap = ceiling - (body.height * .5f + body.center.y + body.skinWidth) - root.position.y;
+            Assert.That(ceiling - root.position.y, Is.GreaterThan(.658f), "Hover body crossed the ceiling");
             float upward = flight.Velocity.y;
             Vector3 start = root.position;
 

@@ -75,6 +75,24 @@ namespace Flyboyz.Core
             return new FlightStep(next, (velocity + next) * (0.5f * ramp) + next * (dt - ramp));
         }
 
+        // Only retry an established level slide that suddenly lost most of its travel.
+        // The last successful sweep supplies a tangent independent of the seam normal.
+        public static Vector3 SlideRetry(Vector3 lastSlide, Vector3 requested, Vector3 actual)
+        {
+            float length = lastSlide.Length();
+            if (length < .001f || requested.Y != 0 || lastSlide.Y != 0) return Vector3.Zero;
+            Vector3 tangent = lastSlide / length;
+            float along = Vector3.Dot(requested, tangent);
+            if (along < .7f * requested.Length() || along < .001f) return Vector3.Zero;
+            float done = Vector3.Dot(actual, tangent);
+            if (done < -.0001f || done >= .5f * along) return Vector3.Zero;
+            // Bias the sweep very slightly away from the wall to clear the shared edge.
+            Vector3 into = requested - along * tangent;
+            float side = into.Length();
+            Vector3 relief = side > .0001f ? into * (Math.Min(.001f, side) / side) : Vector3.Zero;
+            return tangent * (along - Math.Max(0, done)) - relief;
+        }
+
         // Infer the blocked horizontal direction from the sweep, not individual triangle normals.
         // Keep the end-of-tick velocity (not the average speed) on unobstructed axes.
         public static Vector3 AfterContact(FlightStep step, Vector3 actual, float dt)

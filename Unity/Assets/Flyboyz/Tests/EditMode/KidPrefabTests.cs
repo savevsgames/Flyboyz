@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using Flyboyz.Presentation.Characters.Editor;
+using Flyboyz.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -115,6 +116,24 @@ namespace Flyboyz.Tests.EditMode
                         Assert.That(PosedBounds().min.y, Is.EqualTo(-manifest.floor).Within(0.01f), $"{name} after {before}");
                     }
                 }
+            }
+        }
+
+        [TestCase("Stand")]
+        [TestCase("Hover")]
+        [TestCase("Walk")]
+        [TestCase("FlyForward")]
+        [TestCase("Boost")]
+        public void SolidBodyFitsBelowCeiling(string name)
+        {
+            const float skin = .04f;
+            float height = FlightGround.CapsuleHeight;
+            float top = FlightGround.CenterY(height, skin) + height * .5f + skin;
+            AnimationClip clip = KidImport.LoadClips().First(c => c.name == name);
+            for (int i = 0; i <= 12; ++i)
+            {
+                clip.SampleAnimation(kid, clip.length * i / 12f);
+                Assert.That(PosedBounds().max.y, Is.LessThan(top), name + " sample " + i);
             }
         }
 

@@ -27,7 +27,7 @@ Play the military stakes straight. A decorated officer can give a solemn briefin
 - **Jackpot.** A veteran and the engineer, who loves gadgets. Over time he teaches the kid to use new weapons, which is how they unlock.
 - **Commander Conquer.** The second in command, a veteran with a moustache. He tries to take the lead after Dad, but can't keep the squad together.
 - **The enemy.** Evil Mantis is a patient martial arts master and a natural leader. He broke out of his cage first and then freed Dr. Longlegs and the others. In Greg's words he is "like magneto - powerful and wants to protect insect kind over humanity". The I8 wants to live in harmony with humans. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters is an abandoned, "infested" club. Its old name, Boony Outskirts, is crossed out, and Booty Upskirts is spray painted over it.
-- **The fruit fly army.** Bred immune to pesticide. They fill a whole room in formation, like a legion, practically foaming at the mouth to get out and ruin food crops all over the world.
+- **The fruit fly army.** Bred immune to pesticide. They fill a whole room in formation, like a legion, excited to get out and ruin food crops all over the world. Greg's "foaming at the mouth" means eager, like an army before a battle. A few may really foam, but not all of them.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
 
 ## Backstory: the cage, the serum and the army
@@ -61,6 +61,29 @@ Greg set the rest on January 2 as well:
 
 **Places Greg wants as scenes:** S.H.I.T.E.R., the family home with its attic, the safehouse, the lab with the cage and the video feeds, places where Mantis's insects harvest resources, the local farms, the fly hospital, the Booty Upskirts headquarters, and inside it the room that holds the army. The rest of the city is in the proposed [city plan](World/City.md).
 
+### Greg's review of the places
+
+Greg reviewed the concept pictures on January 2. Where this differs from older text or from a study, this wins.
+
+- **The attic is the human family's storage space.** It holds Christmas ornaments, a rocking horse the kids are too old for, photo albums, toys and clothes. The fly family lives among those things, for example with a fly-sized kitchen table beside a stack of cookbooks. There is no dollhouse, neither inside nor in a view from outside. The training course is good as it is.
+- **The assassination attempt.** The Moth Assassins never work alone. They work with spiders: the moths block out the light, and the spiders strike in the darkness. The kid is lying down and relaxing while they sneak up on him, and he has to fight his way out.
+- **The club front belongs to the fruit flies.** They stand in line, waiting to get in. Smitty the dung beetle and Stiltz the walking stick are the doormen, and welcome the soldiers to Mantis's army. Moths are not the focus there.
+- **The ants are good guys.** They never work for Mantis.
+- **The lab** is slightly more white and sterile, but not futuristic. Mantis's old cage has an Asian-inspired theme: he built himself a training dojo and a meditation area there, and pretended to be like Bruce Deez.
+- **The attack on the farms** is a thick formation of troops, not a tornado.
+- **The fly hospital** is full of insects wounded in the attack, not only Dad. Mom can still be visiting. She and Dad call the kid together over walkie-talkie and tell him that Dad is proud of him.
+- **The mountain lift.** Teams carry the loads along the line of the ski lift. They don't use the lift itself, because the humans would notice.
+- **S.H.I.T.E.R., the safehouse and the fruit stall** are good as drawn.
+
+**Fable's reading of the review, not Greg's words:**
+
+- **The market mill is the ants' own mill.** They grind grain there, and Mantis's fruit flies steal it to feed the army. Greg asked what is happening in that picture, and this is the proposed answer.
+- At the mountain lift, fruit flies carry the loads.
+- Mantis stands on two legs in all of his scenes.
+- **Stiltz can be both the doorman and the creature at the lift.** The lift comes first. The kid trips him there, he gets up after the kid has left, and he's back at the club door for the assault. Smitty stands there alone in between.
+- **Dad and the call.** Dad is in a coma when the kid hears that he's alive. So the call comes later, after Dad has woken up, just before the assault on the club.
+- At the club front, the way in is through the line and past the two doormen. The moths' eclipse formation moves to the attic, where the spiders join it.
+
 **Fable's reading, not Greg's words:**
 
 - No crate has been delivered when the base falls, because the breakthrough is still being tested. That keeps the goal of stopping the first shipment.
@@ -68,7 +91,6 @@ Greg set the rest on January 2 as well:
 - **The safehouse and the home both fit.** The squad regroups at the safehouse before the lab, as Greg set first. After the lab the kid slips away to the family home by himself. The attack there drives him back to the safehouse, which is his base from then on.
 - "After the lab" is the lab in town, not the serum lab inside the base. "His mom" is his fly mother. The human mother is the one who works at the lab.
 - Proposed: his mom is the one who finds Dad. She rushes off to find out what happened, and the news from the fly hospital comes from her at the kid's lowest point.
-- Proposed: the Moth Assassins make the attempt, so the player meets one before they guard the club.
 - Proposed: the flashback plays at the safehouse, when the squad asks where to look and the kid remembers. It can be short and playable, with the kid and Dad on a curtain rail above the couple.
 - The household crossing comes after that, and it's a good place to catch the fruit fly.
 - For January, one or two resource sites are enough to show the plans failing. The hospital can be a short scene.
@@ -136,7 +158,7 @@ Until they are decided, E interacts, F grabs and throws, Q is the launching kick
 - A weak enemy, such as a fruit fly, can be dragged down. A stronger one drags the kid along, and he can hold on while it flies.
 - The other end of the rope can be attached to something with a hook, and that loads a new rope.
 - It can also bring down larger creatures. The kid flies laps around the legs with the line until they're wrapped, and the creature falls.
-- Proposed: the first creature he trips is Stiltz the walking stick, on his long thin legs, at a harvest site. Dr. Longlegs could be the bigger version at the club.
+- Proposed: the first creature he trips is Stiltz the walking stick, on his long thin legs, at the mountain lift. He's back at the club door later. Dr. Longlegs could be the bigger version at the club.
 - Fable's reading, for a first test: the hook can go on a wall, a human object or another enemy, so two enemies can end up tied together. It never pulls the kid to a fixed point, because he can fly there.
 
 Greg may want something with more range too. For January, Fable suggests the first four, and the other two if there's time.
@@ -225,11 +247,11 @@ Proposed sequence: arrival → clearance → training → ceremony → sealed po
 | --- | --- | --- |
 | Safehouse | Rest, talk and plan with the squad. Jackpot hands over the staff. Flashback to the family home | Decide to search the lab |
 | The lab | Find the cage, hack the video feeds and search the archive | Learn who Mantis is, and that the staff had a bar on the edge of town |
-| Family home | Tell his mom, rest in the attic, then wake up in time and use its training spots against the assassin | He leaves home, and knows that Mantis is after him |
+| Family home | Tell his mom, rest in the attic, then wake up in time and use its training spots against the moths and spiders | He leaves home, and knows that Mantis is after him |
 | Household crossing | Lure the Mosquito Banditos into a swat or sneak through cover. Catch a fruit fly and question it | Put the pieces together: where he is and what he needs |
 | Resource sites and local farms | Attack what Mantis needs, with a different weapon each time | Each plan fails. The squad comes apart |
 | The lowest point | The kid alone, until word comes that Dad is alive | He brings each veteran back and leads |
-| Club perimeter | Break the Moth Assassins' eclipse formation using slow time or squad support | Restore a sightline to the entrance |
+| Club front | Get through the line of fruit flies and past the doormen, Smitty and Stiltz, using slow time or squad support | Reach the entrance |
 | Booty Upskirts | Redirect durable cockroaches near their improvised hot tubs, then reach Longlegs's tanks | Blow up the tanks and get out |
 | Evil Mantis | Vary timing against a master who counters repetition. Finish with Dad's move and the heavy punch | Mantis loses an eye and retreats. The army never leaves town |
 

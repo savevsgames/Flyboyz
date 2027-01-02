@@ -131,6 +131,14 @@ def motion(rig, actions, names, start=0):
     return out
 
 
+def write_fbx(path, simplify=1.0):
+    bpy.ops.export_scene.fbx(
+        filepath=str(path), object_types={"ARMATURE", "MESH"}, axis_forward="-Z", axis_up="Y",
+        apply_scale_options="FBX_SCALE_ALL", use_mesh_modifiers=False, mesh_smooth_type="FACE",
+        add_leaf_bones=False, use_armature_deform_only=False, bake_anim=True, bake_anim_use_all_actions=True,
+        bake_anim_use_nla_strips=False, bake_anim_simplify_factor=simplify, path_mode="STRIP")
+
+
 def export(p, rig, obs):
     OUT.mkdir(exist_ok=True)
     folder = MODELS / p["name"]
@@ -143,11 +151,7 @@ def export(p, rig, obs):
     rig.animation_data.action = bpy.data.actions["Hover"]
     bpy.context.scene.frame_set(0)
     path = folder / f"{p['name']}.fbx"
-    bpy.ops.export_scene.fbx(
-        filepath=str(path), object_types={"ARMATURE", "MESH"}, axis_forward="-Z", axis_up="Y",
-        apply_scale_options="FBX_SCALE_ALL", use_mesh_modifiers=False, mesh_smooth_type="FACE",
-        add_leaf_bones=False, use_armature_deform_only=False, bake_anim=True, bake_anim_use_all_actions=True,
-        bake_anim_use_nla_strips=False, bake_anim_simplify_factor=1.0, path_mode="STRIP")
+    write_fbx(path)
     return path, moved
 
 

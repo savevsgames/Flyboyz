@@ -164,7 +164,8 @@ namespace Flyboyz.Editor.Build
                 light.transform.SetParent(mark, false);
                 light.type = LightType.Point;
                 light.shadows = LightShadows.None;
-                light.intensity = 260f;
+                // The lab's side bay is small. Its walls stand four units from the lamp and would turn white.
+                light.intensity = mark.name == "socket.light.bay" ? 40f : 260f;
                 light.range = 54f;
             }
             return room;

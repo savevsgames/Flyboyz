@@ -57,6 +57,9 @@ def draw():
         d = f"M{x} {y}{bends} L{u} {v}"
         path(d,CREAM,12)
         path(d,COLORS[mode],6,dict(main="none",clue="14 6",option="4 7")[mode])
+    # The mitt appears twice in the story. Point out which leg brings the kid back.
+    path("M324 406 l-5 14 16 -3Z",COLORS["main"])
+    label(371,431,"Back to mitt",13,INK)
     for key,(x,y,title,cue,*_) in SITES.items():
         w = max(168,len(title)*10+45)
         rect(x-w/2,y-34,w,68,INK,9)
@@ -86,12 +89,14 @@ class City(unittest.TestCase):
 
     def test_routes(self):
         core = [(a,b) for a,b,kind,_,_ in ROUTES if kind!="option"]
-        seq = "park safehouse lab home capture mill ridge crops ward club army rim".split()
+        seq = "park safehouse lab attic safehouse home capture mill ridge crops ward club army rim".split()
         self.assertEqual(core,list(zip(seq,seq[1:])))
         self.assertFalse(any(a=="lab" and b=="club" for a,b,*_ in ROUTES))
         self.assertEqual(DATA["inside"],{"army":"club"})
         self.assertEqual(set(SITES),set(DATA["ids"]))
         self.assertEqual(len(set(DATA["ids"].values())),len(SITES))
+        self.assertEqual(SITES["attic"][4:],[92,46,112])
+        self.assertEqual([b for a,b,*_ in ROUTES if a=="lab"],["attic"])
         self.assertEqual(SITES["safehouse"][4:],[42,22,68])
         self.assertEqual(SITES["army"][4:],[144,64,196])
 

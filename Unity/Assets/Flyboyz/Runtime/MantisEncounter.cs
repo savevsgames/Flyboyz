@@ -20,10 +20,11 @@ namespace Flyboyz.Runtime
         private static readonly Color Signal = new Color(1,.08f,.02f);
         public MantisDuel Fight { get; private set; }
         public event Action Retreated;
+        public float Rate => pilot.Clock.EnemyRate;
         public void Configure(Transform room) => duel = room;
         private static V Point(Vector3 p) => new V(p.x,p.y,p.z);
         private static Vector3 World(V p) => new Vector3(p.X,p.Y,p.Z);
-        private float Distance => Vector3.Distance(transform.position, boss.transform.position);
+        public float Distance => Vector3.Distance(transform.position, boss.transform.position);
 
         private void Start()
         {
@@ -34,17 +35,33 @@ namespace Flyboyz.Runtime
             body.transform.SetParent(duel, false);
             boss = body.AddComponent<Targetable>();
             body.AddComponent<SphereCollider>().radius = .85f;
-            Part("Thorax", body.transform, new Vector3(0,-.56f,0), new Vector3(.65f,1.6f,.6f), Shell);
-            Part("Head", body.transform, new Vector3(0,.35f,.06f), new Vector3(1.17f,.64f,.66f), Shell);
+            var art = Resources.Load<GameObject>("EvilMantis");
+            if (art) Dress(Instantiate(art, body.transform, false).GetComponent<IMantisBody>());
+            else PlainShapes(body.transform); // before Flyboyz > Import Evil Mantis has run
+            boss.Hit += Contact;
+            pilot.PoseReset += ResetDuel;
+            ResetDuel();
+        }
+
+        private void Dress(IMantisBody look)
+        {
+            eye = look.RightEye;
+            look.Show(this);
+        }
+
+        private void PlainShapes(Transform body)
+        {
+            Part("Thorax", body, new Vector3(0,-.56f,0), new Vector3(.65f,1.6f,.6f), Shell);
+            Part("Head", body, new Vector3(0,.35f,.06f), new Vector3(1.17f,.64f,.66f), Shell);
             foreach (int side in new[] {-1, 1})
             {
-                var lens = Part("Eye", body.transform, new Vector3(.48f*side,.48f,.25f), Vector3.one*.43f, Amber);
+                var lens = Part("Eye", body, new Vector3(.48f*side,.48f,.25f), Vector3.one*.43f, Amber);
                 if (side > 0) eye = lens;
-                var whisker = Part("Antenna", body.transform, new Vector3(.29f*side,.89f,0),
+                var whisker = Part("Antenna", body, new Vector3(.29f*side,.89f,0),
                     new Vector3(.045f,.74f,.045f), Color.black, true);
                 whisker.transform.localRotation = Quaternion.Euler(0,0,-18*side);
                 var arm = new GameObject("Scythe").transform;
-                arm.SetParent(body.transform, false);
+                arm.SetParent(body, false);
                 arm.localPosition = new Vector3(side*.48f,-.2f,0);
                 Part("Forearm", arm, new Vector3(0,0,.48f), new Vector3(.16f,.22f,1), Shell, true);
                 Part("Blade", arm, new Vector3(-.16f*side,.07f,.93f), new Vector3(.45f,.16f,.15f),
@@ -52,9 +69,6 @@ namespace Flyboyz.Runtime
                 if (side < 0) left = arm;
                 else right = arm;
             }
-            boss.Hit += Contact;
-            pilot.PoseReset += ResetDuel;
-            ResetDuel();
         }
 
         private Renderer Part(string name, Transform parent, Vector3 at, Vector3 size, Color color, bool box = false)
@@ -120,11 +134,14 @@ namespace Flyboyz.Runtime
             bool redirect = opening && Fight.Phase == MantisPhase.Redirect;
             float reach = Fight.Phase == MantisPhase.Reach ? MantisDuel.LongArm : MantisDuel.Inside;
             float jab = warning ? Mathf.Pow(Fight.Progress, 6) : 0;
-            left.localScale = new Vector3(1,1,Mathf.Lerp(1, reach, jab));
-            left.localRotation = Quaternion.Euler(redirect ? -105 : warning ? -45*(1-jab) : 16,0,0);
-            right.localScale = new Vector3(1,1, second ? Mathf.Lerp(1,reach,Mathf.Pow(Fight.Progress,6)) :
-                Fight.Beat == MantisBeat.Counter ? Mathf.Lerp(2,1,Fight.Progress) : 1);
-            right.localRotation = Quaternion.Euler(redirect ? 75 : second ? -50*(1-Fight.Progress) : -22,0,0);
+            if (left) // the plain shapes
+            {
+                left.localScale = new Vector3(1,1,Mathf.Lerp(1, reach, jab));
+                left.localRotation = Quaternion.Euler(redirect ? -105 : warning ? -45*(1-jab) : 16,0,0);
+                right.localScale = new Vector3(1,1, second ? Mathf.Lerp(1,reach,Mathf.Pow(Fight.Progress,6)) :
+                    Fight.Beat == MantisBeat.Counter ? Mathf.Lerp(2,1,Fight.Progress) : 1);
+                right.localRotation = Quaternion.Euler(redirect ? 75 : second ? -50*(1-Fight.Progress) : -22,0,0);
+            }
             Paint(eye, Fight.EyeDark ? Color.black : redirect ? Color.white : warning ? Signal : Amber);
             boss.enabled = !Fight.Done;
             if (Fight.Phase == MantisPhase.Won) boss.gameObject.SetActive(false);

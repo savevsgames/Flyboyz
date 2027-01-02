@@ -44,6 +44,21 @@ internal static class Program
         Reject(() => new FlightCapsule(FlightBuild.Adult, float.NaN));
         CheckStamina();
         CheckWallSweep();
+        foreach (var t in new[] { FlightTuning.Precise, FlightTuning.Swift })
+        {
+            var motor = new FlightGround();
+            motor.Reset(3);
+            var v = Vector3.Zero;
+            for (int i = 0; i < 5; i++) v = motor.Step(v, Forward, false, false, t, Dt).Velocity;
+            Near(v, Forward * t.Cruise, "five ticks to cruise");
+            for (int i = 0; i < 5; i++) v = motor.Step(v, -Forward, false, false, t, Dt).Velocity;
+            Near(v, -Forward * t.Cruise, "five tick reverse");
+            for (int i = 0; i < 4; i++) v = motor.Step(v, Vector3.UnitX, false, false, t, Dt).Velocity;
+            Near(v, Vector3.UnitX * t.Cruise, "four tick turn");
+            var tap = Run(t, 1, Forward, false);
+            Check((tap.position + Run(t, 5, default, false, tap.velocity).position).Length() < .11f, "tap precision");
+        }
+        Reject(() => new FlightTuning(20, 40, 200, 320, 0));
         Near(FlightMotor.Heading(Vector3.UnitY, Vector3.UnitX), Vector3.UnitX, "vertical view");
         Near(FlightMotor.Heading(-Vector3.UnitY, default), Forward, "initial fallback");
         Near(FlightMotor.Wish(Vector3.UnitX, Vector3.UnitX), -Forward, "turned right");
@@ -107,7 +122,7 @@ internal static class Program
 
     static void CheckWallSweep()
     {
-        foreach (var tune in new[] { FlightTuning.Precise, FlightTuning.Swift })
+        foreach (var tune in new[] { FlightTuning.Precise, FlightTuning.Swift, new FlightTuning(80, 80, 800, 800, 800) })
         foreach (bool boost in new[] { false, true })
         foreach (int angle in new[] { 5, 10, 12, 15, 18, 20, 25, 30, 35, 40, 42, 45, 75, 90 })
         foreach (int pitch in new[] { 0, 10, -10, 20, -20 })
@@ -116,7 +131,7 @@ internal static class Program
             var tangent = new Vector3(0, MathF.Sin(p), MathF.Cos(p));
             var wish = Vector3.UnitX * MathF.Sin(a) + tangent * MathF.Cos(a);
             float expected = (boost ? tune.Boost : tune.Cruise) * MathF.Cos(a);
-            // Reserve the full acceleration distance before measuring sustained wall speed.
+            // Keep the run-up identical across speed trials.
             Vector3 velocity = default, position = boost ? -Vector3.UnitX * (7 * MathF.Sin(a)) : default;
             float min = float.MaxValue, drift = 0;
             int contacts = 0;

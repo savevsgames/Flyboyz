@@ -6,23 +6,24 @@ namespace Flyboyz.Core
     // Speeds in adult body lengths/s, rates in body lengths/s².
     public readonly struct FlightTuning
     {
-        public readonly float Cruise, Boost, Acceleration, Brake;
+        public readonly float Cruise, Boost, Acceleration, Brake, Turn;
 
-        public FlightTuning(float cruise, float boost, float acceleration, float brake)
+        public FlightTuning(float cruise, float boost, float acceleration, float brake, float? turn = null)
         {
             Cruise = cruise;
             Boost = boost;
             Acceleration = acceleration;
             Brake = brake;
+            Turn = turn ?? acceleration;
             Validate();
         }
 
-        public static FlightTuning Precise => new FlightTuning(20, 40, 100, 320);
-        public static FlightTuning Swift => new FlightTuning(24, 52, 120, 208);
+        public static FlightTuning Precise => new FlightTuning(20, 40, 200, 320, 400);
+        public static FlightTuning Swift => new FlightTuning(24, 52, 240, 208, 480);
 
         internal void Validate()
         {
-            if (!(Cruise > 0 && Boost >= Cruise && Acceleration > 0 && Brake > 0)
+            if (!(Cruise > 0 && Boost >= Cruise && Acceleration > 0 && Brake > 0 && Turn > 0) || float.IsInfinity(Turn)
                 || float.IsInfinity(Boost) || float.IsInfinity(Acceleration) || float.IsInfinity(Brake))
                 throw new ArgumentException("Flight tuning requires positive finite rates and boost >= cruise.");
         }
@@ -59,8 +60,14 @@ namespace Flyboyz.Core
                 + Vector3.UnitY * local.Y + forward * local.Z;
         }
 
+        public static bool Redirecting(Vector3 velocity, Vector3 wish)
+        {
+            float product = velocity.LengthSquared() * wish.LengthSquared();
+            return product > 1e-6f && Vector3.Dot(velocity, wish) < .98f * (float)Math.Sqrt(product);
+        }
+
         // Integrate to the instant target speed is reached, then coast for the rest of the tick.
-        public static FlightStep Step(Vector3 velocity, Vector3 wish, bool boost, FlightTuning tuning, float dt)
+        public static FlightStep Step(Vector3 velocity, Vector3 wish, bool boost, FlightTuning tuning, float dt, bool continuingTurn = false)
         {
             tuning.Validate();
             if (!(dt > 0) || float.IsInfinity(dt)) throw new ArgumentOutOfRangeException(nameof(dt));
@@ -68,7 +75,8 @@ namespace Flyboyz.Core
             if (wish.LengthSquared() > 1) wish = Vector3.Normalize(wish);
             Vector3 target = wish * (boost ? tuning.Boost : tuning.Cruise);
             Vector3 delta = target - velocity;
-            float rate = target.LengthSquared() < velocity.LengthSquared() ? tuning.Brake : tuning.Acceleration;
+            float rate = target != Vector3.Zero && (continuingTurn || Redirecting(velocity, wish))
+                ? tuning.Turn : target.LengthSquared() < velocity.LengthSquared() ? tuning.Brake : tuning.Acceleration;
             float duration = delta.Length() / rate;
             float ramp = Math.Min(duration, dt);
             Vector3 next = duration <= dt ? target : velocity + delta * (dt / duration);

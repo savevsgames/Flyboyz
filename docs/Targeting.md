@@ -1,6 +1,6 @@
 # P2 targeting trial
 
-The three practice spheres in the hall after the tube opt into targeting. Production enemies opt in with an enabled `Targetable` on the creature, a world-space radius, and an optional aim transform. This trial has no damage, homing movement, special attacks or new art.
+The three practice spheres in the hall after the tube opt into targeting. Production enemies opt in with an enabled `Targetable` on the creature, a world-space radius, and an optional aim transform. Bare markers report contact. Add PracticeEnemy for health and reactions.
 
 1. Approach a sphere within 24 units. Left click picks the aim point closest to the view centre within 25 degrees and requests a strike. Both the player and camera need clear sight through the World layer. A click to recapture the cursor does nothing else.
 2. Click again within 0.8 s to continue a punch, punch, kick sequence. Hold a direction while clicking to redirect toward a different target within 45 degrees of that direction on screen. If none qualifies, keep attacking the same one. A and D alone never switch.
@@ -18,3 +18,9 @@ Read `FlightInputDriver.Targeting` after OnEnable. `TargetLock.Current` is the l
 ## Reproduce
 
 Run `dotnet run --project Tests/Targeting -c Release`, then `python Tools/check_names.py --require-exports`. In Unity run ClickChainsAndTabOnlySwitches and WorldCoverBlocksSelectionAndReleasesLock in BootstrapFlightTests with the existing flight tests. The tests supply temporary targets near the start and verify cursor capture, input, chain selection, hit range, occlusion and release without depending on visible markers.
+
+## Three stationary partners
+
+For each of the three world positions, add `PracticeEnemy` to a stationary unscaled actor root, subscribe the visual child, then call `Configure(player, worldPosition)`. This adds no geometry. Keep the root active. Configure and player PoseReset restore the position, facing, four HP and Targetable, then signal ResetPerformed. Rebinding removes prior subscriptions.
+
+Hit(kind, direction) supplies a world unit vector from attacker to aim. Each contact costs one HP for a punch and two for a kick. Surviving blows signal Staggered and refresh 0.30 s stagger. The last blow disables Targetable and signals KnockedOut once. Animations own the child pose. Run ThreePartnersKnockOutAndReturnOnRespawn in PlayMode.

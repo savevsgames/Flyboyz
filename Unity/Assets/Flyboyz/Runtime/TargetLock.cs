@@ -57,7 +57,7 @@ namespace Flyboyz.Runtime
                 if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
                     !contact.transform.IsChildOf(transform) && InReach(contact) &&
                     Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
-                    contact.Receive(strikes.Kind);
+                    contact.Receive(strikes.Kind, transform.position);
                 if (!isActiveAndEnabled) return;
             }
             targets.Clear();

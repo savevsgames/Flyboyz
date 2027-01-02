@@ -99,7 +99,7 @@ namespace Flyboyz.Presentation.Targeting
             StrikeZone guarded = enemy != null ? enemy.GuardedZones : StrikeZone.None;
             // A heavy attack breaks the guard of a block or a swing, but not a parry.
             bool breakable = enemy != null && enemy.State != EnemyState.Parrying;
-            marker.SetZones(breakable ? guarded : StrikeZone.None, breakable ? enemy.CoveredZone : guarded,
+            marker.SetZones(breakable ? guarded | enemy.CoveredZone : StrikeZone.None, breakable ? StrikeZone.None : guarded,
                 targeting.AimZone, driver.AimHeight);
         }
 

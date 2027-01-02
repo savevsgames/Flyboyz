@@ -24,6 +24,10 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(enemy.CoveredZone, Is.EqualTo(StrikeZone.Low));
             Aim(StrikeZone.Low);
             Assert.That(enemy.Health, Is.EqualTo(2));
+            receive.Invoke(target, new object[] { StrikeKind.Punch, Spawn, StrikeZone.Low, StrikeWeight.Heavy });
+            Assert.That(enemy.CoveredZone, Is.EqualTo(StrikeZone.None));
+            Assert.That(enemy.IsStaggered, Is.True);
+            Assert.That(enemy.Health, Is.EqualTo(2), "guard break leaves the follow-up for damage");
             Aim(StrikeZone.High);
             Assert.That(enemy.IsKnockedOut, Is.True);
             yield return null;

@@ -14,6 +14,7 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField] private FlightCameraRig rig;
         [SerializeField, Tooltip("Degrees per mouse count.")] private float mouseSensitivity = 0.1f;
 
+        private FlightAnimator pose;
         private InputActionMap map;
         private InputAction move, look, climb, boost, lowHover, strike, pause;
         private InputAction switchTarget;
@@ -34,6 +35,7 @@ namespace Flyboyz.Presentation.Flight
             lowHover = map.FindAction("LowHover", true);
             strike = map.FindAction("Strike", true);
             switchTarget = map.FindAction("SwitchTarget", true);
+            pose = flight.GetComponent<FlightAnimator>();
             Targeting = flight.GetComponent<TargetLock>();
             if (Targeting == null) Targeting = flight.gameObject.AddComponent<TargetLock>();
             RegisterCourseTargets();
@@ -111,7 +113,9 @@ namespace Flyboyz.Presentation.Flight
 
             // The click that recaptures the cursor must never also attack.
             Targeting.ReadInput(rig.transform, move.ReadValue<Vector2>(),
-                !resume && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame());
+                !resume && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame(),
+                freeAim: rig.TrackTarget == null, groundStance: flight.IsGrounded ||
+                    (flight.IsLowHover && pose != null && pose.InStance));
 
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);

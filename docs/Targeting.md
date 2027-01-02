@@ -1,0 +1,20 @@
+# P2 targeting trial
+
+The three practice spheres in the hall after the tube opt into targeting. Production enemies opt in with an enabled `Targetable` on the creature, a world-space radius, and an optional aim transform. This trial has no damage, homing movement, special attacks or new art.
+
+1. Approach a sphere within 24 units. Left click picks the aim point closest to the view centre within 25 degrees and requests a strike. Both the player and camera need clear sight through the World layer. A click to recapture the cursor does nothing else.
+2. Click again within 0.8 s to continue a punch, punch, kick sequence. Hold a direction while clicking to redirect toward a different target within 45 degrees of that direction on screen. If none qualifies, keep attacking the same one. A and D alone never switch.
+3. Tab cycles by player distance and wraps. Equal distances use registration order. Direction plus Tab uses the directional rule. Tab never attacks. A retained lock ends beyond 30 units, on losing sight, disabling the target, Escape or respawn.
+4. The prototype emits a strike request at lock range. It signals contact only within 1.25 units plus the target radius. The attack executor will own travel, animation timing and damage later. There is no pull through walls.
+
+## Presentation handoff
+
+Read `FlightInputDriver.Targeting` after OnEnable. `TargetLock.Current` is the lock, `Candidate` previews the next click. Both are nullable Targetable references. `TargetChanged` carries the new target or null. Use `Aim` and `Radius` with the camera and marker in #19. Hide the candidate pointer when it matches the current lock. Use the target line for locked steering. Fable owns this visual and steering hookup.
+
+`StrikeRequested(target, kind, count)` signals each selected attack. `Targetable.Hit(kind)` signals close contact in this trial. Counter, LaunchKick, GrabThrow, Evade and Equipment1–4 are action bindings only. Equipment is unassigned.
+
+`TargetPresenter` on the Bootstrap camera makes that connection. The camera turns to the target on each new lock and each attack. Turning the mouse more than about 12 degrees takes the view back, and the lock then lasts until its target leaves the frame, when `TargetPresenter` calls `TargetLock.Clear`. The next attack turns the camera to the target again.
+
+## Reproduce
+
+Run `dotnet run --project Tests/Targeting -c Release`, then `python Tools/check_names.py --require-exports`. In Unity run ClickChainsAndTabOnlySwitches and WorldCoverBlocksSelectionAndReleasesLock in BootstrapFlightTests with the existing flight tests. The tests supply temporary targets near the start and verify cursor capture, input, chain selection, hit range, occlusion and release without depending on visible markers.

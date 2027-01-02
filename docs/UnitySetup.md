@@ -34,12 +34,14 @@ The project setup was also checked in a fresh clone of `901d692`.
 | W A S D on the floor | Walk. Release to stand |
 | On the floor, look up more than 25° and W, or press Shift | Take off |
 | Look down more than 30° and W near the floor | Land and walk. Shallower skims over the floor at full speed |
-| Escape, left click | Free the cursor and ignore input, take it back |
+| Left click | Lock the centre candidate and request a strike. Click again to chain. Hold a direction to redirect |
+| Tab | Switch without attacking. Hold a direction to choose a side |
+| Escape, left click | Release the lock and cursor, then recapture without striking |
 | R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
 
-`PlayerRoot` carries three components. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns and tilts `Visual` along the flight path, keeps him upright above about 70 degrees, where `Climb` and `Dive` take over, and plays the clip that `FlightClipSelector` picks from the speed, `IsGrounded`, `IsLowHover` and `GroundDistance`. Thresholds are constants in `FlightClipSelector.cs`.
+`PlayerRoot` starts with three gameplay components. FlightInputDriver adds TargetLock to PlayerRoot and Targetable to the three course markers at runtime. See [the targeting trial](Targeting.md) for current limitations. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns and tilts `Visual` along the flight path, keeps him upright above about 70 degrees, where `Climb` and `Dive` take over, and plays the clip that `FlightClipSelector` picks from the speed, `IsGrounded`, `IsLowHover` and `GroundDistance`. Thresholds are constants in `FlightClipSelector.cs`.
 
-`LookFlight` turns the view's pitch into level and climb input. Within 6° of the horizon he flies exactly level, and from 15° he follows the true angle. Its angles and heights are constants in one place. The `Climb` action has no key, so Space and left Ctrl are free for moves. In `Bootstrap` the camera's climb assist is off (`ClimbAssistPitch` 0, `ClimbAssistMinSpeed` 1000), because W would follow a tilt the player did not choose.
+`LookFlight` turns the view's pitch into level and climb input. Within 6° of the horizon he flies exactly level, and from 15° he follows the true angle. Its angles and heights are constants in one place. The `Climb` action has no key, so Space is bound to Evade and left Ctrl stays free. In `Bootstrap` the camera's climb assist is off (`ClimbAssistPitch` 0, `ClimbAssistMinSpeed` 1000), because W would follow a tilt the player did not choose.
 
 `FlightAnimator.PlayMove(clip, facing)` plays one strike or other move over the movement clips and turns him toward its target. It never moves `PlayerRoot`.
 

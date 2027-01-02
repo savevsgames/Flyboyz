@@ -1,15 +1,26 @@
 using System.Collections;
-using Flyboyz.Presentation.Targeting;
+using System.Collections.Generic;
+using Flyboyz.Runtime;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
 namespace Flyboyz.Tests.PlayMode
 {
-    /// <summary>Flying with a locked target, set directly because Combat does not choose targets yet.</summary>
+    /// <summary>The camera, marker and steering while TargetLock holds a target, through the real controls.</summary>
     public sealed partial class BootstrapFlightTests
     {
+        private readonly List<GameObject> creatures = new List<GameObject>();
+
+        [TearDown]
+        public void RemoveCreatures()
+        {
+            creatures.ForEach(Object.DestroyImmediate);
+            creatures.Clear();
+        }
+
         [UnityTest, Timeout(60000)]
         public IEnumerator ForwardReachesALockedTargetAnywhere([Values(0, 1, 2, 3)] int place)
         {
@@ -18,9 +29,8 @@ namespace Flyboyz.Tests.PlayMode
                 new Vector3(2f, 0f, 12f), new Vector3(-3f, 8f, 8f), new Vector3(-8f, -6f, 6f), new Vector3(8f, 3f, -8f)
             };
             yield return StartAt(12f, 0f);
-            Transform creature = Creature(flight.transform.position + offsets[place]);
-            TargetMarker marker = Lock(creature);
-            yield return Hold(0.3f);
+            Targetable creature = Creature(flight.transform.position + offsets[place]);
+            yield return LockWithTab(creature);
             Capture("Lock" + place);
 
             float nearest = float.MaxValue;
@@ -28,53 +38,96 @@ namespace Flyboyz.Tests.PlayMode
             for (float t = 0f; t < 3f && nearest > 1f; t += Time.deltaTime)
             {
                 yield return null;
-                nearest = Mathf.Min(nearest, Vector3.Distance(flight.transform.position, creature.position));
+                nearest = Mathf.Min(nearest, Vector3.Distance(flight.transform.position, creature.Aim.position));
             }
 
             Capture("LockReached" + place);
             Debug.Log($"Locked target {place}: nearest {nearest:0.00}");
             Assert.That(nearest, Is.LessThan(1.6f));
-            Object.DestroyImmediate(marker);
         }
 
         [UnityTest, Timeout(60000)]
         public IEnumerator SidewaysCirclesALockedTarget()
         {
             yield return StartAt(12f, 0f);
-            Transform creature = Creature(flight.transform.position + new Vector3(0f, 0f, 4f));
-            TargetMarker marker = Lock(creature);
-            marker.SetCandidate(Creature(flight.transform.position + new Vector3(6f, 3f, 9f)));
-            yield return Hold(0.5f);
+            Targetable creature = Creature(flight.transform.position + new Vector3(0f, 0f, 4f));
+            Targetable other = Creature(flight.transform.position + new Vector3(6f, 3f, 9f));
+            yield return LockWithTab(creature);
+
+            // The pointer shows where a click would go while a direction is held.
+            Press(Key.D);
+            yield return null;
+            yield return null;
+            Assert.That(driver.Targeting.Candidate, Is.SameAs(other));
             Capture("LockCandidate");
-            yield return Hold(1f, Key.D);
-            Capture("LockCircle");
-            yield return Hold(1f, Key.D);
-            Vector3 line = creature.position - flight.transform.position;
+            yield return Hold(2f, Key.D);
+            Vector3 line = creature.Aim.position - flight.transform.position;
             float off = Vector3.Angle(rig.PlanarForward, new Vector3(line.x, 0f, line.z));
             Debug.Log($"Circling: {line.magnitude:0.00} away after 2 s, view {off:0.0} degrees off");
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature), "a direction alone must not switch");
             Assert.That(line.magnitude, Is.InRange(3f, 7f));
             Assert.That(off, Is.LessThan(8f));
-            Object.DestroyImmediate(marker);
         }
 
-        private TargetMarker Lock(Transform creature)
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ClickAttacksAndTheMouseTakesTheViewBack()
+        {
+            yield return StartAt(12f, 0f);
+            Targetable creature = Creature(flight.transform.position + new Vector3(1f, 0f, 9f));
+            yield return Hold(0.2f);
+            yield return Click();
+            yield return Hold(0.5f);
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature));
+            Assert.That(rig.TrackTarget, Is.SameAs(creature.Aim));
+            Capture("ClickLock");
+
+            yield return Turn(5f);
+            Assert.That(rig.TrackTarget, Is.SameAs(creature.Aim), "a nudge must not drop the target");
+
+            yield return Turn(20f);
+            Assert.That(rig.TrackTarget, Is.Null, "the mouse must move the view again");
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature), "still locked while in view");
+
+            yield return Click();
+            yield return null;
+            Assert.That(rig.TrackTarget, Is.SameAs(creature.Aim), "attacking turns back to it");
+
+            yield return Hold(0.4f);
+            yield return Turn(90f);
+            Assert.That(driver.Targeting.Current, Is.Null, "looking away lets go");
+            float yaw = rig.transform.eulerAngles.y;
+            yield return Hold(0.3f);
+            Assert.That(Mathf.DeltaAngle(yaw, rig.transform.eulerAngles.y), Is.EqualTo(0f).Within(0.1f));
+        }
+
+        private IEnumerator LockWithTab(Targetable creature)
         {
             // Pictures are 16:9, and the marker is laid out before they are taken.
             rig.GetComponent<Camera>().aspect = 16f / 9f;
-            TargetMarker marker = rig.gameObject.AddComponent<TargetMarker>();
-            marker.SetLocked(creature);
-            rig.TrackTarget = creature;
-            return marker;
+            yield return null;
+            yield return Hold(0.05f, Key.Tab);
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature));
+            yield return Hold(0.5f);
         }
 
-        private static Transform Creature(Vector3 position)
+        private IEnumerator Turn(float degrees)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { delta = new Vector2(degrees * 10f, 0f) });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+            yield return null;
+        }
+
+        private Targetable Creature(Vector3 position)
         {
             GameObject creature = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            creatures.Add(creature);
             Object.DestroyImmediate(creature.GetComponent<Collider>());
             creature.GetComponent<Renderer>().sharedMaterial =
                 UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.defaultMaterial;
             creature.transform.position = position;
-            return creature.transform;
+            return creature.AddComponent<Targetable>();
         }
     }
 }

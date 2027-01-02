@@ -14,13 +14,14 @@ This is a route diagram. Keep real object scale within each playable pocket, the
 |---|---|---:|---:|
 | 01 → 01S | Follow chalk into the bleacher shadow and duck beneath a glove lace | 128 | 6.4 / 3.2 |
 | 01S → 02 | Leave by the thumb seam. Follow sprinkler flashes to the twin vents | 205 | 10.3 / 5.1 |
-| 02 → 03 → 09 | Follow the dryer lint and duck under the market blind | 148 + 127 | 13.8 / 6.9 |
+| 02 → 02H → 01S | Go alone over the white pickets to the eaves. Escape via the gutter toward the bleachers | 148 + 166 | 15.7 / 7.9 |
+| 01S → 03 → 09 | Rejoin the squad. Follow the dryer lint and duck under the market blind | 155 + 127 | 14.1 / 7.1 |
 | 09 → R1 → R2 | Chase the empty carts to the mill, then follow a lift cable uphill | 144 + 178 | 16.1 / 8.1 |
 | R2 → 06 → 10 | Follow the irrigation channel downhill and the medical pennant across the fields | 220 + 130 | 17.5 / 8.8 |
 | 10 → 04 → 05 | Approach from the back fence. Slip through the gap in the club mirror | 184 + 12 | 9.8 / 4.9 |
 | 05 → 11 | Leave through the side vent and follow the broken guardrail to the rim | 162 | 8.1 / 4.1 |
 
-The red path is the proposed January cut. If time is short, cut 03 and R2 via the dotted links, keeping the questioning at 09 and a second failed stand on the farm. Optional 07 and 08 are geography studies. The four harvest sites below are proposed spaces. No trip skips the archive or the captured fly.
+The red path is the proposed January cut. If time is short, cut 03 and R2 via the dotted links, keeping the questioning at 09 and a second failed stand on the farm. Optional 07 and 08 are geography studies. The four harvest sites below are proposed spaces. The 170 U market shortcut leaves the mitt on the **second** visit. Keep the archive, the family home and the captured fly on every route.
 
 ## Rooms worth remembering
 
@@ -31,7 +32,8 @@ Dimensions are clear width × height × depth in adult lengths, except the overa
 | 01 · Diamond and hut | 200 × 350 × 220 hut, 44 throat | Dad follows loose plank nails and drops through the seat. A ball seam, torn grass tips and chalk dust anchor the return. The kid brings four veterans up past the grates beside the fence. | Blue tank, then HQ. Reunite and reach 01S. |
 | 01 · S.H.I.T.E.R. | 52 × 74 × 40 hall, 42 × 19 × 28 lab | A wristwatch teaches the dive Dad later cannot lead. Visit the hangar pad, folding bunks, three-bar gym, suspended cell and I8 table. Seal 05, escape past that displaced watch. [Seven-room plan](Headquarters.md) and [flight card](EscapeRing.md). | Two grates into the same grass, then 01S. |
 | 01S · Safehouse | 42 × 22 × 68 | Under the third bleacher on the park’s northeast edge, enter a discarded catcher’s mitt through a torn seam. Five flies hide in its thumb, plan around a lost button and tire of waiting for scouts. | Thumb seam to 02. |
-| 02 · Research bench | 160 × 72 × 116 | Hover beneath the pen clip at the archive control. Watch the breakout and the staff complaint at three screens beside ten empty cages. | Kitchen or direct to 09. |
+| 02 · Research bench | 160 × 72 × 116 | Hover beneath the pen clip at the archive control. Watch the breakout and the staff complaint at three screens beside ten empty cages. | White fence at 02H. |
+| 02H · Family attic | 92 × 46 × 112 | Tell his fly mother what happened. She leaves to seek answers. Almost asleep, dodge a lone assassin and fight through the course he learned with Dad. | Leave home for the mitt at 01S. |
 | 03 · Kitchen sill | 80 × 36 × 96 | Draw the Banditos across the swat lane between a cup and recipe books or sneak behind the spine. | Striped blind to the fruit stall. |
 | 09 · Fruit stall | 54 × 32 × 76 | Catch a fruit fly spoiling the display. Drive it under an overturned berry basket. The Scout covers the second hole while the kid questions it. | Cart track to R1. |
 | 06 · Local farms | 200 × 64 × 120 | Follow the irrigation wheel down to the first treated swarm stripping fruit. Save one picker’s basket. From above, the next beds are already lost. | The squad splits. Medical pennant to 10. |
@@ -49,8 +51,8 @@ Greg set the failed attempts and Jackpot teaching the kid weapons. The assignmen
 
 | Site and size | Human object and proposed action | How the plan fails |
 |---|---|---|
-| R1 · Town market mill, 96 × 56 × 132 | Grapple onto the jam funnel’s high handle. Cross over the drop and divert a food cart. | The carts stop, but a second chute keeps feeding the line. Follow its overhead cable. |
-| R2 · Mountain lift, 92 × 70 × 112 | Use the floss pebble to knock a group of carriers away from a hanging flask of sealed supplies. | The flask stops. A second lift has already descended toward the farms. |
+| R1 · Town market mill, 96 × 56 × 132 | Snare a cart escort with the fly paper reel and tie the other end to the jam funnel handle. Fly across the drop to divert a cart. The hook never pulls the kid. | The carts stop, but a second chute keeps feeding the line. Follow its overhead cable. |
+| R2 · Mountain lift, 92 × 70 × 112 | Scatter the flask carriers with the floss pebble. Fly laps around Stiltz in the lift yard and wrap his legs with the reel. | The flask stops. A second lift has already descended toward the farms. |
 | R3 · Town bakehouse, 72 × 44 × 92 | Sweep a ring of crumb collectors off the bent whisk with the splinter staff. | The whisk clears and a rolling tray carries the remaining food out under the door. Optional between R1 and R2. |
 | R4 · Mountain quarry, 96 × 84 × 108 | Use the unarmed heavy punch to redirect a sentry into the survey bob and block a sealed cargo trail. | The main path closes. A hidden crew switches to the culvert. Optional after R2. |
 
@@ -90,7 +92,7 @@ Start the reveal low behind a crate slat, with just a few feet visible. Rise alo
 Greg answered the open questions on January 2. The full wording is in the [game design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army).
 
 1. **Escape.** They escaped together. Mantis broke his own cage first and freed the rest. The lab shows it on video feeds.
-2. **Order.** 01, then a new **safehouse**, then 02, questioning, failed harvest raids, the farms, Dad’s ward and the assault. The proposed site is 01S.
+2. **Order.** 01, then a new **safehouse**, then 02, the family home, questioning, failed harvest raids, the farms, Dad’s ward and the assault. The proposed site is 01S.
 3. **Army room.** 05 is inside Booty Upskirts.
 4. **Shipments.** Fable reads Greg's answer as nothing delivered yet when the base falls.
 5. **Screen content.** An original, unnamed-on-screen film star as described in the game design. He can appear on the films and posters. Keep the name off them, because it may change.
@@ -103,7 +105,7 @@ Greg answered the open questions on January 2. The full wording is in the [game 
 |---|---|---|
 | M1–M3, January 2–9 | 01 entry, scanner, atrium, training, all branches and five pods | Ballpark beyond the nearby fence |
 | M4, January 9–12 | Same damaged rooms, blocked return, bypass, both escape choices and sunny reunion | Wider park exploration |
-| M5, January 12–15 | 01S plan, 02 archive, 09 capture, R1, 06 attack and 10 ward | Cut 03 first, then R2 if needed. Defer R3 and R4. |
+| M5, January 12–15 | 01S plan, 02 archive, 02H home and escape, 09 capture, R1, 06 attack and 10 ward | Cut 03 first, then R2 if needed. Defer R3 and R4. |
 | M6, January 15–18 | Club assault, works, interrupted shipment, vent escape and 11 victory | Ferry and culvert |
 | M7 to release | Test readability, final fight, retries, timing and ending | Freeze new systems January 18. Merge frontage into main floor first. Preserve the ward and the final fight. |
 
@@ -217,6 +219,48 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Show one broken cage, three recognisable allies and the wider escape in successive frames.
 - Cut to staff complaining about their shuttered bar. The party has a lead, not an address.
 
+### 02H · Coming home
+
+- Fly at the height of a ladybird on a clover leaf. Look past the latch and up to a bright attic vent.
+- Each white picket rises more than a hundred fly lengths. Keep the whole house behind them.
+- Late sun, fresh paint, a bicycle dropped on the lawn and two coffee mugs on the porch.
+- A folded local paper rests under a sprinkler’s rainbow. A neat strip of garden runs to the gate.
+- One loose corner of the screen upstairs is the front door the kid knows by heart.
+
+### 02H · Under the rafters
+
+- From the loose screen look down the long floorboard toward the family’s low nest.
+- A cloth patch bridges the space between two wood ribs. A shirt button makes a broad table.
+- Sunset reaches the patch in bars. Suspend flecks of lint in the light.
+- Warm pine, faded blue cotton and an old line of paired practice marks on the wood.
+- His fly mother takes off in a hurry. Leave the kid alone beside Dad’s empty place.
+
+### 02H · What Dad taught him
+
+- Hover beside the lower gate. Sight along the high gate toward a suspended cork.
+- Two bent wire loops rise out of thread spools. A stretched length of yarn marks the return.
+- A low pass under the yarn opens into room for a turn above the spools.
+- Polish on the inside edges and chips on the cork trace two generations of practice.
+- Let a player see how to duck, climb and double back before the fight starts.
+
+### 02H · The conversation downstairs
+
+- From the curtain rail look down between two pleats. Dad and the kid crouch together on the metal.
+- Below them the human father, a reporter, puts his pencil down on a half-filled notebook.
+- The human mother has come home from the lab. Her work badge lies face down by a mug.
+- A reading lamp pools gold on the table. Lose the rest of the room in the evening blue.
+- She talks about the chemical leak at work. Dad leans in. The kid watches Dad.
+
+### 02H · The last night at home
+
+- Return to the same attic view, then drop to the folded edge of the kid’s bed.
+- Moonlight cuts through one broken louvre at the far end. A single wing interrupts the beam.
+- The narrow shadow crosses the button, the pillow and the spot where the kid was sleeping.
+- The old wire gates shine against the roof. Keep the gap under the yarn legible in the dark.
+- After the fight, leave the bedding turned down and the loose screen swinging in the breeze.
+
+The flashback can start in the mitt before the trip to the lab. In the [attic study](AtticStudy.md) the curtain rail is a separate memory set below the boards. In the present, the kid returns to the mitt after the ambush. From then on that is his base. The kitchen crossing at 03 is a different location.
+
 ### 03 · Household crossing
 
 - Look north from the tabletop toward the blind, just below the lip of the cup.
@@ -308,7 +352,7 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 ### R2 · Mountain lift
 
 - Hover under the cable looking down into the valley.
-- The flask swings past like a suspended building.
+- The flask swings past like a suspended building. Stiltz strides into the open yard below it.
 - Snow glare gives way to blue shade under the carriage.
 - A second bright cable disappears toward the green fields.
 - The far load is already beyond reach.

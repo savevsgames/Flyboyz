@@ -108,6 +108,36 @@ internal static partial class Program
         Check(pebble.Sweeps(default, aim, aim + Vector3.UnitX, .3f) &&
             !pebble.Sweeps(default, aim, Vector3.UnitX, .3f) && pebble.Push(false) > 0 &&
             pebble.Push(true) > pebble.Push(false), "pebble area centred on impact");
+        var sticks = WeaponRow.For(Weapon.Nunchucks);
+        foreach (var row in new[] { pebble, sticks })
+        {
+            var moth = new PracticeHealth();
+            var pressure = new PartnerPressure();
+            double gap = row.Contact + row.Recovery;
+            Check(gap <= .5, "a light follow-up fits within a warning");
+            for (int i = 0; i < 2; i++)
+            {
+                Check(moth.Apply(StrikeKind.Punch, i * gap, row.DamageBonus(StrikeKind.Punch, false)) &&
+                    moth.Remaining == 2 - i * 2, "two ordinary hits to drop a moth");
+                Check(moth.KnockedOut || !pressure.Record(i * gap), "no breakout before KO");
+            }
+        }
+        Check(pebble.Sweeps(default, aim, aim + Vector3.UnitX * 4, .75f) &&
+            !pebble.Sweeps(default, aim, aim + Vector3.UnitX * 4.6f, .75f), "wider pebble burst still bounded");
+        // F3's twelve flies orbit at 3.84 U with .75 U target radius.
+        const float orbit = 3.84f;
+        int caught = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            float angle = i * MathF.PI / 6;
+            var at = new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle)) * orbit;
+            if (sticks.Sweeps(default, Vector3.UnitZ * orbit, at, .75f)) caught++;
+        }
+        Check(sticks.Reach + .75f >= orbit && caught == 3, "whip reaches the nearest trio in a full swarm");
+        Check(sticks.Sweeps(default, -Vector3.UnitY, new Vector3(1,-2,0), .75f) &&
+            !sticks.Sweeps(default, -Vector3.UnitY, Vector3.UnitY, .75f) &&
+            !sticks.Sweeps(default, -Vector3.UnitY, -Vector3.UnitY * 4, .75f) &&
+            !sticks.Sweeps(default, default, Vector3.UnitZ, .75f), "dive cone excludes rear and out-of-reach targets");
         foreach (var weight in new[] { ReelWeight.Weak, ReelWeight.Equal, ReelWeight.Heavy })
         {
             var line = new FlyPaperReel();

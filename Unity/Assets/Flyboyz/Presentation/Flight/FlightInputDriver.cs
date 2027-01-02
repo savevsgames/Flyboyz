@@ -235,16 +235,30 @@ namespace Flyboyz.Presentation.Flight
                 return;
             }
 
-            if (flight.TryGetComponent(out ClubFinale finale) && finale.isActiveAndEnabled) finale.Read(map);
+            if (flight.TryGetComponent(out ClubFinale finale) && finale.isActiveAndEnabled)
+            {
+                if (finale.OnRadio)
+                {
+                    flight.SetIntent(Vector2.zero, 0f, false);
+                    Targeting.SetCombatInput(false, false, StrikeZone.None);
+                    finale.Answer();
+                    return;
+                }
+                finale.Read(map);
+            }
+            StoryPlayer.Active?.Stats.Control(flight);
             if (opening == null && flight.TryGetComponent(out ClubWorks club) && club.isActiveAndEnabled)
                 SetStart(club.Read(map));
             if (opening == null && flight.TryGetComponent(out MountainLift lift) && lift.isActiveAndEnabled) lift.Read(map);
-            if (opening == null && flight.TryGetComponent(out MarketMill mill)) mill.Read(map);
+            if (opening == null && flight.TryGetComponent(out MarketMill mill)) { mill.Read(map); SetStart(mill.RetryPosition); }
             if (opening == null && flight.TryGetComponent(out PracticeMenu practice)) practice.Read(map);
+            else if (opening == null && flight.TryGetComponent(out JackpotLesson lesson) && lesson.isActiveAndEnabled)
+                lesson.Read(map);
 
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.
             if (opening == null && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {
+                StoryPlayer.Active?.Stats.Retry();
                 flight.RequestSpawn(flight.TryGetComponent(out PracticeMenu round) && round.CurtainRound
                     ? round.CurtainStart : startPosition);
             }

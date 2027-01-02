@@ -1,6 +1,6 @@
 # R2 · Stiltz at the mountain lift
 
-Use the mountain lift where the player can bring down a courier and still lose the shipment. The second carrier has already gone. Keep the reel free of the mill roof. The yard is 92 × 70 × 112. The two lift ropes and offset carriers establish up. Only the six footprints are shown. Astra places the moving legs and controls the wrap.
+Use the mountain lift where the player can bring down a courier and still lose the shipment. The second team is already farther down the ski line. The yard is 92 × 70 × 112. A still, empty ski chair hangs overhead. Leave the human installation untouched. Two pairs of fruit flies carry sealed flasks on their own short ropes, parallel to the cable. The carrier.0 and carrier.1 boxes now stand for the loads. Use crew.0.0 and crew.0.1 for the first team and crew.1.0 and crew.1.1 for the other. At second, see the second flask passing below the chair before leaving for the farms. The ski chair and flasks, their ropes and fittings extend P3-LIFT-01 under the same recipe. The six footprints remain in place. Astra places the moving legs and controls the wrap.
 
 Start northbound at (46,8,6). Follow the cyan studs either way around (46,0,56). The preferred 22 U radius takes 3.46 s per lap at 40 U/s or 6.91 at cruise. Even the inside line needs only 14.3° heading change per 0.1 s at boost. The clear band spans radii 16–30, Y 4–16. Budget 12 U radius for four to eight moving legs including thickness. Keep the underside above Y 18 during laps. Test chase camera lag and reel slack in Unity.
 

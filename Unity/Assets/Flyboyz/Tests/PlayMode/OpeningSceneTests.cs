@@ -154,12 +154,40 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(fight.Wave, Is.EqualTo(1));
                 Assert.That(fight.Remaining, Is.EqualTo(6));
                 yield return null;
-                Assert.That(GameObject.Find("Fruit Fly 6"), Is.Not.Null);
+                var stray = GameObject.Find("Fruit Fly 6").GetComponent<PracticeEnemy>();
+                var health = stray.Health;
+                stray.transform.position = Vector3.up * 500;
+                var recover = typeof(BanditoEncounter).GetMethod("Recover", flags);
+                recover.Invoke(fight, new object[] { 1f });
+                Assert.That(stray.transform.position.y, Is.EqualTo(500));
+                recover.Invoke(fight, new object[] { 1.1f });
+                Assert.That(stray.transform.position.y, Is.LessThan(0));
+                Assert.That(stray.Health, Is.EqualTo(health));
+                Assert.That(fight.Remaining, Is.EqualTo(6));
+                stray.gameObject.SetActive(false);
+                recover.Invoke(fight, new object[] { 1f });
+                recover.Invoke(fight, new object[] { 1f });
+                Assert.That(fight.Remaining, Is.EqualTo(5), "lost slot counted exactly once");
+                var permission = pilot.GetComponent<SquadFollow>().Permission;
+                var near = new System.Numerics.Vector3(-105,-14,0);
+                var far = new System.Numerics.Vector3(-101,-14,0);
+                Assert.That(permission(SquadFormation.Actor(2), near, far), Is.False, "dry entrance holds catch-up");
                 var shots = owner.GetComponent<OpeningShots>();
                 var set = (Transform)typeof(OpeningDirector).GetField("cutaway", flags).GetValue(owner);
                 float lens = Camera.main.fieldOfView;
                 shots.BeginEnding(set);
                 Assert.That(shots.Ending, Is.True);
+                typeof(OpeningShots).GetField("clock", flags).SetValue(shots, 3f);
+                typeof(OpeningShots).GetMethod("FrameEnding", flags).Invoke(shots, null);
+                Transform portrait = GameObject.Find("Title flight").transform;
+                Assert.That(portrait.childCount, Is.EqualTo(5));
+                foreach (Transform actor in portrait)
+                {
+                    var uv = Camera.main.WorldToViewportPoint(actor.position);
+                    Assert.That(uv.z, Is.Positive);
+                    Assert.That(uv.x, Is.InRange(.05f,.95f));
+                    Assert.That(uv.y, Is.InRange(.1f,.75f));
+                }
                 typeof(OpeningShots).GetField("clock", flags).SetValue(shots, 9f);
                 typeof(OpeningShots).GetMethod("FrameEnding", flags).Invoke(shots, null);
                 Assert.That(set.gameObject.activeSelf, Is.True);

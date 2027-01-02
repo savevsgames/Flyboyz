@@ -14,7 +14,7 @@ MEET = [(-166,14,74),(-170,14,74),(-162,14,74),(-166,14,70),(-166,14,78)]
 FLIGHT = [(-410,17,-126),(-205,22,-40),(-118,26,-40),(-80,26,-40),(-32,92,-32),
           (58,92,0),(58,-14,0),MOUTH,*LINKS["intake"].points[1:]]
 BASELINE = 4220
-PROXY = 12
+PROXY = 34
 
 
 def slab(axis,a,b,rect,holes):
@@ -117,14 +117,45 @@ def payload():
         put(f"wire.{i}",(-250,18+i*36,80.5),(1,1,219),"steel")
         put(f"wire.left.{i}",(-250,18+i*36,-155),(1,1,78),"steel")
     put("gate.top",(-250,169,-72.5),(2,2,83),"steel")
+    # Near practice chalk remains in the opening. The camera ends west of
+    # the backstop, looking away from the full-scale hut, across the park.
+    put("bag.0",(-334,1,-145),(20,2,20),"ice",False)
+    put("chalk.practice",(-334,.15,-80),(4,.3,108),"ice",False)
+    def distant(k,p,size,tint):
+        put("vista."+k,p,size,tint,False)
     side = BASELINE/PROXY
+    x,z = -529,18
     for i in range(4):
-        px,pz = -334-side*(i//2),-145+side*(i%2)
-        put(f"bag.{i}",(px,1,pz),(20,2,20),"ice",False)
-        put(f"line.{i}",(-334-side/2 if i<2 else -334-side*(i-2),.22,pz if i<2 else -145+side/2),
-            (side,.22,3) if i<2 else (3,.22,side-3),"ice",False)
+        sx,sz = 1 if i<2 else -1, 1 if i%2 else -1
+        bx,bz = x+sx*side/2,z+sz*side/2
+        # Retain the three original distant bag keys. The fourth is home.
+        put("bag."+str(i+1) if i<3 else "vista.home",(bx,2.6,bz),(15,4,15),"ice",False)
+        put(f"line.{i}",(x if i<2 else x+sz*side/2,1.2,bz if i<2 else z),
+            (side-15,1,4) if i<2 else (4,1,side-15),"ice",False)
+        distant(f"clay.{i}",(x if i<2 else x+sz*side/2,.3,bz if i<2 else z),
+                (side+22,.6,22) if i<2 else (22,.6,side-22),"brass")
+    distant("mound",(x,1.1,z),(36,2.2,36),"brass")
+    distant("rubber",(x,2.6,z),(4,.8,15),"ice")
     for i in range(5):
-        put(f"stand.{i}",(-410,4+i*8,238+i*9),(160,8,9),"steel",False)
+        put(f"stand.{i}",(-519,4+i*8,146+i*10),(140,8,10),"steel",False)
+    # Same dark plank door and moon silhouette as the foreground postern.
+    distant("hut",(-546,43,-242),(48,86,54),"brass")
+    distant("door",(-521,36,-242),(2,72,38),"deck")
+    distant("moon",(-519,57,-242),(2,11,11),"ice")
+    distant("shadow",(-517,59,-239),(2,9,7),"deck")
+    for i in range(4):
+        distant(f"roof.{i}",(-546,89+i*6,-242),(56,6,64-15*i),"steel")
+    for i in range(11):
+        # A low tree line and alternating roofs, below the title strip.
+        pz = -296+40*i if i<2 else 108+40*(i-2)
+        top = 38+7*(i%4)
+        distant(f"trunk.{i}",(-608,top/2,pz),(9,top,9),"brass")
+        distant(f"crown.{i}",(-608,top+14,pz),(32,28,37),"steel")
+        distant(f"crest.{i}",(-608,top+35,pz),(21,14,23),"deck")
+    for i in range(6):
+        h = 42+16*(i%3)
+        distant(f"house.{i}",(-641,h/2,-282 if i==0 else 114+73*(i-1)),(24,h,68),"brass")
+        distant(f"eave.{i}",(-641,h+4,-282 if i==0 else 114+73*(i-1)),(28,8,73),"deck")
     mark("start",FLIGHT[0],(1,0,0))
     for i,p in enumerate(MEET):
         mark("return."+str(i),p)

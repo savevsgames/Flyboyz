@@ -26,3 +26,15 @@ Inspect the TV through the bent cage from socket.eye. The nearby poster is a bla
 Keep all three club roots at identity. Ranks continue to local Z 196. Crates sit beyond the trays. Climb in the central gap past the four infusion chambers, made from plain paper cups with gum bands and raised straw runs. Keep the cup.0 through cup.3 geometry keys. For the art pass, face the INFUSION CHAMBERS signs toward the queue and packing line. Lettering is outside this blockout. Turn right at local (72,34,150), stay under the runs at Y 47 and exit through the 14 U vent at world (147,35,274). The lookout starts at (165,0,222). Follow the ledge around the reflector. At world (207,18,246) look back toward (141,79,304), a red noncolliding marker above the wall standing in for the fire. The exit beyond the split rocks is for Mantis. This proposal replaces the indoor duel.
 
 The archive control retains socket.clue as a local alias. There is no packaging clue. Timing, film content, weapon use, tank destruction and combat belong to other packages. The new mill, works and lookout are original ATLAS studies under the same P3-JANUARY-01 recipe above. Generate twice and inspect mill and bench separately from the three-room assembly.
+
+## Behind the wire · picture review
+
+Keep the worn TV sightline through the missing bar. On the lab bench use pale liner sheets against steel, with the existing ice swatch standing in for white paper. Leave the instruments ordinary. Mantis bound three scraps into a dojo mat. A pin and crossbar make the practice dummy. On the opposite side, three pebbles face his folded meditation cushion. The two marks point away from each other so he can sit without looking at the exercise rack.
+
+Extends P3-JANUARY-01 with the same original procedural recipe and materials. ATLAS with ChatGPT/Codex, January 2. Check the view from both new sockets in the January bench.
+
+## From the queue to the tanks
+
+After passing the two doormen, cross the checkerboard below a crossed-out sign. At the centre, bank left between the tubs. Three empty glasses are on the near edge of the counter. The four bottles behind them form a staircase of necks. Turn back from socket.bar toward the mat and head through the missing section of the mirror. The checkered pattern gives way to ranks of trays. Follow the overhead strap to the paper cups and twin tanks.
+
+Original ATLAS procedural geometry with ChatGPT/Codex for Greg, January 2, 2027. Extends P3-JANUARY-01 using the same generator and palette. The bottle labels and sign have no lettering or marks from real businesses. Check the direct line and bar detour at both speeds.

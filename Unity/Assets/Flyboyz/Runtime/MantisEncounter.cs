@@ -5,7 +5,7 @@ using V = System.Numerics.Vector3;
 
 namespace Flyboyz.Runtime
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(FlightController), typeof(SparringDefense))]
+    [DefaultExecutionOrder(1200), DisallowMultipleComponent, RequireComponent(typeof(FlightController), typeof(SparringDefense))]
     public sealed class MantisEncounter : MonoBehaviour
     {
         [SerializeField] private Transform duel;
@@ -165,6 +165,22 @@ namespace Flyboyz.Runtime
             return "Right click to lock. Bait a swing at 5–7 U. Wait for his guard to open.";
         }
 
+        // Frame the passage between the rocks from its far side while he retreats.
+        // Only the connected finale supplies a burning club. Leave the trial camera alone.
+        public Transform BurningClub { get; set; }
+        private void LateUpdate()
+        {
+            if (!BurningClub || Fight == null || !Fight.EyeDark || !Camera.main) return;
+            Vector3 gate = duel.Find("socket.flight.5").position;
+            Vector3 origin = duel.Find("socket.retreat").position;
+            Vector3 eyePoint = gate + (gate-origin).normalized*9 + Vector3.up*.4f;
+            Vector3 retreat = (World(Fight.Position)-eyePoint).normalized;
+            Vector3 flame = (BurningClub.position-eyePoint).normalized;
+            float blend = Fight.Done ? .62f : Mathf.Lerp(.18f,.62f,Fight.Progress);
+            Camera.main.transform.SetPositionAndRotation(eyePoint,
+                Quaternion.LookRotation(Vector3.Slerp(retreat,flame,blend)));
+        }
+
         private GUIStyle label;
         private void OnGUI()
         {
@@ -179,7 +195,7 @@ namespace Flyboyz.Runtime
                 {
                     float x = uv.z < 0 ? (uv.x > .5f ? 0 : Screen.width) : uv.x*Screen.width;
                     float y = uv.z < 0 ? Screen.height*.5f : (1-uv.y)*Screen.height;
-                    GUI.Box(new Rect(Mathf.Clamp(x-55,0,Screen.width-110),
+                    HudPanel.Marker(new Rect(Mathf.Clamp(x-55,0,Screen.width-110),
                         Mathf.Clamp(y+20,145,Screen.height-45),110,42),"Mantis",label);
                 }
             }
@@ -187,7 +203,7 @@ namespace Flyboyz.Runtime
                 $"   {Fight.Left / pilot.Clock.EnemyRate:0.00} s" : "";
             string header = Fight.Done ? "EVIL MANTIS" :
                 $"EVIL MANTIS    {Fight.Phase}     {Distance:0.0} U    Lives {Fight.Lives}    {Fight.Beat}{time}";
-            GUI.Box(new Rect(Screen.width*.09f,16,Screen.width*.82f,label.fontSize*4.5f), header + "\n" + Cue(),label);
+            HudPanel.Instructions(header + "\n" + Cue());
         }
     }
 }

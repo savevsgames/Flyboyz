@@ -57,7 +57,17 @@ def payload():
         for i,p in enumerate(path):
             mark(r,k+"."+str(i),p)
     mark(r,"save",SAVE,(1,0,0))
-    return dict(rooms=[r],swarm=SWARM,basket=SAVE)
+    # Broad waves translate together, without orbiting the lead fly.
+    ranks = []
+    for rank in range(4):
+        for col in range(8):
+            offset = ((col-3.5)*2.6, 7+1.6*(rank%2), 3*rank-4.5)
+            path = [tuple(a+b for a,b in zip(p,offset)) for p in SWARM]
+            k = f"troop.{rank}.{col}"
+            mark(r,k,path[0],(0,0,-1))
+            block(r,k+".proxy",path[2],(1.3,1,1.8),"red" if rank==0 else "deck",False)
+            ranks.append(dict(key=k,offset=offset))
+    return dict(rooms=[r],swarm=SWARM,basket=SAVE,ranks=ranks)
 
 
 class Farm(unittest.TestCase):
@@ -68,6 +78,15 @@ class Farm(unittest.TestCase):
         clear(self,r,[SAVE,(150,12,90)])
         self.assertTrue(all(not swept_hit((100,16,3),(100,30,98),s,(0,0,0)) for s in solids([r])))
 
+
+    def test_column(self):
+        data = payload()
+        offsets = [row["offset"] for row in data["ranks"]]
+        self.assertEqual(len(set(offsets)),32)
+        for i,o in enumerate(offsets):
+            for other in offsets[:i]:
+                self.assertGreaterEqual(math.dist(o,other),2.5)
+            clear(self,data["rooms"][0],[tuple(a+b for a,b in zip(p,o)) for p in SWARM])
 
     def test_bake(self):
         data = payload()

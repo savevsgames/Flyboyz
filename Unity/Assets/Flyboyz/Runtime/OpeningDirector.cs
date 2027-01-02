@@ -82,6 +82,7 @@ namespace Flyboyz.Runtime
             kidWait = Mark("kid_wait");
             escort = pilot.gameObject.AddComponent<KidFollow>();
             fight = pilot.gameObject.AddComponent<BanditoEncounter>();
+            fight.RecoverStrays = true;
             fight.FightCleared += () =>
             {
                 if (run.NeedsAmbush)
@@ -99,7 +100,7 @@ namespace Flyboyz.Runtime
             beat = new BreachBeat(attackSeconds);
             if (attack != null) gameObject.AddComponent<BreachView>().Bind(intact,attack,beat,shake);
             shots = gameObject.AddComponent<OpeningShots>();
-            shots.Bind(pilot.transform,kid,Mark("briefing"),Mark("pod_05"));
+            shots.Bind(pilot.transform,kid,Mark("briefing"),Mark("pod_05"),veterans);
             MakeHazards();
             Load();
         }
@@ -121,6 +122,10 @@ namespace Flyboyz.Runtime
             level.Exit = run.Exit;
             pilot.GetComponent<SquadFollow>().Exit = run.Exit;
             MakeJobs();
+            squadBlocks = new[] { gate.GetComponent<Collider>(), ringGate.GetComponent<Collider>(),
+                portGate.GetComponent<Collider>(), floodDoor.GetComponent<Collider>(),
+                pipe.GetComponent<Collider>(), braceDoor.GetComponent<Collider>() };
+            level.ExtraClearance = VeteranPath;
             level.Applied += Stage;
             run.Changed += Changed;
             weapons = pilot.gameObject.AddComponent<PilotWeaponry>();
@@ -129,7 +134,7 @@ namespace Flyboyz.Runtime
             defense.BindHealth(run.Progress, Retry);
             defense.DetectionEnabled = true;
             ready = true;
-            Retry();
+            RestoreRun();
         }
 
         private void Save()
@@ -186,6 +191,12 @@ namespace Flyboyz.Runtime
 
         public void Retry()
         {
+            StoryPlayer.Active?.Stats.Retry();
+            RestoreRun();
+        }
+
+        private void RestoreRun()
+        {
             if (!ready) return;
             shots.Finish();
             fight.StopFight();
@@ -212,7 +223,7 @@ namespace Flyboyz.Runtime
             else if (run.Finished)
             {
                 for (int i = 0; i < veterans.Length; i++)
-                    veterans[i].position = at + new Vector3(i % 2 == 0 ? -1.8f : 1.8f,0,i < 2 ? 1.8f : -1.8f);
+                    veterans[i].position = at + new Vector3(i < 2 ? -2 : -5,0,(i % 2 == 0 ? 1 : -1)*(i < 2 ? 4 : 6));
                 pilot.RequestSpawn(at, FlightBuild.Kid);
             }
         }
@@ -340,7 +351,7 @@ namespace Flyboyz.Runtime
             if (paused || spawning) return;
             if (shots.Ending)
             {
-                if (shots.AdvanceEnding(keys != null && keys.backspaceKey.wasPressedThisFrame)) Retry();
+                if (shots.AdvanceEnding(keys != null && keys.backspaceKey.wasPressedThisFrame)) RestoreRun();
                 return;
             }
             if (keys != null && keys.rKey.wasPressedThisFrame) { Retry(); return; }
@@ -420,6 +431,7 @@ namespace Flyboyz.Runtime
             pilot.CurrentDrift = World(run.Flood.Drift);
             if (hit == EscapeHit.Fan && !run.AtEntrance && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped)
             {
+                StoryPlayer.Active?.Stats.Retry();
                 Vector3 here = World(run.Flood.RetryFan());
                 pilot.CurrentDrift = Vector3.zero;
                 spawning = true;
@@ -546,6 +558,27 @@ namespace Flyboyz.Runtime
             }
             for (int i = 0; i < veterans.Length; i++)
                 if (!jobs.Joined(i)) veterans[i].position = posts[i];
+        }
+
+        private Collider[] squadBlocks;
+        private bool VeteranPath(string actor, V from, V to)
+        {
+            if (Mission.Passage.DoorOpen && !run.Flood.AllowsVeteran(from, to)) return false;
+            Vector3 start = World(from), delta = World(to - from);
+            var ray = new Ray(start, delta);
+            foreach (var block in squadBlocks)
+            {
+                if (!block.enabled || !block.gameObject.activeInHierarchy) continue;
+                var box = block.bounds;
+                box.Expand(2 * (.5f + FlightCapsule.Skin));
+                // Allow a root caught in the margin by a moving door to back out.
+                if (box.Contains(start))
+                {
+                    if (Vector3.Dot(start - box.center, delta) < 0) return false;
+                }
+                else if (box.IntersectRay(ray, out float at) && at <= delta.magnitude) return false;
+            }
+            return true;
         }
 
         private void MakeHazards()

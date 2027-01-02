@@ -45,17 +45,27 @@ namespace Flyboyz.Core
         {
             new WeaponRow(Weapon.Unarmed, null, 1.25f, 0, 0, 0, 0, HeavyStrike.Distance, HeavyStrike.Cost, null, null, 1, "HeavyMiss"),
             new WeaponRow(Weapon.Staff, "event.jackpot.staff", 3.8f, .24, .20, 0, 3.8f, 6, .25f, "StaffSweep", "StaffSlam", 1.2, "StaffMiss"),
-            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .29, 0, 2.45f, 8, .30f, "PebbleThrow", "PebbleSlam", 1.5, "PebbleMiss"),
+            new WeaponRow(Weapon.Pebble, "event.jackpot.pebble", 16, .32, .18, 1, 3.75f, 8, .30f, "PebbleThrow", "PebbleSlam", 1.5, "PebbleMiss"),
             new WeaponRow(Weapon.Reel, "event.jackpot.reel", 18, .22, .28, 0, 0, 0, .18f, "ReelFire", "ReelFire", 0, null),
             new WeaponRow(Weapon.Needle, "event.jackpot.needle", 2.4f, .18, .15, 0, 0, 5, .22f,
                 "NeedleSlash", "NeedleCleave", 1, "NeedleMiss", .20, "NeedleThrust", .20),
-            new WeaponRow(Weapon.Nunchucks, "event.jackpot.nunchucks", 2, .16, .13, 0, 0, 5, .24f,
+            new WeaponRow(Weapon.Nunchucks, "event.jackpot.nunchucks", 3.2f, .16, .13, 1, 3.2f, 5, .24f,
                 "NunchuckWhip", "NunchuckSmash", 1.2, "NunchuckMiss", .20, "NunchuckFlurry", .16, .30, .44)
         };
 
         public static WeaponRow For(Weapon id) => Rows[(int)id - 1];
-        public bool Sweeps(Vector3 pilot, Vector3 focus, Vector3 other, float radius) =>
-            Sweep > 0 && Vector3.Distance(Id == Weapon.Staff ? pilot : focus, other) <= Sweep + radius;
+        public bool Sweeps(Vector3 pilot, Vector3 focus, Vector3 other, float radius)
+        {
+            Vector3 offset = other - (Id == Weapon.Pebble ? focus : pilot);
+            if (Sweep <= 0 || offset.LengthSquared() > (Sweep + radius) * (Sweep + radius)) return false;
+            if (Id != Weapon.Nunchucks) return true;
+
+            // A 90-degree cone around the actual strike, including dives. Only
+            // the staff protects the whole ring when a flanker gets behind us.
+            Vector3 aim = focus - pilot;
+            float along = Vector3.Dot(aim, offset);
+            return along > 0 && 2 * along * along >= aim.LengthSquared() * offset.LengthSquared();
+        }
         public int DamageBonus(StrikeKind kind, bool heavy) => Bonus +
             (heavy && Id == Weapon.Unarmed ? HeavyStrike.Bonus - (kind == StrikeKind.Kick ? 1 : 0) : 0);
         public float Push(bool heavy) => heavy ? Throw : Id == Weapon.Pebble ? 3 : 0;

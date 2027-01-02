@@ -19,6 +19,10 @@ Vector3 Mark(string id) => Vec(marks[id].GetProperty("centre"));
 var flow = parts["bypass.flow"];
 var lip = Vec(flow.GetProperty("centre")) + Vec(flow.GetProperty("size")) * new Vector3(-.5f,4f/9f,0);
 var mission = new MillMission(Mark, lip);
+mission.Reset(true);
+Check(mission.Step == MillStep.Climb && mission.Diverted == 1, "resume at switch");
+mission.Reset();
+Check(mission.Line.Contains("Fruit flies") && mission.Line.Contains("ants") && mission.Line.Contains("Cut the feed. Starve the army."), "DRAFT mill briefing");
 
 bool Clear(Vector3 a, Vector3 b, float radius = 0)
 {

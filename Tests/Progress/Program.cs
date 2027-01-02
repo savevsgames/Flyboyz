@@ -76,16 +76,19 @@ try
     File.Delete(path);
     Check(ProgressFile.Load(path).HasSeen(lesson), "backup survives repair");
     File.Delete(path + ".bak");
-    foreach (string body in new[] { "54003", "54222", "40000", "54000\nevent.a\nevent.a" })
+    foreach (string body in new[] { "54003", "40000", "54000\nevent.a\nevent.a" })
     {
         string hash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(body)));
         File.WriteAllText(path, $"Flyboyz 1\n{hash}\n{body}");
         Reject<InvalidDataException>(() => ProgressFile.Load(path));
     }
-    File.WriteAllText(path, "Flyboyz 2\nfuture");
+    string old = "54222";
+    File.WriteAllText(path, $"Flyboyz 1\n{Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(old)))}\n{old}");
+    Check(ProgressFile.Load(path).Points == 0, "refund removed budget");
+    File.WriteAllText(path, "Flyboyz 3\nfuture");
     Reject<NotSupportedException>(() => ProgressFile.Load(path));
     Reject<NotSupportedException>(() => ProgressFile.Save(path, state));
-    Check(File.ReadAllText(path) == "Flyboyz 2\nfuture", "future save preserved");
+    Check(File.ReadAllText(path) == "Flyboyz 3\nfuture", "future save preserved");
     Console.WriteLine("Progress passed: 27 allocations, 17 affordable, handoff, retry, recovery and version checks.");
 }
 finally { Directory.Delete(folder, true); }

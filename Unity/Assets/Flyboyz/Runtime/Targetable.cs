@@ -15,6 +15,8 @@ namespace Flyboyz.Runtime
         public Transform Aim => aim != null ? aim : transform;
         public float Radius => radius;
         public event Action<StrikeKind> Hit;
+        internal event Action<Weapon> LessonHit;
+        internal bool LessonTarget => LessonHit != null;
 
         private void OnEnable()
         {
@@ -23,6 +25,7 @@ namespace Flyboyz.Runtime
 
         private void OnDisable() => Active.Remove(this);
         internal event Action<StrikeKind, Vector3, int, float> Impact;
+        internal Weapon LastWeapon { get; private set; }
         internal StrikeWeight LastWeight { get; private set; }
         internal StrikeZone LastZone { get; private set; }
 
@@ -34,10 +37,12 @@ namespace Flyboyz.Runtime
             if (TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled && enemy.Defends(kind, zone, weight))
                 return;
             Vector3 delta = Aim.position - origin;
+            LastWeapon = row.Id;
             LastWeight = weight;
             LastZone = zone;
             Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward,
                 row.DamageBonus(kind, weight == StrikeWeight.Heavy) + (zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus), row.Push(weight == StrikeWeight.Heavy));
+            LessonHit?.Invoke(row.Id);
             Hit?.Invoke(kind);
         }
     }

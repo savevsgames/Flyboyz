@@ -99,6 +99,9 @@ Original Unity editor assembly and runtime blockout by ASTRA with ChatGPT/Codex.
 
 P6-BREACH-01 · ASTRA · Original runtime Unity cube overlays, blue jet, red point light and damped camera motion. Uses #120 AttackSurvey.json by Atlas, copied into Generated/Survey. No external art or audio. Rebuild Opening before Play.
 
+### P9-MITT-LESSON-01 · ASTRA · January 2, 2027
+
+Original opt-in prototype by ASTRA with ChatGPT/Codex for Flyboyz. Unity 6000.7.1f1 runtime recipe in Unity/Assets/Flyboyz/Runtime/JackpotLesson.cs. A built-in capsule scaled (0.8, 0.7, 0.8) with the project pipeline material stands in for Jackpot. Cyan property blocks mark the three original P3-MITT-01 studs. Plain Unity GUI displays original DRAFT guidance. The PlayMode fixture recreates those studs with three 1.1 U cubes. Reuses the internal PilotWeaponry toothpick cylinder and BanditoEncounter fruit fly primitives. Deterministic, no saved geometry, third-party assets, audio or fees. Prototype use only pending Unity and release review. Disclose AI assistance.
 ### P2-REEL-01 · ASTRA · January 2, 2027
 
 Original temporary fly paper reel and line by ASTRA with ChatGPT/Codex. Unity 6000.7.1f1 runtime primitives in PilotWeaponry.Display and FlyPaperLine.Draw. A flat tip and spool use one cube and one cylinder. Each yellow strip is a collider-disabled cube with a property block and the project render pipeline's default material. Deterministic geometry, no external inputs, saved meshes, audio or fees. Reuses temporary project clips GrabReach and HeavyPunch. Replace with the kid team's launcher when available. Prototype only, pending Unity and release review. Disclose AI assistance.
@@ -137,3 +140,18 @@ Rebuild with Flyboyz → Make opening scene. Output is the generated Opening.uni
 ### P2-PRIMITIVE-01 · ASTRA · January 2, 2027
 
 Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Generated/Survey/deck.mat, using the existing Unity URP Lit shader. Original project setup by ASTRA with Codex for Unity 6000.7.1f1. FlightPrimitive.Make shares this resource and uses per-renderer tint. No new package, imported artwork or shader source. Keep the material in Resources for player builds. Project, game and trailer use under existing Unity terms. Disclose AI assistance.
+
+### P6-ATTIC-02 · ASTRA · January 2, 2027
+
+Original attic ambush by ASTRA with Codex. AtticDirector.Eclipse reuses the P8-MOTH-01 wings and P2-PRIMITIVE-01 shapes in Unity 6000.7.1f1. A procedural spider uses spheres and eight cube legs. Temporary lamp dimming and a GUI tint suggest the eclipse. Generated in Attic at runtime, deterministic, no imported assets. Game and trailer use, disclose AI assistance.
+### P8-QUEUE-01 · ASTRA · January 2, 2027
+
+RecruitmentLine reuses BanditoEncounter fruit fly geometry for the six soldiers and P2-PRIMITIVE-01 cubes and spheres for the beetle and stick insect. Original deterministic geometry by ASTRA with Codex in Unity 6000.7.1f1. Spawned in ClubFinale at runtime. No external work. Game and trailer use, disclose AI assistance.
+
+### R1-MILL-02 · ASTRA · January 2, 2027
+
+MarketMill uses the existing BanditoEncounter procedural fruit fly for both thieves. ASTRA with Codex in Unity 6000.7.1f1. Original project primitives, no imports. Game and trailer use, disclose AI assistance.
+
+### P5-LIFT-02 · ASTRA · January 2, 2027
+
+MountainLift.Delivery reuses BanditoEncounter’s original procedural fruit flies with new flask and sling cubes. MountainLift.Pose adds a procedural recovery and exit to P5-LIFT-STILTZ-01. ASTRA with Codex in Unity 6000.7.1f1. No changes to human lift assets or outside imports. Game and trailer use, disclose AI assistance.

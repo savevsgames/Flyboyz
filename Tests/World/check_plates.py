@@ -12,16 +12,16 @@ DATA = json.loads(BAKE.with_name("AtlasTour.json").read_text())
 INK = dict(deck="#4d6882",steel="#7f9aab",brass="#d48e50",ice="#94d9ed",red="#f37562",amber="#ffbb58")
 NOTES = [
     ("Button table","Thumb door","button","next",""),
-    ("Cage","Archive","eye","archive","flight."),
+    ("Dojo","Meditation","dojo","meditate","flight."),
     ("Family bed","Mother","sleep","mother","arrival."),
     ("Book cover","Lure","sneak","bait",""),
     ("Questioning","Scout","question","scout","chase."),
     ("Switch","Bypass chute","divert","bypass","low."),
-    ("Leg cluster","Clear exit","foot.2","exit","orbit."),
-    ("Wheel","Saved basket","axle","save","flight."),
+    ("Leg cluster","Flask team","foot.2","flask.1","orbit."),
+    ("Troops","Saved basket","troop.0.4.proxy","save","flight."),
     ("Landing","Bed","land","bed","visit."),
-    ("Hoarding","Door","hoarding","door",""),
-    ("Report","Console","report","console","flight."),
+    ("Smitty","Stiltz","smitty","stiltz",""),
+    ("Bar","Dance floor","bar","tile.3.2","flight."),
     ("Infusion line","Vent","cup.1","vent","flight."),
     ("Reflector","Retreat","reflector","retreat","flight.")]
 MINT = "#6df6c7"
@@ -68,7 +68,9 @@ def sheet(i,r,stop):
         for n,k in enumerate((key1,key2),1):
             x,z = pos(points[k])
             if prev and math.dist(prev,(x,z))<26:
-                x += 28 if x<370 else -28
+                original = (x,z)
+                x = prev[0]+30 if prev[0]<400 else prev[0]-30
+                s.append(f'<path d="M{original[0]} {original[1]}L{x} {z}" stroke="#ffda8d"/>')
             prev = (x,z)
             s.append(f'<circle cx="{x:.1f}" cy="{z:.1f}" r="11" fill="#ffda8d"/>')
             label(round(x)-5,round(z)+5,n,16,"#101d2c")

@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using Flyboyz.Core;
 using Flyboyz.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -9,20 +11,24 @@ namespace Flyboyz.Editor.Build
 {
     public static class StoryScenes
     {
-        internal static readonly string[] Paths = { StoryPlayer.Menu, OpeningScene.Path,
-            StoryPlayer.Safehouse, CurtainRailScene.Path, StoryPlayer.Lab, AtticScene.Path, MarketMillScene.Path };
+        internal static readonly string[] Paths = new[] { StoryPlayer.Menu }.Concat(StoryTable.Rows
+            .SelectMany(row => new[] { row.Scene, row.Memory }).Where(scene => scene != null)
+            .Select(scene => StoryPlayer.Folder + scene)).Distinct().ToArray();
 
         [MenuItem("Flyboyz/Make story scenes")]
         public static void Generate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            if (!File.Exists(OpeningScene.Path)) OpeningScene.Generate();
-            if (!File.Exists(CurtainRailScene.Path)) CurtainRailScene.Generate();
-            if (!File.Exists(AtticScene.Path)) AtticScene.Generate();
-            if (!File.Exists(MarketMillScene.Path)) MarketMillScene.Generate();
-            Card(StoryPlayer.Safehouse);
-            Card(StoryPlayer.Lab);
+            if (Paths.Contains(OpeningScene.Path) && !File.Exists(OpeningScene.Path)) OpeningScene.Generate();
+            if (Paths.Contains(CurtainRailScene.Path) && !File.Exists(CurtainRailScene.Path)) CurtainRailScene.Generate();
+            if (Paths.Contains(AtticScene.Path) && !File.Exists(AtticScene.Path)) AtticScene.Generate();
+            if (Paths.Contains(MarketMillScene.Path) && !File.Exists(MarketMillScene.Path)) MarketMillScene.Generate();
+            if (Paths.Contains(StaffLessonScene.Path) && !File.Exists(StaffLessonScene.Path)) StaffLessonScene.Generate();
+            if (Paths.Contains(MountainLiftScene.Path) && !File.Exists(MountainLiftScene.Path)) MountainLiftScene.Generate();
+            if (Paths.Contains(ClubFinaleScene.Path) && !File.Exists(ClubFinaleScene.Path)) ClubFinaleScene.Generate();
+            foreach (var path in StoryTable.Rows.Where(r => r.Card != null).Select(r => r.Scene).Distinct())
+                Card(StoryPlayer.Folder + path);
             Card(StoryPlayer.Menu);
         }
 

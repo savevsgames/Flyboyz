@@ -9,6 +9,7 @@ namespace Flyboyz.Core
     // swept exclusion disk. LegWrap still owns reversal, lap count and damage.
     public sealed class LiftMission
     {
+        public const string Stiltz = "event.lift.stiltz";
         public const float Inner = 16, Outer = 30, Low = 4, High = 16, SoftEdge = 40, Footprint = 12;
         public const double DropSeconds = .85;
         public const int Maximum = 10;
@@ -17,6 +18,17 @@ namespace Flyboyz.Core
         public LiftStage Stage { get; private set; }
         public int Health { get; private set; }
         public double Left { get; private set; }
+        // The first load leaves during the fight. The second waits at the
+        // line until Stiltz falls. Neither load belongs to the human lift.
+        private double elapsed, afterHit, afterTurn;
+        public float Rise => (float)Math.Clamp(afterTurn / .6, 0, 1);
+        public float Departure => (float)Math.Clamp((afterTurn - .6) / 1.4, 0, 1);
+        public Vector3 Shipment(bool second)
+        {
+            float t = (float)(second ? afterHit / 3.5 : elapsed / 8);
+            float x = second ? -20 : 0;
+            return Centre + Vector3.Lerp(new Vector3(x,20,33), new Vector3(64,37,33), Math.Min(t,1));
+        }
         public double Turns => wrap.Turns;
         public int LapsLeft => wrap.Left;
         private readonly LegWrap wrap = new LegWrap();
@@ -44,13 +56,20 @@ namespace Flyboyz.Core
             Reset();
         }
 
-        public void Reset()
+        public void Reset(CampaignProgress ledger = null)
         {
+            elapsed = afterHit = afterTurn = 0;
             Stage = LiftStage.Orbit;
             Health = Maximum;
             Left = 0;
             tracking = false;
             wrap.Reset();
+            if (ledger?.HasSeen(Stiltz) == true)
+            {
+                Stage = LiftStage.Lane;
+                Health = 0;
+                elapsed = 8; // The first team is gone. Let the kid see the second one leave.
+            }
         }
 
         private static Vector3 Level(Vector3 relative) => new Vector3(relative.X, 0, relative.Z);
@@ -61,6 +80,9 @@ namespace Flyboyz.Core
         public void Step(Vector3 pilot, bool attached, double dt)
         {
             if (!(dt >= 0) || double.IsInfinity(dt)) throw new ArgumentOutOfRangeException(nameof(dt));
+            elapsed += dt;
+            if (Health == 0) afterHit += dt;
+            if (Stage == LiftStage.Exit || Stage == LiftStage.Complete) afterTurn += dt;
             switch (Stage)
             {
                 case LiftStage.Orbit:

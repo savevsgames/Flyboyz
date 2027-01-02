@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Flyboyz.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,8 +14,6 @@ namespace Flyboyz.Runtime
         public const string Folder = "Assets/Flyboyz/Scenes/";
         public const string Menu = Folder + "Story.unity", Safehouse = Folder + "StorySafehouse.unity",
             Lab = Folder + "StoryLabArchive.unity", Rail = Folder + "CurtainRail.unity";
-        private static readonly string[] Titles =
-            { "Opening", "Safehouse", "Lab archive", "Family attic", "Household crossing", "Back at the safehouse", "Market mill" };
         public static StoryPlayer Active { get; private set; }
         public static string TestSavePath { get; set; }
         private StoryRoute route;
@@ -22,12 +21,22 @@ namespace Flyboyz.Runtime
         private bool loading, loadingFailed, menu = true;
         private int choice, entered;
         public CampaignProgress Ledger => route.Playing;
-        public StoryChapter Chapter => route.Chapter;
+        public string Chapter => route.Chapter;
+        public bool Replaying => route.Replaying;
+        public StoryRow Current => route.Current;
+        public PlayRecordListener Stats { get; private set; }
+        private bool confirmNew;
+        public void NewGame()
+        {
+            try { ProgressFile.NewGame(slot); Read(); }
+            catch (Exception e) when (Storage(e)) { error = e.Message; }
+        }
 
         private void Awake()
         {
             if (Active != null) { Destroy(gameObject); return; }
             Active = this;
+            Stats = gameObject.AddComponent<PlayRecordListener>();
             DontDestroyOnLoad(gameObject);
             slot = TestSavePath ?? Path.Combine(Application.persistentDataPath, "story-v1.save");
             Read();
@@ -47,8 +56,9 @@ namespace Flyboyz.Runtime
             try
             {
                 route = new StoryRoute(ProgressFile.Load(slot));
+                Stats.Open(slot);
                 error = null;
-                choice = Math.Min((int)route.Frontier, Titles.Length - 1);
+                choice = Math.Max(0, route.Rows.TakeWhile(row => row.Done(route.Save)).Count() - (route.Current == null ? 1 : 0));
             }
             catch (Exception e) when (Storage(e)) { error = e.Message; }
         }
@@ -56,30 +66,29 @@ namespace Flyboyz.Runtime
         public void Save()
         {
             if (route.Replaying) return;
-            try { ProgressFile.Save(slot, route.Save); error = null; }
+            try { ProgressFile.Save(slot, route.Save); Stats.Checkpoint(); error = null; }
             catch (Exception e) when (Storage(e)) { error = e.Message; }
         }
 
-        private string Destination() => Chapter switch
-        {
-            StoryChapter.Opening or StoryChapter.Crossing => Folder + "Opening.unity",
-            StoryChapter.Safehouse when route.InMemory => Rail,
-            StoryChapter.Safehouse or StoryChapter.Return => Safehouse,
-            StoryChapter.Lab => Lab,
-            StoryChapter.Attic => Folder + "Attic.unity",
-            StoryChapter.Mill => Folder + "MarketMill.unity",
-            _ => Menu
-        };
+        private string Destination() => Current == null ? Menu :
+            Folder + (route.InMemory ? Current.Memory : Current.Scene);
 
         public void Remember(RailSpy memory)
         {
             if (!menu && route.Remember(memory)) Save();
         }
 
-        public void Finish(StoryChapter chapter)
+        public void Finish(string chapter)
         {
             if (menu || loading || pending != null || !route.Complete(chapter)) return;
+            Stats.Finish();
+            if (Current != null) Stats.Begin(Chapter, Replaying, Ledger);
             Travel();
+        }
+
+        public void EnterMemory()
+        {
+            if (!menu && !loading && pending == null && route.InMemory) Travel();
         }
 
         private void Travel()
@@ -116,13 +125,21 @@ namespace Flyboyz.Runtime
             catch (Exception e) { loading = false; loadingFailed = true; error = e.Message; }
         }
 
-        private bool Card => (Chapter == StoryChapter.Safehouse && !route.InMemory) ||
-            Chapter == StoryChapter.Return || Chapter == StoryChapter.Lab;
+        // The scene loader can leave the departing pilot alive until the end of the frame.
+        public bool AcceptingInput => !loading && pending == null && !menu;
+        private bool Card => Current?.Card != null && !route.InMemory;
 
         private void Update()
         {
             var keys = Keyboard.current;
             if (loading || Time.frameCount <= entered || keys == null) return;
+            if (menu && confirmNew)
+            {
+                if (keys.escapeKey.wasPressedThisFrame) confirmNew = false;
+                else if (keys.enterKey.wasPressedThisFrame) { confirmNew = false; NewGame(); }
+                return;
+            }
+            if (menu && keys.nKey.wasPressedThisFrame) { confirmNew = true; return; }
             if (error != null)
             {
                 if (!keys.f9Key.wasPressedThisFrame) return;
@@ -137,21 +154,28 @@ namespace Flyboyz.Runtime
             }
             if (menu)
             {
-                int count = Math.Min(Titles.Length, (int)route.Frontier + 1);
+                int count = route.Rows.Count(row => route.Reached(row.Id));
+                if (count == 0) return;
                 if (keys.upArrowKey.wasPressedThisFrame) choice = (choice + count - 1) % count;
                 if (keys.downArrowKey.wasPressedThisFrame) choice = (choice + 1) % count;
-                if (keys.enterKey.wasPressedThisFrame && route.Select((StoryChapter)choice))
+                if (keys.enterKey.wasPressedThisFrame && route.Select(route.Rows[choice].Id))
+                {
+                    Stats.Begin(Chapter, Replaying, Ledger);
                     Load(Destination());
+                }
                 return;
             }
             if (keys.f10Key.wasPressedThisFrame)
             {
+                Stats.Quit();
+                pending = Menu;
                 Save();
                 if (error == null) Load(Menu);
             }
             else if (Card && keys.enterKey.wasPressedThisFrame)
             {
-                if (route.BeginMemory()) Travel();
+                if (route.ReadIntro()) Save();
+                else if (route.BeginMemory()) Travel();
                 else Finish(Chapter);
             }
         }
@@ -160,27 +184,23 @@ namespace Flyboyz.Runtime
         {
             if (loading || Event.current.type != EventType.Repaint) return;
             string message;
-            if (error != null) message = "Story unavailable   " + error + "\nF9   Retry";
+            if (confirmNew) message = "Archive this story and its stats and start again?     Enter   New Game     Esc   Cancel";
+            else if (error != null) message = "Story unavailable   " + error + "\nF9   Retry";
             else if (menu)
             {
-                message = route.Frontier == StoryChapter.Finished ? "FLYBOYZ     Mill cleared" : "FLYBOYZ     Story";
-                for (int i = 0; i < Titles.Length; i++)
+                message = route.Frontier == StoryChapter.Finished ? "FLYBOYZ     Story complete" : "FLYBOYZ     Story";
+                for (int i = 0; i < route.Rows.Count; i++)
                 {
-                    var chapter = (StoryChapter)i;
+                    var chapter = route.Rows[i].Id;
                     if (!route.Reached(chapter)) break;
-                    message += "\n" + (i == choice ? ">   " : "     ") + Titles[i] +
+                    message += "\n" + (i == choice ? ">   " : "     ") + route.Rows[i].Title +
                         (chapter == route.Frontier ? "   (continue)" : "   (replay)");
                 }
-                message += "\n\nUp / Down   Select      Enter   Play";
+                message += "\n\nUp / Down   Select      Enter   Play     N   New Game";
             }
             else if (Card)
             {
-                message = Titles[(int)Chapter] + "     DRAFT\n\n" + (Chapter switch
-                {
-                    StoryChapter.Safehouse => "Jackpot hands you a toothpick staff. Commander Conquer asks where to look for Mantis. You remember a night on the curtain rail with Dad.\n\nEnter   Take the staff and remember",
-                    StoryChapter.Lab => "The archive shows Mantis breaking out of his cage. The staff keep mentioning a shuttered club at the edge of town. You slip away to tell Mom what happened to Dad.\n\nEnter   Fly home",
-                    _ => "The captive confirmed the old club. Follow the grain deliveries. Jackpot hands you the pebble and fly paper reel for the mill.\n\nEnter   Take the gear and head to the mill"
-                });
+                message = Current.Title + "     DRAFT\n\n" + (route.InIntro ? Current.Intro : Current.Card);
             }
             else
             {
@@ -188,7 +208,7 @@ namespace Flyboyz.Runtime
                 return;
             }
             var style = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleLeft,
-                padding = new RectOffset(20,20,12,12), wordWrap = true, fontSize = Mathf.Clamp(Screen.height / 26, 13, 26) };
+                padding = new RectOffset(20,20,12,12), wordWrap = true, fontSize = Mathf.Clamp(Screen.height / 32, 12, 24) };
             GUI.Box(new Rect(Screen.width * .1f, Screen.height * .1f, Screen.width * .8f, Screen.height * .8f), message, style);
         }
     }

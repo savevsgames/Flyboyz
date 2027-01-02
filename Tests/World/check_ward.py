@@ -43,6 +43,18 @@ def payload():
     block(r,"cot",(26,2,45),(10,4,14),"steel")
     block(r,"cloth",(26,4.2,45),(9,.4,13),"ice")
     block(r,"fold",(26,4.7,50),(8,.6,2),"ice")
+    # Leave a clear centre aisle and a cross aisle between the pairs.
+    for col,x in enumerate((7,15,37,45)):
+        for row,z in enumerate((26,39,52)):
+            k = f"bed.{col}.{row}"
+            block(r,k,(x,1.5,z),(6,3,9),"steel")
+            block(r,k+".linen",(x,3.2,z),(5,.4,8),"ice")
+            block(r,k+".roll",(x,3.75,z+2.5),(4,.7,1.8),"brass")
+            block(r,k+".wrap",(x,3.8,z-.8),(3,.8,3.6),"deck")
+            block(r,k+".tag",(x,4.3,z-.8),(.6,.2,3.6),"red",False)
+            mark(r,"wounded."+str(3*col+row),(x,5.3,z),(0,0,-1))
+    mark(r,"visitor",(32,6,42),(-1,0,0))
+    mark(r,"radio",(21,6,41),(1,0,0))
     for i,p in enumerate(PATH):
         mark(r,"visit."+str(i),p)
     mark(r,"bed",BED,(0,0,-1))
@@ -59,6 +71,13 @@ class Ward(unittest.TestCase):
             self.assertFalse(any(swept_hit((26,3,30),foot,s,body) for s in solids([r])))
             self.assertTrue(all(not swept_hit((26,4,30),BED,s,(0,0,0)) for s in solids([r])))
 
+
+    def test_beds(self):
+        r = payload()["rooms"][0]
+        patients = [m["centre"] for m in r["markers"] if m["key"].startswith("wounded.")]
+        self.assertEqual(len(patients),12)
+        for x,y,z in patients:
+            clear(self,r,[(26,9,30),(x,9,z),(x,y,z)])
 
     def test_bake(self):
         data = payload()

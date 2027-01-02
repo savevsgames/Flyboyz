@@ -6,6 +6,7 @@ namespace Flyboyz.Core
     // The two existing passage checkpoints also commit Scout and Conquer atomically.
     public sealed class VeteranExit
     {
+        public const string First = "event.rescue.relay_one", Second = "event.rescue.relay_two";
         private const string Power = "event.rescue.coils", Pipe = "event.rescue.pipe";
         public static readonly Vector3[] Switches = {
             new Vector3(6,-112,-53), new Vector3(-3,-110,-53), new Vector3(-10,-108,-48)
@@ -30,6 +31,7 @@ namespace Flyboyz.Core
             this.save = save;
             this.passage = passage;
             this.changed = changed;
+            if (Count == 0) Switch = save.HasSeen(Second) ? 2 : save.HasSeen(First) ? 1 : 0;
         }
 
         // Switched coils stay off through a retry.
@@ -61,7 +63,11 @@ namespace Flyboyz.Core
                 if (press && SafeNow && Vector3.Distance(at, Switches[Switch]) <= Reach)
                 {
                     if (++Switch == Switches.Length) Complete(Power);
-                    else phase = Safe;
+                    else
+                    {
+                        phase = Safe;
+                        if (save.MarkOnce(Switch == 1 ? First : Second)) changed();
+                    }
                 }
             }
             if (Count != 3) return false;

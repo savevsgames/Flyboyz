@@ -17,6 +17,10 @@ DOOR = (0,10,90)
 BLOCKED = (0,10,18)
 CLEAR = (25,20,48)
 FLANK = (BLOCKED,(24,14,29),CLEAR,(13,13,73),DOOR)
+# One bent queue. Read from the tail to the head, then between the ushers.
+LINE = [(26,7,z) for z in (58,62,66,70)]+[(x,7,70) for x in (22,18,14,10,6,2)]+[(2,7,74),(2,7,78)]
+HOSTS = {"smitty":(-10,7,83),"stiltz":(10,7,83)}
+
 
 
 def space(name,marks):
@@ -88,8 +92,25 @@ def payload():
     block(club,"hoarding",(0,14,52),(28,28,4),"steel")
     block(club,"foot",(-10,3,48),(5,6,4),"deck")
     block(club,"lift",(-24,4,40),(12,8,18),"brass")
+    # Numbered root marks and floor tickets keep the silhouettes readable.
+    for i,p in enumerate(LINE):
+        f = (-1,0,0) if 3<=i<9 else (0,0,1)
+        club["markers"].append(dict(key=f"queue.{i:02}",centre=p,forward=f))
+        block(club,f"ticket.{i:02}",(p[0],.1,p[2]),(2,.2,2),"amber",False)
+    for k,(x,y,z) in HOSTS.items():
+        club["markers"].append(dict(key=k,centre=(x,y,z),forward=(0,0,-1)))
+        block(club,k+".step",(x,1,z),(7,2,6),"deck")
+        block(club,k+".edge",(x,2.1,z-2.5),(7,.2,1),"ice",False)
+    for i,x in enumerate((6,16,26)):
+        for j,z in enumerate((66,74)):
+            if not j and i==2:
+                continue
+            block(club,f"post.{i}.{j}",(x,1.5,z),(1,3,1),"brass")
+    block(club,"rope.inside",(11,2.5,66),(9,.4,.4),"red",False)
+    for i,x in enumerate((11,21)):
+        block(club,f"rope.outside.{i}",(x,2.5,74),(9,.4,.4),"red",False)
     return dict(rooms=[home,club,mitt()],sign=SIGN,proposal=True,sites=["home","club","safehouse"],swat=dict(low=SWAT.low,high=SWAT.high),
-                lure=LURE,sneak=SNEAK,flank=FLANK)
+                lure=LURE,sneak=SNEAK,flank=FLANK,queue=LINE,doormen=HOSTS)
 
 
 class Frontiers(unittest.TestCase):
@@ -99,6 +120,21 @@ class Frontiers(unittest.TestCase):
             for a,b in pairwise(route):
                 for body in BODIES.values():
                     self.assertFalse(any(swept_hit(a,b,s,body) for s in solids([r])))
+
+    def test_recruits(self):
+        club = payload()["rooms"][1]
+        boxes = list(solids([club]))
+        self.assertEqual(len(LINE),12)
+        self.assertEqual(set(HOSTS),{"smitty","stiltz"})
+        for a,b in combinations([*LINE,*HOSTS.values()],2):
+            self.assertGreaterEqual(math.dist(a,b),4)
+        for a,b in pairwise([CLEAR,*LINE,DOOR,(0,10,95)]):
+            for body in BODIES.values():
+                self.assertFalse(any(swept_hit(a,b,s,body) for s in boxes),(a,b))
+        # Two 6 U-wide doorman footprints leave the passage clear.
+        for k,p in HOSTS.items():
+            self.assertFalse(any(swept_hit(p,p,s,(3,4,4)) for s in boxes),k)
+            self.assertFalse(any(swept_hit(p,LINE[-1],s,(0,0,0)) for s in boxes))
 
     def test_connections(self):
         home,club,_ = payload()["rooms"]

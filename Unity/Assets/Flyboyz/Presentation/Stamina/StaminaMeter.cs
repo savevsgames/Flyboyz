@@ -104,6 +104,11 @@ namespace Flyboyz.Presentation.Stamina
 
             // Not InverseTransformPoint, which a scaled parent would distort.
             Vector3 local = Quaternion.Inverse(transform.rotation) * (subject.position - transform.position);
+            if (local.sqrMagnitude < 0.36f)
+            {
+                local = Vector3.forward * 2f; // In first person he has no place on screen, so curve round the middle.
+            }
+
             bool visible = Opacity > 0f && local.z > 0.3f;
             drawing.SetActive(visible);
             if (visible)

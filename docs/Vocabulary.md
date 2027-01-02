@@ -36,6 +36,7 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | Gameplay/Block | Right click held under a lock blocks that enemy's attacks | Reserved for the combat executor |
 | Gameplay/Counter or Gameplay/Evade | Right click tapped under a lock parries (action Counter). Space dodges in the held direction. See the fighting controls in the [game design](GameDesign.md#flight-and-combat) | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
+| Gameplay/Zoom | Mouse wheel moves the camera closer or farther, in to first person | Input driver passes notches to FlightCameraRig.AddZoom. The player is hidden in first person. |
 | Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
 
 The action path includes the map. Clip names are case-sensitive within a rig. Repeated words in different categories are allowed. Preserve existing F1 names such as FlyForward and the generator file flygen.py. No churn to serialized assets for style alone.

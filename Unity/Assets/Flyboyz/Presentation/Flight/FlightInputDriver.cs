@@ -22,7 +22,7 @@ namespace Flyboyz.Presentation.Flight
         public TargetLock Targeting { get; private set; }
         private Vector3 startPosition;
         private float startYaw;
-        private InputAction lockTarget;
+        private InputAction lockTarget, zoom;
 
         /// <summary>True while the cursor is free and the player's input is ignored. The world keeps running.</summary>
         public bool Paused { get; private set; }
@@ -46,6 +46,7 @@ namespace Flyboyz.Presentation.Flight
             RegisterCourseTargets();
             pause = map.FindAction("Pause", true);
             lockTarget = map.FindAction("LockTarget", true);
+            zoom = map.FindAction("Zoom", true);
             map.Enable();
 
             startPosition = flight.transform.position;
@@ -147,6 +148,10 @@ namespace Flyboyz.Presentation.Flight
 
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
+
+            // A notch is 1 or 120 depending on the Input System's scroll setting.
+            float scroll = zoom.ReadValue<float>();
+            rig.AddZoom(Mathf.Abs(scroll) >= 20f ? scroll / 120f : scroll);
 
             // He flies where the picture points, or at the target while the camera tracks one.
             float pitch = rig.AimPitch;

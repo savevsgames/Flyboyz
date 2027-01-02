@@ -306,6 +306,49 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(flight.transform.position.z, Is.GreaterThan(1f));
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator WheelZoomsFromFarBackToFirstPerson()
+        {
+            yield return StartAt(12f, 0f);
+            Transform pivot = flight.transform.Find("PresentationRoot/CameraTarget");
+            float Back() => Vector3.Distance(rig.transform.position, pivot.position);
+            float normal = Back();
+            yield return Scroll(-10);
+            Capture("ZoomFar");
+            Assert.That(Back(), Is.EqualTo(normal * 2f).Within(0.3f));
+            yield return Scroll(13);
+            Capture("ZoomNear");
+            Assert.That(Back(), Is.InRange(1.1f, 1.6f));
+            Assert.That(rig.SubjectVisibility, Is.GreaterThan(0.6f));
+            yield return Scroll(1);
+            Capture("ZoomFirstPerson");
+            Assert.That(Back(), Is.LessThan(0.15f));
+            Assert.That(visual.GetComponentInChildren<Renderer>().forceRenderingOff, Is.True);
+
+            // He still flies and fights the same from there.
+            Targetable creature = Creature(flight.transform.position + new Vector3(0.5f, 0f, 6f));
+            yield return null;
+            yield return PressLock();
+            yield return Hold(0.5f);
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature));
+            Capture("ZoomFirstPersonLock");
+            yield return Scroll(-1);
+            Assert.That(rig.SubjectVisibility, Is.GreaterThan(0.6f));
+        }
+
+        private IEnumerator Scroll(int notches)
+        {
+            for (int i = 0; i < Mathf.Abs(notches); i++)
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState { scroll = new Vector2(0f, notches > 0 ? 120f : -120f) });
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return null;
+            }
+
+            yield return Hold(0.8f);
+        }
+
         [UnityTest]
         public IEnumerator MouseTurnsTheCameraByCountsNotFrameTime()
         {

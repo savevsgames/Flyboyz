@@ -13,7 +13,7 @@ namespace Flyboyz.Core
         private static readonly OpeningLine[] RadioLines =
         {
             new OpeningLine(Call, AtticMission.Mom, "DRAFT | Honey? Dad just woke up. Here, take the radio.", true),
-            new OpeningLine(Call, RescueMission.Dad, "DRAFT | You brought my squad back together, son. I'm proud of you.", true)
+            new OpeningLine(Call, RescueMission.Dad, "DRAFT | Hey, kid. It's Dad. I hear you got them out. I'm proud of you.", true)
         };
         public OpeningDialogue Radio { get; } = new OpeningDialogue();
         public void BeginCall(CampaignProgress ledger)

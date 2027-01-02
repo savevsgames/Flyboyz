@@ -127,9 +127,10 @@ namespace Flyboyz.Core
     {
         public const double Recovery = .13;
         private T active, queued;
+        public bool HasQueued => queued != null;
         // Remains the original recipient through the last contact, even after Tab.
         public T ActiveRecipient => active;
-        private double contact, second, ready;
+        private double contact, second, third, ready;
         public double FirstContact { get; private set; }
         public string Clip { get; private set; }
         public StrikeKind Kind { get; private set; }
@@ -156,7 +157,7 @@ namespace Flyboyz.Core
             if (active == null) return false;
             if (Weight == StrikeWeight.Light && button.Heavy(currentPress, now))
             {
-                if (second > 0 && now >= contact) return false;
+                if (Equipment.Id == Weapon.Unarmed && second > 0 && now >= contact) return false;
                 // Commit once per press. A declined charge remains the original light
                 // even if regeneration crosses the threshold before contact.
                 if (payHeavy != null && !payHeavy())
@@ -169,7 +170,7 @@ namespace Flyboyz.Core
                 releaseAt = now + StrikeButton.Charge;
                 Clip = "HeavyHold";
                 contact = ready = double.PositiveInfinity;
-                second = 0;
+                second = third = 0;
                 return true;
             }
             if (!Charging || now < releaseAt || button.Held(currentPress)) return false;
@@ -177,7 +178,7 @@ namespace Flyboyz.Core
             StrikeRow row = StrikeStyle.Select(Zone, Weight, chainStep);
             bool armed = Equipment.Id != Weapon.Unarmed;
             Clip = armed ? Equipment.HeavyClip : row.Clip;
-            FirstContact = contact = now + (armed ? Equipment.Contact : row.Contact);
+            FirstContact = contact = now + (armed ? Equipment.HeavyContact : row.Contact);
             ready = contact + (armed ? Equipment.Recovery : Recovery);
             return true;
         }
@@ -200,7 +201,9 @@ namespace Flyboyz.Core
             if (second > 0)
             {
                 contact = second;
-                second = 0;
+                second = third;
+                third = 0;
+                if (Equipment.Id == Weapon.Nunchucks) currentPress = 0; // a landed flurry cannot turn into a charge
             }
             else active = null;
             return target;
@@ -225,12 +228,15 @@ namespace Flyboyz.Core
             Weight = StrikeWeight.Light;
             Kind = kind;
             active = target;
+            third = 0;
             if (weapon != Weapon.Unarmed)
             {
-                Clip = Equipment.LightClip;
-                FirstContact = contact = now + Equipment.Contact;
-                second = 0;
-                ready = contact + Equipment.Recovery;
+                bool alternate = Equipment.AlternateClip != null && count % 3 == 2;
+                Clip = alternate ? Equipment.AlternateClip : Equipment.LightClip;
+                FirstContact = contact = now + (alternate ? Equipment.AlternateContact : Equipment.Contact);
+                second = alternate && Equipment.Second > 0 ? now + Equipment.Second : 0;
+                third = alternate && Equipment.Third > 0 ? now + Equipment.Third : 0;
+                ready = Math.Max(contact, Math.Max(second, third)) + Equipment.Recovery;
                 return;
             }
             bool punch = kind == StrikeKind.Punch;

@@ -1,6 +1,6 @@
 # Jackpot equipment
 
-OpeningDirector binds PilotWeaponry on the pilot to the same CampaignProgress and Save callback as talents. During play the existing Equipment1 through Equipment4 actions choose learned gear. While the menu is open the number keys remain available to talents. Each strike keeps its weapon from start to last contact, including a charge.
+OpeningDirector binds PilotWeaponry on the pilot to the same CampaignProgress and Save callback as talents. During play the existing Equipment1 through Equipment6 actions choose learned gear. While the menu is open the number keys remain available to talents. Each strike keeps its weapon from start to last contact, including a charge.
 
 | Key | Gear | Light attack | Heavy cost |
 | --- | --- | --- | --- |
@@ -8,8 +8,10 @@ OpeningDirector binds PilotWeaponry on the pilot to the same CampaignProgress an
 | 2 | Toothpick splinter staff | Hits within 3.8 U of the pilot, including behind | 25% |
 | 3 | Dental floss with a pebble | Reaches 16 U, hits within 1.25 U of contact with .55 s recovery and throws 4 U | 30% |
 | 4 | Fly paper reel | Snares a foe and lets the other end hook to a wall or a second foe | 18% |
+| 5 | Needle | Slash at .18 s, second strike thrust at .20 s, cleave at .20 s | 22% |
+| 6 | Nunchucks | Whip at .16 s, second strike flurry at .16, .30 and .44 s, smash at .20 s | 24% |
 
-For a lesson, call `pilot.GetComponent<PilotWeaponry>().Teach(Weapon.Staff)` at Jackpot's safehouse beat, then use Weapon.Pebble before the swarm and Weapon.Reel before the resource site. These are later story beats. The opening grants none automatically. Replaying a lesson is harmless. Lessons persist as three event IDs in the current save format. Selection begins unarmed per load.
+For a lesson, call `pilot.GetComponent<PilotWeaponry>().Teach(Weapon.Staff)` at Jackpot's safehouse beat, then use Weapon.Pebble before the swarm and Weapon.Reel before the resource site. These are later story beats. The opening grants none automatically. Replaying a lesson is harmless. Lessons persist as five event IDs in the current save format. Selection begins unarmed per load.
 
 ## Fly paper reel
 
@@ -24,3 +26,5 @@ Run Tests/Targeting and Tests/MissionSession. In Unity run JackpotUnlocksStaffAn
 ## Asset record P2-GEAR-01
 
 January 2, 2027 · ASTRA with ChatGPT/Codex. Original runtime prototype for project use. Unity 6000.7.1f1, generator v1 in Unity/Assets/Flyboyz/Runtime/PilotWeaponry.cs. Fixed scale primitives with disabled colliders and default render pipeline material at Socket_Hand_R. Staff is one cylinder. Floss and pebble use a cylinder and sphere. Launcher uses a cube and cylinder. No seed, external art or serialized models. WeaponRow reuses project clips StrikeSpinKick, ThrowAhead, GrabReach, HeavyKick and HeavyPunch. The PlayMode test reuses the existing Creature sphere. Disclose AI assistance. Presentation fit and release review pending.
+
+Practice grants 5 and 6 for testing. Story lessons stay locked until explicitly taught in order. The reach and costs are provisional. The animation marks follow Art/Characters/README.md at a7060f4. ReelFire makes contact at .22 s on either release. ReelPull, ReelTow and ReelPayOut follow the attached line. ReelHook plays on a successful hook. Snared shows on the victim. The current export uses GrabReach, GrabHold, Grabbed and punch clips when those moves are unavailable. The flurry uses one stand-in picture for three independently checked contacts. The exported clip registry stays unchanged until the rig is exported.

@@ -104,6 +104,19 @@ namespace Flyboyz.Tests.PlayMode
                 yield return new WaitForFixedUpdate();
                 typeof(OpeningDirector).GetMethod("Drill", flags).Invoke(owner, new object[] { centre });
                 yield return null;
+                var objective = typeof(OpeningDirector).GetMethod("Objective", flags);
+                Assert.That(objective.Invoke(owner, null), Is.EqualTo("Fly into the training ring"));
+                var awareness = GameObject.Find("Mosquito Bandito 1-1").GetComponent<PracticeEnemy>().Awareness;
+                awareness.Reset();
+                awareness.Step(DetectionCue.Sight, .01);
+                var drill = typeof(OpeningDirector).GetMethod("Drill", flags);
+                drill.Invoke(owner, new object[] { centre });
+                Assert.That(objective.Invoke(owner, null), Is.EqualTo("Fly into the training ring"));
+                awareness.Step(DetectionCue.Sight, 1);
+                drill.Invoke(owner, new object[] { centre });
+                awareness.Reset();
+                drill.Invoke(owner, new object[] { centre });
+                Assert.That((string)objective.Invoke(owner, null), Does.Contain("Wave 1"));
                 var receive = typeof(Targetable).GetMethod("Receive", flags);
                 void Defeat(string id)
                 {

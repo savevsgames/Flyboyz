@@ -38,6 +38,9 @@ namespace Flyboyz.Editor.Build
         public static void BuildOpening() =>
             Build(new[] { "Assets/Flyboyz/Scenes/Opening.unity" }, "Builds/Opening/Flyboyz.exe");
 
+        [MenuItem("Flyboyz/Build Windows story")]
+        public static void BuildStory() => Build(StoryScenes.Paths, "Builds/Story/Flyboyz.exe");
+
         private static void Build(string[] scenes, string output)
         {
             string missing = scenes.FirstOrDefault(scene => !File.Exists(scene));

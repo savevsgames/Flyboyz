@@ -169,7 +169,7 @@ namespace Flyboyz.Presentation.Flight
             }
 
             if (attic != null && attic.isActiveAndEnabled &&
-                attic.Controls(Paused || menu.IsOpen, evade.WasPressedThisFrame()))
+                attic.Controls(Paused || menu.IsOpen, evade.WasPressedThisFrame(), map))
             {
                 flight.SetIntent(Vector2.zero, 0f, false);
                 return;
@@ -208,6 +208,8 @@ namespace Flyboyz.Presentation.Flight
                 return;
             }
 
+            if (opening == null && flight.TryGetComponent(out ClubWorks club) && club.isActiveAndEnabled)
+                SetStart(club.Read(map));
             if (opening == null && flight.TryGetComponent(out MarketMill mill)) mill.Read(map);
             if (opening == null && flight.TryGetComponent(out PracticeMenu practice)) practice.Read(map);
 

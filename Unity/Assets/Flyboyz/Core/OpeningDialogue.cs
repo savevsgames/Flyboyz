@@ -27,7 +27,7 @@ namespace Flyboyz.Core
             new OpeningLine(Arrival, Kid, "DRAFT | You fly down here every morning?", false),
             new OpeningLine(Arrival, Dad, "DRAFT | Only on the days I go to work.", false),
             new OpeningLine(Scan, Dad, "DRAFT | Wings out, son. It counts them.", false),
-            new OpeningLine(Briefing, General, "DRAFT | One last drill, Commander. Then report to the serum lab.", true),
+            new OpeningLine(Briefing, General, "DRAFT | Fly into the training ring, Commander. Make them spot you. Then report to the serum lab.", true),
             new OpeningLine(Briefing, Kid, "DRAFT | Dad, show me the turn again.", true),
             new OpeningLine(Briefing, Dad, "DRAFT | Watch my feet. Let him throw the punch first.", true),
             new OpeningLine(Training, Kid, "DRAFT | I always turn too early.", false),

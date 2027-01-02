@@ -21,6 +21,7 @@ namespace Flyboyz.Runtime
         public Targetable Snared { get; private set; }
         public bool Passive { get; private set; }
         public bool Loaded => released || rope.Loaded;
+        public string PilotLoop => Passive ? "ReelPayOut" : rope.Weight == ReelWeight.Heavy ? "ReelTow" : "ReelPull";
         public event Action<Vector3> Hooked;
         private static V CorePoint(Vector3 p) => new V(p.x, p.y, p.z);
         private static Vector3 WorldPoint(V p) => new Vector3(p.X, p.Y, p.Z);

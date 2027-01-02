@@ -304,7 +304,9 @@ namespace Flyboyz.Presentation.Combat
 
             travel = Vector3.Lerp(travel, enemy.Velocity, Blend(0.1f, deltaTime));
             string moving = TravelClip(travel, Facing());
-            string idle = enemy.State == EnemyState.Blocking ? "Block"
+            string idle = enemy.IsSnared && clipLengths.ContainsKey("Snared") ? "Snared"
+                : enemy.IsSnared && clipLengths.ContainsKey("Grabbed") ? "Grabbed"
+                : enemy.State == EnemyState.Blocking ? "Block"
                 : moving != null && clipLengths.ContainsKey(moving) ? moving : IdleClip();
             if (playing == null && Clip != idle)
             {

@@ -31,7 +31,8 @@ namespace Flyboyz.Presentation.Characters.Editor
         private string MaterialFolder => Folder + "/Materials";
 
         /// <summary>Imports the model, then returns a scene instance that plays its clips. The caller destroys it.</summary>
-        public GameObject ImportInstance()
+        /// <param name="hasWingBlur">The flies carry a blur for boost flight, which FlightAnimator needs.</param>
+        public GameObject ImportInstance(bool hasWingBlur = true)
         {
             CharacterManifest manifest = CharacterManifest.Load(character);
             ImportModel(manifest, MakeMaterials(manifest));
@@ -40,15 +41,19 @@ namespace Flyboyz.Presentation.Characters.Editor
             instance.name = character;
             var animator = instance.GetComponent<Animator>();
             Transform blur = instance.transform.Find("WingBlur");
-            if (animator == null || blur == null)
+            if (animator == null || (hasWingBlur && blur == null))
             {
                 UnityEngine.Object.DestroyImmediate(instance);
-                throw new InvalidOperationException($"{ModelPath} needs an Animator and a WingBlur child.");
+                throw new InvalidOperationException($"{ModelPath} needs an Animator" + (hasWingBlur ? " and a WingBlur child." : "."));
             }
 
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
-            blur.gameObject.SetActive(false); // shown only for boost
+            if (blur != null)
+            {
+                blur.gameObject.SetActive(false); // shown only for boost
+            }
+
             foreach (Transform part in instance.GetComponentsInChildren<Transform>(true))
             {
                 if (part.name.StartsWith("Prop_", StringComparison.Ordinal))

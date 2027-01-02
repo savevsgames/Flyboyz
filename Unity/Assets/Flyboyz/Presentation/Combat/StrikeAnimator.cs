@@ -25,7 +25,7 @@ namespace Flyboyz.Presentation.Combat
         private string chargeClip = Charge;
 
         /// <summary>Who the latest strike goes for.</summary>
-        internal Targetable Target { get; private set; }
+        public Targetable Target { get; private set; }
 
         internal bool IsCharging => !ReferenceEquals(charging, null);
 

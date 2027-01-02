@@ -1051,7 +1051,7 @@ Light:
   serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 260
+  m_Intensity: 40
   m_Range: 54
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -4847,6 +4847,7 @@ GameObject:
   - component: {fileID: 1644956987}
   - component: {fileID: 1644956988}
   - component: {fileID: 1644956989}
+  - component: {fileID: 1644956991}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -5115,6 +5116,18 @@ MonoBehaviour:
   chargeDensity: 0.55
   detailDropAt: 0.6
   detailScale: 0.4
+--- !u!114 &1644956991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1644956980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4afa14383f534bc6b3f3de48369a3834, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Rendering.SceneLook
 --- !u!1 &1652054770
 GameObject:
   m_ObjectHideFlags: 0
@@ -6224,7 +6237,7 @@ Light:
   serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 260
+  m_Intensity: 40
   m_Range: 54
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208

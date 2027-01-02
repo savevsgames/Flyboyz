@@ -22,3 +22,9 @@ After writing VeteranExit run python Tests/World/check_exit_geometry.py --write 
 - **Title.** Track out of the postern, climb inside the fence, then drift over it. At 65° vertical the last aim puts the diamond centre inside frame and reserves the top 15% above the horizon. Test lens, title safe area and easing in Unity.
 
 The inspection bake shows the three moving pieces parked open. It validates a traversable line with the fan retracted, shared walls, camera probe and encounter spacing. Timing, closed-state locks, escort logic and actual in-game camera are separate integration work.
+
+## Phone drawings
+
+[The four jobs](FourJobs.svg) · [Dry entrance](DryEntrance.svg)
+
+P3-EXIT-SHEETS-01 · ATLAS with ChatGPT/Codex, January 2, 2027. Original Python 3.12 projections of P3-VETERANS-01. No imported graphics. Run python Tests/World/check_exit_sheets.py --write then without flags to regenerate and compare both SVGs. The dry entrance side view collapses the approach along Z. Disclose AI assistance.

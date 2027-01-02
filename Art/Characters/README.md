@@ -8,6 +8,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
 | `generator/poses.py` | Poses as limb directions, 114 clips, travel, launch, throw and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
+| `generator/mantis.py`, `mantis_poses.py` | Evil Mantis: his own skeleton, meshes, 11 clips and export. Run `mantis.py`, or `mantis.py --check` |
 | `generator/review.py` | Renders `review/` |
 | `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
 | `export/Kid.json` | Its measurements, timings and colours. Do not edit by hand. |

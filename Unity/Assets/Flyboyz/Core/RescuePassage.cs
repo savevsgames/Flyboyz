@@ -50,6 +50,9 @@ namespace Flyboyz.Core
                 Math.Min(from.Z, to.Z) > 5 || Math.Max(from.Z, to.Z) < -5;
         }
 
+        // Blocked veterans must not hold up the story once the kid waits at the lift.
+        public const float GatherSeconds = 2f;
+
         public static bool InReunion(Vector3 offset) =>
             Math.Abs(offset.X) <= 2.4f && Math.Abs(offset.Y) <= 2 && Math.Abs(offset.Z) <= 2.4f;
 

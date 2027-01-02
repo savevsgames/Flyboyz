@@ -94,7 +94,7 @@ for (int i = 0; i < 27; i++) jam = squad.Step(2, Vector3.Zero, far, false, dt, O
 Check(jam.Motion == SquadMotion.Detouring, "actual feedback overrides proposed step");
 squad.Reset();
 Check(squad.Step(2, Vector3.Zero, far, false, dt, Open).Motion == SquadMotion.Following, "retry clears detour");
-foreach (float speed in new[] { .25f, 1.056f, 20f, 26f })
+foreach (float speed in new[] { .25f, 1.056f, 20f, 24f, 26f, 40f, 52f })
 foreach (bool regroup in new[] { false, true })
 {
     squad.Reset();
@@ -104,7 +104,7 @@ foreach (bool regroup in new[] { false, true })
     {
         var goal = Vector3.UnitZ * (tick * dt * speed);
         var next = squad.Step(0, root, goal, regroup, dt, Open);
-        Check(next.Position.Z > root.Z && next.Position.Z <= root.Z + .601f, "smooth bounded follow");
+        Check(next.Position.Z > root.Z && next.Position.Z <= root.Z + (speed <= 26 ? .601f : 1.201f), "smooth bounded follow");
         Check(Vector3.Distance(next.Position, goal) <= (speed < 2 ? .0001f : 6f), "bounded slot lag");
         root = next.Position;
     }

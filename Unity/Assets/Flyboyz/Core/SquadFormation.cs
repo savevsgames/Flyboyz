@@ -81,7 +81,7 @@ namespace Flyboyz.Core
             ref Member member = ref members[slot];
             float gap = Vector3.Distance(current, goal);
             bool moving = member.HasSample && goal != member.Goal &&
-                Vector3.Distance(goal, member.Goal) <= 30f * dt;
+                Vector3.Distance(goal, member.Goal) <= 60f * dt;
             member.Goal = goal;
             if (gap <= (moving ? .00001f : Arrival))
             {
@@ -107,7 +107,7 @@ namespace Flyboyz.Core
             float speed = regroup ? 22f : 14f;
             // Catch up with a boosting pilot without accelerating into a stationary hold.
             if (moving && !member.Detouring)
-                speed += (30f - speed) * Math.Clamp((gap - 2) / 4, 0, 1);
+                speed += (60f - speed) * Math.Clamp((gap - 2) / 4, 0, 1);
             Vector3 next = current + offset * Math.Min(1, speed * dt / offset.Length());
             if (!clear(id, current, next)) return new SquadStep(current, SquadMotion.Blocked);
             var mode = regroup ? SquadMotion.Regrouping : SquadMotion.Following;

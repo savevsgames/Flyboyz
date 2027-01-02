@@ -217,7 +217,7 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(root.position.z, Is.GreaterThan(9f));
             Assert.That(flight.IsGrounded, Is.False);
             Assert.That(flight.IsLowHover, Is.True);
-            Assert.That(flight.Velocity.z, Is.GreaterThan(9.9f));
+            Assert.That(flight.Velocity.z, Is.GreaterThan(19.9f));
 
             flight.RequestSpawn(new Vector3(0, FlightGround.Sole, -1));
             yield return new WaitForFixedUpdate();
@@ -334,9 +334,10 @@ namespace Flyboyz.Tests.PlayMode
             Time.captureFramerate = 50;
             const float face = 6f;
             // Keep the original thin-wall seam for level runs. Extend the face for climbs and dives.
-            Box(new Vector3(face + .1f, 0, 100), new Vector3(.2f, pitch == 0 ? 40 : 100, 260));
-            MakePlayer(profile, Vector3.zero);
+            Box(new Vector3(face + .1f, 0, 100), new Vector3(.2f, pitch == 0 ? 40 : 200, 300));
             float angle = degreesIntoWall * Mathf.Deg2Rad;
+            // Swift boost needs 11.27 U to reach speed before striking the face.
+            MakePlayer(profile, boost ? Vector3.left * (7f * Mathf.Sin(angle)) : Vector3.zero);
             float rise = pitch * Mathf.Deg2Rad;
             var tangent = new Vector3(0, Mathf.Sin(rise), Mathf.Cos(rise));
             Vector3 wish = Vector3.right * Mathf.Sin(angle) + tangent * Mathf.Cos(angle);

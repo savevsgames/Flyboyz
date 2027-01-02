@@ -8,8 +8,10 @@ Run `dotnet run --project Tests/Flight -c Release` with .NET SDK 10. First resto
 
 | Profile | Cruise | Boost | Acceleration | Brake | Full boost stopping distance |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Precise | 10 | 20 | 50 | 80 | 2.50 |
-| Swift | 12 | 26 | 60 | 52 | 6.50 |
+| Precise | 20 | 40 | 100 | 320 | 2.50 |
+| Swift | 24 | 52 | 120 | 208 | 6.50 |
+
+Double acceleration retains time to cruise. Four times the original braking rate preserves the two stopping distances and keeps Swift inside the landing ring. Reaction time before releasing the controls matters more at these speeds.
 
 One length equals one adult body. Rates use seconds. Test Precise first for ducts and Swift for the atrium. Stopping distances start on the first idle physics tick and exclude reaction time. Release movement to hover. Releasing boost while holding direction returns to cruise.
 

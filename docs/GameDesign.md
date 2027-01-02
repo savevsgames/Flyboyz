@@ -21,6 +21,7 @@ Quarryton sits between mountains, a lake and an impact crater. The houseflies li
 Play the military stakes straight. A decorated officer can give a solemn briefing from a wristwatch while ant mechanics haul a single battery with a crane. Humans carry on with their day. An ordinary hand can end a battle without its owner ever seeing the war.
 
 - **Flyboyz.** American airborne squad identity, olive field gear, winged star, improvised equipment. The kid's oversized star helmet and red scarf make him readable from behind. Scarf origin and names of the five are open.
+- **The Scout.** One of the four professionals, and female. She is a stealth master and young, the youngest member of the squad other than the kid. As he grows up, she and the kid "might end up being good friends and be able to relate to one another" (Greg, January 1). Give her anthropomorphic feminine qualities, with a look that is practical and suits her age. Name open.
 - **The enemy.** Evil Mantis is a patient martial arts master who rescued Dr. Longlegs from the lab. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters occupies the abandoned Booty Upskirts club.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
 
@@ -106,4 +107,4 @@ Group encounters can carry boss weight. Combine locations if needed. Preserve a 
 - Does free flight need manual banking, or is automatic visual banking enough?
 - Can the player reliably choose between a nearer target and one directly above it?
 - How long can Dad's preview last before the player misses those abilities as the kid?
-- Which squad roles, character names and signature technique belong in the final script?
+- Beyond the Scout, which squad roles, character names and signature technique belong in the final script?

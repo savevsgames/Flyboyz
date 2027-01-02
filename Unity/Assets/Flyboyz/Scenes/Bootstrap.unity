@@ -19960,6 +19960,7 @@ GameObject:
   - component: {fileID: 1644956986}
   - component: {fileID: 1644956987}
   - component: {fileID: 1644956988}
+  - component: {fileID: 1644956989}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -20183,6 +20184,31 @@ MonoBehaviour:
   tiredColor: {r: 0.95, g: 0.25, b: 0.15, a: 1}
   trackColor: {r: 0.05, g: 0.04, b: 0.03, a: 0.75}
   fullDelay: 0.4
+--- !u!114 &1644956989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1644956980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd85131c501a4037a6fc92110bc3c042, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.SpeedEffect.SpeedEffectDriver
+  flight: {fileID: 1641379811}
+  subject: {fileID: 2057207836}
+  shader: {fileID: 4800000, guid: 5af3e0a356564f6ebbda152b65d2221b, type: 3}
+  strength: 1
+  blurLength: 0.16
+  lineOpacity: 0.75
+  lineDensity: 0.4
+  lineColor: {r: 1, g: 0.98, b: 0.92, a: 1}
+  inkColor: {r: 0.03, g: 0.03, b: 0.05, a: 1}
+  sharpRadius: 1.1
+  blurRadius: 2.6
+  detailDropAt: 0.6
+  detailScale: 0.4
 --- !u!1 &1666753739
 GameObject:
   m_ObjectHideFlags: 0

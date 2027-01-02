@@ -48,7 +48,7 @@ Greg set this on January 2, and answered the open questions the same night.
 - **The flashback.** One day the kid and his dad were spying, and overheard the couple talking about the chemicals that leaked at the lab. It's another reason the kid thinks of the lab.
 - **The spy ladybug.** The player sees glimpses of Mantis's progress as short cutscenes, through the eyes of a spy ladybug.
 
-**The story order:** the base falls, the five reunite in the sunshine, and then they regroup at a **safehouse** where they can lie low, talk and plan. They don't know where he is and are tired of waiting for scouts to return, so they go to the **lab** for clues.
+**The story order:** the base falls, the kid helps each veteran on the way out, the five fight their way into the sunshine together, and then they regroup at a **safehouse** where they can lie low, talk and plan. They don't know where he is and are tired of waiting for scouts to return, so they go to the **lab** for clues.
 
 Greg set the rest on January 2 as well:
 
@@ -164,9 +164,28 @@ Secret Headquarters of Information Technology and Experimental Research. Build o
 2. **Meet the unit.** The kid follows. Talk to other flies, meet the four pros and visit the different branches of the base. Keep required conversations short. Optional exchanges can reward exploration.
 3. **Train together.** Fly the course, spar with the squad, practise a counter and direct a coordinated move. Preview selected late abilities through veteran skill and training equipment. The serum has yet to be administered. Dad demonstrates a redirection the kid cannot master.
 4. **Report to General Fliesenhover.** Four veterans take chambers 01–04. Dad prepares for 05. When the attack hits, the player acts to save his son. Dad seals the kid inside instead. Stay behind the glass as the world goes blue. Transfer control to the kid once.
-5. **Get out.** The sealed pods survive the initial surge. Let that wave drain into lower spaces before sustained inflow raises the water. The pros pull the kid out, realize who is missing and disagree about Dad's decision. The normal exit has caved in.
-6. **Regroup and escape.** Follow a veteran to a jammed bulkhead. The kid slips through a small crack, operates the release from the far side and reunites with the four. Cross the flooding atrium and find a separate emergency route to daylight.
-7. **Hold on the diamond.** Five battered flies. Sunshine, a ball rolling past and a game still in progress. Give the player a quiet beat before cutting away.
+5. **Get out of the pod.** The sealed pods survive the initial surge. Let that wave drain into lower spaces before sustained inflow raises the water. The kid comes out, and they realize who is missing. The normal exit has caved in.
+6. **Help each veteran.** They're all being heroes somewhere in the flooding base. The kid isn't rescuing them. He lends each one a hand with a job. See [The way out](#the-way-out-with-the-veterans).
+7. **Fight to the surface.** All five leave together. Near the entrance there's no more flooding, and fruit flies wait there to finish off the survivors. Fight up through the outhouse and burst into the open air.
+8. **The title.** The cutscene starts in the sunshine, with the game still in progress. The camera flies out and the title appears.
+9. **Cut to the enemy.** Evil Mantis and Dr. Longlegs plot together and look over their progress against pesticide, while they infuse test fruit flies to finish the formula.
+
+### The way out with the veterans
+
+Greg set this on January 2: "the veterans are all fighting and doing hero stuff and he has to help each of them out rather than save them". It replaces the quiet reunion on the diamond and the earlier step where the squad waits for the kid at the lift.
+
+| Veteran | Job | What the kid does | Source |
+| --- | --- | --- | --- |
+| Jackpot | Open a flood door | Helps bypass the power coils | Greg's example. Proposed play: fly between the coils while they're off, and hit each switch |
+| Lt. Tiny | Move a broken pipe out of the way | Adds his own brute force | Greg's example. Proposed play: the kid's first charged heavy attack, and the first sign of what the serum did to him |
+| The Scout | Get survivors past a jammed bulkhead | Slips through the crack and opens it from the far side | Proposal. It reuses the crack and release that are already built |
+| Commander Conquer | Keep the way up open for everyone | Gets through the fan in its open window and stops it | Proposal. It reuses the fan that is already built |
+
+- Proposed: the order is fixed, because the water rises behind him. Each veteran joins when the job is done and flies with him from then on.
+- Proposed: the Scout gets him out of the pod, since the others have already gone to help. That keeps her line about the gap.
+- Every veteran stays capable. Each was holding on without him, and each job goes faster with two.
+- The fight at the entrance is the first one with the whole squad. Keep it short and winnable, with the fruit flies that are already in the game.
+- The later part of the story still stands: after the failed plans the squad comes apart, and the kid brings them back. It needs to be a different kind of scene, about trust and not about finishing jobs in danger, or it repeats the opening.
 
 ### Geometry for the first greybox
 
@@ -187,11 +206,11 @@ Use cubes for rooms and agents, icospheres for threats, cylinders for tubes and 
 
 ### State and recovery
 
-Proposed sequence: arrival → clearance → training → ceremony → sealed pod → rescue → bypass → regroup → surface. Trigger events by completed objectives. Save who is controlled, companion positions, objective, door states and flood phase together. On retry restore a safe pocket with time to orient. Never replay the sacrifice or require a companion trapped behind a sealed door. Pause hazard progression during mandatory dialogue.
+Proposed sequence: arrival → clearance → training → ceremony → sealed pod → rescue → the veterans' jobs → regroup → entrance fight → surface → title → enemy cutaway. Trigger events by completed objectives. Save who is controlled, companion positions, objective, door states and flood phase together. On retry restore a safe pocket with time to orient. Never replay the sacrifice or require a companion trapped behind a sealed door. Pause hazard progression during mandatory dialogue.
 
 ## From survivor to leader
 
-**Enemy cutaway.** Seen through the spy ladybug's eyes. Smitty the dung beetle and Stiltz the walking stick report the I8 destroyed and Fliesenhover drowned. This is their report. The player learns later that Dad is alive. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
+**Enemy cutaway.** It follows the title. Evil Mantis and Dr. Longlegs infuse test fruit flies to finish the formula. The rest is a proposal: it's seen through the spy ladybug's eyes, and Smitty the dung beetle and Stiltz the walking stick report the I8 destroyed and Fliesenhover drowned. This is their report. The player learns later that Dad is alive. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
 
 **First contribution.** At the safehouse, after the diamond, the kid spots a flaw in the veterans' assault plan. Tie it to something the player learned in training. They laugh because his father would have caught it too. After arguing over sending him home, they agree he can stay. He wants to make Dad proud.
 

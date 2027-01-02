@@ -40,6 +40,19 @@ MATERIALS = {
     "Leather": ((0.12, 0.060, 0.030), 0.7, 1),
     "Brass": ((0.55, 0.36, 0.10), 0.35, 1),
     "Insignia": ((0.80, 0.78, 0.68), 0.6, 1),
+    "Beret": ((0.050, 0.095, 0.040), 0.95, 1),
+    "Whisker": ((0.46, 0.43, 0.38), 0.9, 1),
+    "Steel": ((0.20, 0.21, 0.22), 0.45, 1),
+    "Copper": ((0.48, 0.17, 0.06), 0.4, 1),
+    "Lens": ((0.62, 0.34, 0.04), 0.15, 1),
+    "Canvas": ((0.40, 0.33, 0.22), 0.95, 1),
+    "CanvasDark": ((0.20, 0.16, 0.11), 0.95, 1),
+    "Drill": ((0.075, 0.085, 0.105), 0.9, 1),
+    "Pad": ((0.50, 0.25, 0.035), 0.75, 1),
+    "EyeDull": ((0.20, 0.050, 0.030), 0.3, 1),
+    "Night": ((0.050, 0.075, 0.065), 0.9, 1),
+    "NightDark": ((0.026, 0.038, 0.036), 0.9, 1),
+    "Moss": ((0.075, 0.150, 0.085), 0.9, 1),
     "Scarf": ((0.62, 0.018, 0.018), 0.8, 1),
     "WingMembrane": ((0.66, 0.80, 0.88), 0.15, 0.46),
     "WingLilac": ((0.80, 0.66, 0.88), 0.15, 0.46),
@@ -182,7 +195,8 @@ class Module:
         self.add(part, mat, bone + "_L", flat)
         self.add(mirror(part), mat, bone + "_R", flat)
 
-    def build(self, rig, scale):
+    def build(self, rig, scale, palette):
+        self.mats = [palette.get(m, m) for m in self.mats]
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([v * scale for v in self.verts], [], self.faces)
         used = list(dict.fromkeys(self.mats))
@@ -464,6 +478,65 @@ def scarf(mod, p, bones):
         mod.add((verts, faces), "Scarf", soft, True)
 
 
+def headwear(m, p, hc, h, bones):
+    """Hats, goggles and whiskers that tell the squad apart. Same module name as the helmet, so gear swaps alike."""
+    at = lambda x, y, z: hc + V((x, y, z)) * h
+    size = lambda x, y, z: V((x, y, z)) * h
+    top, style = "Socket_Helmet", p["headwear"]
+    if style == "beret":
+        m.add(torus(at(0, .006, .068), (0, -.10, 1), .118 * h, .013 * h, 28, 8, squash=(1.04, 1)), "OliveDark", top)
+        m.add(ellipsoid(at(-.022, .016, .100), size(.158, .150, .046), Matrix.Rotation(math.radians(-13), 3, "Y"), 24, 12), "Beret", top)
+        badge(m, plane(at(.040, -.136, .098), (.017 * h, .004 * h, 0), (0, .006 * h, .017 * h)), top)
+    elif style == "bandana":
+        m.add(ellipsoid(at(0, .006, .006), size(.136, .131, .141), Matrix.Rotation(math.radians(-8), 3, "X"), 24, 8, span=(0, 66)), "Olive", top)
+        m.add(torus(at(0, .006, .062), (0, .14, 1), .121 * h, .014 * h, 28, 8, squash=(1.05, 1)), "Camo1", top)
+        m.add(ellipsoid(at(0, .142, .052), size(.026, .022, .024), seg=10, rings=6), "Camo1", top)
+        for x, z in ((.062, .030), (-.056, .012)):   # short, and high enough to miss the wings
+            q = [at(0, .142, .058), at(x * .5, .168, .046), at(x - .010, .186, .024 + z), at(x + .016, .182, .062 + z), at(x * .6, .164, .082)]
+            m.add(slab(q, V((0, 1, .3)), .010 * h), "Camo1", top, True)
+    elif style == "aviator":
+        m.add(ellipsoid(at(0, .010, .002), size(.137, .131, .142), Matrix.Rotation(math.radians(-14), 3, "X"), 24, 10, span=(0, 84)), "Leather", top)
+        for s in (1, -1):
+            m.add(ellipsoid(at(s * .128, .040, -.050), size(.018, .044, .062), box=.7, seg=14, rings=8), "Leather", top)
+    elif style == "welder":                          # mask flipped up off the face
+        tilt = Matrix.Rotation(math.radians(-78), 3, "X")
+        mid = at(0, -.022, .150)
+        for r, mat in ((1, "Steel"), (.93, "Brow")):        # a shell open towards his face, and its dark lining
+            rows, verts = [], []
+            for u, k in ((.0, 1), (.45, .97), (.75, .84), (.93, .55), (1, 0)):
+                rows.append([len(verts) + j for j in range(1 if k == 0 else 28)])
+                for j in range(1 if k == 0 else 28):
+                    a = math.tau * j / 28
+                    verts.append(mid + tilt @ size(.140 * r * k * spow(math.cos(a), .6), -.085 * r * u, .150 * r * k * spow(math.sin(a), .6)))
+            m.add((verts, stitch(rows)), mat, top)
+        m.add(ellipsoid(mid + tilt @ size(0, -.083, -.015), size(.070, .010, .030), tilt, 12, 6, box=.4), "Lens", top)
+        m.add(torus(at(0, .004, .060), (0, .10, 1), .124 * h, .012 * h, 28, 8, squash=(1.06, 1)), "Leather", top)
+    elif style == "headguard":                       # boxing style: brow, cheeks and nape, open on top
+        m.add(torus(at(0, .004, .066), (0, .04, 1), .124 * h, .026 * h, 28, 10, squash=(1.08, 1.02)), "Pad", top)
+        for s in (1, -1):
+            m.add(ellipsoid(at(s * .134, .040, -.022), size(.024, .060, .078), box=.7, seg=14, rings=8), "Pad", top)
+        m.add(ellipsoid(at(0, .122, -.006), size(.090, .024, .070), box=.7, seg=14, rings=8), "Pad", top)
+        for x in (.045, -.045):
+            pts = [at(x, math.cos(a) * -.118, .010 + math.sin(a) * .134) for a in (math.radians(20 + 20 * i) for i in range(8))]
+            for q0, q1 in zip(pts, pts[1:]):
+                m.add(limb(q0, q1, .016 * h, .016 * h, 8, 0), "Pad", top)
+    if p["goggles"]:
+        up = p["goggles"] == "up"
+        for side, s in (("_L", 1), ("_R", -1)):
+            _, c, d, r = bones["Eye" + side]
+            spot, out, R = (at(s * .050, -.112, .088), V((s * .25, -.80, .58)), .040 * h) if up else (c + d.normalized() * r * .30, d, r * .98)
+            m.add(torus(spot, out, R, R * .20, 20, 8), "Leather" if up else "Lens", top)
+            if up:
+                m.add(ellipsoid(spot, (R * .92, R * .92, R * .16), frame(out), 16, 6), "Lens", top)
+        if up:
+            m.add(torus(at(0, .006, .066), (0, .12, 1), .136 * h, .009 * h, 28, 6, squash=(1.03, 1)), "Brow", top)
+    if p["moustache"]:
+        for s in (1, -1):
+            for i in range(7):
+                out = V((s * (.45 + .10 * i), -.35, -.55 - .03 * i + .012 * i * i))
+                m.add(lathe(at(s * (.004 + .008 * i), -.136 + .002 * i, -.066), out, [(0, 0), (.015 * h, .006 * h), (0, (.075 - .002 * i) * h)], 6), "Whisker", "Head", True)
+
+
 def character(p):
     """Modules for one preset, in unscaled units, plus the skeleton they bind to."""
     b = skeleton(p)
@@ -487,17 +560,35 @@ def character(p):
 
     # Head, muzzle, antennae, eyes
     body.add(ellipsoid(hc, (0.125 * h, 0.120 * h, 0.130 * h), seg=20, rings=12), "Chitin", "Head")
-    body.add(ellipsoid(hc + V((0, -0.092, -0.078)) * h, (0.060 * h, 0.046 * h, 0.046 * h), box=0.85), "Chitin", "Head")
-    for x0, x1, z0, z1 in ((-.034, 0, -.100, -.086), (0, .034, -.086, -.100)):    # set jaw
-        body.add(limb(hc + V((x0, -0.134, z0)) * h, hc + V((x1, -0.134, z1)) * h, .007 * h, .007 * h, 6, 0), "Brow", "Head")
+    body.add(ellipsoid(hc + V((0, -0.092, -0.078)) * h, V((0.060, 0.046, 0.046)) * h * p["muzzle"], box=0.85), "Chitin", "Head")
+    smile = p["soft_face"]
+    for x0, x1, z0, z1 in ((-.026, 0, -.084, -.092), (0, .026, -.092, -.084)) if smile else ((-.034, 0, -.100, -.086), (0, .034, -.086, -.100)):    # set jaw
+        front = -0.092 - .042 * p["muzzle"]
+        body.add(limb(hc + V((x0, front, z0)) * h, hc + V((x1, front, z1)) * h, .007 * h, .007 * h, 6, 0), "Brow", "Head")
     for i in range(p["cheek_tufts"]):                # fur along the jaw and nape
         a = math.radians(-128 + 256 * (i + .5) / p["cheek_tufts"])
         for row, z, reach in ((0, -.062, .050), (1, -.096, .042)):
             out = V((math.sin(a + row * .11), -math.cos(a + row * .11), 0))
             root = hc + (out * (.098 - row * .022) + V((0, 0, z))) * h
             body.add(lathe(root, out + V((0, 0, -1.1)), [(0, 0), (.022 * h, 0), (0, reach * h)], 5), "Chitin", "Head", True)
+    for i in range(p["crown_fur"]):                  # swept-back fur over a bare head, clear of the face
+        z = 1 - 1.05 * (i + .5) / p["crown_fur"]
+        a = i * math.pi * (3 - math.sqrt(5))
+        n = V((math.sqrt(1 - z * z) * math.sin(a), -math.sqrt(1 - z * z) * math.cos(a), z))
+        if n.y < -.30 and z < .80:
+            continue
+        reach = .052 + .030 * max(0, z) + .012 * math.sin(i * 2.4)
+        root = hc + V((n.x * .118, n.y * .112, n.z * .122)) * h
+        grey = abs(n.x) > .72 and z < .45            # temples
+        body.add(lathe(root, n + V((0, .75, .10)), [(0, 0), (.021 * h, 0), (0, reach * h)], 5), "ChitinLight" if grey else "Chitin", "Head", True)
+    for i in range(p["bob"]):                        # longer fur cut level with the jaw, open at the face
+        a = math.radians(54 + 252 * (i + .5) / p["bob"])
+        for row, z in ((0, .020), (1, -.030)):
+            out = V((math.sin(a + row * .06), -math.cos(a + row * .06), 0))
+            root = hc + (out * (.122 - row * .010) + V((0, 0, z))) * h
+            body.add(lathe(root, out * (.34 - .1 * row) + V((0, 0, -1)), [(0, -.012 * h), (.021 * h, .012 * h), (.018 * h, .060 * h), (0, (.104 - .018 * row + .055 * max(0, math.cos(a))) * h)], 6), "Chitin", "Head", True)
     _, at, d, n = b["Antenna_L"]
-    d = d.normalized()
+    d, n = d.normalized(), n * p["antenna_length"]
     pts = [at - d * n * .25, at + d * n * .35, at + d * n * .8 + V((.012, -.014, 0)) * h,
            at + d * n * 1.1 + V((.035, -.045, 0)) * h, at + d * n * 1.15 + V((.055, -.090, 0)) * h]
     for i, (p0, p1) in enumerate(zip(pts, pts[1:])):
@@ -515,9 +606,14 @@ def character(p):
         rim = [[o - 20 + j, o - 20 + (j + 1) % 20, 2 * o - 20 + (j + 1) % 20, 2 * o - 20 + j] for j in range(20)]
         shell = (outer[0] + inner[0], outer[1] + [[o + k for k in reversed(f)] for f in inner[1]] + rim)
         eyes.add(shell, "Chitin", "Lid" + side)
-        brow = [c + V((s * x, y, z)) * r for x, y, z in ((-.70, -.90, .26), (.05, -.99, .46), (.74, -.78, .44))]
+        brow = [c + V((s * x, y, z)) * r for x, y, z in (((-.58, -.84, .66), (.05, -.84, .76), (.74, -.66, .62)) if p["soft_face"] else
+                                                         ((-.70, -.90, .26), (.05, -.99, .46), (.74, -.78, .44)))]
+        for k in range(3) if p["soft_face"] else ():     # lashes at the outer corner
+            root = c + V((s * (.70 + .11 * k), -.72 + .20 * k, .50 - .16 * k)) * r
+            eyes.add(lathe(root, V((s * (.80 + .15 * k), -.45, .62 - .20 * k)), [(0, 0), (.11 * r, 0), (.07 * r, .26 * r), (0, (.66 - .08 * k) * r)], 6), "Brow", "Lid" + side)
+        thin = .55 if p["soft_face"] else 1
         for q0, q1, g0, g1 in ((brow[0], brow[1], .15, .13), (brow[1], brow[2], .13, .07)):
-            eyes.add(limb(q0, q1, g0 * r, g1 * r, 8), "Chitin", "Lid" + side)
+            eyes.add(limb(q0, q1, g0 * r * thin, g1 * r * thin, 8), "Chitin", "Lid" + side)
 
     # Limbs
     def joint(stem, r0, r1, r2, sleeve, skin):
@@ -528,9 +624,10 @@ def character(p):
         body.pair(limb(a1, a2, r1 * 0.95, r2), skin, stem + "Lower")
         return a2, d1.normalized()
 
-    wrist, d = joint("Arm", 0.046, 0.036, 0.030, "Olive", "Forearm")
+    wrist, d = joint("Arm", 0.046, 0.036, 0.030, "Forearm" if p["sleeveless"] else "Olive", "Olive" if p["long_sleeves"] else "Forearm")
     elbow = b["ArmLower_L"][1]
-    body.pair(lathe(elbow - d * .012, d, [(0, 0), (.043 * girth, 0), (.045 * girth, .028), (0, .028)], 12), "OliveDark", "ArmLower")
+    if not p["sleeveless"]:
+        body.pair(lathe(elbow - d * .012, d, [(0, 0), (.043 * girth, 0), (.045 * girth, .028), (0, .028)], 12), "OliveDark", "ArmLower")
     q = p["hand_size"]
     rot = frame(d, (0, 1, 0))
     body.pair(ellipsoid(wrist + d * .040 * q, (.034 * q, .044 * q, .042 * q), rot, box=0.6), "Glove", "Hand")
@@ -587,8 +684,49 @@ def character(p):
         for i in range(5):
             gear.add(decal(fn, *rect(-1, -1 + .4 * i, 1, -.6 + .4 * i), .003, 1), "Insignia" if i % 2 else "FlagRed", "ArmUpper" + side, True)
         gear.add(decal(fn, *(rect(-1, .1, -.1, 1) if sx > 0 else rect(.1, .1, 1, 1)), .005, 1), "FlagBlue", "ArmUpper" + side, True)
+    if not p["field_gear"]:                          # plain: no pouches, badges, flags or brass
+        gear = Module("Gear")
+        gear.add(torus((0, 0.003, -0.015), (0, 0, 1), 0.103, 0.016, squash=(w, 0.93)), "OliveDark", "Hips")
+    if p["chest_pad"]:
+        gear.add(ellipsoid((0, -.010, .120), (.178 * w, .158, .140), seg=20, rings=10, box=.7), "Pad", "Chest")
+        for stem, r, t in (("ArmLower", .046, .30), ("LegLower", .066, .16)):
+            _, at, along, n = b[stem + "_L"]
+            along = along.normalized()
+            r *= girth
+            gear.pair(lathe(at + along * n * t, along, [(0, 0), (r, .004), (r * 1.06, n * .25), (r, n * .5), (0, n * .5 + .004)], 14), "Pad", stem)
+    if p["collar"]:                                  # open at the throat
+        for x in (1, -1):
+            pts = [V((x * .020, -.088, .268)), V((x * .062, -.050, .306)), V((x * .060, .042, .318)), V((0, .078, .318))]
+            for p0, p1 in zip(pts, pts[1:]):
+                gear.add(limb(p0, p1, .020, .020, 8, 0), "Olive", "Chest")
+    for side, sx in (("_L", 1), ("_R", -1)) if p["rank_bars"] else ():
+        fn = plane((sx * .128 * w, .010, .262), (.036, 0, -.020 * sx), (0, .030, 0))      # shoulder boards
+        gear.add(decal(fn, *rect(-1, -1, 1, 1), .012, 1), "OliveDark", "Chest", True)
+        for i in range(p["rank_bars"]):
+            x = (i - (p["rank_bars"] - 1) / 2) * .62
+            gear.add(decal(fn, *rect(x - .17, -.66, x + .17, .66), .017, 1), "Brass", "Chest", True)
+    if p["dog_tags"]:
+        for x in (.012, -.014):
+            gear.add(limb((x * 4, -.112, .262), (x, -.158, .205), .0035, .0035, 6, 0), "Steel", "Chest")
+            gear.add(ellipsoid((x, -.160, .190), (.013, .004, .022), box=.6, seg=12, rings=6), "Steel", "Chest")
+    if p["backpack"]:                                # power pack low on the back, coil on top, clear of the wing roots
+        gear.add(ellipsoid((0, .185, .020), (.095 * w, .060, .085), box=.35, seg=16, rings=10), "OliveDark", "Chest")
+        gear.add(ellipsoid((0, .190, -.060), (.080 * w, .052, .036), box=.4, seg=16, rings=8), "Leather", "Chest")
+        for x in (.115, -.115):
+            gear.add(lathe((x * w, .175, -.055), (0, 0, 1), [(0, 0), (.030, 0), (.030, .120), (.016, .135), (0, .135)], 12), "Steel", "Chest")
+        for i in range(5):
+            gear.add(torus((0, .235, -.005 + i * .016), (0, 0, 1), .034, .009, 16, 6), "Copper", "Chest")
+    if p["back_roll"]:                               # groundsheet on the belt, clear of the wing roots
+        at = V((0, .150, .005))
+        gear.add(limb(at + V((-.085 * w, 0, 0)), at + V((.085 * w, 0, 0)), .040, .040, 14, 0), "Camo1", "Hips")
+        for x in (.055, -.055):
+            gear.add(torus(at + V((x * w, 0, 0)), (1, 0, 0), .040, .007, 16, 6), "Leather", "Hips")
     mods = [body, eyes, gear]
 
+    if p["headwear"] or p["goggles"] or p["moustache"]:
+        m = Module("Helmet")
+        headwear(m, p, hc, h, b)
+        mods.append(m)
     if p["helmet"]:
         m, z = Module("Helmet"), p["helmet_size"]
         R = V((0.158, 0.168, 0.150)) * h * z
@@ -656,7 +794,7 @@ def generate(name):
     bones, mods = character(p)
     scale = p["body_length"] / body_length(p, bones)
     rig = build_rig(p, bones, scale)
-    obs = {m.name: m.build(rig, scale) for m in mods}
+    obs = {m.name: m.build(rig, scale, p["palette"]) for m in mods}
     rig["body_length"] = p["body_length"]
     for side in ("_L", "_R"):                        # sole corners, for keeping boots on the floor
         g = obs["Body"].vertex_groups["Foot" + side].index

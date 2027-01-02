@@ -249,6 +249,9 @@ namespace Flyboyz.Presentation.Flight
                     !resume && block.IsPressed(), !resume && evade.WasPressedThisFrame());
             }
 
+            if (flight.TryGetComponent(out MantisEncounter mantis) && mantis.isActiveAndEnabled)
+                mantis.Read(Targeting);
+
             // The click that recaptures the cursor must never also attack.
             Targeting.ReadInput(rig.transform, move.ReadValue<Vector2>(),
                 !resume && !flight.IsEvading && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame(),

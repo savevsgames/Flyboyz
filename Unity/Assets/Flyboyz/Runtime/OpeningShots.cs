@@ -94,6 +94,8 @@ namespace Flyboyz.Runtime
         private readonly Transform[] trials = new Transform[3];
         private readonly Transform[] drops = new Transform[3];
         public bool Ending => stage != null;
+        // Health, reticle and target marks stay off the picture.
+        public static bool HidesHud { get; private set; }
 
         private static readonly Vector3[] Eyes = { new Vector3(-80,26,-40),
             new Vector3(-118,26,-40),
@@ -115,6 +117,7 @@ namespace Flyboyz.Runtime
             lens = Camera.main;
             if (!lens || Ending) return;
             savedLens = lens.fieldOfView;
+            HidesHud = true;
             stage = set;
             clock = 0;
             Transform Socket(string id)
@@ -153,6 +156,7 @@ namespace Flyboyz.Runtime
 
         private void StopEnding()
         {
+            HidesHud = false;
             if (!Ending) return;
             if (lens) lens.fieldOfView = savedLens;
             stage.gameObject.SetActive(false);

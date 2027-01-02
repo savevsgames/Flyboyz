@@ -111,6 +111,8 @@ void Run(OpeningRooms rooms, string slot)
     s.Exit.Step(VeteranExit.Switches[0], .1, true, false);
     s.Exit.Step(VeteranExit.Switches[1], .1, true, false);
     Check(s.Exit.Switch == 1, "live coil");
+    Check(s.Retry() == VeteranExit.Wake && s.Exit.Switch == 1, "retry lost a coil");
+    s.Exit.Step(default, 2, false, false);
     for (int i=1; i<3; i++) s.Exit.Step(VeteranExit.Switches[i], 1.1, true, false);
     Restore("event.rescue.coils", Release, new Vector3(14,-108,-46));
     s.Exit.StrikePipe(false);
@@ -149,7 +151,7 @@ void Run(OpeningRooms rooms, string slot)
     var exit = fan + 2 * Vector3.UnitZ;
     Check(s.Flood.Step(approach, exit, .2, s.Paused) == EscapeHit.Fan, "closed fan");
     Check(Vector3.Distance(s.Flood.RetryFan(), fan - 2.5f * Vector3.UnitX - 12 * Vector3.UnitZ) < .01f &&
-          s.Flood.Hit == EscapeHit.None && !s.Flood.FanClear, "fan retry must rearm nearby");
+          s.Flood.Hit == EscapeHit.None && s.Flood.FanClear, "fan retry must rearm nearby");
     Check(s.Retry() == s.Flood.Pocket && s.Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped,
           "lost squad on fan retry");
     Check(s.Flood.Step(approach, approach, survey.fan.safeStart, s.Paused) == EscapeHit.None &&

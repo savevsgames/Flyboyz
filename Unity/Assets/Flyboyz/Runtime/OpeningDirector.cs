@@ -617,7 +617,9 @@ namespace Flyboyz.Runtime
                 return run.Exit.Count switch
                 {
                     0 => $"Jackpot   Coil {run.Exit.Switch+1}/3   " + (run.Exit.SafeNow ? "OFF   E at the relay" : "LIVE   Wait"),
-                    1 => "Lt. Tiny   Face the pipe. Hold left click until charged, then release.",
+                    1 => Vector3.Distance(pilot.transform.position,pipeTarget.transform.position) > 2 ?
+                        "Lt. Tiny   Fly right up to the yellow mark on the pipe." :
+                        "Lt. Tiny   Face the pipe. Hold left click until charged, then release.",
                     2 => Mission.Passage.Across ? "E   Open the vent for the Scout and evacuees" : "Help the Scout. Slip through the crack.",
                     _ => $"Conquer   DRAFT | I’ve got it!    Hold E beside him   {run.Exit.Held/VeteranExit.Hold:P0}"
                 };

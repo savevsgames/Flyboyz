@@ -42,6 +42,11 @@ namespace Flyboyz.Presentation.Targeting
         {
             Listen(null);
             rig.TrackTarget = null;
+            HideMarks();
+        }
+
+        private void HideMarks()
+        {
             marker.SetLocked(null);
             marker.SetCandidate(null);
             marker.SetReticle(false, false);
@@ -63,6 +68,12 @@ namespace Flyboyz.Presentation.Targeting
                 {
                     Track(source.Current);
                 }
+            }
+
+            if (OpeningShots.HidesHud)
+            {
+                HideMarks();
+                return;
             }
 
             // Slow time starts by facing the target, because the camera must hold still while the mouse aims.

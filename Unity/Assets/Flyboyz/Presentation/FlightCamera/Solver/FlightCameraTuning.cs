@@ -12,6 +12,10 @@ namespace Flyboyz.Presentation.FlightCamera
         public float BoomLength = 5f;
         public float FastBoomLength = 5.5f;
         public float Height = 0.9f;
+        public float ZoomStep = 0.85f;
+        public float ZoomNearest = 0.25f;
+        public float ZoomFarthest = 2f;
+        public float ZoomTime = 0.1f;
         public float FieldOfView = 60f;
         public float FastFieldOfView = 72f;
 

@@ -4,7 +4,7 @@ namespace Flyboyz.Core
     public sealed class PartnerPressure
     {
         public const int Limit = 2;
-        public const double ChainGap = .8, GuardDuration = .65;
+        public const double ChainGap = .8, GuardDuration = AttackWindow.Recovery + .10;
         public const float CloseSpeed = 6, AssistRange = 9;
         private int hits;
         private double last, until;
@@ -16,6 +16,10 @@ namespace Flyboyz.Core
         }
 
         public bool Guarding(double now) => now < until;
+
+        // A pressured partner can answer out of rotation. Opening dashes still land.
+        public static bool MayWarn(bool inTurn, bool incoming, bool breakingOut) =>
+            breakingOut || (inTurn && !incoming);
 
         public bool Record(double now)
         {
@@ -38,6 +42,14 @@ namespace Flyboyz.Core
         private double staggerUntil;
 
         public bool IsStaggered(double now) => !KnockedOut && now < staggerUntil;
+
+        // The second hit yielded a turn. Consume that stagger before clearing the
+        // breakout guard, or the next eligibility check cancels our own warning.
+        public void CommitAttack(PartnerPressure pressure)
+        {
+            staggerUntil = double.NegativeInfinity;
+            pressure.Reset();
+        }
 
         public bool Apply(StrikeKind kind, double now)
         {

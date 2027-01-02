@@ -32,7 +32,7 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | Gameplay/LaunchKick and Gameplay/GrabThrow | Q requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
 | Gameplay/Equipment1 through Gameplay/Equipment4 | Number keys 1–4 select equipment slots | No equipment assigned yet |
 | Gameplay/Strike | Left click selects and requests a punch or kick. Direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
-| Gameplay/Counter or Gameplay/Evade | Right click counters, Space dodges | Clip Counter or EvadeRoll |
+| Gameplay/Counter or Gameplay/Evade | Greg decided on January 1 that E parries (action Counter) and R dodges. Until the input map changes, right click and Space do these | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
 | Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
 

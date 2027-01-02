@@ -19847,6 +19847,7 @@ GameObject:
   - component: {fileID: 1641379811}
   - component: {fileID: 1641379810}
   - component: {fileID: 1641379809}
+  - component: {fileID: 1641379813}
   m_Layer: 7
   m_Name: PlayerRoot
   m_TagString: Untagged
@@ -19944,6 +19945,18 @@ CharacterController:
   m_SkinWidth: 0.04
   m_MinMoveDistance: 0
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1641379813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1641379807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d26c5e6a9904438cbbf3c385f1b59dd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Flyboyz.Presentation::Flyboyz.Presentation.Combat.StrikeAnimator
 --- !u!1 &1644956980
 GameObject:
   m_ObjectHideFlags: 0

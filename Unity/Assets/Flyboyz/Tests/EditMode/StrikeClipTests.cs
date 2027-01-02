@@ -1,0 +1,55 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Flyboyz.Core;
+using Flyboyz.Presentation.Combat;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Flyboyz.Tests.EditMode
+{
+    public sealed class StrikeClipTests
+    {
+        [TestCase(StrikeKind.Punch, 1, true, 0f, false, "StrikePunch")]
+        [TestCase(StrikeKind.Punch, 2, true, 0f, false, "StrikePunchLeft")]
+        [TestCase(StrikeKind.Kick, 3, true, 0f, false, "StrikeSide")]
+        [TestCase(StrikeKind.Punch, 4, true, 0f, false, "StrikePunch")]
+        [TestCase(StrikeKind.Punch, 2, false, 0f, false, "StrikeDashPunch")]
+        [TestCase(StrikeKind.Kick, 3, false, 0f, false, "StrikeFlyingKick")]
+        [TestCase(StrikeKind.Punch, 2, true, 70f, false, "StrikeUppercut")]
+        [TestCase(StrikeKind.Kick, 3, true, 70f, false, "StrikeFlipKick")]
+        [TestCase(StrikeKind.Punch, 2, true, -70f, false, "StrikeHammer")]
+        [TestCase(StrikeKind.Kick, 3, true, -70f, false, "StrikeDiveStomp")]
+        [TestCase(StrikeKind.Punch, 2, true, 0f, true, "StrikeGroundJab")]
+        [TestCase(StrikeKind.Kick, 3, true, 0f, true, "StrikeGroundKick")]
+        public void TheClipLandsWhenGameplayTimesTheHit(
+            StrikeKind kind, int count, bool near, float elevation, bool groundStance, string clip)
+        {
+            var sequence = new StrikeSequence<string>();
+            sequence.Start("target", kind, near, 0, elevation, groundStance);
+            Assert.That(StrikeAnimator.Variant(sequence.Clip, count), Is.EqualTo(clip));
+
+            foreach (double contact in Contacts(clip))
+            {
+                Assert.That(sequence.TakeContact(contact - 0.001), Is.Null, "hit before the blow lands");
+                Assert.That(sequence.TakeContact(contact + 0.001), Is.EqualTo("target"), "hit after the blow lands");
+            }
+
+            Assert.That(sequence.TakeContact(9), Is.Null, "more hits than blows");
+        }
+
+        private static double[] Contacts(string clip)
+        {
+            string json = File.ReadAllText(
+                Path.Combine(Application.dataPath, "..", "..", "Art", "Characters", "export", "Kid.json"));
+            string moves = json.Substring(json.IndexOf("\"moves\"", StringComparison.Ordinal));
+            Match times = Regex.Match(
+                moves, "\"" + clip + "\":\\s*\\{.*?\"contact_times\":\\s*\\[([^\\]]*)\\]", RegexOptions.Singleline);
+            Assert.That(times.Success, Is.True, clip);
+            return times.Groups[1].Value.Split(',')
+                .Select(time => double.Parse(time, CultureInfo.InvariantCulture)).ToArray();
+        }
+    }
+}

@@ -47,6 +47,23 @@ def make(k):
         for i in (0,1):
             add(f"mesh.{i}",(10+i*40,20,24),(1,40,32))
             add(f"rail.{i}",(30,2+i*36,40),(40,3,1),"brass")
+        # Torn clean bench paper and an improvised practice corner inside the cage.
+        for i,x in enumerate((22,38,54)):
+            add(f"liner.{i}",(x,.05,23),(15.8,.1,31),"ice",False)
+        for i,z in enumerate((15,22,29)):
+            add(f"mat.{i}",(20,.35,z),(14,.5,6.8),"brass")
+            add(f"binding.{i}",(14,.65,z),(1,.1,6.8),"deck",False)
+        for i,x in enumerate((14,26)):
+            add(f"post.{i}",(x,6,10),(1,11,1),"brass")
+        add("lintel",(20,12,10),(16,1,1),"red")
+        add("staff",(16,3.6,25),(1,6,1),"steel")
+        add("crossarm",(16,5,25),(4,.6,.6),"brass")
+        add("paper.pad",(42,.6,18),(10,1,10),"steel")
+        add("cushion",(42,1.6,18),(6,1,5),"brass")
+        for i,x in enumerate((39,42,45)):
+            add(f"stone.{i}",(x,1.7,14),(2,1.2,1),"deck")
+        mark("dojo",(21,4,22),(-1,0,0))
+        mark("meditate",(42,3.1,18),(0,0,1))
         add("tv",(30,24,102),(48,32,4))
         add("flicker",(30,24,99.8),(42,25,.3),"ice",False)
         add("clip",(100,12,66),(40,2,9),"brass")
@@ -178,6 +195,14 @@ class January(unittest.TestCase):
                 if m["key"]!="screen":
                     p = m["centre"]
                     self.assertFalse(any(swept_hit(p,p,s,BODIES["adult"]) for s in solids([r])),m)
+
+    def test_cage(self):
+        r = make("bench")
+        marks = {m["key"]:m["centre"] for m in r["markers"]}
+        for key in ("dojo","meditate"):
+            p = marks[key]
+            self.assertTrue(10<p[0]<50 and 8<p[2]<40)
+            self.assertFalse(any(swept_hit(p,(30,10,23),s,BODIES["adult"]) for s in solids([r])))
 
     def test_views(self):
         for k,a,b,body in [("bench",(30,24,28),(30,24,96),(3,3,3)),

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using V = System.Numerics.Vector3;
 using Flyboyz.Core;
 using UnityEngine;
 
@@ -10,6 +12,110 @@ namespace Flyboyz.Runtime
     {
         private readonly AttackWindow window = new AttackWindow();
         private readonly GuardWindow guard = new GuardWindow();
+        [SerializeField] private bool pressureEnabled = true;
+        public bool PressureEnabled => pressureEnabled;
+        [SerializeField, UnityEngine.Range(1, 40)] private float closingSpeed = 16;
+        [SerializeField, UnityEngine.Range(1, 30)] private float travelSpeed = 12;
+        [SerializeField, UnityEngine.Range(1, 12)] private float orbitSpeed = 5;
+        [SerializeField, UnityEngine.Range(4, 10)] private float orbitRadius = 7;
+        private readonly List<PracticeEnemy> roster = new List<PracticeEnemy>();
+        private SparringRing ring;
+        private Bounds arena;
+        private PracticeEnemy lead;
+        private static V Point(Vector3 p) => new V(p.x, p.y, p.z);
+        private static Vector3 WorldPoint(V p) => new Vector3(p.X, p.Y, p.Z);
+
+        private void Start()
+        {
+            if (ring != null) return;
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                if (root.name != "GeneratedBlockout") continue;
+                var floor = root.transform.Find("arena.floor");
+                var ceiling = root.transform.Find("arena.ceiling");
+                if (floor == null || ceiling == null || !floor.TryGetComponent<Collider>(out var bottom) ||
+                    !ceiling.TryGetComponent<Collider>(out var top)) continue;
+                Bounds room = bottom.bounds;
+                room.SetMinMax(new Vector3(room.min.x, room.max.y, room.min.z),
+                    new Vector3(room.max.x, top.bounds.min.y, room.max.z));
+                SetArena(room);
+                return;
+            }
+        }
+
+        public void SetArena(Bounds room)
+        {
+            ring = new SparringRing(Point(room.min), Point(room.max));
+            arena = room;
+            lead = null;
+            helper = null;
+        }
+
+        private void MoveRing(Targetable incoming, float dt)
+        {
+            roster.Clear();
+            lead = null;
+            foreach (var target in Targetable.Active)
+            {
+                if (target.gameObject.scene != gameObject.scene ||
+                    !target.TryGetComponent<PracticeEnemy>(out var member) || !member.isActiveAndEnabled ||
+                    !member.TrainsWith(flight)) continue;
+                member.Velocity = Vector3.zero;
+                if (arena.Contains(member.transform.position)) roster.Add(member);
+            }
+            if (!pressureEnabled || !arena.Contains(transform.position) || roster.Count == 0) return;
+            int count = roster.Count;
+            var current = roster[ring.Turn % count];
+            ring.Step(dt, count, window.Pending, CanAttack(current.GetComponent<Targetable>()), orbitSpeed);
+            lead = roster[ring.Turn];
+            V player = Point(transform.position);
+            for (int i = 0; i < count; i++)
+            {
+                var member = roster[i];
+                Targetable target = member.GetComponent<Targetable>();
+                Vector3 start = member.transform.position;
+                Vector3 facing = transform.position - start;
+                facing.y = 0;
+                if (facing.sqrMagnitude > .001f && target != incoming)
+                    member.transform.rotation = Quaternion.LookRotation(facing);
+                if (dt <= 0 || target == incoming || target == attacker || member.IsStaggered || member.BreakingOut)
+                    continue;
+                V at = Point(start);
+                V goal = ring.Goal(i, count, player, at, target.Radius + 1.05f, orbitRadius);
+                float limit = (member == lead ? closingSpeed : travelSpeed) * dt;
+                V next = ring.Next(at, goal, limit);
+                if (!CanMove(member, at, next, player))
+                {
+                    // Try a short tangent when a retiring fighter blocks the direct approach.
+                    V side = V.Cross(V.UnitY, goal - at);
+                    if (side.LengthSquared() < .00001f) continue;
+                    next = ring.Next(at, V.Clamp(at + V.Normalize(side) * limit,
+                        Point(arena.min) + V.One, Point(arena.max) - V.One), limit);
+                    if (!CanMove(member, at, next, player)) continue;
+                }
+                member.transform.position = WorldPoint(next);
+                member.Velocity = (member.transform.position - start) / dt;
+            }
+        }
+
+        private bool CanMove(PracticeEnemy member, V from, V to, V player)
+        {
+            if (!SparringRing.Clear(from, to, player, 1.18f)) return false;
+            foreach (var other in roster)
+                if (other != member && !SparringRing.Clear(from, to, Point(other.transform.position),
+                    SparringRing.Separation)) return false;
+            Vector3 delta = WorldPoint(to - from);
+            if (delta.sqrMagnitude < 1e-10f) return true;
+            Vector3 root = WorldPoint(from);
+            // Adult body including skin and the measured 0.715 U sparring sole.
+            Vector3 a = root - Vector3.up * .175f, b = root + Vector3.up * .385f;
+            const QueryTriggerInteraction ignore = QueryTriggerInteraction.Ignore;
+            return !Physics.CheckCapsule(a, b, .54f, 1 << 6, ignore) &&
+                !Physics.CapsuleCast(a, b, .54f, delta.normalized, delta.magnitude, 1 << 6, ignore) &&
+                !Physics.CheckCapsule(a + delta, b + delta, .54f, 1 << 6, ignore);
+        }
+
+        private Targetable helper;
         private Targetable guarded;
         private double dodgeReady, dodgeUntil;
         public GuardState Guard { get; private set; }
@@ -38,12 +144,16 @@ namespace Flyboyz.Runtime
 
         private void ResetBout()
         {
+            ring?.Reset();
             HitsTaken = 0;
             Suspend();
         }
 
         public void Suspend()
         {
+            helper = null;
+            foreach (var member in roster)
+                if (member != null) member.Velocity = Vector3.zero;
             var old = attacker;
             attacker = null;
             bool pending = window.Pending;
@@ -74,13 +184,57 @@ namespace Flyboyz.Runtime
             foreach (var target in Targetable.Active)
             {
                 // Do not turn a dash into a guaranteed block on the last approach tick.
-                if (target == incoming || !CanAttack(target)) continue;
+                if (!CanAttack(target)) continue;
+                if (ring != null && pressureEnabled && target.GetComponent<PracticeEnemy>() != lead) continue;
+                if (target == incoming && !target.GetComponent<PracticeEnemy>().BreakingOut) continue;
                 float distance = (target.Aim.position - transform.position).sqrMagnitude;
                 if (distance >= nearest) continue;
                 nearest = distance;
                 best = target;
             }
             return best;
+        }
+
+        internal void CallPartner(Targetable busy)
+        {
+            if (ring != null || helper != null) return;
+            float nearest = PartnerPressure.AssistRange;
+            foreach (var other in Targetable.Active)
+            {
+                if (other == busy || other.gameObject.scene != gameObject.scene ||
+                    !other.TryGetComponent<PracticeEnemy>(out var partner) || !partner.isActiveAndEnabled ||
+                    !partner.TrainsWith(flight) || partner.State != EnemyState.Open || partner.IsStaggered) continue;
+                float distance = Vector3.Distance(other.Aim.position, transform.position);
+                if (distance >= nearest || Physics.Linecast(other.Aim.position, transform.position,
+                    1 << 6, QueryTriggerInteraction.Ignore)) continue;
+                helper = other;
+                nearest = distance;
+            }
+        }
+
+        private void CloseIn(Targetable incoming)
+        {
+            if (helper == null) return;
+            var actor = helper;
+            helper = null;
+            if (!actor.isActiveAndEnabled || actor == incoming ||
+                !actor.TryGetComponent<PracticeEnemy>(out var partner) || !partner.isActiveAndEnabled ||
+                !partner.TrainsWith(flight) || partner.State != EnemyState.Open || partner.IsStaggered) return;
+            Vector3 at = actor.Aim.position;
+            Vector3 delta = transform.position - at;
+            float gap = delta.magnitude - actor.Radius - 1.1f;
+            if (gap <= 0 || delta.magnitude > PartnerPressure.AssistRange) return;
+            float step = Mathf.Min(gap, PartnerPressure.CloseSpeed * Time.deltaTime);
+            Vector3 direction = delta.normalized;
+            const int world = 1 << 6;
+            if (Physics.CheckSphere(at, actor.Radius, world, QueryTriggerInteraction.Ignore) ||
+                Physics.SphereCast(at, actor.Radius, direction, out _, step, world, QueryTriggerInteraction.Ignore)) return;
+            Vector3 next = at + direction * step;
+            foreach (var other in Targetable.Active)
+                if (other != actor && other.gameObject.scene == gameObject.scene &&
+                    Vector3.Distance(next, other.Aim.position) < actor.Radius + other.Radius) return;
+            actor.transform.position += direction * step;
+            helper = actor;
         }
 
         private void SetGuard(GuardState value)
@@ -114,6 +268,8 @@ namespace Flyboyz.Runtime
             SetGuard(guard.Step(now, guarding, counter, held));
             if (!guarding) guarded = null;
 
+            if (ring == null) CloseIn(targeting.ActiveRecipient);
+            else MoveRing(targeting.ActiveRecipient, Time.deltaTime);
             Resolve(targeting, now, Guard, now < dodgeUntil);
         }
 
@@ -131,6 +287,7 @@ namespace Flyboyz.Runtime
             }
 
             attacker = null;
+            ring?.Pass(roster.Count);
             bool countered = outcome == AttackOutcome.Countered;
             if (countered) guard.RewardParry();
             if (source != null) source.GetComponent<PracticeEnemy>()?.FinishAttack(true, countered);

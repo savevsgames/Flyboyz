@@ -217,7 +217,7 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(root.position.z, Is.GreaterThan(9f));
             Assert.That(flight.IsGrounded, Is.False);
             Assert.That(flight.IsLowHover, Is.True);
-            Assert.That(flight.Velocity.z, Is.GreaterThan(9.9f));
+            Assert.That(flight.Velocity.z, Is.GreaterThan(19.9f));
 
             flight.RequestSpawn(new Vector3(0, FlightGround.Sole, -1));
             yield return new WaitForFixedUpdate();
@@ -334,9 +334,10 @@ namespace Flyboyz.Tests.PlayMode
             Time.captureFramerate = 50;
             const float face = 6f;
             // Keep the original thin-wall seam for level runs. Extend the face for climbs and dives.
-            Box(new Vector3(face + .1f, 0, 100), new Vector3(.2f, pitch == 0 ? 40 : 100, 260));
-            MakePlayer(profile, Vector3.zero);
+            Box(new Vector3(face + .1f, 0, 100), new Vector3(.2f, pitch == 0 ? 40 : 200, 300));
             float angle = degreesIntoWall * Mathf.Deg2Rad;
+            // Keep the full run-up for comparison with previous wall trials.
+            MakePlayer(profile, boost ? Vector3.left * (7f * Mathf.Sin(angle)) : Vector3.zero);
             float rise = pitch * Mathf.Deg2Rad;
             var tangent = new Vector3(0, Mathf.Sin(rise), Mathf.Cos(rise));
             Vector3 wish = Vector3.right * Mathf.Sin(angle) + tangent * Mathf.Cos(angle);
@@ -439,7 +440,9 @@ namespace Flyboyz.Tests.PlayMode
             yield return Ticks(9);
             float dropped = start.y - root.position.y;
             FlightTuning tuning = Tuning(profile);
-            float ideal = 0.5f * tuning.Acceleration * 0.2f * 0.2f;
+            float speed = Speed(profile, boost);
+            float ramp = Mathf.Min(.2f, speed / tuning.Acceleration);
+            float ideal = .5f * tuning.Acceleration * ramp * ramp + speed * (.2f - ramp);
             Debug.Log($"FLIGHT ceiling {profile} boost={boost}: gap {gap:0.000}, velocity up while held {upward:0.000}, " +
                 $"first tick down {firstTick:0.0000}, after 0.2 s {dropped:0.000} of {ideal:0.000}");
             Assert.That(gap, Is.InRange(-0.005f, 0.1f));
@@ -472,11 +475,11 @@ namespace Flyboyz.Tests.PlayMode
 
             FlightTuning tuning = Tuning(profile);
             float overshoot = top - start;
-            float expected = speed * speed / (2f * tuning.Acceleration);
+            float expected = speed * speed / (2f * tuning.Turn);
             Debug.Log($"FLIGHT reversal {profile} boost={boost}: overshoot {overshoot:0.000} (rate predicts {expected:0.000}, " +
                 $"letting go stops in {speed * speed / (2f * tuning.Brake):0.000}), turns after {turn * 0.02f:0.00} s, full speed after {ticks * 0.02f:0.00} s");
             Assert.That(overshoot, Is.EqualTo(expected).Within(0.05f));
-            Assert.That(ticks * 0.02f, Is.EqualTo(2f * speed / tuning.Acceleration).Within(0.041f));
+            Assert.That(ticks * 0.02f, Is.EqualTo(2f * speed / tuning.Turn).Within(0.041f));
             Assert.That(new Vector2(root.position.x, root.position.z).magnitude, Is.LessThan(0.01f));
         }
 
@@ -547,13 +550,38 @@ namespace Flyboyz.Tests.PlayMode
             yield return Ticks(30);
             Fly(Vector2.zero, 0f, false);
             yield return Ticks(30);
-            Debug.Log($"FLIGHT smooth {(framesPerSecond == 0 ? "real time" : framesPerSecond + " fps")}: {frames} frames at 10 units/s, " +
+            Debug.Log($"FLIGHT smooth {(framesPerSecond == 0 ? "real time" : framesPerSecond + " fps")}: {frames} frames at 20 units/s, " +
                 $"drawn speed {slowest:0.000} to {fastest:0.000}, frames without motion {still}, fastest in turn and stop {probe.Fastest:0.000}");
             Assert.That(frames, Is.GreaterThan(20));
             Assert.That(still, Is.Zero);
-            Assert.That(slowest, Is.GreaterThan(9.8f));
-            Assert.That(fastest, Is.LessThan(10.2f));
-            Assert.That(probe.Fastest, Is.LessThan(20.4f));
+            Assert.That(slowest, Is.GreaterThan(19.6f));
+            Assert.That(fastest, Is.LessThan(20.4f));
+            Assert.That(probe.Fastest, Is.LessThan(40.8f));
+        }
+
+        [UnityTest]
+        public IEnumerator LiveResponseAndMaximumSpeedSweep()
+        {
+            Time.captureFramerate = 50;
+            Box(new Vector3(0, 0, 30.01f), new Vector3(20, 20, .02f));
+            MakePlayer(FlightController.Profile.Precise, Vector3.zero);
+            Fly(Vector2.up, 0, false);
+            yield return Ticks(5);
+            Assert.That(flight.Velocity.z, Is.EqualTo(20).Within(.01f));
+            Fly(Vector2.down, 0, false);
+            yield return Ticks(5);
+            Assert.That(flight.Velocity.z, Is.EqualTo(-20).Within(.01f));
+            var response = flight.LiveResponse;
+            response.cruise = 45;
+            response.boost = 100;
+            response.start = response.turn = response.brake = 800;
+            Fly(Vector2.up, 0, true);
+            yield return Ticks(8);
+            Assert.That(flight.CruiseSpeed, Is.EqualTo(45));
+            Assert.That(flight.Velocity.z, Is.EqualTo(80).Within(.01f));
+            yield return Ticks(30);
+            Assert.That(root.position.z, Is.InRange(29.5f, 30f - BodyRadius + .005f));
+            Assert.That(flight.Velocity.magnitude, Is.LessThan(.1f));
         }
 
         private static FlightTuning Tuning(FlightController.Profile profile) =>

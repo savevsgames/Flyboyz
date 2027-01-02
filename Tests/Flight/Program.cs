@@ -26,6 +26,8 @@ internal static class Program
 
     static void Main()
     {
+        Check(FlightTuning.Precise.Cruise == 20 && FlightTuning.Precise.Boost == 40, "Precise speeds");
+        Check(FlightTuning.Swift.Cruise == 24 && FlightTuning.Swift.Boost == 52, "Swift speeds");
         foreach (var build in new[] { FlightBuild.Kid, FlightBuild.Adult })
         {
             var body = new FlightCapsule(build);
@@ -42,6 +44,21 @@ internal static class Program
         Reject(() => new FlightCapsule(FlightBuild.Adult, float.NaN));
         CheckStamina();
         CheckWallSweep();
+        foreach (var t in new[] { FlightTuning.Precise, FlightTuning.Swift })
+        {
+            var motor = new FlightGround();
+            motor.Reset(3);
+            var v = Vector3.Zero;
+            for (int i = 0; i < 5; i++) v = motor.Step(v, Forward, false, false, t, Dt).Velocity;
+            Near(v, Forward * t.Cruise, "five ticks to cruise");
+            for (int i = 0; i < 5; i++) v = motor.Step(v, -Forward, false, false, t, Dt).Velocity;
+            Near(v, -Forward * t.Cruise, "five tick reverse");
+            for (int i = 0; i < 4; i++) v = motor.Step(v, Vector3.UnitX, false, false, t, Dt).Velocity;
+            Near(v, Vector3.UnitX * t.Cruise, "four tick turn");
+            var tap = Run(t, 1, Forward, false);
+            Check((tap.position + Run(t, 5, default, false, tap.velocity).position).Length() < .11f, "tap precision");
+        }
+        Reject(() => new FlightTuning(20, 40, 200, 320, 0));
         Near(FlightMotor.Heading(Vector3.UnitY, Vector3.UnitX), Vector3.UnitX, "vertical view");
         Near(FlightMotor.Heading(-Vector3.UnitY, default), Forward, "initial fallback");
         Near(FlightMotor.Wish(Vector3.UnitX, Vector3.UnitX), -Forward, "turned right");
@@ -91,6 +108,7 @@ internal static class Program
             Near(Run(tuning, 50, Forward, false, full.velocity).velocity, cruise.velocity, "boost release");
             Near(Run(tuning, 50, -Forward, true, full.velocity).velocity, -full.velocity, "reverse");
             var stop = Run(tuning, 100, default, false, full.velocity);
+            Check(stop.position.Z <= (tuning.Boost == 40 ? 2.5001f : 6.5001f), "original braking envelope");
             Near(stop.velocity, default, "hover");
             Near(stop.position, Forward * tuning.Boost * tuning.Boost / (2 * tuning.Brake), "stop distance");
             Near(FlightMotor.Step(stop.velocity, default, true, tuning, Dt).Displacement, default, "no drift");
@@ -104,7 +122,7 @@ internal static class Program
 
     static void CheckWallSweep()
     {
-        foreach (var tune in new[] { FlightTuning.Precise, FlightTuning.Swift })
+        foreach (var tune in new[] { FlightTuning.Precise, FlightTuning.Swift, new FlightTuning(80, 80, 800, 800, 800) })
         foreach (bool boost in new[] { false, true })
         foreach (int angle in new[] { 5, 10, 12, 15, 18, 20, 25, 30, 35, 40, 42, 45, 75, 90 })
         foreach (int pitch in new[] { 0, 10, -10, 20, -20 })
@@ -113,7 +131,8 @@ internal static class Program
             var tangent = new Vector3(0, MathF.Sin(p), MathF.Cos(p));
             var wish = Vector3.UnitX * MathF.Sin(a) + tangent * MathF.Cos(a);
             float expected = (boost ? tune.Boost : tune.Cruise) * MathF.Cos(a);
-            Vector3 velocity = default, position = default;
+            // Keep the run-up identical across speed trials.
+            Vector3 velocity = default, position = boost ? -Vector3.UnitX * (7 * MathF.Sin(a)) : default;
             float min = float.MaxValue, drift = 0;
             int contacts = 0;
             for (int tick = 0; tick < 390; ++tick)
@@ -263,7 +282,8 @@ internal static class Program
             ground.Observe(gap, v, glide);
             var step = ground.Step(v, input, boost, glide, tuning, Dt);
             v = step.Velocity;
-            gap += step.Displacement.Y;
+            // Match FlightController on a flat floor. A supported walk consumes the residual sole gap.
+            gap += ground.IsGrounded && !boost && input.Y <= 0 ? -ground.SupportGap : step.Displacement.Y;
             if (gap < 0) { gap = 0; v.Y = 0; }
             ground.Observe(gap, v, glide);
         }

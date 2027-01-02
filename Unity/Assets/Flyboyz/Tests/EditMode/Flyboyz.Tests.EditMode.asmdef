@@ -7,7 +7,8 @@
         "Flyboyz.Core",
         "Flyboyz.Runtime",
         "Flyboyz.Presentation",
-        "Flyboyz.Presentation.Characters.Editor"
+        "Flyboyz.Presentation.Characters.Editor",
+        "Flyboyz.Editor.Build"
     ],
     "includePlatforms": [
         "Editor"

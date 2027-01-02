@@ -28,7 +28,7 @@ namespace Flyboyz.Presentation.Flight
     /// Picks the clip for the current motion, in the air and on the floor. No engine calls, so tests can step it
     /// directly. Each choice is easier to keep than to enter, and every clip has a short minimum hold.
     /// It only follows the movement and never holds it back.
-    /// Speeds are units per second and suit both flight profiles (cruise 10 and 12, boost 20 and 26).
+    /// Speeds are units per second and suit both flight profiles (cruise 20 and 24, boost 40 and 52).
     /// </summary>
     public sealed class FlightClipSelector
     {
@@ -66,8 +66,8 @@ namespace Flyboyz.Presentation.Flight
         private const float MoveAbove = 2.5f;
         private const float StillBelow = 1f;
         private const float SettleSeconds = 0.06f; // a reversal passes through zero faster than this
-        private const float BoostAbove = 14f;
-        private const float BoostBelow = 12.5f;
+        private const float BoostAbove = 28f;
+        private const float BoostBelow = 25f;
 
         // Vertical speed over horizontal speed: 72 degrees to enter, 65 to leave. Below that the flying clips tilt
         // along the path instead.
@@ -77,8 +77,8 @@ namespace Flyboyz.Presentation.Flight
         private const float BankAbove = 100f; // degrees per second
         private const float BankBelow = 45f;
         private const float BankMinSpeed = 6f;
-        private const float BrakeFrom = 8f;
-        private const float DefaultFullStopDistance = 15f;
+        private const float BrakeFrom = 16f;
+        private const float DefaultFullStopDistance = 30f;
         private const float BrakeMemory = 0.4f; // longest stop from boost is 0.5 s, at Swift
 
         private const float StepAbove = 0.25f; // on the floor
@@ -103,7 +103,7 @@ namespace Flyboyz.Presentation.Flight
 
         /// <summary>
         /// How far he has to fly before stopping plays BrakeToHover. After less he settles straight into Hover.
-        /// 15 is 1.5 seconds of cruise or 0.75 of boost, at Precise.
+        /// 30 is 1.5 seconds of cruise or 0.75 of boost, at Precise.
         /// </summary>
         public float FullStopDistance { get; set; } = DefaultFullStopDistance;
 

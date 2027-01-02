@@ -8,14 +8,17 @@ namespace Flyboyz.Runtime
     public sealed class PracticeEnemy : MonoBehaviour
     {
         private readonly PracticeHealth state = new PracticeHealth();
+        private readonly PartnerPressure pressure = new PartnerPressure();
         private Targetable target;
         private FlightController player;
         private Vector3 spawn;
         private Quaternion facing;
 
         internal bool TrainsWith(FlightController pilot) => player == pilot;
+        public Vector3 Velocity { get; internal set; }
         public int Health => state.Remaining;
-        public bool IsStaggered => state.IsStaggered(Time.timeAsDouble);
+        internal bool BreakingOut => pressure.Guarding(Time.timeAsDouble);
+        public bool IsStaggered => !BreakingOut && state.IsStaggered(Time.timeAsDouble);
         public bool IsKnockedOut => state.KnockedOut;
 
         public EnemyState State { get; private set; }
@@ -32,10 +35,15 @@ namespace Flyboyz.Runtime
             StateChanged?.Invoke(next);
         }
 
-        internal void WindUp() => Change(EnemyState.Attacking);
+        internal void WindUp()
+        {
+            pressure.Reset();
+            Change(EnemyState.Attacking);
+        }
 
         internal void FinishAttack(bool recover, bool parried = false)
         {
+            if (recover) pressure.Reset();
             countered = parried;
             resolvedAt = recover ? Time.timeAsDouble : double.NegativeInfinity;
             Change(EnemyState.Open);
@@ -44,7 +52,7 @@ namespace Flyboyz.Runtime
         private void Update()
         {
             if (State != EnemyState.Attacking && !IsKnockedOut)
-                Change(AttackWindow.RecoveryState(Time.timeAsDouble - resolvedAt, countered));
+                Change(BreakingOut ? EnemyState.Blocking : AttackWindow.RecoveryState(Time.timeAsDouble - resolvedAt, countered));
         }
 
         internal bool Defends(StrikeKind kind)
@@ -82,7 +90,9 @@ namespace Flyboyz.Runtime
 
         private void Restore()
         {
+            Velocity = Vector3.zero;
             state.Reset();
+            pressure.Reset();
             FinishAttack(false);
             transform.SetPositionAndRotation(spawn, facing);
             target.enabled = true;
@@ -94,9 +104,15 @@ namespace Flyboyz.Runtime
             if (!isActiveAndEnabled || !state.Apply(kind, Time.timeAsDouble)) return;
             FinishAttack(false);
             if (state.KnockedOut) target.enabled = false;
+            else if (player != null && player.TryGetComponent<SparringDefense>(out var bout) &&
+                bout.isActiveAndEnabled && bout.PressureEnabled && pressure.Record(Time.timeAsDouble))
+            {
+                Change(EnemyState.Blocking);
+                bout.CallPartner(target);
+            }
             Hit?.Invoke(kind, direction);
             if (state.KnockedOut) KnockedOut?.Invoke();
-            else Staggered?.Invoke();
+            else if (!BreakingOut) Staggered?.Invoke();
         }
     }
 }

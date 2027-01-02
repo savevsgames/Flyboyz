@@ -126,3 +126,7 @@ Runtime/Resources/FlyboyzPrimitive.mat is an opaque white variation of our Gener
 ### P8-QUEUE-01 · ASTRA · January 2, 2027
 
 RecruitmentLine reuses BanditoEncounter fruit fly geometry for the six soldiers and P2-PRIMITIVE-01 cubes and spheres for the beetle and stick insect. Original deterministic geometry by ASTRA with Codex in Unity 6000.7.1f1. Spawned in ClubFinale at runtime. No external work. Game and trailer use, disclose AI assistance.
+
+### R1-MILL-02 · ASTRA · January 2, 2027
+
+MarketMill uses the existing BanditoEncounter procedural fruit fly for both thieves. ASTRA with Codex in Unity 6000.7.1f1. Original project primitives, no imports. Game and trailer use, disclose AI assistance.

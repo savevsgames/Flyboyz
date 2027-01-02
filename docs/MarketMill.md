@@ -1,6 +1,6 @@
 # R1 · Stop the line
 
-An isolated trial built over [Atlas's mill](World/MillStudy.md). All lines in this trial are DRAFT. Conquer wants the carts stopped. The kid succeeds, then sees the second chute still feeding the supply line. Escaping counts as finishing the mission. The plan has failed.
+An isolated trial built over [Atlas's mill](World/MillStudy.md). All lines in this trial are DRAFT. The ants run the mill. Mantis’s fruit flies are stealing their grain. Both guards use the same fruit fly body, with different reel strengths. Conquer wants the carts stopped. The kid succeeds, then sees the second chute still feeding the supply line. Escaping counts as finishing the mission. The plan has failed.
 
 ## Play in Unity
 

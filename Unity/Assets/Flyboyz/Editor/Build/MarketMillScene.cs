@@ -13,7 +13,6 @@ namespace Flyboyz.Editor.Build
     {
         public const string Path = "Assets/Flyboyz/Scenes/MarketMill.unity";
         private const string Shell = "Assets/Flyboyz/Generated/Survey/Mill_study_mill/GeneratedBlockout.prefab";
-        private const string Guard = "Assets/Flyboyz/Presentation/Characters/SparringPartner/SparringPartner.prefab";
 
         [MenuItem("Flyboyz/Make market mill scene")]
         public static void Generate()
@@ -29,12 +28,11 @@ namespace Flyboyz.Editor.Build
             var root = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Shell), scene);
             var room = root.transform.Find("room.shiter.study_mill");
             var start = room.Find("socket.flight.0");
-            var guard = AssetDatabase.LoadAssetAtPath<GameObject>(Guard);
-            if (!start || !guard) throw new InvalidDataException("Market mill needs the flight entry and a guard.");
+            if (!start) throw new InvalidDataException("Market mill needs the flight entry.");
             pilot.transform.SetPositionAndRotation(start.position, start.rotation);
             pilot.AddComponent<SparringDefense>();
             pilot.AddComponent<DefenseAnimator>();
-            pilot.AddComponent<MarketMill>().Configure(room, guard);
+            pilot.AddComponent<MarketMill>().Configure(room);
             if (!EditorSceneManager.SaveScene(scene, Path)) throw new IOException(Path);
         }
     }

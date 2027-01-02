@@ -187,8 +187,10 @@ namespace Flyboyz.Runtime
             {
                 // Do not turn a dash into a guaranteed block on the last approach tick.
                 if (!CanAttack(target)) continue;
-                if (ring != null && pressureEnabled && target.GetComponent<PracticeEnemy>() != lead) continue;
-                if (target == incoming && !target.GetComponent<PracticeEnemy>().BreakingOut) continue;
+                var member = target.GetComponent<PracticeEnemy>();
+                bool rotating = ring != null && pressureEnabled;
+                if (rotating && (lead == null || !arena.Contains(member.transform.position))) continue;
+                if (!PartnerPressure.MayWarn(!rotating || member == lead, target == incoming, member.BreakingOut)) continue;
                 float distance = (target.Aim.position - transform.position).sqrMagnitude;
                 if (distance >= nearest) continue;
                 nearest = distance;

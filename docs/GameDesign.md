@@ -49,10 +49,10 @@ Third-person single-player action. The player controls Dad for the introduction 
 | Right click held, locked | Block that enemy's attacks |
 | Right click tapped, locked | Parry, with good timing |
 | Left click | Light attack. Keep clicking to chain. Hold a direction to send the chain to the enemy that way |
-| Left click held | Heavy attack, which can break a guard (planned) |
+| Left click held | Heavy attack, which can break a guard |
 | Space | Dodge: a short flight burst in the held direction |
-| Left Ctrl held | Slow time to aim at weak points, spending stamina (planned) |
-| M | Game menu, with time at a crawl (planned) |
+| Left Ctrl held | Slow time to aim at weak points, spending stamina |
+| M | Game menu, with time at a crawl |
 | Tab | Switch target |
 | Escape | Release the lock. With no lock, pause (proposed) |
 | Number keys | Change fighting style and gear, which changes the attacks (trial) |

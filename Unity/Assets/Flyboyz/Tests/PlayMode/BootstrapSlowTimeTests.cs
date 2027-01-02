@@ -3,6 +3,7 @@ using System.Collections;
 using Flyboyz.Core;
 using Flyboyz.Presentation.Combat;
 using Flyboyz.Presentation.FlightCamera;
+using Flyboyz.Presentation.Menu;
 using Flyboyz.Presentation.Targeting;
 using Flyboyz.Runtime;
 using NUnit.Framework;
@@ -70,6 +71,52 @@ namespace Flyboyz.Tests.PlayMode
                 Press();
                 Object.DestroyImmediate(partner.gameObject);
             }
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator TheMenuSlowsTheGameToACrawl()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.3f));
+            try
+            {
+                yield return Click(MouseButton.Right);
+                TargetLock targeting = flight.GetComponent<TargetLock>();
+                Assert.That(targeting.Current, Is.Not.Null);
+                float stamina = flight.Stamina;
+
+                yield return Tap(Key.M);
+                Assert.That(Time.timeScale, Is.EqualTo(GameMenu.Crawl));
+                Press(Key.S); // must not fly him
+                double game = Time.timeAsDouble;
+                yield return new WaitForSecondsRealtime(0.5f);
+                Assert.That(Time.timeAsDouble, Is.GreaterThan(game), "time crawls but never stops");
+                Assert.That(Time.timeAsDouble - game, Is.LessThan(0.1));
+                Assert.That(flight.Velocity.magnitude, Is.LessThan(0.5f));
+                Assert.That(flight.Stamina, Is.EqualTo(stamina).Within(0.001f));
+                Assert.That(targeting.Current, Is.Not.Null, "the lock must survive the menu");
+
+                yield return Tap(Key.M);
+                Assert.That(Time.timeScale, Is.EqualTo(1f));
+                yield return Tap(Key.M);
+                yield return Tap(Key.Escape);
+                Assert.That(Time.timeScale, Is.EqualTo(1f), "Escape must close it");
+                Assert.That(targeting.Current, Is.Not.Null, "and do nothing else");
+            }
+            finally
+            {
+                Press();
+                Time.timeScale = 1f;
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        private IEnumerator Tap(Key key)
+        {
+            Press(key);
+            yield return null;
+            Press();
+            yield return null;
         }
 
         private IEnumerator MoveMouse(Vector2 counts)

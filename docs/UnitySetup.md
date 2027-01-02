@@ -39,6 +39,7 @@ The project setup was also checked in a fresh clone of `901d692`.
 | Right click | Lock the creature at the reticle. Under a lock, hold to block and tap to parry (not built yet) |
 | Left click | Strike the locked creature, or the one at the reticle. Click again to chain. Hold for a heavy attack, which breaks a guard. With a lock, hold a direction to redirect |
 | Tab | Switch without attacking. Hold a direction to choose a side |
+| M | Game menu: style, gear and keys, with time at a crawl. M or Escape closes it |
 | Escape | Release the lock. Without a lock, pause and free the cursor. Left click then resumes without striking |
 | R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
 

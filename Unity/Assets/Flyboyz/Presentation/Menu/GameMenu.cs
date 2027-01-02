@@ -1,0 +1,110 @@
+using UnityEngine;
+
+namespace Flyboyz.Presentation.Menu
+{
+    /// <summary>
+    /// The in-game menu: fighting style, gear and the keys, over a game that slows to a crawl but never stops.
+    /// The input driver opens it. This is the only code that changes Time.timeScale.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class GameMenu : MonoBehaviour
+    {
+        /// <summary>Game speed while the menu is open.</summary>
+        public const float Crawl = 0.05f;
+
+        private const float DesignHeight = 1080f;
+
+        private static readonly (string Key, string Action)[] Keys =
+        {
+            ("Left click", "Light attack"),
+            ("Hold left click", "Heavy attack, breaks a guard"),
+            ("Right click", "Lock on. Then tap to parry, hold to block"),
+            ("Hold Ctrl", "Slow time. Mouse up or down to aim"),
+            ("Space", "Dodge"),
+            ("Tab", "Switch target"),
+            ("Shift", "Fly faster"),
+            ("C", "Hover near the ground, on or off"),
+            ("Mouse wheel", "Zoom"),
+            ("M", "Close this menu")
+        };
+
+        private GUIStyle title, text, faint;
+
+        public bool IsOpen { get; private set; }
+
+        public void Open()
+        {
+            if (IsOpen || !isActiveAndEnabled)
+            {
+                return;
+            }
+
+            IsOpen = true;
+            Time.timeScale = Crawl;
+        }
+
+        public void Close()
+        {
+            if (!IsOpen)
+            {
+                return;
+            }
+
+            IsOpen = false;
+            Time.timeScale = 1f;
+        }
+
+        private void OnDisable() => Close();
+
+        // Only draws. The project uses the Input System, which sends no input here.
+        private void OnGUI()
+        {
+            if (!IsOpen || Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            if (title == null)
+            {
+                title = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold, wordWrap = false };
+                title.normal.textColor = new Color(1f, 0.85f, 0.15f);
+                text = new GUIStyle(title) { fontSize = 26, fontStyle = FontStyle.Normal };
+                text.normal.textColor = new Color(0.95f, 0.95f, 0.9f);
+                faint = new GUIStyle(text);
+                faint.normal.textColor = new Color(0.95f, 0.95f, 0.9f, 0.6f);
+            }
+
+            float scale = Screen.height / DesignHeight;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+
+            // To the left, so that he stays in view.
+            var panel = new Rect(60f, 90f, 880f, 860f);
+            GUI.DrawTexture(panel, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
+                new Color(0.05f, 0.04f, 0.03f, 0.85f), 0f, 0f);
+
+            float y = panel.y + 30f;
+            Line(ref y, title, "Fighting style");
+            Line(ref y, text, "Fly-Kwan-Do");
+            y += 24f;
+            Line(ref y, title, "Gear");
+            for (int slot = 1; slot <= 4; slot++)
+            {
+                Line(ref y, faint, slot + "   Empty");
+            }
+
+            y += 24f;
+            Line(ref y, title, "Keys");
+            foreach ((string key, string action) in Keys)
+            {
+                GUI.Label(new Rect(330f, y, 590f, 50f), action, text);
+                Line(ref y, faint, key);
+            }
+        }
+
+        private static void Line(ref float y, GUIStyle style, string words)
+        {
+            GUI.Label(new Rect(95f, y, 700f, 50f), words, style);
+            y += style.fontSize * 1.45f;
+        }
+    }
+}

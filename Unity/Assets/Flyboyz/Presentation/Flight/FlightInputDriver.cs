@@ -1,5 +1,6 @@
 using Flyboyz.Core;
 using Flyboyz.Presentation.FlightCamera;
+using Flyboyz.Presentation.Menu;
 using Flyboyz.Presentation.Targeting;
 using Flyboyz.Runtime;
 using UnityEngine;
@@ -24,7 +25,8 @@ namespace Flyboyz.Presentation.Flight
         public TargetLock Targeting { get; private set; }
         private Vector3 startPosition;
         private float startYaw;
-        private InputAction lockTarget, zoom, slowTime;
+        private InputAction lockTarget, zoom, slowTime, openMenu;
+        private GameMenu menu;
         private readonly LowHoverToggle hover = new LowHoverToggle();
         private readonly ZoneAim aim = new ZoneAim();
         private Targetable aimed;
@@ -59,6 +61,8 @@ namespace Flyboyz.Presentation.Flight
             lockTarget = map.FindAction("LockTarget", true);
             zoom = map.FindAction("Zoom", true);
             slowTime = map.FindAction("SlowTime", true);
+            openMenu = map.FindAction("Menu", true);
+            if (menu == null) menu = gameObject.AddComponent<GameMenu>();
             map.Enable();
 
             startPosition = flight.transform.position;
@@ -117,7 +121,11 @@ namespace Flyboyz.Presentation.Flight
         private void Update()
         {
             bool resume = Paused && strike.WasPressedThisFrame();
-            if (pause.WasPressedThisFrame())
+            if (menu.IsOpen && (pause.WasPressedThisFrame() || openMenu.WasPressedThisFrame()))
+            {
+                menu.Close();
+            }
+            else if (pause.WasPressedThisFrame())
             {
                 // The lock button defends while locked, so Escape lets go first and pauses on the next press.
                 if (!Paused && Targeting.Current != null)
@@ -133,6 +141,10 @@ namespace Flyboyz.Presentation.Flight
             {
                 SetPaused(false);
             }
+            else if (!Paused && openMenu.WasPressedThisFrame())
+            {
+                menu.Open();
+            }
 
             if (Paused)
             {
@@ -140,6 +152,20 @@ namespace Flyboyz.Presentation.Flight
                 flight.SetIntent(Vector2.zero, 0f, false);
                 StopHover();
                 Targeting.SetCombatInput(false, false, StrikeZone.None);
+                return;
+            }
+
+            if (menu.IsOpen)
+            {
+                // The world still moves, so a strike or blow already on its way must still land. The lock stays.
+                flight.SetIntent(Vector2.zero, 0f, false);
+                Targeting.SetCombatInput(false, false, StrikeZone.None);
+                if (defense != null && defense.isActiveAndEnabled)
+                {
+                    defense.ReadInput(Targeting, Vector3.back, false, false, false);
+                }
+
+                Targeting.ReadInput(rig.transform, Vector2.zero, false, false, rig.TrackTarget == null);
                 return;
             }
 
@@ -215,6 +241,7 @@ namespace Flyboyz.Presentation.Flight
         {
             if (paused && defense != null && defense.isActiveAndEnabled) defense.Suspend();
             if (paused && Targeting != null) Targeting.Clear();
+            if (paused && menu != null) menu.Close();
             Paused = paused;
             Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = paused;

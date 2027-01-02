@@ -124,6 +124,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Menu",
+                    "type": "Button",
+                    "id": "1c76ce43-1d4e-4d84-a219-984973893045",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "LaunchKick",
                     "type": "Button",
                     "id": "310f047e-a51d-4b75-ad25-f8076dce4cdc",
@@ -370,6 +379,17 @@
                     "processors": "",
                     "groups": "KeyboardMouse",
                     "action": "SlowTime",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e806d3ef-1635-48c3-9dbf-f797fa37cb93",
+                    "path": "<Keyboard>/m",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "Menu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

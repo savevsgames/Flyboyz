@@ -15,6 +15,7 @@ namespace Flyboyz.Runtime
         private Quaternion facing;
 
         internal bool TrainsWith(FlightController pilot) => player == pilot;
+        public Vector3 Velocity { get; internal set; }
         public int Health => state.Remaining;
         internal bool BreakingOut => pressure.Guarding(Time.timeAsDouble);
         public bool IsStaggered => !BreakingOut && state.IsStaggered(Time.timeAsDouble);
@@ -89,6 +90,7 @@ namespace Flyboyz.Runtime
 
         private void Restore()
         {
+            Velocity = Vector3.zero;
             state.Reset();
             pressure.Reset();
             FinishAttack(false);

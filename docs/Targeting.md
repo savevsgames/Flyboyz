@@ -49,3 +49,11 @@ Stage 2 will key strike rows by style ID, screen zone and chain index. Each row 
 ### Active partner pressure
 
 With Pressure Enabled on SparringDefense, two contacts less than or equal to 0.8 s apart let a surviving partner block for up to 0.65 s and start a warned attack even against another queued strike. The opening dash remains protected. One nearby idle partner within 9 U may approach at 6 U/s until reaching range, meeting an obstruction or being targeted. Only one warning can own an attack. Disable Pressure Enabled for comparison. Tuning lives in PartnerPressure. Respawn restores the training marks. Run TwoHitsGiveThePartnerATurn with the opening dash and passive partner tests.
+
+### Training ring
+
+SparringDefense reads the inner faces of the generated arena.floor and arena.ceiling boxes once at startup. SetArena accepts a world-space Bounds for other axis-aligned rooms. The entry plane limits pursuit even through the open door. The squad waits on its marks until the pilot enters. Leaving stops pursuit. Respawn restores all marks and the opening turn. Disable Pressure Enabled to compare stationary sparring.
+
+In Play, tune Closing Speed (16 U/s), Travel Speed (12 U/s), Orbit Speed (5 U/s around the ring) and Orbit Radius (7 U). One partner approaches at a time. After a resolved warning the next takes the lead. A blocked approach passes its turn after 2.5 s. An active strike pins its recipient through contact. The 0.70 s warning, two-hit guard and single attack window still apply. PracticeEnemy.Velocity reports actual world-space movement per combat second, zero while held. HitReactions already turns the visual toward the player.
+
+The core checks replay idle bouts near the entrance, centre and corner at 30, 60 and 144 Hz. Run IdlePilotFacesThreeAttackersInTurn, CommittedDashCatchesCirclingPartner and PartnerCannotCrossThinWorldWall in Unity, then check the generated Training scene at its entry. Clearance is local with a tangent retry. Partners can yield to a teammate behind a persistent obstruction.

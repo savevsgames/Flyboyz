@@ -32,6 +32,14 @@ namespace Flyboyz.Core
             Flood = new FloodEscape(Mission.Passage, survey);
         }
 
+        public BasketMission Basket { get; private set; }
+
+        public BasketMission BeginBasket(Vector3[] route = null)
+        {
+            if (!Finished) throw new InvalidOperationException("Reach the surface before starting the chase.");
+            return Basket ??= new BasketMission(this, route, Record);
+        }
+
         private void Record(string id)
         {
             if (!Progress.Advance((int)Mission.Step, Mission.Passage.Checkpoint))
@@ -55,15 +63,25 @@ namespace Flyboyz.Core
             return true;
         }
 
+        public const string Ambush = "event.rescue.ambush";
+        public bool NeedsAmbush => Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
+            !Finished && !Progress.HasSeen(Ambush);
+
+        public void ClearAmbush()
+        {
+            if (NeedsAmbush) Record(Ambush);
+        }
+
         public void ReachSurface(Vector3 at)
         {
-            if (!Paused && !Finished && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
+            if (!Paused && !Finished && !NeedsAmbush && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
                 Vector3.DistanceSquared(at, Return) <= 16) Record(Surface);
         }
 
         public Vector3 Retry()
         {
             Dialogue = new OpeningDialogue();
+            Basket?.Retry();
             var pocket = Flood.Retry();
             if (Finished) return Return;
             return Mission.Objective switch

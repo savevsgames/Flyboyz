@@ -58,17 +58,6 @@ namespace Flyboyz.Core
             return true;
         }
 
-        public static bool TryGrapple(Vector3 delta, double now, out StrikeApproach plan)
-        {
-            plan = default;
-            float length = delta.Length();
-            if (!(length > 1.85f && length <= WeaponRow.For(Weapon.Grapple).Reach)) return false;
-            var travel = delta * ((length - 1.85f) / length);
-            double end = now + Math.Max(.12, travel.Length() / 24);
-            plan = new StrikeApproach(travel, now, end, end);
-            return true;
-        }
-
         public Vector3 Offset(double time)
         {
             float t = (float)Math.Clamp((time - start) / (finish - start), 0, 1);

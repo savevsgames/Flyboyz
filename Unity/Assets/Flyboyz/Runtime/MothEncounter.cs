@@ -64,16 +64,22 @@ namespace Flyboyz.Runtime
             remaining = moths.Length;
             for (int i = 0; i < moths.Length; i++)
             {
-                var root = new GameObject("Moth Assassin " + (i + 1));
-                SceneManager.MoveGameObjectToScene(root, gameObject.scene);
-                root.transform.SetPositionAndRotation(slots[i], facing);
+                var root = CreateVisual(gameObject.scene, i + 1, slots[i], facing);
                 moths[i] = root.AddComponent<Targetable>();
-                Part(root.transform, "Body", PrimitiveType.Sphere, Vector3.zero, new Vector3(.56f, 1, .56f));
-                var wings = new GameObject("Wings").transform;
-                wings.SetParent(root.transform, false);
-                for (int side = -1; side <= 1; side += 2)
-                    Part(wings, "Wing", PrimitiveType.Cube, Vector3.right * (.62f * side), new Vector3(1.31f, 2.56f, .1f));
             }
+        }
+
+        internal static GameObject CreateVisual(Scene scene, int number, Vector3 position, Quaternion facing)
+        {
+            var root = new GameObject("Moth Assassin " + number);
+            SceneManager.MoveGameObjectToScene(root, scene);
+            root.transform.SetPositionAndRotation(position, facing);
+            Part(root.transform, "Body", PrimitiveType.Sphere, Vector3.zero, new Vector3(.56f, 1, .56f));
+            var wings = new GameObject("Wings").transform;
+            wings.SetParent(root.transform, false);
+            for (int side = -1; side <= 1; side += 2)
+                Part(wings, "Wing", PrimitiveType.Cube, Vector3.right * (.62f * side), new Vector3(1.31f, 2.56f, .1f));
+            return root;
         }
 
         private static void Part(Transform parent, string label, PrimitiveType shape, Vector3 position, Vector3 size)

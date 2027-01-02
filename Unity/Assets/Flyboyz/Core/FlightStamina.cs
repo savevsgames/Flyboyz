@@ -31,13 +31,13 @@ namespace Flyboyz.Core
             IsBoosting = false;
         }
 
-        public bool TrySpend(float cost, BoostTuning tuning)
+        public bool TrySpend(float cost, BoostTuning tuning, float refillDelay = 0)
         {
-            if (!tuning.Valid || !(cost >= 0 && cost <= 1)) throw new ArgumentException("Invalid attack cost");
+            if (!tuning.Valid || !(refillDelay >= 0) || float.IsInfinity(refillDelay) || !(cost >= 0 && cost <= 1)) throw new ArgumentException("Invalid attack cost");
             if (cost == 0) return true;
             if (remaining + 1e-7 < cost) return false;
             remaining -= cost;
-            delay = tuning.Delay;
+            delay = Math.Max(delay, Math.Max(refillDelay, tuning.Delay));
             if (remaining <= 1e-7)
             {
                 remaining = 0;
@@ -54,7 +54,7 @@ namespace Flyboyz.Core
             {
                 if (movingBoost) remaining -= (double)dt / tuning.Duration;
                 if (focused) remaining -= (double)dt * FlyTime.DrainPerSecond;
-                delay = tuning.Delay;
+                delay = Math.Max(tuning.Delay, delay - dt);
                 if (remaining <= 1e-7)
                 {
                     remaining = 0;

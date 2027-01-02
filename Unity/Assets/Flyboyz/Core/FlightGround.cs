@@ -32,6 +32,7 @@ namespace Flyboyz.Core
         public const float Range = 3f, Enter = .025f, Leave = .085f, HoverHeight = .32f;
         private const float RunTime = .25f, MaxLandingSpeed = 2f;
         private float runRemaining;
+        private bool turning;
         private bool lifting;
 
         public bool IsGrounded { get; private set; }
@@ -70,6 +71,7 @@ namespace Flyboyz.Core
         public void Reset(float gap)
         {
             CancelLift();
+            turning = false;
             IsGrounded = false;
             Observe(gap, Vector3.Zero, false);
         }
@@ -90,6 +92,8 @@ namespace Flyboyz.Core
         public FlightStep Step(Vector3 velocity, Vector3 wish, bool boost, bool glide,
             FlightTuning tuning, float dt)
         {
+            bool continuing = turning;
+            turning = false;
             Vector3 planar = new Vector3(wish.X, 0, wish.Z);
             if (!lifting && (IsGrounded || (IsLowHover && SupportGap <= Enter)) && (boost || wish.Y > 0))
             {
@@ -136,7 +140,12 @@ namespace Flyboyz.Core
                 // Slow a controlled descent without slowing a fast pass or a dive in open air.
                 wish.Y = Math.Max(wish.Y, -MaxLandingSpeed / tuning.Cruise);
             }
-            return FlightMotor.Step(velocity, wish, boost, tuning, dt);
+            // A reversal passes through zero. Finish that turn at the same rate.
+            bool redirect = wish != Vector3.Zero && (continuing || FlightMotor.Redirecting(velocity, wish));
+            var step = FlightMotor.Step(velocity, wish, boost, tuning, dt, redirect);
+            Vector3 target = wish.LengthSquared() > 1 ? Vector3.Normalize(wish) : wish;
+            turning = redirect && step.Velocity != target * (boost ? tuning.Boost : tuning.Cruise);
+            return step;
         }
     }
 }

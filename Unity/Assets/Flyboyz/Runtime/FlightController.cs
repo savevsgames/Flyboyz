@@ -17,12 +17,38 @@ namespace Flyboyz.Runtime
         private FlightBuild? pendingBuild;
         private FlightCapsule capsule;
         public FlightBuild Build => actorBuild;
+        [System.Serializable]
+        public sealed class Response
+        {
+            [Range(1, 80)] public float cruise, boost;
+            [Range(1, 800)] public float start, turn, brake;
+
+            public Response(FlightTuning preset)
+            {
+                cruise = preset.Cruise;
+                boost = preset.Boost;
+                start = preset.Acceleration;
+                turn = preset.Turn;
+                brake = preset.Brake;
+            }
+
+            public FlightTuning Read()
+            {
+                float normal = Mathf.Clamp(cruise, 1, 80);
+                return new FlightTuning(normal, Mathf.Clamp(boost, normal, 80),
+                    Mathf.Clamp(start, 1, 800), Mathf.Clamp(brake, 1, 800), Mathf.Clamp(turn, 1, 800));
+            }
+        }
+
         [SerializeField] private Profile profile = Profile.Precise;
+        [SerializeField] private Response precise = new Response(FlightTuning.Precise);
+        [SerializeField] private Response swift = new Response(FlightTuning.Swift);
+        public Response LiveResponse => profile == Profile.Swift ? swift : precise;
         [SerializeField] private bool usePreviewKeyboard = true;
 
         [SerializeField] private BoostTuning boostTuning = BoostTuning.Default;
         private readonly FlightStamina stamina = new FlightStamina();
-        private FlightTuning Tuning => profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
+        private FlightTuning Tuning => LiveResponse.Read();
         public float CruiseSpeed => Tuning.Cruise;
         public FlyTime Clock { get; } = new FlyTime();
         public double EnemyTime => Clock.EnemyTime(Time.timeAsDouble);

@@ -104,6 +104,21 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
+        public IEnumerator AShortHopSettlesWithoutTheFullStop([Values(0.1f, 0.5f, 1f)] float seconds)
+        {
+            yield return Hold(0.4f);
+            yield return Hold(seconds, Key.W);
+            Press();
+            for (float t = 0f; t < 0.8f; t += Time.deltaTime)
+            {
+                Assert.That(flightAnimator.Clip, Is.Not.EqualTo(FlightClipSelector.BrakeToHover));
+                yield return null;
+            }
+
+            AssertPlaying(FlightClipSelector.Hover);
+        }
+
+        [UnityTest, Timeout(60000)]
         public IEnumerator CruisesAndBoostsInTheOpen()
         {
             flight.RequestSpawn(new Vector3(-25f, 12f, 60f));

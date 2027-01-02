@@ -196,6 +196,17 @@ namespace Flyboyz.Editor.Generation
             Debug.Log("P3 ESCAPE PASS: seven settled room prefabs verified.");
         }
 
+        [MenuItem("Flyboyz/P3/Generate joined escape")]
+        public static void GenerateSettled()
+        {
+            GenerateSet("Assets/Flyboyz/Editor/Generation/SettledRooms.json",
+                new[] { "room.shiter.serum_lab", "room.shiter.engineering", "room.shiter.atrium",
+                    "room.shiter.i8_command", "room.shiter.training", "room.shiter.barracks", "room.shiter.hangar" },
+                new[] { "SettledLab", "SettledEngineering", "SettledAtrium", "SettledI8",
+                    "SettledTraining", "SettledBarracks", "SettledHangar" });
+            Debug.Log("P3 SETTLED PASS");
+        }
+
         private static void GenerateSet(string path, string[] ids, string[] folders)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || LayerMask.NameToLayer("World") != 6)

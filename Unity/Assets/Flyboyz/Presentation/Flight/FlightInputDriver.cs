@@ -63,6 +63,9 @@ namespace Flyboyz.Presentation.Flight
             }
         }
 
+        /// <summary>Moves the place R returns to, such as a checkpoint. His first heading stays.</summary>
+        public void SetStart(Vector3 position) => startPosition = position;
+
         private void OnDisable()
         {
             flight.PoseReset -= SnapCamera;

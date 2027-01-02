@@ -1,0 +1,49 @@
+using System.Collections;
+using Flyboyz.Presentation.Training;
+using Flyboyz.Runtime;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+#if UNITY_EDITOR
+using UnityEditor.SceneManagement;
+#endif
+using UnityEngine.SceneManagement;
+
+namespace Flyboyz.Tests.PlayMode
+{
+    /// <summary>The outhouse and training room, with the real scene file.</summary>
+    public sealed class TrainingSceneTests
+    {
+#if UNITY_EDITOR
+        [UnityTest, Timeout(60000)]
+        public IEnumerator PartnersWaitAtTheirSpotsAndReachingTheRoomMovesTheStart()
+        {
+            // Loaded by path, because it is not in the build list.
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Flyboyz/Scenes/Training.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var room = Object.FindAnyObjectByType<TrainingRoom>();
+            var flight = GameObject.Find("/PlayerRoot").GetComponent<FlightController>();
+            Transform place = GameObject.Find("/GeneratedBlockout").transform;
+            Transform start = place.Find("anchor.shiter.player_start");
+            Transform entry = place.Find("anchor.shiter.training_entry");
+            Assert.That(Vector3.Distance(flight.transform.position, start.position), Is.LessThan(0.1f));
+            Assert.That(room.Entered, Is.False);
+
+            Assert.That(room.Partners.Length, Is.EqualTo(3));
+            for (int i = 0; i < 3; i++)
+            {
+                Transform spot = place.Find("anchor.shiter.training_enemy_0" + (i + 1));
+                PracticeEnemy partner = room.Partners[i];
+                Assert.That(Vector3.Distance(partner.transform.position, spot.position), Is.LessThan(0.01f));
+                Assert.That(partner.Health, Is.EqualTo(4));
+                Assert.That(partner.GetComponent<Targetable>().isActiveAndEnabled, Is.True);
+            }
+
+            flight.RequestSpawn(entry.position + entry.forward);
+            yield return new WaitForSeconds(0.2f);
+            Assert.That(room.Entered, Is.True);
+        }
+#endif
+    }
+}

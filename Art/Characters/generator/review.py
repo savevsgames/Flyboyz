@@ -21,6 +21,9 @@ STRIKES = ["dashpunch_hit", "flykick_hit", "spinkick_hit", "hammer_hit", "stomp_
 SURFACE = ["reach_ahead", "perch_ahead", "press_ahead", "push_ahead", "perch_below", "press_below", "push_below", "brace_low", "toss_hit"]
 GROUND = ["ground_guard", "glide_a", "glide_back", "jab_hit", "sweep_hit", "roundhouse_hit", "slide_hit", "launcher_hit", "stun_a", "flung_-60"]
 
+GRAB = ["punch_L_hit", "launchkick_wind", "launchkick_hit", "launchkick_follow", "grab_hit", "grab_hold", "throw_wind", "throw_ahead_hit",
+        "throw_left_hit", "throw_right_hit", "throw_back_wind", "throw_back_hit", "held_a"]
+
 
 def scene(name="kid", samples=24, **kw):
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -109,7 +112,7 @@ def shared_rig():
 SHEETS = {"turnaround": turnaround, "flight": lambda: pose_sheet(FLIGHT, "flight_poses.jpg"),
           "fight": lambda: pose_sheet(FIGHT, "fly_kwan_do_poses.jpg"), 
           "strikes": lambda: pose_sheet(STRIKES, "travelling_strikes.jpg"), "surface": lambda: pose_sheet(SURFACE, "perch_and_launch.jpg"),
-          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "walking": walking, "readability": readability, "shared_rig": shared_rig}
+          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "grab": lambda: pose_sheet(GRAB, "grab_and_throw.jpg"), "walking": walking, "readability": readability, "shared_rig": shared_rig}
 
 if __name__ == "__main__":
     for s in sys.argv[1:] or SHEETS:

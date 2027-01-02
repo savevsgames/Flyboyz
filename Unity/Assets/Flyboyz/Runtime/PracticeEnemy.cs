@@ -15,6 +15,7 @@ namespace Flyboyz.Runtime
         private Quaternion facing;
 
         internal bool TrainsWith(FlightController pilot) => player == pilot;
+        public Vector3 Velocity { get; internal set; }
         public int Health => state.Remaining;
         private double Now => player != null ? player.EnemyTime : Time.timeAsDouble;
         private double brokenUntil = double.NegativeInfinity;
@@ -39,7 +40,7 @@ namespace Flyboyz.Runtime
 
         internal void WindUp()
         {
-            pressure.Reset();
+            state.CommitAttack(pressure);
             Change(EnemyState.Attacking);
         }
 
@@ -98,6 +99,7 @@ namespace Flyboyz.Runtime
 
         private void Restore()
         {
+            Velocity = Vector3.zero;
             state.Reset();
             brokenUntil = double.NegativeInfinity;
             pressure.Reset();

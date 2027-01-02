@@ -6,10 +6,14 @@ FlightController owns movement. The Unity foundation supplies the parent folders
 
 Run `dotnet run --project Tests/Flight -c Release` with .NET SDK 10. First restore may download the .NET Standard reference pack. The executable compiles the actual Flight*.cs files in Core against .NET Standard 2.1 and C# 9. It exits nonzero on failure. The replay check groups identical tick inputs by render rate. It does not measure device latency or Unity rendering.
 
-| Profile | Cruise | Boost | Acceleration | Brake | Full boost stopping distance |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Precise | 10 | 20 | 50 | 80 | 2.50 |
-| Swift | 12 | 26 | 60 | 52 | 6.50 |
+| Profile | Cruise | Boost | Start | Turn | Brake | Full boost stopping distance |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Precise | 20 | 40 | 200 | 400 | 320 | 2.50 |
+| Swift | 24 | 52 | 240 | 480 | 208 | 6.50 |
+
+In Play select PlayerRoot → FlightController and expand the active profile (Precise by default). Change Cruise, Boost, Start, Turn or Brake while flying. The next physics step uses the values. Cruise and boost are capped at 80 and boost cannot fall below cruise. Rates range from 1 to 800. Play changes are temporary.
+
+Both presets reach cruise from rest and reverse cruise in 0.10 s. Precise reaches boost in 0.20 s. Turns over about 11.5 degrees use the turn rate through zero. Releasing input always uses brake. The default stopping distances fit the ring. Custom speeds and braking can overshoot it. Reaction time before releasing the controls matters more at these speeds.
 
 One length equals one adult body. Rates use seconds. Test Precise first for ducts and Swift for the atrium. Stopping distances start on the first idle physics tick and exclude reaction time. Release movement to hover. Releasing boost while holding direction returns to cruise.
 

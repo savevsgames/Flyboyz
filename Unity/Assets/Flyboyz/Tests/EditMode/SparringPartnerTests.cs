@@ -55,6 +55,24 @@ namespace Flyboyz.Tests.EditMode
             Assert.That(clips, Has.Length.LessThan(KidImport.LoadClips().Length));
         }
 
+        [TestCase(0f, 0f, 1f, null)]
+        [TestCase(0f, 0f, 16f, "FlyForward")]
+        [TestCase(5f, 0f, 1f, "BankRight")]
+        [TestCase(-5f, 0f, 1f, "BankLeft")]
+        [TestCase(0f, 0f, -12f, null)]
+        [TestCase(1f, 8f, 2f, "Climb")]
+        [TestCase(1f, -8f, 2f, "Dive")]
+        public void ItFliesTheWayItMoves(float x, float y, float z, string clip)
+        {
+            Quaternion turn = Quaternion.Euler(0f, 120f, 0f);
+            Assert.That(
+                HitReactions.TravelClip(turn * new Vector3(x, y, z), turn * Vector3.forward), Is.EqualTo(clip));
+            if (clip != null)
+            {
+                Assert.That(SparringPartnerImport.LoadClips().Select(c => c.name), Has.Member(clip));
+            }
+        }
+
         [Test]
         public void KicksThrowHimAndPunchesDoNot()
         {

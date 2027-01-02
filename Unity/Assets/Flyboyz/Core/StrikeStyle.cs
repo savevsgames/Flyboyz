@@ -53,14 +53,13 @@ namespace Flyboyz.Core
         public static StrikeZone Guarded(EnemyState state) => state switch
         {
             EnemyState.Open => StrikeZone.None,
-            EnemyState.Blocking => StrikeZone.High | StrikeZone.Middle,
+            EnemyState.Blocking or EnemyState.Attacking => StrikeZone.High | StrikeZone.Middle,
             _ => StrikeZone.All
         };
 
         public static AttackOutcome Resolve(EnemyState state, StrikeZone zone, StrikeWeight weight)
         {
             if (state == EnemyState.Parrying) return AttackOutcome.Parried;
-            if (state == EnemyState.Attacking) return AttackOutcome.Blocked;
             if (state == EnemyState.Open || (zone != StrikeZone.None && (Guarded(state) & zone) == 0))
                 return AttackOutcome.Hit;
             return weight == StrikeWeight.Heavy ? AttackOutcome.GuardBroken : AttackOutcome.Blocked;

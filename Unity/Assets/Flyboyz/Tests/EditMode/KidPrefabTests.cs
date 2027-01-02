@@ -97,6 +97,27 @@ namespace Flyboyz.Tests.EditMode
             }
         }
 
+        [Test]
+        public void FloorClipsKeepTheBootsOnTheFloorAfterAnyOther()
+        {
+            AnimationClip[] clips = KidImport.LoadClips();
+            Assert.That(manifest.on_floor, Is.Not.Empty);
+            foreach (string before in new[] { "Hover", "GroundGuard", "Walk" })
+            {
+                foreach (string name in manifest.on_floor)
+                {
+                    // Sampling changes only what a clip animates, so this also finds a clip that leaves out his height.
+                    clips.First(clip => clip.name == before).SampleAnimation(kid, 0f);
+                    AnimationClip sampled = clips.First(clip => clip.name == name);
+                    foreach (float share in new[] { 0f, 0.25f, 0.5f })
+                    {
+                        sampled.SampleAnimation(kid, sampled.length * share);
+                        Assert.That(PosedBounds().min.y, Is.EqualTo(-manifest.floor).Within(0.01f), $"{name} after {before}");
+                    }
+                }
+            }
+        }
+
         private Transform Part(string name)
         {
             return kid.GetComponentsInChildren<Transform>(true).First(part => part.name == name);

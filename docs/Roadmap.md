@@ -48,6 +48,8 @@ M0-01 and movement design can proceed together. Agree on M0-02 before connecting
 
 ## Playtest record
 
+Sessions are in [playtests](Playtests.md).
+
 Record build, tester, input device, hardware, start and finish, active play minutes, time spent lost, deaths, skips and first point of confusion. Ask what they thought they could do next. Keep a short list of reproducible blockers separate from preferences.
 
 | Segment | Initial active-play budget |

@@ -2,7 +2,7 @@
 
 [Architecture](Architecture.md) · [Acceptance](Acceptance.md)
 
-**First playable build, checked on Windows on January 1, 2027, in the working project:** EditMode 27 of 27. PlayMode 18 of 18. A further 53 flight controller tests ran from `claude/project-thread-d884ca`: 52 passed, and the strict wall-slide test failed because sliding along a long wall can bob him up or down. They join dev with that fix. The Windows build is about 110 MB, and it ran for 12 seconds with `-batchmode -nographics` without logging an error. Rendered pictures of the start, cruise, boost and tube were looked at. Nobody has flown it by hand yet.
+**Walking and look-direction flight, checked on Windows on January 1, 2027, in the working project at `1449de9`:** EditMode 88 of 88. PlayMode 124 of 124. The Windows build is about 111 MB. Pictures of standing, walking, take-off, the near-ground stance and flight up and down were looked at. Greg flew the earlier build; notes are in [playtests](Playtests.md).
 
 The project setup was also checked in a fresh clone of `901d692`.
 
@@ -26,15 +26,20 @@ The project setup was also checked in a fresh clone of `901d692`.
 
 | Control | Action |
 | --- | --- |
-| Mouse | Look. He flies where the camera points, level with the ground |
-| W A S D | Fly, or walk when he is on the floor. Release to brake and hover, or stand |
-| Space, left Ctrl | Up, down. Down to the floor lands him, up takes off |
-| Left Shift | Boost |
+| Mouse | Look |
+| W, S | Fly where the camera points, up and down included, or straight back from it. Release to brake and hover |
+| A, D | Fly sideways, always level |
+| Left Shift, held | Boost |
 | Left Alt, held | Near-ground stance: he glides with his boots at the floor, facing the view |
+| W A S D on the floor | Walk. Release to stand |
+| On the floor, look up more than 25° and W, or press Shift | Take off |
+| Look down more than 30° and W near the floor | Land and walk. Shallower skims over the floor at full speed |
 | Escape, left click | Free the cursor and ignore input, take it back |
 | R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
 
 `PlayerRoot` carries three components. `FlightController` moves him, with the Precise profile and its preview keyboard off. `FlightInputDriver` passes the `Gameplay` action map to the controller and camera. `FlightAnimator` turns `Visual` toward the flight path and plays the clip that `FlightClipSelector` picks from the speed, `IsGrounded`, `IsLowHover` and `GroundDistance`. Thresholds are constants in `FlightClipSelector.cs`.
+
+`LookFlight` turns the view's pitch into level and climb input. Within 6° of the horizon he flies exactly level, and from 15° he follows the true angle. Its angles and heights are constants in one place. The `Climb` action has no key, so Space and left Ctrl are free for moves. In `Bootstrap` the camera's climb assist is off (`ClimbAssistPitch` 0, `ClimbAssistMinSpeed` 1000), because W would follow a tilt the player did not choose.
 
 On the floor `Walk` plays at his real speed divided by 1.056, so the boots hold their place. Climbing out of a walk starts `WalkTakeOff` near its push off, because the movement leaves the floor at once. Touching down at a run plays `WalkLanding`. The stance clips play only within 0.2 of the floor, and higher up he uses the normal flight clips.
 

@@ -26,6 +26,7 @@ namespace Flyboyz.Tests.PlayMode
             yield return Hold(1f, Key.W);
             Assert.That(flight.transform.position.y, Is.EqualTo(height).Within(1e-4f));
             Assert.That(flight.Velocity.z, Is.EqualTo(10f).Within(0.01f));
+            AssertTilt(0f);
         }
 
         [UnityTest, Timeout(60000)]
@@ -43,10 +44,14 @@ namespace Flyboyz.Tests.PlayMode
             bool up = sign * pitch > 0f;
             AssertPlaying(Mathf.Abs(pitch) < 60f ? FlightClipSelector.FlyForward
                 : up ? FlightClipSelector.Climb : FlightClipSelector.Dive);
+            AssertTilt(Mathf.Abs(pitch) < 60f ? sign * pitch : 0f);
             if (key == Key.W)
             {
                 Capture("Look" + pitch);
             }
+
+            yield return Hold(1f);
+            AssertTilt(0f);
         }
 
         [UnityTest, Timeout(60000)]
@@ -57,6 +62,7 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(flight.Velocity.magnitude, Is.EqualTo(20f).Within(0.1f));
             Assert.That(Vector3.Angle(flight.Velocity, Camera.main.transform.forward), Is.LessThan(3f));
             AssertPlaying(FlightClipSelector.Boost);
+            AssertTilt(45f);
         }
 
         [UnityTest, Timeout(60000)]
@@ -147,6 +153,13 @@ namespace Flyboyz.Tests.PlayMode
             yield return null;
             yield return null;
             Assert.That(ViewPitch(), Is.EqualTo(pitch).Within(0.2f));
+        }
+
+        /// <summary>Nose up is positive. Tilt closes smoothly, so steady motion is within a few degrees.</summary>
+        private void AssertTilt(float degrees)
+        {
+            float tilt = Mathf.DeltaAngle(0f, -visual.eulerAngles.x);
+            Assert.That(tilt, Is.EqualTo(degrees).Within(3f), "tilt");
         }
 
         private static float ViewPitch()

@@ -30,6 +30,7 @@ internal static class Program
         CheckReversals();
         CheckNarrowPassage();
         CheckObstruction();
+        CheckPeek();
         CheckZoom();
         CheckHover();
         CheckHighSpeed();
@@ -121,8 +122,12 @@ internal static class Program
         Check($"Open space returns smoothly in {frames / 60f:0.0} s, peak {fastest:0.0} units/s",
             !overshoot && frames > 15 && frames < 120 && fastest < 10f);
 
-        // Backed against a wall the camera ends up inside the body, so the body must report hidden.
-        var close = new BoxWorld(new[] { new CourseBox(new Vector3(0f, 0f, -1f), new Vector3(20f, 20f, 1f)) });
+        // Backed against a wall with a ceiling on his head the camera ends up inside the body, so the body must report hidden.
+        var close = new BoxWorld(new[]
+        {
+            new CourseBox(new Vector3(0f, 0f, -1f), new Vector3(20f, 20f, 1f)),
+            new CourseBox(new Vector3(0f, 1.1f, 0f), new Vector3(20f, 1f, 20f))
+        });
         FlightCameraPose tight = new FlightCameraSolver(new FlightCameraTuning()).Snap(Vector3.Zero, 0f, 0f, close);
         Check($"Backed against a wall at {tight.Distance:0.00} hides the body", tight.SubjectVisibility == 0f && open > 5f);
 
@@ -131,6 +136,36 @@ internal static class Program
         var level = new BoxWorld(pillars.Boxes);
         Check("Control: without probing, the camera does enter walls",
             Run(pillars, 60f, probe: false).Any(f => level.Distance(f.Pose.Position) < 0f));
+    }
+
+    /// <summary>A wall behind him must not leave his helmet and wings over the middle of the view.</summary>
+    private static void CheckPeek()
+    {
+        foreach (float room in new[] { 0.5f, 0.8f, 1.2f, 1.6f, 2f, 2.5f, 3.2f })
+        {
+            foreach (float pitch in new[] { -30f, -10f, 0f, 20f })
+            {
+                var world = new BoxWorld(new[] { new CourseBox(new Vector3(0f, 0f, -room - 5f), new Vector3(40f, 40f, 10f)) });
+                var solver = new FlightCameraSolver(new FlightCameraTuning());
+                solver.Snap(Vector3.Zero, 0f, pitch, world);
+                FlightCameraPose at = Hold(solver, Vector3.Zero, world, 120);
+                float top = Above(at, new Vector3(0f, 0.65f, 0f));
+                Check($"Wall {room:0.0} behind, pitch {pitch:0}: {at.Distance:0.00} away, helmet at {top:0.00}, wall gap {world.Distance(at.Position):0.00}",
+                    world.Distance(at.Position) >= Radius - 0.01f && (top < 0.15f || at.SubjectVisibility < 0.2f));
+            }
+        }
+    }
+
+    /// <summary>Height on screen in half screen heights. Zero is the middle.</summary>
+    private static float Above(FlightCameraPose pose, Vector3 point)
+    {
+        Vector3 offset = point - pose.Position;
+        float yaw = pose.Yaw * MathF.PI / 180f, pitch = pose.Pitch * MathF.PI / 180f;
+        var flat = new Vector3(MathF.Sin(yaw), 0f, MathF.Cos(yaw));
+        Vector3 ahead = flat * MathF.Cos(pitch) + Vector3.UnitY * MathF.Sin(pitch);
+        Vector3 up = Vector3.UnitY * MathF.Cos(pitch) - flat * MathF.Sin(pitch);
+        float depth = Vector3.Dot(offset, ahead);
+        return depth < 0.05f ? float.NegativeInfinity : Vector3.Dot(offset, up) / (depth * MathF.Tan(pose.FieldOfView * MathF.PI / 360f));
     }
 
     private static void CheckZoom()

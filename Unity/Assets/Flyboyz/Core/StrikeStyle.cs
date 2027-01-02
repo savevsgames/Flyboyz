@@ -94,7 +94,7 @@ namespace Flyboyz.Core
     // Each press has its own generation. A later click cannot charge an earlier queued one.
     public sealed class StrikeButton
     {
-        public const double Threshold = .15, Charge = .35;
+        public const double Threshold = .15, MissSeconds = .5;
         public int Generation { get; private set; }
         private double pressed, released;
         private bool down;
@@ -114,6 +114,8 @@ namespace Flyboyz.Core
         }
 
         public bool Held(int id) => id == Generation && down;
+        public double Duration(int id, double now) =>
+            id > 0 && id == Generation ? Math.Max(0, (down ? now : released) - pressed) : 0;
         public bool Heavy(int id, double now) => id > 0 && id == Generation &&
             (down ? now : released) >= pressed + Threshold;
     }

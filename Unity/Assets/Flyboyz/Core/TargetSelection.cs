@@ -127,9 +127,10 @@ namespace Flyboyz.Core
     {
         public const double Recovery = .13;
         private T active, queued;
+        public bool HasQueued => queued != null;
         // Remains the original recipient through the last contact, even after Tab.
         public T ActiveRecipient => active;
-        private double contact, second, ready;
+        private double contact, second, third, ready;
         public double FirstContact { get; private set; }
         public string Clip { get; private set; }
         public StrikeKind Kind { get; private set; }
@@ -137,7 +138,8 @@ namespace Flyboyz.Core
         public WeaponRow Equipment { get; private set; } = WeaponRow.For(Weapon.Unarmed);
         private int queuedPress, currentPress, chainStep;
         private StrikeZone queuedZone;
-        private double releaseAt;
+        private bool waitingForTap;
+        public float ChargeProgress { get; private set; }
         public StrikeZone Zone { get; private set; }
         public StrikeWeight Weight { get; private set; }
         public bool Charging { get; private set; }
@@ -150,34 +152,53 @@ namespace Flyboyz.Core
             queuedZone = zone;
         }
 
-        // Advance before draining contacts. A missed frame still owes the first floor jab.
-        public bool Advance(double now, StrikeButton button, Func<bool> payHeavy = null)
+        // Count from the original button edge, even if a queued attack starts later.
+        // Defer the first floor jab while a held press can still become a charge.
+        public bool Advance(double now, StrikeButton button, Func<bool> payHeavy = null, bool affordable = true)
         {
-            if (active == null) return false;
-            if (Weight == StrikeWeight.Light && button.Heavy(currentPress, now))
+            waitingForTap = false;
+            if (active == null || Equipment.HoldSeconds <= 0) return false;
+            if (!Charging)
             {
-                if (second > 0 && now >= contact) return false;
-                // Commit once per press. A declined charge remains the original light
-                // even if regeneration crosses the threshold before contact.
-                if (payHeavy != null && !payHeavy())
+                if (Weight != StrikeWeight.Light) return false;
+                if (!button.Heavy(currentPress, now))
+                {
+                    waitingForTap = button.Held(currentPress);
+                    return false;
+                }
+                if (!affordable)
                 {
                     currentPress = 0;
                     return false;
                 }
                 Charging = true;
                 Weight = StrikeWeight.Heavy;
-                releaseAt = now + StrikeButton.Charge;
                 Clip = "HeavyHold";
                 contact = ready = double.PositiveInfinity;
-                second = 0;
-                return true;
+                second = third = 0;
             }
-            if (!Charging || now < releaseAt || button.Held(currentPress)) return false;
+            double held = button.Duration(currentPress, now);
+            if (button.Held(currentPress))
+            {
+                bool started = ChargeProgress == 0;
+                ChargeProgress = (float)Math.Min(1, held / Equipment.HoldSeconds);
+                return started;
+            }
+
             Charging = false;
+            ChargeProgress = 0;
             StrikeRow row = StrikeStyle.Select(Zone, Weight, chainStep);
             bool armed = Equipment.Id != Weapon.Unarmed;
+            if (held + 1e-9 < Equipment.HoldSeconds || (payHeavy != null && !payHeavy()))
+            {
+                Clip = !armed && row.Clip == "HeavyKick" ? "HeavyKickMiss" : Equipment.MissClip;
+                active = null;
+                FirstContact = contact = double.PositiveInfinity;
+                ready = now + StrikeButton.MissSeconds;
+                return true;
+            }
             Clip = armed ? Equipment.HeavyClip : row.Clip;
-            FirstContact = contact = now + (armed ? Equipment.Contact : row.Contact);
+            FirstContact = contact = now + (armed ? Equipment.HeavyContact : row.Contact);
             ready = contact + (armed ? Equipment.Recovery : Recovery);
             return true;
         }
@@ -187,7 +208,8 @@ namespace Flyboyz.Core
         {
             active = queued = null;
             Clip = null;
-            Charging = false;
+            Charging = waitingForTap = false;
+            ChargeProgress = 0;
             currentPress = queuedPress = 0;
             queuedZone = Zone = StrikeZone.None;
             ready = 0;
@@ -195,12 +217,14 @@ namespace Flyboyz.Core
 
         public T TakeContact(double now)
         {
-            if (active == null || now < contact) return null;
+            if (active == null || waitingForTap || now < contact) return null;
             T target = active;
             if (second > 0)
             {
                 contact = second;
-                second = 0;
+                second = third;
+                third = 0;
+                if (Equipment.Id == Weapon.Nunchucks) currentPress = 0; // a landed flurry cannot turn into a charge
             }
             else active = null;
             return target;
@@ -221,16 +245,21 @@ namespace Flyboyz.Core
         {
             Equipment = WeaponRow.For(weapon);
             chainStep = count;
+            waitingForTap = false;
+            ChargeProgress = 0;
             Charging = false;
             Weight = StrikeWeight.Light;
             Kind = kind;
             active = target;
+            third = 0;
             if (weapon != Weapon.Unarmed)
             {
-                Clip = Equipment.LightClip;
-                FirstContact = contact = now + Equipment.Contact;
-                second = 0;
-                ready = contact + Equipment.Recovery;
+                bool alternate = Equipment.AlternateClip != null && count % 3 == 2;
+                Clip = alternate ? Equipment.AlternateClip : Equipment.LightClip;
+                FirstContact = contact = now + (alternate ? Equipment.AlternateContact : Equipment.Contact);
+                second = alternate && Equipment.Second > 0 ? now + Equipment.Second : 0;
+                third = alternate && Equipment.Third > 0 ? now + Equipment.Third : 0;
+                ready = Math.Max(contact, Math.Max(second, third)) + Equipment.Recovery;
                 return;
             }
             bool punch = kind == StrikeKind.Punch;

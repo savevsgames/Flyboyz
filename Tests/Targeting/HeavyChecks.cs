@@ -12,18 +12,20 @@ internal static partial class Program
         var strike = new StrikeSequence<string>();
         int attempts = 0;
         bool Pay() { ++attempts; return stamina.TrySpend(HeavyStrike.Cost, tuning, HeavyStrike.RefillDelay); }
-        for (int i = 0; i < 6; ++i)
+        for (int i = 0; i < 4; ++i)
         {
-            button.Sample(i, true, true);
+            double start = i * 2;
+            button.Sample(start, true, true);
             strike.Queue("body", button.Generation);
-            Check(strike.TakeReady(i) == "body", "next strike");
-            strike.Start("body", StrikeKind.Punch, true, i);
-            Check(strike.Advance(i + .16, button, Pay) == (i < 3), "funded charge");
-            Check(!strike.Advance(i + .17, button, Pay) && attempts == i + 1, "one spend per hold");
-            button.Sample(i + .20, false, false);
-            Check(strike.Advance(i + .52, button, Pay) == (i < 3), "release or stay light");
+            Check(strike.TakeReady(start) == "body", "next strike");
+            strike.Start("body", StrikeKind.Punch, true, start);
+            bool funded = stamina.Value + 1e-7 >= HeavyStrike.Cost;
+            Check(strike.Advance(start + .16, button, Pay, funded) == (i < 3), "funded charge");
+            Check(!strike.Advance(start + .75, button, Pay) && attempts == i, "no charge debit");
+            button.Sample(start + 1, false, false);
+            Check(strike.Advance(start + 1, button, Pay) == (i < 3), "release or stay light");
             Check(strike.Weight == (i < 3 ? StrikeWeight.Heavy : StrikeWeight.Light), "empty fallback");
-            Check(strike.TakeContact(i + .9) == "body" && strike.TakeContact(i + .95) == null, "single contact");
+            Check(strike.TakeContact(start + 1.21) == "body" && strike.TakeContact(start + 1.25) == null, "single contact");
         }
         Check(stamina.Value == 0 && !stamina.Available, "heavy empties boost and focus");
         stamina.Step(false, tuning, 1.5f);
@@ -39,8 +41,8 @@ internal static partial class Program
         var fists = WeaponRow.For(Weapon.Unarmed);
         var body = new PracticeHealth();
         body.Reset();
-        Check(body.Apply(StrikeKind.Punch, 0, fists.DamageBonus(StrikeKind.Punch,true)) && body.Remaining == 1, "three damage");
-        Check(body.Apply(StrikeKind.Punch, 1, fists.DamageBonus(StrikeKind.Punch,true)) && body.KnockedOut, "second heavy");
+        Check(body.Apply(StrikeKind.Punch, 0, fists.DamageBonus(StrikeKind.Punch,true)) && body.KnockedOut, "one full heavy punch");
+        Check(attempts == 3, "only funded releases paid");
         body.Reset(2);
         Check(body.Apply(StrikeKind.Kick, 0, fists.DamageBonus(StrikeKind.Kick,true)) && body.KnockedOut, "lightweight");
         foreach (float x in new[] { -2.49f, 2.49f, 2.51f })

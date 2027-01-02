@@ -104,6 +104,19 @@ namespace Flyboyz.Tests.PlayMode
                 yield return new WaitForFixedUpdate();
                 typeof(OpeningDirector).GetMethod("Drill", flags).Invoke(owner, new object[] { centre });
                 yield return null;
+                var objective = typeof(OpeningDirector).GetMethod("Objective", flags);
+                Assert.That(objective.Invoke(owner, null), Is.EqualTo("Fly into the training ring"));
+                var awareness = GameObject.Find("Mosquito Bandito 1-1").GetComponent<PracticeEnemy>().Awareness;
+                awareness.Reset();
+                awareness.Step(DetectionCue.Sight, .01);
+                var drill = typeof(OpeningDirector).GetMethod("Drill", flags);
+                drill.Invoke(owner, new object[] { centre });
+                Assert.That(objective.Invoke(owner, null), Is.EqualTo("Fly into the training ring"));
+                awareness.Step(DetectionCue.Sight, 1);
+                drill.Invoke(owner, new object[] { centre });
+                awareness.Reset();
+                drill.Invoke(owner, new object[] { centre });
+                Assert.That((string)objective.Invoke(owner, null), Does.Contain("Wave 1"));
                 var receive = typeof(Targetable).GetMethod("Receive", flags);
                 void Defeat(string id)
                 {
@@ -136,6 +149,50 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(fight.Remaining, Is.EqualTo(3));
                 yield return null;
                 Assert.That(GameObject.Find("Mosquito Bandito 1-3"), Is.Not.Null);
+            }
+            finally
+            {
+                Time.timeScale = oldScale;
+                OpeningDirector.TestSavePath = previous;
+                File.Delete(slot);
+                File.Delete(slot + ".bak");
+            }
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator TheKidWakesInPodFiveThenThePlayerTakesOver()
+        {
+            const string path = "Assets/Flyboyz/Scenes/Opening.unity";
+            if (!File.Exists(path)) Assert.Ignore("Generate Opening.unity first.");
+            string slot = Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid().ToString("N") + ".sav");
+            string previous = OpeningDirector.TestSavePath;
+            float oldScale = Time.timeScale;
+            try
+            {
+                var ledger = new CampaignProgress();
+                Assert.That(ledger.Advance((int)OpeningStep.Sealed, RescueCheckpoint.Protected), Is.True);
+                ProgressFile.Save(slot, ledger);
+                OpeningDirector.TestSavePath = slot;
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+                yield return new WaitForSecondsRealtime(.5f);
+                var owner = Object.FindAnyObjectByType<OpeningDirector>();
+                var shots = owner.GetComponent<OpeningShots>();
+                var face = new Vector3(12.5f, -117, -60);
+                Assert.That(shots.Waking, Is.False);
+                Assert.That(owner.GetComponent<RescueLevel>().Rescue(RescueMission.KidPod), Is.True);
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(shots.Waking, Is.True);
+                var view = Camera.main.transform;
+                Assert.That(Vector3.Distance(view.position, face + Vector3.forward * 5), Is.LessThan(.01f));
+                Assert.That(Vector3.Angle(view.forward, Vector3.back), Is.LessThan(.1f));
+                Assert.That(Physics.Linecast(view.position, face, 1 << 6), Is.False, "a wall hides him");
+
+                var run = (MissionSession)typeof(OpeningDirector).GetField("run",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(owner);
+                run.Dialogue.Advance();
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(shots.Waking, Is.False);
+                Assert.That(Vector3.Distance(view.position, owner.transform.position), Is.LessThan(12));
             }
             finally
             {

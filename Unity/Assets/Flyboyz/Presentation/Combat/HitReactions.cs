@@ -69,6 +69,7 @@ namespace Flyboyz.Presentation.Combat
         private PracticeEnemy enemy;
         private Targetable target;
         private SparringDefense defense;
+        private GameObject wrap;
         private FlightController player;
         private int attacks;
         private Animator animator;
@@ -157,6 +158,14 @@ namespace Flyboyz.Presentation.Combat
             foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
             {
                 clipLengths[clip.name] = clip.length;
+            }
+
+            foreach (Transform part in animator.GetComponentsInChildren<Transform>(true))
+            {
+                if (part.name == "Prop_Snare")
+                {
+                    wrap = part.gameObject;
+                }
             }
         }
 
@@ -270,6 +279,7 @@ namespace Flyboyz.Presentation.Combat
             visual.rotation = Quaternion.LookRotation(Facing());
             animator.speed = 1f;
             Clip = IdleClip();
+            ShowWrap();
             animator.Play(Clip, 0, Random.value); // so a group does not move as one
         }
 
@@ -304,11 +314,19 @@ namespace Flyboyz.Presentation.Combat
 
             travel = Vector3.Lerp(travel, enemy.Velocity, Blend(0.1f, deltaTime));
             string moving = TravelClip(travel, Facing());
-            string idle = enemy.State == EnemyState.Blocking ? "Block"
+            // One too heavy to hold down keeps flying and drags the line along, so it is not wrapped.
+            bool wrapped = enemy.IsSnared && enemy.ReelWeight != ReelWeight.Heavy && clipLengths.ContainsKey("Snared");
+            if (wrapped && System.Array.IndexOf(Attacks, playing) >= 0)
+            {
+                Rest(); // the paper stops a swing
+            }
+
+            string idle = wrapped ? "Snared"
+                : enemy.State == EnemyState.Blocking ? "Block"
                 : moving != null && clipLengths.ContainsKey(moving) ? moving : IdleClip();
             if (playing == null && Clip != idle)
             {
-                Play(idle, idle == "Block" ? GuardFadeSeconds : IdleFadeSeconds);
+                Play(idle, idle == "Block" || wrapped ? GuardFadeSeconds : IdleFadeSeconds);
             }
 
             // Quick to be thrown, slow to come back.
@@ -378,7 +396,17 @@ namespace Flyboyz.Presentation.Combat
         private void Play(string clip, float fade)
         {
             Clip = clip;
+            ShowWrap();
             animator.CrossFadeInFixedTime(clip, fade, 0, 0f);
+        }
+
+        /// <summary>The fly paper fits only the pose with his arms pinned.</summary>
+        private void ShowWrap()
+        {
+            if (wrap != null)
+            {
+                wrap.SetActive(Clip == "Snared");
+            }
         }
 
         private string IdleClip() =>

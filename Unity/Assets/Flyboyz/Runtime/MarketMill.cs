@@ -49,12 +49,15 @@ namespace Flyboyz.Runtime
             var lip = stream.TransformPoint(new Vector3(-.5f, .44444445f, 0));
             Mission = new MillMission(id => Point(Mark(id).position), Point(lip));
 
-            var progress = new CampaignProgress();
+            var progress = StoryPlayer.Active?.Ledger ?? new CampaignProgress();
             gear = gameObject.AddComponent<PilotWeaponry>();
             gear.Bind(progress, null);
-            gear.Teach(Weapon.Staff);
-            gear.Teach(Weapon.Pebble);
-            gear.Teach(Weapon.Reel);
+            if (StoryPlayer.Active == null)
+            {
+                gear.Teach(Weapon.Staff);
+                gear.Teach(Weapon.Pebble);
+                gear.Teach(Weapon.Reel);
+            }
             defense.SetArena(new Bounds(room.position, new Vector3(96,56,132)));
             defense.BindHealth(progress, () => pilot.RequestSpawn(World(Mission.Start)));
             defense.DetectionEnabled = true;
@@ -139,6 +142,7 @@ namespace Flyboyz.Runtime
             {
                 defense.Suspend();
                 Escaped?.Invoke();
+                StoryPlayer.Active?.Finish(StoryChapter.Mill);
             }
         }
 

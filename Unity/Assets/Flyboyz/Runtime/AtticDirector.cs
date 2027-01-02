@@ -13,6 +13,7 @@ namespace Flyboyz.Runtime
         private readonly AtticMission mission = new AtticMission();
         private FlightController pilot;
         private SparringDefense defense;
+        private PilotWeaponry gear;
         private Transform visual;
         private GameObject moth;
         private PracticeEnemy enemy;
@@ -35,6 +36,11 @@ namespace Flyboyz.Runtime
             defense = GetComponent<SparringDefense>();
             visual = transform.Find("PresentationRoot/Visual");
             pilot.PoseReset += Restore;
+            if (StoryPlayer.Active != null)
+            {
+                if (!TryGetComponent(out gear)) gear = gameObject.AddComponent<PilotWeaponry>();
+                gear.Bind(StoryPlayer.Active.Ledger, StoryPlayer.Active.Save);
+            }
         }
 
         private void OnDisable()
@@ -53,7 +59,7 @@ namespace Flyboyz.Runtime
 
         // Called before ordinary input. On the decisive frame pass Evade through to
         // SparringDefense, so success really moves the kid in the requested direction.
-        public bool Controls(bool paused, bool evadePressed)
+        public bool Controls(bool paused, bool evadePressed, InputActionMap gameplay = null)
         {
             if (paused) return Step != AtticStep.Duel;
             var keys = Keyboard.current;
@@ -87,6 +93,8 @@ namespace Flyboyz.Runtime
                 moth.transform.LookAt(bed.position);
                 if (Step == AtticStep.Duel) Fight();
             }
+            if (Step == AtticStep.Duel && gear != null) gear.Read(gameplay);
+            if (Step == AtticStep.Complete) StoryPlayer.Active?.Finish(StoryChapter.Attic);
             return Step != AtticStep.Duel;
         }
 
@@ -94,7 +102,7 @@ namespace Flyboyz.Runtime
         {
             group = new EnemyGroup<PracticeEnemy>(Point(room.min), Point(room.max), MothEclipse.RetreatSeconds);
             defense.EnterGroup(group, room);
-            defense.BindHealth(null, () => pilot.RequestSpawn(bed.position));
+            defense.BindHealth(StoryPlayer.Active?.Ledger, () => pilot.RequestSpawn(bed.position));
             enemy = moth.AddComponent<PracticeEnemy>();
             enemy.Configure(pilot, moth.transform.position);
             group.Join(enemy);

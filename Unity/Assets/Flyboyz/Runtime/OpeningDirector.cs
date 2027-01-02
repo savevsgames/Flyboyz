@@ -39,7 +39,7 @@ namespace Flyboyz.Runtime
         private Transform[] water;
         private FloodSurvey survey;
         private string slot, failure, waitingAt, guidedObjective;
-        private bool drillWon, spawning, menu, paused, suspended, ready;
+        private bool noticed, drillWon, spawning, menu, paused, suspended, ready;
         private Vector3 previous, physicsPrevious;
         private Vector3[] path;
         private int waypoint;
@@ -103,7 +103,7 @@ namespace Flyboyz.Runtime
         {
             try
             {
-                run = new MissionSession(ProgressFile.Load(slot), JsonUtility.FromJson<OpeningRooms>(opening.text), survey);
+                run = new MissionSession(StoryPlayer.Active?.Ledger ?? ProgressFile.Load(slot), JsonUtility.FromJson<OpeningRooms>(opening.text), survey);
             }
             catch (Exception e) when (e is IOException || e is InvalidDataException ||
                 e is UnauthorizedAccessException || e is NotSupportedException || e is ArgumentException)
@@ -126,6 +126,7 @@ namespace Flyboyz.Runtime
 
         private void Save()
         {
+            if (StoryPlayer.Active != null) { StoryPlayer.Active.Save(); return; }
             try { ProgressFile.Save(slot, run.Progress); failure = null; }
             catch (Exception e) when (e is IOException || e is InvalidDataException ||
                 e is UnauthorizedAccessException || e is NotSupportedException) { failure = e.Message; }
@@ -182,7 +183,7 @@ namespace Flyboyz.Runtime
             fight.StopFight();
             if (support != null) support.enabled = false;
             waitingAt = null;
-            drillWon = false;
+            noticed = drillWon = false;
             var at = World(run.Retry());
             if (chase != null) chase.Refresh();
             beat.Restore(Mission.Save.Assembled);
@@ -236,10 +237,17 @@ namespace Flyboyz.Runtime
 
         private void Drill(Vector3 p)
         {
-            if (Mission.Objective != Training || fight.Wave != 0 || drillWon) return;
+            if (Mission.Objective != Training || drillWon) return;
+            if (fight.Wave != 0)
+            {
+                noticed |= fight.Wave > 1 || fight.NoticedPilot;
+                return;
+            }
             var centre = new Vector3(6,-78,53);
             var arena = new Bounds(centre, new Vector3(26,18,24));
             if (!arena.Contains(p)) return;
+            // The approach route ends inside the ring. Never send an early entrant back to the door.
+            waypoint = path.Length - 1;
             fight.Begin(arena, new[] { centre + Vector3.left * 6, centre + Vector3.right * 6,
                 centre + Vector3.forward * 7, centre - Vector3.forward * 7 }, drillWaves);
         }
@@ -285,7 +293,7 @@ namespace Flyboyz.Runtime
             var keys = Keyboard.current;
             if (failure != null)
             {
-                if (keys != null && keys.nKey.wasPressedThisFrame) Recover();
+                if (StoryPlayer.Active == null && keys != null && keys.nKey.wasPressedThisFrame) Recover();
                 else if (ready && keys != null && keys.rKey.wasPressedThisFrame) Save();
                 return;
             }
@@ -314,12 +322,18 @@ namespace Flyboyz.Runtime
             if (run.Paused) return;
             if (run.Finished)
             {
+                if (StoryPlayer.Active != null && StoryPlayer.Active.Chapter != StoryChapter.Crossing)
+                {
+                    StoryPlayer.Active.Finish(StoryChapter.Opening);
+                    return;
+                }
                 if (chase == null)
                 {
                     chase = pilot.gameObject.AddComponent<BasketChase>();
                     chase.Begin(run);
                 }
                 chase.Tick(map.FindAction("Interact", true).WasPressedThisFrame());
+                if (chase.Complete) StoryPlayer.Active?.Finish(StoryChapter.Crossing);
                 return;
             }
             if (beat.Step(Mission.Objective == Seal, false, keys != null &&
@@ -494,7 +508,7 @@ namespace Flyboyz.Runtime
                 Scan => "E   Scan both flies at the gate",
                 Briefing => "Land on the command deck. E   Talk to General Fliesenhover",
                 Training => drillWon ? "Return to the centre of the drill" :
-                    fight.Wave == 0 ? "Enter the training ring" : $"Bandito drill   Wave {fight.Wave}   {fight.Remaining} left",
+                    !noticed ? "Fly into the training ring" : $"Bandito drill   Wave {fight.Wave}   {fight.Remaining} left",
                 Ceremony => "Report to the serum lab. Assemble in front of pod 05.",
                 Seal => escort.AtMark ? "E   Get your son into pod 05!" : "Wait for your son beside pod 05.",
                 Extract => "E   Signal the squad to open the sealed pod",

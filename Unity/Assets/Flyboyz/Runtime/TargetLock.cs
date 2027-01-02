@@ -7,6 +7,8 @@ using V3 = System.Numerics.Vector3;
 
 namespace Flyboyz.Runtime
 {
+    public enum ContactCheck { Delivered, Unavailable, OutOfReach, BodyBlocked, ViewBlocked }
+
     [DisallowMultipleComponent]
     public sealed class TargetLock : MonoBehaviour
     {
@@ -16,7 +18,8 @@ namespace Flyboyz.Runtime
         private readonly StrikeChain chain = new StrikeChain();
 
         private readonly StrikeSequence<Targetable> strikes = new StrikeSequence<Targetable>();
-        internal Targetable ActiveRecipient => strikes.ActiveRecipient;
+        // A held wind-up must not suppress the opponent's warning or movement.
+        internal Targetable ActiveRecipient => strikes.Charging ? null : strikes.ActiveRecipient;
         private readonly StrikeButton button = new StrikeButton();
         private bool strikeDown;
         public StrikeZone AimZone { get; private set; }
@@ -84,13 +87,21 @@ namespace Flyboyz.Runtime
                 if (strikes.Charging) InterruptStrike();
                 return;
             }
-            if (!strikes.Advance(now, button, PayHeavy)) return;
+            bool affordable = pilot != null && pilot.Stamina + 1e-7f >= strikes.Equipment.Cost;
+            if (!strikes.Advance(now, button, PayHeavy, affordable)) return;
             if (pilot != null)
             {
                 pilot.CancelApproach();
-                if (!strikes.Charging && strikes.Equipment.Id == Weapon.Unarmed) pilot.Approach(actor, strikes.Clip, now, strikes.FirstContact);
+                pilot.HoldForCharge = strikes.Charging;
+                if (!strikes.Charging && strikes.ActiveRecipient != null && strikes.Equipment.Id == Weapon.Unarmed) pilot.Approach(actor, strikes.Clip, now, strikes.FirstContact);
             }
             StrikeRequested?.Invoke(actor, strikes.Kind, chain.Count);
+        }
+
+        public float ChargeProgress => strikes.ChargeProgress;
+        internal void CancelCharge()
+        {
+            if (strikes.Charging) InterruptStrike();
         }
 
         public string StrikeClip => strikes.Clip;
@@ -105,7 +116,16 @@ namespace Flyboyz.Runtime
         private FlightController pilot;
         private void Awake() => pilot = GetComponent<FlightController>();
 
-        private void OnDisable() => Clear();
+        private void OnEnable()
+        {
+            if (pilot != null) pilot.PoseReset += Clear;
+        }
+
+        private void OnDisable()
+        {
+            if (pilot != null) pilot.PoseReset -= Clear;
+            Clear();
+        }
 
         public void Clear()
         {
@@ -118,7 +138,11 @@ namespace Flyboyz.Runtime
         internal void InterruptStrike()
         {
             lockNext = false;
-            if (pilot != null) pilot.CancelApproach();
+            if (pilot != null)
+            {
+                pilot.HoldForCharge = false;
+                pilot.CancelApproach();
+            }
             chain.Reset();
             strikes.Reset();
         }
@@ -135,6 +159,24 @@ namespace Flyboyz.Runtime
         private static bool Visible(Vector3 from, Vector3 to) =>
             !Physics.Linecast(from, to, World, QueryTriggerInteraction.Ignore);
 
+        // Capture before dispatch. A listener may move or retire the recipient.
+        // Delivered includes a block or parry. Counts last for this component's lifetime.
+        public int DroppedContacts { get; private set; }
+        public (ContactCheck Check, string Clip, float Click, float Start, float Contact) LastContact { get; private set; }
+        private float queuedDistance, startedClick, startDistance;
+
+        private ContactCheck CheckContact(Targetable target, Transform view, out float distance)
+        {
+            distance = float.NaN;
+            if (target == null || !target.isActiveAndEnabled || target.gameObject.scene != gameObject.scene ||
+                target.transform.IsChildOf(transform)) return ContactCheck.Unavailable;
+            Vector3 aim = target.Aim.position;
+            distance = Vector3.Distance(transform.position, aim);
+            if (!(distance <= target.Radius + strikes.Equipment.Reach)) return ContactCheck.OutOfReach;
+            if (!Visible(transform.position, aim)) return ContactCheck.BodyBlocked;
+            return Visible(view.position, aim) ? ContactCheck.Delivered : ContactCheck.ViewBlocked;
+        }
+
         // Called once per input frame. Both camera and actor must have a clear line.
         public void ReadInput(Transform view, Vector2 move, bool strike, bool cycle, bool freeAim = false,
             bool groundStance = false, bool lockOn = false)
@@ -148,10 +190,10 @@ namespace Flyboyz.Runtime
             Targetable contact;
             while (!ReferenceEquals(contact = strikes.TakeContact(now), null))
             {
-                if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
-                    !contact.transform.IsChildOf(transform) && InReach(contact, strikes.Equipment) &&
-                    Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
-                    Impact(contact);
+                var check = CheckContact(contact, view, out float distance);
+                LastContact = (check, strikes.Clip, startedClick, startDistance, distance);
+                if (check == ContactCheck.Delivered) Impact(contact);
+                else DroppedContacts++;
                 AdvanceCharge(now);
                 if (!isActiveAndEnabled) return;
             }
@@ -205,6 +247,7 @@ namespace Flyboyz.Runtime
             }
             if (strike && Candidate != null)
             {
+                if (!strikes.HasQueued) queuedDistance = samples[click].Distance;
                 strikes.Queue(Candidate, button.Generation, Candidate == Current ? AimZone : StrikeZone.None);
                 lockNext |= Current != null;
             }
@@ -232,6 +275,8 @@ namespace Flyboyz.Runtime
             StrikeKind kind = chain.Press(now);
             Vector3 delta = recipient.Aim.position - transform.position;
             float elevation = Mathf.Atan2(delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
+            startedClick = queuedDistance;
+            startDistance = delta.magnitude;
             strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance, chain.Count, WeaponSlot);
             if (pilot != null && WeaponSlot == Weapon.Unarmed) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
             StrikeRequested?.Invoke(recipient, kind, chain.Count);

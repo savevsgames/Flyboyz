@@ -70,7 +70,7 @@ namespace Flyboyz.Presentation.Combat
                 return;
             }
 
-            // A dodge or a lost target ends a charge without an event. Being hit does not end it.
+            // A dodge, a block, a hit or a lost target ends a charge without an event.
             if (targeting == null || targeting.StrikeClip != Charge || charging == null)
             {
                 StopCharge();

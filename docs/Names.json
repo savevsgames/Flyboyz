@@ -13,7 +13,8 @@
             "event.opening.ceremony", "event.opening.seal", "event.opening.rescue", "event.rescue.release", "event.rescue.reunion", "event.opening.surface",
             "event.jackpot.staff", "event.jackpot.pebble", "event.jackpot.reel", "event.jackpot.needle", "event.jackpot.nunchucks",
             "event.rescue.ambush", "event.basket.caught", "event.basket.questions", "event.basket.clue",
-            "event.attic.home", "event.attic.leave"],
+            "event.attic.home", "event.attic.leave",
+            "event.story.rail_leak", "event.story.archive", "event.story.mill_exit"],
   "Gameplay": {
     "Move": "Vector2", "Look": "Vector2", "Zoom": "Axis", "Climb": "Axis", "Boost": "Button",
     "Strike": "Button", "LockTarget": "Button", "Block": "Button", "Counter": "Button", "Evade": "Button", "Interact": "Button", "Pause": "Button", "LowHover": "Button",

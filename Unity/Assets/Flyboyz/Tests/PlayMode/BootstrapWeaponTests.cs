@@ -75,6 +75,38 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator LettingGoTooEarlyMisses(
+            [Values(Weapon.Staff, Weapon.Pebble, Weapon.Needle, Weapon.Nunchucks)] Weapon weapon)
+        {
+            yield return StartAt(12f, 0f);
+            Armed(weapon);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 2f));
+            var enemy = partner.GetComponent<PracticeEnemy>();
+            int health = enemy.Health;
+            string miss = WeaponRow.For(weapon).MissClip;
+            try
+            {
+                yield return Hold(0.1f);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                yield return WaitFor(() => flight.GetComponent<ChargeEffect>().Progress > 0.4f, 2f);
+                Assert.That(flight.GetComponent<ChargeEffect>().Progress, Is.InRange(0.4f, 0.99f));
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return WaitFor(() => flightAnimator.Clip == miss, 0.3f);
+                Assert.That(flightAnimator.Clip, Is.EqualTo(miss));
+                yield return Hold(0.2f);
+                Capture(miss);
+                yield return Hold(0.5f);
+                Assert.That(enemy.Health, Is.EqualTo(health));
+                Assert.That(flight.GetComponent<ChargeEffect>().Progress, Is.Zero);
+            }
+            finally
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator TheNunchucksKeepSpinning()
         {
             yield return StartAt(12f, 0f);

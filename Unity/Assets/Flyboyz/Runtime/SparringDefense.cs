@@ -412,6 +412,7 @@ namespace Flyboyz.Runtime
             bool guarding = guarded != null && guarded == targeting.Current && now >= dodgeUntil;
             SetGuard(guard.Step(now, guarding, counter, held));
             if (!guarding) guarded = null;
+            if (Guard != GuardState.None) targeting.CancelCharge();
 
             if (ring == null) CloseIn(targeting.ActiveRecipient);
             else MoveRing(targeting.ActiveRecipient, Time.deltaTime * EnemyRate);
@@ -441,7 +442,11 @@ namespace Flyboyz.Runtime
             if (source != null) source.GetComponent<PracticeEnemy>()?.FinishAttack(true, countered);
             if (outcome == AttackOutcome.Hit && TryGetComponent(out SquadSupport support) && support.Absorb(source))
                 outcome = AttackOutcome.Blocked;
-            if (outcome == AttackOutcome.Hit) HitsTaken++;
+            if (outcome == AttackOutcome.Hit)
+            {
+                HitsTaken++;
+                targeting.CancelCharge();
+            }
             if (healthEnabled) health.Resolve(outcome);
             Resolved?.Invoke(source, outcome);
         }

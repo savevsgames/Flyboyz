@@ -1,4 +1,4 @@
-using Flyboyz.Core;
+using Flyboyz.Runtime;
 using UnityEngine;
 
 namespace Flyboyz.Presentation.Combat
@@ -18,7 +18,8 @@ namespace Flyboyz.Presentation.Combat
 
         private StrikeAnimator strikes;
         private Transform chest;
-        private float elapsed, readyFor;
+        private float readyFor;
+        private TargetLock targeting;
 
         /// <summary>From 0 to 1, where a release lands the blow. 0 when he is not charging.</summary>
         public float Progress { get; private set; }
@@ -33,18 +34,22 @@ namespace Flyboyz.Presentation.Combat
 
         private void OnDisable() => Clear();
 
-        private void Clear() => Progress = Flash = elapsed = readyFor = 0f;
+        private void Clear() => Progress = Flash = readyFor = 0f;
 
         private void Update()
         {
+            if (targeting == null && !TryGetComponent(out targeting))
+            {
+                return;
+            }
+
             if (!strikes.IsCharging || strikes.Target == null)
             {
                 Clear();
                 return;
             }
 
-            elapsed += Time.deltaTime;
-            Progress = Mathf.Clamp01(elapsed / (float)StrikeButton.Charge);
+            Progress = targeting.ChargeProgress;
             Vector3 way = strikes.Target.Aim.position - transform.position;
             Direction = way.sqrMagnitude > 1e-4f ? way.normalized : Direction;
             if (Progress >= 1f)

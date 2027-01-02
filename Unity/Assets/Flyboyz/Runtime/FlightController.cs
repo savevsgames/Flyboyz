@@ -52,6 +52,7 @@ namespace Flyboyz.Runtime
         public float CruiseSpeed => Tuning.Cruise;
         public FlyTime Clock { get; } = new FlyTime();
         public double EnemyTime => Clock.EnemyTime(Time.timeAsDouble);
+        internal bool HoldForCharge { get; set; }
         internal bool TrySpendStamina(float cost)
         {
             if (!stamina.TrySpend(cost, boostTuning, HeavyStrike.RefillDelay)) return false;
@@ -327,6 +328,13 @@ namespace Flyboyz.Runtime
             }
 
             previous = current;
+            if (HoldForCharge)
+            {
+                Velocity = ReelDrift = CurrentDrift = Vector3.zero;
+                ground.Observe(SampleFloor(), NVec.Zero, lowHover);
+                Spend(false);
+                return;
+            }
             if (ReelDrift.sqrMagnitude > 0)
             {
                 MovePilot(ReelDrift, slide: true);

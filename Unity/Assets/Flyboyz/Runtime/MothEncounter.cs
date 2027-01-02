@@ -110,7 +110,7 @@ namespace Flyboyz.Runtime
                 enemy.Hit += (_, __) => group.Hurt(enemy, pilot.EnemyTime);
                 enemy.KnockedOut += () =>
                 {
-                    moth.gameObject.SetActive(false);
+                    enemy.HideWhenLanded();
                     remaining--;
                 };
             }
@@ -122,6 +122,7 @@ namespace Flyboyz.Runtime
             if (group == null) return;
             if (remaining == 0)
             {
+                foreach (var m in moths) if (m != null && m.gameObject.activeSelf) return;
                 StopFight();
                 FightCleared?.Invoke();
                 return;

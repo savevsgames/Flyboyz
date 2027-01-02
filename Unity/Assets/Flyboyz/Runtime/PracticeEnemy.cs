@@ -28,7 +28,8 @@ namespace Flyboyz.Runtime
         private double downUntil = double.NegativeInfinity;
         private EnemyThrow thrown;
         public bool IsLightweight { get; set; }
-        public bool IsThrown => thrown != null && thrown.isActiveAndEnabled;
+        private bool hideWhenLanded;
+        public bool IsThrown => thrown != null;
         private bool Down => IsThrown || Now < downUntil;
         public bool IsStaggered => Down || Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
         public bool IsKnockedOut => state.KnockedOut;
@@ -94,9 +95,23 @@ namespace Flyboyz.Runtime
         public void Launch(Vector3 direction, float distance)
         {
             if (player == null || direction.sqrMagnitude < 1e-8f || !(distance > 0)) return;
-            if (IsThrown) thrown.Stop();
             KnockDown();
-            thrown = EnemyThrow.StartFlight(player, this, direction.normalized, distance);
+            thrown = new EnemyThrow(player, this, direction.normalized, distance);
+        }
+
+        // Only encounter-owned bodies retire. Training leaves its partner on the floor.
+        public void HideWhenLanded()
+        {
+            if (!IsKnockedOut) return;
+            if (IsThrown) hideWhenLanded = true;
+            else gameObject.SetActive(false);
+        }
+
+        private void LateUpdate()
+        {
+            if (thrown == null || thrown.Step()) return;
+            thrown = null;
+            if (hideWhenLanded) gameObject.SetActive(false);
         }
 
         public event Action Staggered;
@@ -126,7 +141,8 @@ namespace Flyboyz.Runtime
 
         private void Restore()
         {
-            if (IsThrown) thrown.Stop();
+            thrown = null;
+            hideWhenLanded = false;
             downUntil = double.NegativeInfinity;
             Velocity = Vector3.zero;
             Awareness.Reset();
@@ -139,7 +155,7 @@ namespace Flyboyz.Runtime
             ResetPerformed?.Invoke();
         }
 
-        private void OnImpact(StrikeKind kind, Vector3 direction, int bonus)
+        private void OnImpact(StrikeKind kind, Vector3 direction, int bonus, float throwDistance)
         {
             if (!isActiveAndEnabled || state.KnockedOut) return;
             if (player != null && player.TryGetComponent<SparringDefense>(out var pilotDefense) &&
@@ -158,8 +174,10 @@ namespace Flyboyz.Runtime
                 bout.CallPartner(target);
             }
             Hit?.Invoke(kind, direction);
+            // Register the flight before KO listeners decide whether to retire this body.
+            if (throwDistance > 0) Launch(direction, throwDistance);
             if (state.KnockedOut) KnockedOut?.Invoke();
-            else if (!BreakingOut) Staggered?.Invoke();
+            else if (!IsThrown && !BreakingOut) Staggered?.Invoke();
         }
     }
 }

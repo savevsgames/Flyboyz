@@ -22,7 +22,7 @@ namespace Flyboyz.Runtime
         }
 
         private void OnDisable() => Active.Remove(this);
-        internal event Action<StrikeKind, Vector3, int> Impact;
+        internal event Action<StrikeKind, Vector3, int, float> Impact;
 
         internal void Receive(StrikeKind kind, Vector3 origin, StrikeZone zone, StrikeWeight weight)
             => ReceiveWeapon(kind, origin, zone, weight, WeaponRow.For(Weapon.Unarmed));
@@ -38,9 +38,7 @@ namespace Flyboyz.Runtime
                 return;
             }
             Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward,
-                row.Bonus + (zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus));
-            float push = row.Push(weight == StrikeWeight.Heavy);
-            if (push > 0 && enemy != null) enemy.Launch(delta, push);
+                row.Bonus + (zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus), row.Push(weight == StrikeWeight.Heavy));
             Hit?.Invoke(kind);
         }
     }

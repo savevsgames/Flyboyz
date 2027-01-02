@@ -74,6 +74,50 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator BoostGrazesPartnerWithoutStalling()
+        {
+            var at = Spawn + new Vector3(1.15f, 0, 6);
+            var partner = Creature(at).gameObject.AddComponent<PracticeEnemy>();
+            partner.Configure(flight, at);
+            Press(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift);
+            yield return null;
+            for (int i = 0; i < 30 && flight.transform.position.z < 7; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                Assert.That(Vector3.Distance(flight.transform.position, at),
+                    Is.GreaterThanOrEqualTo(SparringRing.PilotSpacing - .002f));
+                if (flight.transform.position.z >= 5.7f)
+                    Assert.That(flight.Velocity.z, Is.GreaterThan(36), "lost over 10% of boost speed");
+            }
+            Assert.That(flight.transform.position.z, Is.GreaterThanOrEqualTo(7));
+            Assert.That(flight.transform.position.x, Is.LessThan(-.01f), "missed graze");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator StandingDodgeEscapesTwelveFruitFlies()
+        {
+            flight.gameObject.AddComponent<SparringDefense>();
+            var ring = new Vector3[12];
+            for (int i = 0; i < ring.Length; i++)
+            {
+                float angle = (i + .5f) * Mathf.PI / 6;
+                ring[i] = Spawn + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * 3.84f;
+                var partner = Creature(ring[i]).gameObject.AddComponent<PracticeEnemy>();
+                partner.IsLightweight = true;
+                partner.Configure(flight, ring[i]);
+            }
+            Press(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.Space);
+            yield return null;
+            Assert.That(flight.IsEvading, Is.True);
+            Press();
+            while (flight.IsEvading) yield return new WaitForFixedUpdate();
+            Assert.That(flight.transform.position.z, Is.GreaterThan(3.84f));
+            foreach (var at in ring)
+                Assert.That(Vector3.Distance(flight.transform.position, at),
+                    Is.GreaterThanOrEqualTo(SparringRing.PilotSpacing));
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator MarksShowWhatAStrikeReaches()
         {
             rig.GetComponent<Camera>().aspect = 16f / 9f;

@@ -75,7 +75,7 @@ namespace Flyboyz.Tests.PlayMode
                 menu.StartRound(choice);
                 yield return new WaitForFixedUpdate();
                 yield return null;
-                Assert.That(Object.FindObjectsByType<Targetable>(FindObjectsSortMode.None).Length,
+                Assert.That(Object.FindObjectsByType<Targetable>(FindObjectsInactive.Exclude).Length,
                     Is.EqualTo(new[] { 3, 12, 6, 3 }[choice]));
                 Assert.That(menu.GetComponent<SquadSupport>().enabled, Is.EqualTo(choice == 3));
             }

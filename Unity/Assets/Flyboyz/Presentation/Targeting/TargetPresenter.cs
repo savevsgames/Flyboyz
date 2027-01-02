@@ -10,6 +10,7 @@ namespace Flyboyz.Presentation.Targeting
     /// Shows what TargetLock chose: the marker follows it every frame, and the camera turns to it on each lock and
     /// each attack on it. When the player turns the mouse, the rig lets go and the lock stays until its target leaves the frame.
     /// An attack without a lock leaves the camera alone. The reticle shows while the player aims the view.
+    /// Where sparring partners fight back, it also warns of the next blow.
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(900)] // Before the rig and the marker.
@@ -21,6 +22,7 @@ namespace Flyboyz.Presentation.Targeting
         private FlightCameraRig rig;
         private TargetMarker marker;
         private TargetLock targeting;
+        private SparringDefense defense;
         private Camera view;
 
         private void Awake()
@@ -37,6 +39,7 @@ namespace Flyboyz.Presentation.Targeting
             marker.SetLocked(null);
             marker.SetCandidate(null);
             marker.SetReticle(false, false);
+            marker.SetThreat(null);
         }
 
         private void LateUpdate()
@@ -60,10 +63,35 @@ namespace Flyboyz.Presentation.Targeting
 
             Targetable current = targeting != null ? targeting.Current : null;
             Targetable candidate = targeting != null ? targeting.Candidate : null;
-            marker.SetLocked(current != null ? current.Aim : null, current != null ? current.Radius : 0f);
-            marker.SetCandidate(candidate != null ? candidate.Aim : null, candidate != null ? candidate.Radius : 0f);
+            marker.SetLocked(current != null ? current.Aim : null, current != null ? current.Radius : 0f,
+                current == null || targeting.CanReach(current));
+            marker.SetCandidate(candidate != null ? candidate.Aim : null, candidate != null ? candidate.Radius : 0f,
+                candidate == null || targeting.CanReach(candidate));
             marker.SetReticle(targeting != null && !driver.Paused && rig.TrackTarget == null,
-                targeting != null && targeting.Lockable != null);
+                targeting != null && targeting.Lockable != null,
+                targeting != null && targeting.Lockable != null && targeting.CanReach(targeting.Lockable));
+            Warn(current);
+        }
+
+        private void Warn(Targetable current)
+        {
+            // Only some scenes add it, and it may come after this component.
+            if (defense == null && driver != null)
+            {
+                driver.TryGetComponent(out defense);
+            }
+
+            Targetable attacker = defense != null && defense.isActiveAndEnabled ? defense.Attacker : null;
+            if (attacker == null)
+            {
+                marker.SetThreat(null);
+                return;
+            }
+
+            double left = defense.ContactTime - Time.timeAsDouble;
+            // Only the locked attacker can be parried. Any other has to be dodged, so its warning stays red.
+            marker.SetThreat(attacker.Aim, attacker.Radius, (float)(left / AttackWindow.Windup),
+                attacker == current && left <= AttackWindow.CounterTime);
         }
 
         private bool InFrame(Vector3 point)

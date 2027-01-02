@@ -38,6 +38,8 @@ namespace Flyboyz.Core
     public sealed class AttackWindow
     {
         public const double Windup = .70, Recovery = 1.20, CounterTime = .25;
+        public const double CounteredRecovery = 1.55;
+        private static double Duration(bool countered) => countered ? CounteredRecovery : Recovery;
         public bool Pending { get; private set; }
         public double Contact { get; private set; }
         private double next;
@@ -59,7 +61,7 @@ namespace Flyboyz.Core
             }
             if (eligible && now < Contact) return AttackOutcome.None;
             Pending = false;
-            next = now + Recovery;
+            next = now + Duration(!evading && eligible && guard == GuardState.Parry);
             if (evading) return AttackOutcome.Evaded;
             if (!eligible) return AttackOutcome.Interrupted;
             if (guard == GuardState.Parry) return AttackOutcome.Countered;
@@ -68,8 +70,8 @@ namespace Flyboyz.Core
 
         public static EnemyState RecoveryState(double elapsed, bool countered = false)
         {
-            if (elapsed < (countered ? .95 : .60) || elapsed >= Recovery) return EnemyState.Open;
-            return elapsed < .95 ? EnemyState.Blocking : EnemyState.Parrying;
+            if (elapsed < (countered ? .95 : .60) || elapsed >= Duration(countered)) return EnemyState.Open;
+            return elapsed < Duration(countered) - CounterTime ? EnemyState.Blocking : EnemyState.Parrying;
         }
 
         public static AttackOutcome Defend(EnemyState state) =>

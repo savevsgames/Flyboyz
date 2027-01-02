@@ -4,7 +4,7 @@
 
 ![Quarryton route map with the park west, research lab north, club east and crops south](City.svg)
 
-**Greg’s direction**, from [Game Design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army), establishes the insect-sized cast, mountains, lake, crater, base, club, lab, young captive watching martial arts on a scientist’s TV, the two uses of the serum, and a roomful of fruit flies destined for food crops in crates. The [roadmap](../Roadmap.md) supplies the delivery targets. **Atlas proposes** every street position, route, prop, original local name, dimension and encounter staging below. The household and perimeter are existing design proposals. Only Greg can settle the open story choices.
+**Greg’s direction**, from [Game Design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army), establishes the insect-sized cast, mountains, lake, crater, base, club, lab, young captive watching martial arts on a scientist’s TV, the two uses of the serum, and a roomful of fruit flies destined for food crops in crates. The [roadmap](../Roadmap.md) supplies the delivery targets. **Atlas proposes** every street position, route, prop, original local name, dimension and encounter staging below. The household and perimeter are existing design proposals. The story follows Greg’s decisions below. The household leg is Fable’s suggested placement.
 
 ## Flying the map
 
@@ -12,15 +12,15 @@ This is a route diagram. Keep real object scale within each playable pocket, the
 
 | Connection | Flight line and target | U | Cruise / boost seconds |
 |---|---|---:|---:|
-| 01 → 03 | Follow chalk, duck below the clothesline and find the striped kitchen blind | 162 | 8.1 / 4.1 |
-| 01 → 02 | Cross sprinkler flashes, take the cool side of the twin vents | 205 | 10.3 / 5.1 |
-| 02 ↔ 03 | Track lint caught in dryer vents, visible from the kitchen sill | 148 | 7.4 / 3.7 |
-| 03 → 04 | Follow the underside of a scalloped awning to the missing crown tooth | 188 | 9.4 / 4.7 |
-| 02 → 04 | Use the sag in a wire to mask a dive toward the sign | 216 | 10.8 / 5.4 |
-| 04 → 06 | If the army is on site, follow the produce awning straight to dispatch | 174 | 8.7 / 4.4 |
-| 04 → 05 → 06 | If separate, track the crate rail to the annex, then follow a torn label toward the fields | 132 + 186 | 15.9 / 8.0 |
-| 01 → 07 → 02 | Optional reed-top crossing and mooring rope up to the lab | 128 + 158 | 14.3 / 7.2 |
-| 04 → 08 → 05 | Optional spillway approach, then a shaded return pipe to the annex | 145 + 176 | 16.1 / 8.0 |
+| 01 → 01S | Follow chalk into the bleacher shadow and duck beneath a glove lace | 128 | 6.4 / 3.2 |
+| 01S → 02 | Leave by the thumb seam. Follow sprinkler flashes to the twin vents | 205 | 10.3 / 5.1 |
+| 02 → 03 | Track lint caught in dryer vents to the kitchen blind | 148 | 7.4 / 3.7 |
+| 03 → 04 | Follow the awning to a crossed-out sign below the broken crown | 188 | 9.4 / 4.7 |
+| 02 → 04 | Optional shortcut along a sagging wire if the household is cut | 216 | 10.8 / 5.4 |
+| 04 → 05 | Inside the club, pass through the torn mirror backing into the ranks | 12 | 0.6 / 0.3 |
+| 05 → 06 | Follow the internal dispatch line to the showdown and the view across the fields | 174 | 8.7 / 4.4 |
+| 01S → 07 → 02 | Optional detour via reed tops and a mooring rope | 128 + 158 | 14.3 / 7.2 |
+| 04 → 08 | Optional scouting loop to the rim, returning by the same spillway | 145 each way | 7.3 / 3.6 |
 
 ## Rooms worth remembering
 
@@ -28,23 +28,32 @@ Dimensions are clear width × height × depth in adult lengths, except the overa
 
 | Map and scene | Envelope | Player action, human object and visual detail | Next connection |
 |---|---|---|---|
-| 01 · Diamond and hut | 200 × 350 × 220 hut, 44 throat | Dad follows loose plank nails and drops through the seat. A ball seam, torn grass tips and chalk dust anchor the return. The kid brings four veterans up past the grates beside the fence. | Blue tank, then HQ. Return to 02 or 03. |
-| 01 · S.H.I.T.E.R. | 52 × 74 × 40 hall, 42 × 19 × 28 lab | A wristwatch teaches the dive Dad later cannot lead. Visit the hangar pad, folding bunks, three-bar gym, suspended cell and I8 table. Seal 05, escape past that displaced watch. [Seven-room plan](Headquarters.md) and [flight card](EscapeRing.md). | Two grates into the same grass. |
-| 02 · Research bench | 160 × 72 × 116 | Scout the wire cage, look through the worn mesh toward the TV, then work along a curling delivery slip to the crate seal. A pen clip shields the squad while the kid reads the underside. | Dryer duct to 03 or wire to 04. |
+| 01 · Diamond and hut | 200 × 350 × 220 hut, 44 throat | Dad follows loose plank nails and drops through the seat. A ball seam, torn grass tips and chalk dust anchor the return. The kid brings four veterans up past the grates beside the fence. | Blue tank, then HQ. Reunite and reach 01S. |
+| 01 · S.H.I.T.E.R. | 52 × 74 × 40 hall, 42 × 19 × 28 lab | A wristwatch teaches the dive Dad later cannot lead. Visit the hangar pad, folding bunks, three-bar gym, suspended cell and I8 table. Seal 05, escape past that displaced watch. [Seven-room plan](Headquarters.md) and [flight card](EscapeRing.md). | Two grates into the same grass, then 01S. |
+| 01S · Safehouse | 42 × 22 × 68 | Under the third bleacher on the park’s northeast edge, enter a discarded catcher’s mitt through a torn seam. Five flies hide in its thumb, plan around a lost button and tire of waiting for scouts. | Thumb seam to 02. |
+| 02 · Research bench | 160 × 72 × 116 | Watch the recorded escape beside ten empty cages, look through the worn mesh toward the TV, then work along a curling delivery slip to the crate seal. A pen clip shields the squad while the kid reads the underside. | Dryer duct to 03 or wire to 04. |
 | 03 · Kitchen sill | 80 × 36 × 96 | A human’s swat reaches the gap between a cup and a stack of recipe books. Draw the Banditos into the gap and climb out, or stay under the book cover. Sunlight through the striped blind marks the exit. | 02 or 04. |
-| 04 · Club frontage | 84 × 42 × 96 | Read the door through the missing tooth of a broken crown sign. A discarded signboard blocks the direct view. Fly around its right edge to pick a flank before using the squad against the moth eclipse. | Main floor or optional 08. |
-| 04 · Booty Upskirts main floor | 150 × 54 × 124 | A cracked mirror doubles the crown light above Mantis’s practice mat. For the enemy report, frame two messengers against the mirror. Later redirect roaches past steaming cap baths, follow a cable under the turntable and interrupt Longlegs’s machine. | Army threshold or 05, then showdown. |
-| 04 · Showdown and dispatch | 76 × 38 × 84 | The record spindle breaks the centre line. Draw Mantis off it, vary the rhythm and use Dad’s reversal. Drop the loading shutter by the crate latch. Frame the held crate and fields together. | 06 payoff, with a return cut from 05 if needed. |
-| 05 · Army room, either address | 144 × 64 × 112 | A packing strap is both a balcony and a descent line. Fly the central aisle, see ranks charging the seams, then follow a ratcheting buckle to the dispatch control. | 04 showdown, then 06. |
+| 04 · Club frontage | 84 × 42 × 96 | Find the infested doorway under the painted-over name and broken crown. A discarded signboard blocks the direct view. Fly around its right edge to pick a flank before using the squad against the moth eclipse. | Main floor or optional 08. |
+| 04 · Booty Upskirts main floor | 150 × 54 × 124 | A cracked mirror doubles the crown light above Mantis’s practice mat. For the enemy report, frame two messengers against the mirror. Later redirect roaches past steaming cap baths, follow a cable under the turntable and interrupt Longlegs’s machine. | Through the mirror backing into 05. |
+| 04 · Showdown and dispatch | 76 × 38 × 84 | The record spindle breaks the centre line. Draw Mantis off it, vary the rhythm and use Dad’s reversal. Drop the loading shutter by the crate latch. Frame the held crate and fields together. | 06 through the shutter. |
+| 05 · Army room inside 04 | 144 × 64 × 112 | A packing strap is both a balcony and a descent line. Fly the central aisle, see ranks charging the seams, then follow a ratcheting buckle to the dispatch control. | 04 showdown, then 06. |
 | 06 · South fields | 200 × 64 × 120 foreground | A sprinkler wheel throws moving bands of shade over berry rows and vegetable beds. A split fruit beside an intact row makes the threat understandable. Match the crate stencil to produce bins. In January, see this through the shutter. | Ending or optional later playable inspection. |
-| 07 · Proposed ferry landing | 72 × 30 × 88 | Dive through the orange life ring to avoid spray. Follow frayed cord above the reeds. | Alternative link from 01 to 02. |
-| 08 · Proposed rim culvert | 44 × 26 × 112 | Choose between bent grille teeth and bolt heads above a spillway. Use the screw thread as a climbing guide. | Optional way into a separate 05. |
+| 07 · Proposed ferry landing | 72 × 30 × 88 | Dive through the orange life ring to avoid spray. Follow frayed cord above the reeds. | Alternative link from 01S to 02. |
+| 08 · Proposed rim culvert | 44 × 26 × 112 | Choose between bent grille teeth and bolt heads above a spillway. Use the screw thread as a climbing guide. | Return to the 04 frontage. |
 
-### The cage is the clue
+### Two screens, two memories
 
-Proposed scene coordinates use the southwest bench corner as zero. Put the cage eye at (30,24,28), a clear mesh opening at (30,24,40) and the TV image centre at (30,24,100). Reserve a 6 × 6 sight corridor. A dark screen first reflects the cage. A flicker shows an original two-pose silhouette shifting weight, then turning a strike aside. Repeat the same scuff pattern on the cage floor and club mat. Let a player recognise a stance before they fight its owner. Dad’s training carries the lesson if the visit comes later.
+From the young mantis’s worn practice spot (30,24,28), look north through the opening at Z 40 to the scientist’s television at (30,24,100). Keep a 6 × 6 sight corridor. Greg’s fictional star is a white man who moved to Japan and learned karate. Show his moustache, plain yellow jumpsuit, original stance and face in the movie and on a poster beside the set. Leave his name off all props. Repeat the stance in scuffs on the cage floor.
 
-At the bench, compare the I8 chamber fitting with the collar in an empty sample tray. Then match a **Rillbasket** crate mark on a folded slip to the club’s freight door. Those are proposed visual clues. They say nothing about who freed whom, shipment history or how the serum was made. No real footage, names, products or likenesses. Greg can leave the TV dark except for the flicker.
+To the east, nine empty cages run along the near edge of the bench. Hover at (102,20,76) looking north to three security monitors on the back rail. In the first recording Mantis bends his own cage with his new strength. The second shows him using karate to free Dr. Longlegs, Smitty the dung beetle and Stiltz the walking stick. The wide feed shows roughly six more prisoners escaping with them. Turn back to look at the same bent wires in the quiet room. Match a purple Rillbasket label under the pen clip to the club delivery hatch. The label is a proposed clue.
+
+### What the ladybug can see
+
+Three proposed short cuts use the spy’s eye height. Keep her knowledge separate from the squad’s until the story gives them a report.
+
+- **Behind the mirror chip**, club floor (56,26,119) looking southeast to the practice mat at (75,6,88). The edge splits the reflection as Smitty and Stiltz arrive. Their report about the base remains unconfirmed.
+- **Under the console lip**, club floor (108,18,88) looking down toward the red lead at (103,3,96). Frame Longlegs preparing the first test. Let the cable twitch before cutting away.
+- **Under the buckle**, army room local (96,25,19) looking diagonally down the centre aisle to (72,15,81). The strap hides the ceiling. Reveal the crates when the first ranks shift.
 
 ### A crowd with one shared motion
 
@@ -57,13 +66,13 @@ Start the reveal low behind a crate slat, with just a few feet visible. Rise alo
 
 ## What Greg has decided
 
-Greg answered the open questions on January 2. Where an older line on this page or the map still offers a choice, this list wins until Atlas updates it. The full wording is in the [game design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army).
+Greg answered the open questions on January 2. The full wording is in the [game design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army).
 
 1. **Escape.** They escaped together. Mantis broke his own cage first and freed the rest. The lab shows it on video feeds.
-2. **Order.** 01, then a new **safehouse**, then 02, and from there to the club. The safehouse has no place on the map yet.
-3. **Army room.** Inside Booty Upskirts. Option B at 05 is dropped.
+2. **Order.** 01, then a new **safehouse**, then 02, and from there to the club. The proposed site is 01S.
+3. **Army room.** 05 is inside Booty Upskirts.
 4. **Shipments.** Fable reads Greg's answer as nothing delivered yet when the base falls.
-5. **Screen content.** An invented film star, working name Bruce Deez, as our own character, described in the game design. He can appear on the films and posters. Keep the name off them, because it may change.
+5. **Screen content.** An original, unnamed-on-screen film star as described in the game design. He can appear on the films and posters. Keep the name off them, because it may change.
 6. **Club sign.** The old name BOONY OUTSKIRTS is crossed out, with BOOTY UPSKIRTS spray painted over it. The place is abandoned and infested.
 7. **Enemy scenes.** Short cutscenes seen through a spy ladybug's eyes.
 
@@ -73,9 +82,9 @@ Greg answered the open questions on January 2. Where an older line on this page 
 |---|---|---|
 | M1–M3, January 2–9 | 01 entry, scanner, atrium, training, all branches and five pods | Ballpark beyond the nearby fence |
 | M4, January 9–12 | Same damaged rooms, blocked return, bypass, both escape choices and sunny reunion | Wider park exploration |
-| M5, January 12–15 | Enemy report on the reused mat, brief 02 cage scene, squad plan, 03 decision and 04 approach | Full clue search and extra streets. The cage scene is a proposed addition to M5. |
-| M6, January 15–18 | Club interior, visible army and crates at one address, both opponents, secured shipment and 06 view | Separate annex exterior, walkable fields, ferry and culvert |
-| M7 to release | Test readability, final fight, retries, timing and ending | Freeze new systems January 18. Merge frontage into main floor first. Keep the four requested scenes legible. |
+| M5, January 12–15 | Ladybug report view, 01S planning, 02 cage and recordings, 03 decision and 04 approach | Extra streets and optional searches. |
+| M6, January 15–18 | Club interior, visible army and crates at one address, both opponents, secured shipment and 06 view | Walkable fields, ferry and culvert |
+| M7 to release | Test readability, final fight, retries, timing and ending | Freeze new systems January 18. Merge frontage into main floor first. Keep the five requested scenes legible. |
 
 Budget active play against the roadmap’s 8–11, 5–7, 8–11 and 11–15 minute bands. These transitions account for seconds. Measure investigation, rescue and combat separately. Do not stretch the distances to fill time.
 
@@ -163,13 +172,29 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Two separate square mouths open into the same grassy hollow beside chalk.
 - Frame five silhouettes together and a huge irrigation wheel beyond the fence.
 
+### 01S · The catcher’s mitt
+
+- Crouch inside the thumb looking north past five places around a lost button.
+- A thick leather lace spans the 42-body pocket like a roof beam.
+- A blade of white sun slides through the split as feet cross the bleachers.
+- Ochre leather cups the squad. Teal thread knots point toward the rear seam.
+- Leave the entrance empty in the background. The scouts are taking too long.
+
 ### 02 · Cage and clue bench
 
 - Look from the low worn corner of the cage straight through one mesh opening to the TV.
 - The screen sits seventy-two body lengths down the sightline. A pen clip towers nearby.
 - Screen flicker cuts across a strip of cold daylight under the blind.
 - Repeat the bent-wire angle in floor scratches beside a curled purple freight label.
-- Let a lonely practice spot tell the story. Use only an original shadow on the screen.
+- Let a lonely practice spot tell the story. Show the moustached star in yellow on the TV and its neighbouring poster.
+
+### 02 · Recorded breakout
+
+- Hover above the pen clip looking north at three security feeds, the old TV off to the left.
+- Nine small open cages echo the bent bars of the larger one behind the viewer.
+- Cold monitor light catches each sprung latch. Keep the film’s warm yellow separate.
+- Show one broken cage, three recognisable allies and the wider escape in successive frames.
+- The jubilant movement on screen makes the empty bench feel abruptly still.
 
 ### 03 · Household crossing
 
@@ -187,6 +212,22 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - A missing tooth, two straight lamps and an irregular moth silhouette identify the approach.
 - Suggest a once noisy doorway that goes quiet when the squad arrives.
 
+### 04 · The painted sign
+
+- From the right edge of the hoarding look up toward the abandoned fascia.
+- A single flake of old enamel is large enough for a fly to perch on.
+- Dying red lamps shine through holes in the letters and catch dangling egg cases.
+- Cross out BOONY OUTSKIRTS. Spray BOOTY UPSKIRTS over it in a crooked pale hand.
+- Preserve both readings and let small crawling silhouettes give away the infestation.
+
+### 04 · Through the ladybug’s eyes
+
+- Hide behind the mirror chip, looking down and southeast at the practice mat.
+- A splinter of silver backing fills one edge like a curtain.
+- One red reflection catches the shell of Smitty the dung beetle beside the thin shape of Stiltz.
+- Frame Mantis between a sharp black triangle and the pale circle of a cap bath.
+- Hold the spy still. The moment he glances toward her, cut away.
+
 ### 04 · Club floor
 
 - Look from a torn speaker grille toward the mat reflected in the cracked mirror.
@@ -203,13 +244,13 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Dark vinyl rings surround a polished centre. A bright catch sits against dirty steel.
 - Leave clear negative space for the reversal, then reveal the fields in the gap.
 
-### 05 · Army room, both placements
+### 05 · Army room behind the club mirror
 
 - Start behind a crate slat and look down the sixteen-body aisle from the packing strap.
 - A single buckle is a balcony. Stacked timber ribs disappear into depth.
 - Bright seams rake across the front ranks, with a dull haze in the distance.
 - Sour yellow wing highlights make a repeated pattern over dark bodies and violet freight marks.
-- One impatient wave moves toward the opening. Keep the outside address out of frame.
+- One impatient wave moves toward the opening. Catch the broken mirror backing at the threshold.
 
 ### 06 · Food crops
 
@@ -237,4 +278,4 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 
 ## Map recipe
 
-[City.json](City.json) stores board X/Y, label, landmark and W/H/D for each site. Route rows give endpoints, class, guide and interactive length. Run `python Tests/World/check_city.py --write` then `python Tests/World/check_city.py`. The map has no runtime dependency or registered mission IDs. P3-CITY-01, original ATLAS planning diagram with ChatGPT/Codex, January 2, 2027. Python 3.12 draws [City.svg](City.svg) from local data with vector primitives and system text. No imported assets.
+[City.json](City.json) stores board X/Y, label, landmark and W/H/D for each site. The ids field preserves location numbers and inside records the club interior. Route rows give endpoints, class, guide and interactive length. Run `python Tests/World/check_city.py --write` then `python Tests/World/check_city.py`. The map has no runtime dependency or registered mission IDs. P3-CITY-01, original ATLAS planning diagram with ChatGPT/Codex, January 2, 2027. Python 3.12 draws [City.svg](City.svg) from local data with vector primitives and system text. No imported assets.

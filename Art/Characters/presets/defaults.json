@@ -53,5 +53,12 @@
   "bob": 0,
   "womans_build": false,
   "antenna_length": 1.0,
-  "muzzle": 1.0
+  "muzzle": 1.0,
+  "shoulder_plates": false,
+  "hand_wraps": false,
+  "bandolier": false,
+  "gauntlet": false,
+  "tools": false,
+  "lucky_seven": false,
+  "shoulder_cord": false
 }

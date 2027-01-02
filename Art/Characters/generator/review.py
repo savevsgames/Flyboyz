@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 import flygen  # noqa: E402
 import poses  # noqa: E402
 import studio  # noqa: E402
+import weapons  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "review"
 TMP = Path(tempfile.mkdtemp()) / "shot.png"
@@ -107,14 +108,42 @@ def squad():
             p, rig, _, cam = scene(name)
             hold(rig, "stand")
             cells.append(snap(cam, yaw, width=1.9, target=(0, 0, poses.floor(rig) + .82), size=(300, 320)))
-    sheet(cells, len(names), ["Dad", "Kid", "Heavy", "Officer", "Scout", "Engineer", "Sparring partner"], "squad.jpg")
+    sheet(cells, len(names), ["Dad", "Kid", "Lt. Tiny", "Commander Conquer", "Scout", "Jackpot", "Sparring partner"], "squad.jpg")
+
+
+def veterans():
+    """The three veterans Greg described on January 2, 2027, larger than on the squad sheet."""
+    cells, names = [], ("veteran_heavy", "veteran_engineer", "veteran_officer")
+    for name in names:
+        p, rig, _, cam = scene(name)
+        for pose, yaw in (("stand", 25), ("stand", 90), ("stand", 180), ("guard", 25)):
+            hold(rig, pose)
+            cells.append(snap(cam, yaw, width=2.2, target=(0, 0, poses.floor(rig) + .92 if pose == "stand" else .1), size=(440, 440)))
+    sheet(cells, 4, [n if i == 0 else "" for n in ("Lt. Tiny", "Jackpot", "Commander Conquer") for i in range(4)], "veterans.jpg")
+
+
+def armed():
+    """The kid holding each found weapon, from two sides, and each weapon alone."""
+    cells, labels = [], ["Sewing needle blade", "Nunchucks", "Toothpick staff", "Floss and pebble", "Grapple launcher"]
+    for yaw in (20, 300):
+        for name in weapons.WEAPONS:
+            _, rig, _, cam = scene()
+            weapons.equip(rig, name)
+            cells.append(snap(cam, yaw, width=2.0, target=(-.25, 0, .05) if name == "pebble" else (-.05, 0, .05), size=(420, 400)))
+    for make in weapons.WEAPONS.values():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        _, ob = weapons.make(make())
+        cam = studio.setup()
+        lo, hi = ([f(v.co[i] for v in ob.data.vertices) for i in range(3)] for f in (min, max))
+        cells.append(snap(cam, 60, pitch=20, width=1.3 * max(h - l for l, h in zip(lo, hi)), target=[(l + h) / 2 for l, h in zip(lo, hi)], size=(420, 400)))
+    sheet(cells, 5, labels, "weapons.jpg")
 
 
 DEFENCE = ("block", "block_hit", "parry_in", "parry_out", "parried", "attack_punch_wind", "punch_hit", "attack_kick_wind", "attack_kick_hit", "fronttuck_100", "fronttuck_200", "fronttuck_300")
 SHEETS = {"turnaround": turnaround, "flight": lambda: pose_sheet(FLIGHT, "flight_poses.jpg"),
           "fight": lambda: pose_sheet(FIGHT, "fly_kwan_do_poses.jpg"), 
           "strikes": lambda: pose_sheet(STRIKES, "travelling_strikes.jpg"), "surface": lambda: pose_sheet(SURFACE, "perch_and_launch.jpg"),
-          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "grab": lambda: pose_sheet(GRAB, "grab_and_throw.jpg"), "walking": walking, "readability": readability, "squad": squad, "defence": lambda: pose_sheet(DEFENCE, "block_and_parry.jpg")}
+          "ground": lambda: pose_sheet(GROUND, "ground_and_reactions.jpg"), "grab": lambda: pose_sheet(GRAB, "grab_and_throw.jpg"), "walking": walking, "readability": readability, "squad": squad, "veterans": veterans, "weapons": armed, "defence": lambda: pose_sheet(DEFENCE, "block_and_parry.jpg")}
 
 if __name__ == "__main__":
     for s in sys.argv[1:] or SHEETS:

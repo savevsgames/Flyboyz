@@ -53,6 +53,12 @@ MATERIALS = {
     "Night": ((0.050, 0.075, 0.065), 0.9, 1),
     "NightDark": ((0.026, 0.038, 0.036), 0.9, 1),
     "Moss": ((0.075, 0.150, 0.085), 0.9, 1),
+    "Linen": ((0.55, 0.50, 0.40), 0.95, 1),
+    "SteelBright": ((0.46, 0.49, 0.53), 0.25, 1),
+    "Wood": ((0.52, 0.32, 0.14), 0.85, 1),
+    "WoodPale": ((0.70, 0.50, 0.27), 0.9, 1),
+    "Floss": ((0.78, 0.84, 0.82), 0.6, 1),
+    "Pebble": ((0.20, 0.19, 0.18), 0.9, 1),
     "Scarf": ((0.62, 0.018, 0.018), 0.8, 1),
     "WingMembrane": ((0.66, 0.80, 0.88), 0.15, 0.46),
     "WingLilac": ((0.80, 0.66, 0.88), 0.15, 0.46),
@@ -500,7 +506,10 @@ def headwear(m, p, hc, h, bones):
             m.add(ellipsoid(at(s * .128, .040, -.050), size(.018, .044, .062), box=.7, seg=14, rings=8), "Leather", top)
     elif style == "welder":                          # mask flipped up off the face
         tilt = Matrix.Rotation(math.radians(-78), 3, "X")
-        mid = at(0, -.022, .150)
+        mid = at(0, -.030, .134)
+        for s in (1, -1):                            # hinge arms, so it reads as flipped up and not floating
+            m.add(limb(at(s * .126, .004, .060), at(s * .118, -.020, .128), .013 * h, .012 * h, 8, 0), "Steel", top)
+            m.add(ellipsoid(at(s * .130, .004, .060), size(.012, .022, .022), seg=10, rings=6), "Brass", top)
         for r, mat in ((1, "Steel"), (.93, "Brow")):        # a shell open towards his face, and its dark lining
             rows, verts = [], []
             for u, k in ((.0, 1), (.45, .97), (.75, .84), (.93, .55), (1, 0)):
@@ -531,10 +540,13 @@ def headwear(m, p, hc, h, bones):
         if up:
             m.add(torus(at(0, .006, .066), (0, .12, 1), .136 * h, .009 * h, 28, 6, squash=(1.03, 1)), "Brow", top)
     if p["moustache"]:
+        # Two full wings that sweep down, out and up to waxed tips.
+        k = float(p["moustache"])
         for s in (1, -1):
-            for i in range(7):
-                out = V((s * (.45 + .10 * i), -.35, -.55 - .03 * i + .012 * i * i))
-                m.add(lathe(at(s * (.004 + .008 * i), -.136 + .002 * i, -.066), out, [(0, 0), (.015 * h, .006 * h), (0, (.075 - .002 * i) * h)], 6), "Whisker", "Head", True)
+            pts = [at(s * x * k, y, z * k - .066 * (1 - k) * .4) for x, y, z in
+                   ((.004, -.142, -.062), (.030, -.146, -.072), (.058, -.136, -.082), (.084, -.122, -.078), (.100, -.114, -.058), (.098, -.112, -.040))]
+            for q0, q1, r0, r1 in zip(pts, pts[1:], (.019, .023, .019, .012, .006), (.023, .019, .012, .006, .002)):
+                m.add(limb(q0, q1, r0 * h * k, r1 * h * k, 8, 0), "Whisker", "Head")
 
 
 def character(p):
@@ -689,7 +701,7 @@ def character(p):
     badge(gear, plane((0, -0.141 + up * .45, 0.157 + up), (.0195, 0, 0), (0, 0, .0195)), "Chest")
     _, a0, ad, an = b["ArmUpper_L"]
     out = (V((1, 0, 0)) - ad * ad.x).normalized()
-    for side, sx in (("_L", 1), ("_R", -1)):         # shoulder flags, union to the front on both arms
+    for side, sx in () if p["shoulder_plates"] else (("_L", 1), ("_R", -1)):         # shoulder flags, union to the front on both arms
         flip = lambda v, sx=sx: V((sx * v.x, v.y, v.z))
         fn = plane(flip(a0 + ad * an * .42 + out * .044 * girth), (0, .030 * sx, 0), flip(-ad) * .020)
         for i in range(5):
@@ -727,6 +739,59 @@ def character(p):
             gear.add(lathe((x * w, .175, -.055), (0, 0, 1), [(0, 0), (.030, 0), (.030, .120), (.016, .135), (0, .135)], 12), "Steel", "Chest")
         for i in range(5):
             gear.add(torus((0, .235, -.005 + i * .016), (0, 0, 1), .034, .009, 16, 6), "Copper", "Chest")
+    if p["shoulder_plates"]:                         # rivet heads strapped on as armour
+        _, at, along, n = b["ArmUpper_L"]
+        up = (V((1, 0, 0)) - along.normalized() * along.normalized().x).normalized()
+        spot = at + up * .020 * girth
+        gear.pair(lathe(spot, up + V((0, 0, .55)), [(0, 0), (.066 * girth, 0), (.064 * girth, .012), (.050 * girth, .032), (.026 * girth, .044), (0, .047)], 20), "Steel", "ArmUpper")
+        gear.pair(torus(spot + (up + V((0, 0, .55))).normalized() * .006, up + V((0, 0, .55)), .060 * girth, .008, 20, 6), "Leather", "ArmUpper")
+    if p["hand_wraps"]:                              # floss wound from knuckles to elbow
+        _, at, along, n = b["ArmLower_L"]
+        along = along.normalized()
+        for i in range(7):
+            gear.pair(torus(at + along * n * (.34 + .11 * i), along + V((0, .22 * (-1) ** i, 0)), (.037 - .0012 * i) * girth, .0085 * girth, 16, 6), "Linen", "ArmLower")
+        _, hand, _, _ = b["Hand_L"]
+        rot = frame(along, (0, 1, 0))
+        gear.pair(ellipsoid(hand + along * .052 * q, (.038 * q, .047 * q, .016 * q), rot, 14, 8, box=.6), "Linen", "Hand")
+        for i in range(4):                           # steel studs over the knuckles
+            gear.pair(ellipsoid(hand + along * .080 * q + rot @ V((-.006, -.030 + .020 * i, 0)) * q, .0105 * q, seg=8, rings=6), "SteelBright", "Hand")
+    if p["bandolier"]:                               # a wide strap with spare straps and pouches, left shoulder to right hip
+        pts = [V((x * w, y, z)) for x, y, z in ((.105, .030, .262), (.088, -.100, .215), (.030, -.150, .140), (-.045, -.150, .060), (-.100, -.090, .000))]
+        for p0, p1 in zip(pts, pts[1:]):
+            gear.add(limb(p0, p1, .021, .021, 8, 0), "Leather", "Chest")
+        for t in (.15, .5, .85):
+            c = pts[2].lerp(pts[3], t) + V((0, -.020, 0))
+            gear.add(ellipsoid(c, (.016, .014, .026), frame(V((.5, 0, .85))), 10, 6), "Steel", "Chest")
+    if p["gauntlet"]:                                # Jackpot's home-made gadget arm, on the left only
+        _, at, along, n = b["ArmLower_L"]
+        along = along.normalized()
+        side = along.cross(V((0, 1, 0))).normalized()
+        gear.add(lathe(at + along * n * .22, along, [(0, 0), (.046 * girth, 0), (.050 * girth, .012), (.045 * girth, n * .62), (0, n * .62)], 16), "Steel", "ArmLower_L")
+        for i in range(4):
+            gear.add(torus(at + along * n * (.34 + .09 * i), along, .049 * girth, .0075, 18, 6), "Copper", "ArmLower_L")
+        out = V((.75, -.55, .35)).normalized()
+        face = at + along * n * .52 + out * .052 * girth
+        gear.add(lathe(face, out, [(0, 0), (.030, 0), (.032, .014), (.026, .018), (0, .018)], 16), "Brass", "ArmLower_L")
+        gear.add(ellipsoid(face + out * .018, (.022, .022, .007), frame(out), 14, 6), "Lens", "ArmLower_L")
+        gear.add(limb(at + along * n * .28 + out * .050 * girth, at + along * n * .10 + out * .105 * girth, .006, .004, 6, 0), "SteelBright", "ArmLower_L")
+        gear.add(ellipsoid(at + along * n * .10 + out * .105 * girth, .011, seg=10, rings=6), "FlagRed", "ArmLower_L")
+    if p["tools"]:                                   # spanner and driver on the belt, in front of the wings
+        for x, y in ((.128, -.052), (-.128, -.052)):
+            c = V((x * w, y, -.030))
+            gear.add(limb(c, c + V((x * .12, -.004, -.110)), .0095, .0085, 8, 0), "SteelBright" if x > 0 else "FlagRed", "Hips")
+            if x > 0:
+                gear.add(torus(c + V((x * .13, -.004, -.128)), (0, 1, 0), .018, .0075, 14, 6), "SteelBright", "Hips")
+            else:
+                gear.add(limb(c + V((x * .12, -.004, -.110)), c + V((x * .18, -.004, -.165)), .0045, .0035, 6, 0), "SteelBright", "Hips")
+    if p["lucky_seven"]:                             # brass coin with a seven, on the strap over his heart
+        fn = plane((.070 * w, -.158, .176), (.030, .004, 0), (0, .006, .030))
+        gear.add(decal(fn, [(math.cos(math.tau * i / 20), math.sin(math.tau * i / 20)) for i in range(20)], (0, 0), .009, 1), "Brass", "Chest", True)
+        gear.add(decal(fn, [(-.48, .62), (.50, .62), (.50, .34), (.02, -.66), (-.32, -.66), (.12, .30), (-.48, .30)], (.25, .42), .014, 1), "FlagRed", "Chest", True)
+    if p["shoulder_cord"]:                           # braided cord from the right shoulder to the buttons
+        for drop in (0, .030):
+            pts = [V((-.120 * w, -.060, .245)), V((-.128 * w, -.120, .190 - drop)), V((-.085 * w, -.158, .150 - drop)), V((-.030 * w, -.152, .205))]
+            for p0, p1 in zip(pts, pts[1:]):
+                gear.add(limb(p0, p1, .0075, .0075, 8, 0), "Brass", "Chest")
     if p["back_roll"]:                               # groundsheet on the belt, clear of the wing roots
         at = V((0, .150, .005))
         gear.add(limb(at + V((-.085 * w, 0, 0)), at + V((.085 * w, 0, 0)), .040, .040, 14, 0), "Camo1", "Hips")

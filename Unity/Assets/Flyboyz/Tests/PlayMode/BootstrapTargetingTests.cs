@@ -70,12 +70,12 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator ClickAttacksAndTheMouseTakesTheViewBack()
+        public IEnumerator RightClickLocksAndTheMouseTakesTheViewBack()
         {
             yield return StartAt(12f, 0f);
             Targetable creature = Creature(flight.transform.position + new Vector3(1f, 0f, 9f));
             yield return Hold(0.2f);
-            yield return Click();
+            yield return PressLock();
             yield return Hold(0.5f);
             Assert.That(driver.Targeting.Current, Is.SameAs(creature));
             Assert.That(rig.TrackTarget, Is.SameAs(creature.Aim));
@@ -92,12 +92,76 @@ namespace Flyboyz.Tests.PlayMode
             yield return null;
             Assert.That(rig.TrackTarget, Is.SameAs(creature.Aim), "attacking turns back to it");
 
+            yield return Hold(0.5f);
+            yield return Turn(20f);
+            yield return PressLock();
+            yield return null;
+            Assert.That(rig.TrackTarget, Is.SameAs(creature.Aim), "right click turns back to it");
             yield return Hold(0.4f);
             yield return Turn(90f);
             Assert.That(driver.Targeting.Current, Is.Null, "looking away lets go");
             float yaw = rig.transform.eulerAngles.y;
             yield return Hold(0.3f);
             Assert.That(Mathf.DeltaAngle(yaw, rig.transform.eulerAngles.y), Is.EqualTo(0f).Within(0.1f));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ReticleShowsWhatCanBeLockedAndEscapeLetsGo()
+        {
+            yield return StartAt(12f, 0f);
+            rig.GetComponent<Camera>().aspect = 16f / 9f;
+            yield return Hold(0.2f);
+            Assert.That(driver.Targeting.Lockable, Is.Null);
+            Capture("ReticleIdle");
+
+            Targetable creature = Creature(flight.transform.position + new Vector3(1f, 0f, 9f));
+            yield return Hold(0.3f);
+            Assert.That(driver.Targeting.Lockable, Is.SameAs(creature));
+            Capture("ReticleReady");
+
+            yield return PressLock();
+            yield return Hold(0.5f);
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature));
+            Assert.That(driver.Targeting.Lockable, Is.Null, "already locked");
+            Capture("ReticleLocked");
+
+            yield return PressLock();
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature), "the lock button defends while locked");
+
+            yield return Hold(0.05f, Key.Escape);
+            Assert.That(driver.Targeting.Current, Is.Null);
+            Assert.That(rig.TrackTarget, Is.Null);
+            Assert.That(driver.Paused, Is.False);
+            yield return Hold(0.05f);
+            yield return Hold(0.05f, Key.Escape);
+            Assert.That(driver.Paused, Is.True, "with no lock, Escape pauses");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator StrikingWithoutALockLeavesTheCameraFree()
+        {
+            yield return StartAt(12f, 0f);
+            Targetable near = Creature(flight.transform.position + new Vector3(0.6f, 0f, 1.2f));
+            int hits = 0;
+            near.Hit += _ => hits++;
+            yield return null;
+            float yaw = rig.transform.eulerAngles.y;
+            yield return Click();
+            yield return Hold(0.4f);
+            Assert.That(hits, Is.EqualTo(1));
+            Assert.That(driver.Targeting.Current, Is.Null);
+            Assert.That(rig.TrackTarget, Is.Null);
+            Assert.That(Mathf.DeltaAngle(yaw, rig.transform.eulerAngles.y), Is.EqualTo(0f).Within(0.1f));
+
+            // A click that is still waiting must not take a lock made after it.
+            Targetable far = Creature(flight.transform.position + new Vector3(0f, 0f, 12f));
+            yield return Click();
+            yield return Click();
+            near.enabled = false;
+            yield return PressLock();
+            Assert.That(driver.Targeting.Current, Is.SameAs(far));
+            yield return Hold(0.5f);
+            Assert.That(driver.Targeting.Current, Is.SameAs(far));
         }
 
         private IEnumerator LockWithTab(Targetable creature)

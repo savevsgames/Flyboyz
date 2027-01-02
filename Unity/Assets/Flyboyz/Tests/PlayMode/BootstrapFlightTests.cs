@@ -383,9 +383,12 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
-        private IEnumerator Click()
+        /// <summary>Right click: locks, and defends while locked.</summary>
+        private IEnumerator PressLock() => Click(MouseButton.Right);
+
+        private IEnumerator Click(MouseButton button = MouseButton.Left)
         {
-            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(button));
             yield return null;
             InputSystem.QueueStateEvent(mouse, new MouseState());
             yield return null;

@@ -7,8 +7,9 @@ using UnityEngine;
 namespace Flyboyz.Presentation.Targeting
 {
     /// <summary>
-    /// Shows what TargetLock chose: the marker follows it every frame, and the camera turns to it on each new lock or
-    /// attack. When the player turns the mouse, the rig lets go and the lock stays until its target leaves the frame.
+    /// Shows what TargetLock chose: the marker follows it every frame, and the camera turns to it on each lock and
+    /// each attack on it. When the player turns the mouse, the rig lets go and the lock stays until its target leaves the frame.
+    /// An attack without a lock leaves the camera alone. The reticle shows while the player aims the view.
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(900)] // Before the rig and the marker.
@@ -35,6 +36,7 @@ namespace Flyboyz.Presentation.Targeting
             rig.TrackTarget = null;
             marker.SetLocked(null);
             marker.SetCandidate(null);
+            marker.SetReticle(false, false);
         }
 
         private void LateUpdate()
@@ -60,6 +62,8 @@ namespace Flyboyz.Presentation.Targeting
             Targetable candidate = targeting != null ? targeting.Candidate : null;
             marker.SetLocked(current != null ? current.Aim : null, current != null ? current.Radius : 0f);
             marker.SetCandidate(candidate != null ? candidate.Aim : null, candidate != null ? candidate.Radius : 0f);
+            marker.SetReticle(targeting != null && !driver.Paused && rig.TrackTarget == null,
+                targeting != null && targeting.Lockable != null);
         }
 
         private bool InFrame(Vector3 point)
@@ -91,7 +95,10 @@ namespace Flyboyz.Presentation.Targeting
 
         private void TrackStrike(Targetable target, StrikeKind kind, int count)
         {
-            Track(target);
+            if (targeting.Current == target)
+            {
+                Track(target);
+            }
         }
     }
 }

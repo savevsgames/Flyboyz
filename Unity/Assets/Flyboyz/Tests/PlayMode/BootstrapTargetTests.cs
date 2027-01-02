@@ -39,6 +39,9 @@ namespace Flyboyz.Tests.PlayMode
                 yield return Hold(.05f);
                 yield return Click();
                 Assert.That(requests, Is.Zero, "cursor recapture attacked");
+                yield return PressLock();
+                Assert.That(requests, Is.Zero, "locking attacked");
+                Assert.That(selection.Current, Is.SameAs(centre));
                 yield return Click();
                 Assert.That(selection.Current, Is.SameAs(centre));
                 Assert.That(hits, Is.Zero, "click hit before contact");
@@ -122,10 +125,10 @@ namespace Flyboyz.Tests.PlayMode
                 wall.transform.position = Spawn + Vector3.forward * 3;
                 wall.transform.localScale = new Vector3(4, 4, .25f);
                 Physics.SyncTransforms();
-                yield return Click();
+                yield return PressLock();
                 Assert.That(driver.Targeting.Current, Is.Null);
                 wall.SetActive(false);
-                yield return Click();
+                yield return PressLock();
                 Assert.That(driver.Targeting.Current, Is.SameAs(target));
                 wall.SetActive(true);
                 Physics.SyncTransforms();

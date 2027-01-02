@@ -31,6 +31,21 @@ namespace Flyboyz.Core
             IsBoosting = false;
         }
 
+        public bool TrySpend(float cost, BoostTuning tuning)
+        {
+            if (!tuning.Valid || !(cost >= 0 && cost <= 1)) throw new ArgumentException("Invalid attack cost");
+            if (cost == 0) return true;
+            if (remaining + 1e-7 < cost) return false;
+            remaining -= cost;
+            delay = tuning.Delay;
+            if (remaining <= 1e-7)
+            {
+                remaining = 0;
+                Available = IsBoosting = false;
+            }
+            return true;
+        }
+
         public void Step(bool movingBoost, BoostTuning tuning, float dt, bool focused = false)
         {
             if (!tuning.Valid || !(dt > 0) || float.IsInfinity(dt))

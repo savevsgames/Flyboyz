@@ -15,6 +15,43 @@ internal static partial class Program
     private static TargetSample At(float x, float y, float z, float distance, bool clear = true) =>
         new TargetSample(new Vector3(x, y, z), distance, clear);
 
+    private static void SpacingChecks()
+    {
+        const float spacing = SparringRing.PilotSpacing;
+        var forward = Vector3.UnitZ;
+        var far = forward * 8;
+        var near = forward * 3;
+        Check(SparringRing.PilotFraction(default, forward * 10, near) < .2f, "tunnelled through partner");
+        Check(SparringRing.PilotFraction(default, forward, near) == 1, "clipped clear travel");
+        Check(SparringRing.PilotFraction(default, -forward, forward) == 1 &&
+              SparringRing.PilotFraction(default, Vector3.UnitX, forward) == 1 &&
+              SparringRing.PilotFraction(default, forward, forward) == 0, "overlap exit");
+        Check(SparringRing.PilotFraction(default, forward, default) == 1, "coincident roots stuck");
+        foreach (int hz in new[] { 10, 30, 50, 144 })
+        foreach (bool obstructed in new[] { false, true })
+        {
+            Check(StrikeApproach.TryPlan(far, .75f, "StrikeDashPunch", 0, .35, 1f / hz,
+                out var dash), "spacing dash fixture");
+            Vector3 at = default;
+            for (int tick = 1; tick <= hz; ++tick)
+            {
+                Vector3 move = dash.Offset((double)tick / hz) - at;
+                float safe = SparringRing.PilotFraction(at, move, far);
+                if (obstructed) safe = Math.Min(safe, SparringRing.PilotFraction(at, move, near));
+                at += move * safe;
+            }
+            Check(obstructed ? Math.Abs(at.Z - (3 - spacing)) < .001f :
+                Math.Abs(at.Z - 6.7f) < .001f, "nearest contact and intended reach");
+        }
+        var diagonal = Vector3.Normalize(new Vector3(1, 2, 3));
+        var partner = diagonal * 3 + Vector3.Normalize(new Vector3(2, -1, 0)) * .9f;
+        var step = diagonal * 8;
+        var stop = step * SparringRing.PilotFraction(default, step, partner);
+        Check(Math.Abs(Vector3.Distance(stop, partner) - spacing) < .001f, "oblique first contact");
+        for (int i = 0; i < 300; i++) stop += step * SparringRing.PilotFraction(stop, step, partner);
+        Check(Vector3.Distance(stop, partner) >= spacing - .0001f && stop.Length() < 3, "rapid approach creep");
+    }
+
     private static void RingChecks()
     {
         Vector3 low = new Vector3(-26, -11, 0), high = new Vector3(26, 11, 32);
@@ -144,8 +181,11 @@ internal static partial class Program
         Check(aimedPartner.Apply(StrikeKind.Punch, 0, StrikeStyle.AimBonus) &&
             aimedPartner.Remaining == 2, "aim bonus once");
         var samples = new[] { At(0, 0, 10, 6), At(2, 0, 7, 3), At(0, 3, 9, 5) };
+        SpacingChecks();
         RingChecks();
         PressureChecks();
+        HeavyChecks();
+        WeaponChecks();
         var right = Vector2.UnitX;
         var up = Vector2.UnitY;
         int Pick(int current, Vector2 held = default, bool click = true) =>

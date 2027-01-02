@@ -52,6 +52,13 @@ namespace Flyboyz.Runtime
         public float CruiseSpeed => Tuning.Cruise;
         public FlyTime Clock { get; } = new FlyTime();
         public double EnemyTime => Clock.EnemyTime(Time.timeAsDouble);
+        internal bool TrySpendStamina(float cost)
+        {
+            if (!stamina.TrySpend(cost, boostTuning)) return false;
+            if (!stamina.Available && Clock.Active) Clock.Set(Time.timeAsDouble, true, true, false);
+            return true;
+        }
+
         private void Spend(bool movingBoost)
         {
             stamina.Step(movingBoost, boostTuning, Time.fixedDeltaTime, Clock.Active);
@@ -176,11 +183,43 @@ namespace Flyboyz.Runtime
             evadeLeft = 0;
         }
 
+        private float PartnerFraction(Vector3 from, Vector3 travel)
+        {
+            float fraction = 1;
+            foreach (var target in Targetable.Active)
+            {
+                if (target.gameObject.scene != gameObject.scene ||
+                    !target.TryGetComponent<PracticeEnemy>(out var partner) ||
+                    !partner.isActiveAndEnabled || partner.IsKnockedOut || target.transform.IsChildOf(transform)) continue;
+                fraction = Mathf.Min(fraction, SparringRing.PilotFraction(ToCore(from), ToCore(travel),
+                    ToCore(partner.transform.position)));
+            }
+            return fraction;
+        }
+
+        // Partners have no physics colliders. Keep the world sweep and restrict
+        // its requested segment against every partner, including non-targets.
+        private CollisionFlags MovePilot(Vector3 travel)
+        {
+            Vector3 from = transform.position;
+            float fraction = PartnerFraction(from, travel);
+            var flags = body.Move(travel * fraction);
+            if (flags != CollisionFlags.None)
+            {
+                // A wall can redirect the controller off the requested segment.
+                // Sweep back along the actual displacement if that slide cut a corner.
+                Vector3 actual = transform.position - from;
+                float safe = PartnerFraction(from, actual);
+                if (safe < 1) flags |= body.Move(actual * (safe - 1));
+            }
+            return fraction < 1 ? flags | CollisionFlags.Sides : flags;
+        }
+
         private void StepEvade()
         {
             float duration = Mathf.Min(Time.fixedDeltaTime, evadeLeft);
             Vector3 delta = evadeVelocity * duration;
-            body.Move(delta);
+            MovePilot(delta);
             current = transform.position;
             if ((current - previous - delta).sqrMagnitude > .0004f || evadeLeft - duration < .00001f)
                 EndEvade();
@@ -193,7 +232,18 @@ namespace Flyboyz.Runtime
         private Targetable destination;
         private Vector3 approachOrigin;
 
-        internal void CancelApproach() => destination = null;
+        private GrappleAnchor tether;
+        internal void CancelApproach() { destination = null; tether = null; }
+
+        internal bool Grapple(GrappleAnchor anchor)
+        {
+            if (IsEvading || anchor == null || destination != null || tether != null ||
+                !StrikeApproach.TryGrapple(ToCore(anchor.transform.position - current),
+                    Time.timeAsDouble, out approach)) return false;
+            approachOrigin = current;
+            tether = anchor;
+            return true;
+        }
 
         internal void Approach(Targetable target, string clip, double now, double contact)
         {
@@ -208,9 +258,10 @@ namespace Flyboyz.Runtime
 
         private bool StepApproach()
         {
-            if (destination == null) return false;
-            if (!destination.isActiveAndEnabled ||
-                Physics.Linecast(current, destination.Aim.position, 1 << 6, QueryTriggerInteraction.Ignore))
+            if (destination == null && tether == null) return false;
+            var goalPoint = tether != null ? tether.transform.position : destination.Aim.position;
+            if (!(tether != null ? tether.isActiveAndEnabled : destination.isActiveAndEnabled) ||
+                Physics.Linecast(current, goalPoint, 1 << 6, QueryTriggerInteraction.Ignore))
             {
                 CancelApproach();
                 return false;
@@ -218,12 +269,12 @@ namespace Flyboyz.Runtime
             Vector3 goal = approachOrigin + ToUnity(approach.Offset(Time.fixedTimeAsDouble));
             Vector3 travel = goal - current;
             // Stop if a partner moves away. A blocked sweep never retries through or around cover.
-            if (Vector3.Distance(goal, destination.Aim.position) > Vector3.Distance(current, destination.Aim.position) + .001f)
+            if (Vector3.Distance(goal, goalPoint) > Vector3.Distance(current, goalPoint) + .001f)
             {
                 CancelApproach();
                 return false;
             }
-            if (travel.sqrMagnitude > 1e-10f) body.Move(travel);
+            if (travel.sqrMagnitude > 1e-10f) MovePilot(travel);
             current = transform.position;
             Velocity = Vector3.zero;
             ground.Observe(SampleFloor(), NVec.Zero, lowHover);
@@ -264,7 +315,7 @@ namespace Flyboyz.Runtime
             previous = current;
             if (CurrentDrift.sqrMagnitude > 0)
             {
-                body.Move(CurrentDrift);
+                MovePilot(CurrentDrift);
                 previous = current = transform.position;
                 CurrentDrift = Vector3.zero;
             }
@@ -288,7 +339,7 @@ namespace Flyboyz.Runtime
             }
             WallNormal = SecondWallNormal = Vector3.zero;
             if (!walking) travel = SweepWalls(travel);
-            var flags = body.Move(travel);
+            var flags = MovePilot(travel);
             if (WallNormal != Vector3.zero) flags |= CollisionFlags.Sides;
             if ((flags & CollisionFlags.Above) != 0) ground.CancelLift();
             // A side sweep across a triangle seam can move the capsule vertically
@@ -296,7 +347,7 @@ namespace Flyboyz.Runtime
             if ((flags & CollisionFlags.Sides) != 0 && travel.y == 0f)
             {
                 float drift = transform.position.y - previous.y;
-                if (Mathf.Abs(drift) > 1e-6f) body.Move(Vector3.down * drift);
+                if (Mathf.Abs(drift) > 1e-6f) MovePilot(Vector3.down * drift);
             }
             current = transform.position;
             var actual = ToCore(current - previous);

@@ -109,6 +109,48 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        /// <summary>A swing can be interrupted like a block, so only a parry shows as having no way through.</summary>
+        [UnityTest, Timeout(60000)]
+        public IEnumerator TheMarksFollowWhatThePartnerDoes()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.3f));
+            var enemy = partner.GetComponent<PracticeEnemy>();
+            var marker = Camera.main.GetComponent<TargetMarker>();
+            const StrikeZone upper = StrikeZone.High | StrikeZone.Middle;
+            yield return Click(MouseButton.Right);
+            Assert.That(flight.GetComponent<TargetLock>().Current, Is.Not.Null);
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            try
+            {
+                foreach (var (state, guarded, closed) in new[]
+                {
+                    (EnemyState.Attacking, upper, StrikeZone.None),
+                    (EnemyState.Blocking, upper, StrikeZone.None),
+                    (EnemyState.Parrying, StrikeZone.None, StrikeZone.All)
+                })
+                {
+                    yield return WaitFor(() => enemy.State == state, 5f);
+                    Press(Key.LeftCtrl);
+                    yield return null;
+                    yield return null;
+                    Assert.That(enemy.State, Is.EqualTo(state));
+                    Assert.That(marker.ZonesShown, Is.True);
+                    Assert.That(marker.Guarded, Is.EqualTo(guarded), state + " guard");
+                    Assert.That(marker.Closed, Is.EqualTo(closed), state + " closed");
+                    Capture("SlowTime" + state);
+                    Press();
+                    yield return null;
+                }
+            }
+            finally
+            {
+                Press();
+                Object.DestroyImmediate(partner.gameObject);
+                Object.DestroyImmediate(defense);
+            }
+        }
+
         [UnityTest, Timeout(60000)]
         public IEnumerator TheMenuSlowsTheGameToACrawl()
         {

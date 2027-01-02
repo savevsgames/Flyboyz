@@ -136,6 +136,60 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        /// <summary>
+        /// In slow time a heavy attack is quicker than his swing. The reaction plays on after the attack is called off.
+        /// </summary>
+        [UnityTest, Timeout(60000)]
+        public IEnumerator AnInterruptedSwingKeepsItsReaction()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.4f));
+            var targeting = flight.GetComponent<TargetLock>();
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right)); // only locks
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            bool interrupted = false;
+            defense.Resolved += (_, result) => interrupted |= result == AttackOutcome.Interrupted;
+            try
+            {
+                yield return WaitFor(() => partner.Clip.StartsWith("Attack"), 1f);
+                Assert.That(partner.Clip, Does.StartWith("Attack"));
+                Press(Key.LeftCtrl);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                for (float t = 0f; !interrupted && t < 1.5f; t += Time.deltaTime)
+                {
+                    bool charge = t < 0.6f; // 0.15 to become heavy, then 0.35 at least
+                    if (!charge)
+                    {
+                        InputSystem.QueueStateEvent(mouse, new MouseState());
+                    }
+
+                    targeting.SetCombatInput(true, charge, StrikeZone.None);
+                    yield return null;
+                }
+
+                Assert.That(interrupted, Is.True);
+                for (float t = 0f; t < 0.2f; t += Time.deltaTime)
+                {
+                    targeting.SetCombatInput(true, false, StrikeZone.None);
+                    yield return null;
+                }
+
+                Assert.That(partner.Clip, Is.EqualTo("GuardBroken"));
+                Capture("HeavyInterrupt");
+            }
+            finally
+            {
+                Press();
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                targeting.Clear();
+                Object.DestroyImmediate(partner.gameObject);
+                Object.DestroyImmediate(defense);
+            }
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator ALostTargetEndsTheCharge()
         {

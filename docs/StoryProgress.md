@@ -27,7 +27,7 @@ Gaps: the club finale doesn't write to the story save. There is no New Game. Aft
 
 ## Milestones and checkpoints
 
-This is the order today, and Greg expects it to change. **Bold** IDs are new, the others are registered. Register new IDs in `Names.json` in the PR that first uses them.
+This is the order from Greg's story answers of January 2, 19:12 UTC, and he expects it to change again. **Bold** IDs are new, the others are registered. Register new IDs in `Names.json` in the PR that first uses them.
 
 | Chapter · place | Saved when | Event | After that, retry from |
 | --- | --- | --- | --- |
@@ -45,38 +45,45 @@ This is the order today, and Greg expects it to change. **Bold** IDs are new, th
 | | All four jobs done, **1 point** | `event.rescue.reunion` | Dry entrance, before the fight |
 | | Entrance fight won | `event.rescue.ambush` | Foot of the outhouse |
 | | Open air | `event.opening.surface` | Diamond grass |
-| | Title and the cut to Mantis seen | **`event.story.title`** | Safehouse |
-| 2 Safehouse · 01S | Jackpot hands over the staff | `event.jackpot.staff` | First fold of the curtain rail |
-| | The leak overheard | `event.story.rail_leak` | Mitt, by the exit |
+| | Title and the cut to Mantis seen | **`event.story.title`** | Stump entrance |
+| 2 I8 stump | News told, memorial for the General over | **`event.stump.news`** | Floor of the hall |
+| | Jackpot hands over the staff | `event.jackpot.staff` | First fold of the curtain rail |
+| | The leak overheard | `event.story.rail_leak` | Stump, by the exit |
 | 3 Lab · 02 | Breakout footage watched | **`event.lab.breakout`** | Under the pen clip |
 | | Staff complaint found | `event.story.archive` | Family attic |
 | 4 Family home · 02H | Mom told, she leaves | `event.attic.home` | In bed, before the warning |
-| | Moths and spiders beaten, he leaves, **1 point** | `event.attic.leave` | Mitt |
-| 5 Safehouse again · 01S | Pebble and reel taught | `event.jackpot.pebble`, `event.jackpot.reel` | Mitt, by the exit |
+| | Moths and spiders beaten, he leaves, **1 point** | `event.attic.leave` | Stump entrance |
+| 5 I8 stump again | The squad was attacked too, all alive, they thank him | **`event.stump.warned`** | Floor of the hall |
+| | Pebble and reel taught | `event.jackpot.pebble`, `event.jackpot.reel` | Stump, by the exit |
 | 6 Crossing and stall · 03, 09 | Fruit fly caught | `event.basket.caught` | Beside the basket |
 | | It talks | `event.basket.clue` | Cart track |
 | 7 Market mill · R1 | Carts stopped | **`event.mill.stopped`** | By the switch |
 | | Second chute seen, escaped, **1 point** | `event.story.mill_exit` | Lift yard |
 | 8 Mountain lift · R2 | Stiltz down | **`event.lift.stiltz`** | Lift yard |
 | | Second team seen, left | **`event.story.lift_exit`** | Farm edge |
-| 9 Local farms · 06 | Basket saved, field lost, squad splits | **`event.story.farm_lost`** | Ward approach |
-| 10 Fly hospital · 10 | The kid leaves Dad's bedside | **`event.story.ward`** | Ward exit |
-| 11 The squad returns | Each veteran back, any order | **`event.rally.veteran_01`** to **`_04`** | Where that veteran was met |
-| | All four back, **1 point** | worked out from the four | Rear fence of the club |
-| 12 Club · 04, 05 | Mom and Dad's call heard | **`event.story.call`** | Club front |
-| | Through the line and past the doormen | **`event.club.entered`** | Inside the door |
-| | Mantis's tanks blown, out of the vent | **`event.club.escaped`** | Rim lookout |
-| 13 Rim lookout · 11 | Mantis retreats | **`event.story.mantis_retreat`** | Ending |
-| | Credits | **`event.story.complete`** | Story menu |
+| 9 Local farms · 06 | Basket saved, field lost. The squad stays together | **`event.story.farm_lost`** | Approach to the stump |
+| 10 The stump falls | He reaches the stump under the moths | **`event.stump.reached`** | Edge of the stump |
+| | A few leaders out. Conquer gives up, the squad comes apart | **`event.stump.fallen`** | Ward approach |
+| 11 Fly hospital · 10 | The kid leaves Dad's bedside | **`event.story.ward`** | Ward exit |
+| 12 The squad returns | Each veteran back after a short talk | **`event.rally.veteran_01`** to **`_04`** | Where that veteran was met |
+| | All four back, **1 point** | worked out from the four | Club front |
+| 13 Club · 04 | Through the line and past the doormen | **`event.club.entered`** | Inside the door |
+| | Mom and Dad's call heard, midway through the push | **`event.club.call`** | Lab entrance |
+| 14 Longlegs's lab · 05 | Dr. Longlegs beaten | **`event.club.longlegs`** | In front of the tanks |
+| | Tanks blown, out of the vent | **`event.club.escaped`** | Rim lookout |
+| 15 Rim lookout · 11 | Mantis retreats | **`event.story.mantis_retreat`** | Ending |
+| 16 Ending | The club burns, credits, last flash of Mantis | **`event.story.complete`** | Story menu |
 
 Notes:
 
-- **Chapter 11 isn't settled.** Greg's scene for it is open. Four separate facts work whichever scene he chooses. Don't build the scene from this page.
+- **The stump replaces the catcher's mitt.** The mitt scenes stay playable until the stump exists. Event IDs don't change with the place.
+- **The squad returns because he earned it.** Greg: "he earns their trust over time", and "when hes the first one to rush into danger" they are reminded of his dad. Chapter 12 is four short talks, which are Fable's proposal, and no new rescues.
+- **Fable's reading:** the farms draw the squad away while the stump falls. The Mantis fight stays at the lookout, with the lab burning below, and the rest of the club burns in the ending.
 - **The tanks have no checkpoint between them.** Escape retries stay as `ClubEscape` has them, inside the scene.
 
 ## Chapter order needs one change
 
-`StoryRoute` sends the kid from the attic to the crossing and then to the safehouse. The game design and Atlas's map in #184 send him from the attic **back to the safehouse first**, then to the crossing. Use the second order. Jackpot then teaches the pebble and the reel before the first swarm and the first harvest site, as the weapons table says.
+`StoryRoute` sends the kid from the attic to the crossing and then to the safehouse. The game design and Atlas's map in #184 send him from the attic **back to the stump first**, then to the crossing. Use the second order. Jackpot then teaches the pebble and the reel before the first swarm and the first harvest site, as the weapons table says.
 
 Change the card text with it: the captive hasn't been caught yet on that visit, so it can't mention what he confirmed.
 
@@ -107,7 +114,7 @@ The menu, Continue, replay, points, squad and stats all read these rows. Order i
 - Dialogue that mentions an earlier scene belongs to the row order, so list it in the row's notes and check it when rows move.
 - A replay starts from a fresh ledger holding every fact from the rows before it, as now.
 
-**Who is with him.** Work it out from the facts and pass it to `SquadSupport.Leave` and `Rally`. Each job adds its veteran. He is alone in the attic and the ward. `event.story.farm_lost` sends all four away and each rally fact returns one.
+**Who is with him.** Work it out from the facts and pass it to `SquadSupport.Leave` and `Rally`. Each job adds its veteran. He is alone in the attic and the ward. `event.stump.fallen` sends all four away and each rally fact returns one. `event.story.farm_lost` sends nobody away.
 
 **Points: six for now.** Three exist. Add one each for `event.attic.leave`, `event.story.mill_exit` and all four rally facts. Which rows give points is data, and so are the total and the ranks per talent, because Greg may raise them. Six points fill all six ranks by the end of the story.
 
@@ -116,7 +123,7 @@ The menu, Continue, replay, points, squad and stats all read these rows. Order i
 
 **New Game.** Ask once, then move the old save, its backup and its stats to an archive name, as `OpeningDirector.Recover` does. One slot is enough for January.
 
-**Club finale.** Let `StoryPlayer` load it and record its three facts. `EntranceRevealed` fires before the kid goes in, so save `event.club.entered` when `ApproachStep.Aisle` is reached. The front changes with item 8 in #18, so connect it after that.
+**Club finale.** Let `StoryPlayer` load it and record its facts. `EntranceRevealed` fires before the kid goes in, so save `event.club.entered` when `ApproachStep.Aisle` is reached. The front changes with item 8 in #18, so connect it after that.
 
 ## Stats page
 

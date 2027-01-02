@@ -14,6 +14,11 @@ namespace Flyboyz.Presentation.FlightCamera
     {
         private const float SlimProbe = 0.4f;
 
+        // Turning the mouse this many degrees takes the view back from a target. Slower drift than the second number,
+        // in degrees per second, never adds up to it.
+        private const float TakeBackAngle = 12f;
+        private const float DriftRate = 15f;
+
         [SerializeField, Tooltip("Pivot under PresentationRoot, which Runtime interpolates every frame. Keep it clear of animation.")]
         private Transform cameraTarget;
 
@@ -33,8 +38,12 @@ namespace Flyboyz.Presentation.FlightCamera
         private Vector2 look;
         private Transform trackTarget;
         private int trackTargetId;
+        private float pull;
 
-        /// <summary>Optional target to keep in frame. Set null to release, or another target to switch.</summary>
+        /// <summary>
+        /// Optional target to keep in frame. Set null to release, or another target to switch. Becomes null by itself
+        /// when the player turns the view on purpose.
+        /// </summary>
         public Transform TrackTarget
         {
             get => trackTarget;
@@ -44,6 +53,7 @@ namespace Flyboyz.Presentation.FlightCamera
                 {
                     trackTarget = value;
                     trackTargetId++;
+                    pull = 0f;
                 }
             }
         }
@@ -108,6 +118,15 @@ namespace Flyboyz.Presentation.FlightCamera
             {
                 look = Vector2.zero;
                 return;
+            }
+
+            if (trackTarget != null)
+            {
+                pull = Mathf.Max(pull + look.magnitude - DriftRate * Time.unscaledDeltaTime, 0f);
+                if (pull > TakeBackAngle)
+                {
+                    TrackTarget = null;
+                }
             }
 
             var input = new FlightCameraInput

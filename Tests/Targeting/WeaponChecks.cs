@@ -16,7 +16,7 @@ internal static partial class Program
         {
             string path = Path.Combine(dir, "campaign.save");
             ProgressFile.Save(path, progress);
-            foreach (var id in new[] { Weapon.Staff, Weapon.Pebble, Weapon.Grapple })
+            foreach (var id in new[] { Weapon.Staff, Weapon.Pebble, Weapon.Reel })
             {
                 Check(kit.Teach(id) && !kit.Teach(id), "lesson is idempotent");
                 ProgressFile.Save(path, progress);
@@ -51,11 +51,29 @@ internal static partial class Program
         Check(pebble.Sweeps(default, aim, aim + Vector3.UnitX, .3f) &&
             !pebble.Sweeps(default, aim, Vector3.UnitX, .3f) && pebble.Push(false) > 0 &&
             pebble.Push(true) > pebble.Push(false), "pebble area centred on impact");
-        Check(StrikeApproach.TryGrapple(aim, 1, out var plan) && plan.Offset(1) == Vector3.Zero &&
-            Math.Abs(plan.Offset(plan.Contact).Z - 10.15f) < .001f, "grapple stops short");
-        Check(!StrikeApproach.TryGrapple(aim * 2, 1, out _) && !StrikeApproach.TryGrapple(default, 1, out _),
-            "anchor outside reach");
-        Check(WeaponRow.For(Weapon.Grapple).Pull(1) == 0 && WeaponRow.For(Weapon.Grapple).Pull(10) < 10,
-            "pull keeps space");
+        foreach (var weight in new[] { ReelWeight.Weak, ReelWeight.Equal, ReelWeight.Heavy })
+        {
+            var line = new FlyPaperReel();
+            Check(line.Loaded && !line.Hook() && line.Snare(weight) && line.Active &&
+                !line.Loaded && !line.Snare(weight), "only one tip per spool");
+            line.Step(-aim, .1f, out var targetMove, out var tow);
+            Check(targetMove == default && tow == default, "initial interruption");
+            line.Step(-aim, .4f, out targetMove, out tow);
+            if (weight == ReelWeight.Heavy)
+                Check(tow.Z > 0 && targetMove.X != 0 && targetMove.Z == 0, "tow and unbalance");
+            else
+                Check(tow == default && targetMove.Z < 0 && (targetMove.Y < 0) == (weight == ReelWeight.Weak),
+                    "drag light down or draw equal in");
+            Check(line.Hook() && line.Loaded && !line.Hook(), "hook reloads exactly once");
+            line.Step(Vector3.UnitX * 7, .25f, out targetMove, out tow);
+            Check(tow == default && targetMove.X > 0, "no pilot travel to hook");
+            line.Step(-aim, 0, out targetMove, out tow);
+            Check(line.Active && tow == default && targetMove == default, "pause");
+            line.Step(-aim, 10, out _, out tow);
+            Check(!line.Active && tow == default, "hook expires");
+            Check(line.Snare(weight), "retry");
+            line.Step(Vector3.UnitZ, 8, out var close, out tow);
+            Check(!line.Active && line.Loaded && close.Z == 0 && tow == default, "slack and timeout");
+        }
     }
 }

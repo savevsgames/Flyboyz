@@ -1,5 +1,3 @@
-using Flyboyz.Core;
-
 namespace Flyboyz.Presentation.Flight
 {
     /// <summary>
@@ -8,13 +6,16 @@ namespace Flyboyz.Presentation.Flight
     /// </summary>
     public sealed class LowHoverToggle
     {
+        /// <summary>How far below him a floor may be when the key is pressed. He sinks to it.</summary>
+        public const float Reach = 40f;
+
         public bool On { get; private set; }
 
         /// <param name="leaving">Boosting, climbing, or flying forward while looking up to take off.</param>
-        /// <param name="gap">Gap under the soles, FlightGround.Range or more when there is no floor in reach.</param>
+        /// <param name="gap">Gap under the soles, Reach or more when there is no floor in reach.</param>
         public bool Step(bool pressed, bool leaving, float gap)
         {
-            On = On != pressed && !leaving && gap < FlightGround.Range;
+            On = On != pressed && !leaving && gap < Reach;
             return On;
         }
 

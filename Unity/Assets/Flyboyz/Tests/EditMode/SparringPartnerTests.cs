@@ -39,6 +39,8 @@ namespace Flyboyz.Tests.EditMode
             Assert.That(partner.transform.localScale, Is.EqualTo(Vector3.one));
             Assert.That(target.Radius, Is.EqualTo(0.3f));
             Assert.That(target.Aim.parent.name, Is.EqualTo("Chest"));
+            SparringPartnerImport.LoadClips().First(clip => clip.name == "Hover")
+                .SampleAnimation(partner.GetComponentInChildren<Animator>().gameObject, 0f);
             Assert.That(Vector3.Distance(target.Aim.position, new Vector3(0f, 0.12f, 0f)), Is.LessThan(0.01f));
             Assert.That(partner.GetComponentsInChildren<Collider>(true), Is.Empty);
             Assert.That(partner.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials), Has.None.Null);

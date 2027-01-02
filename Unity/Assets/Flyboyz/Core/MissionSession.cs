@@ -11,6 +11,7 @@ namespace Flyboyz.Core
         public readonly CampaignProgress Progress;
         public readonly OpeningTriggers Triggers;
         public readonly FloodEscape Flood;
+        public readonly VeteranExit Exit;
         public OpeningDialogue Dialogue { get; private set; } = new OpeningDialogue();
         public bool MenuOpen { get; set; }
         public bool Paused => MenuOpen || Dialogue.HazardsPaused;
@@ -30,6 +31,7 @@ namespace Flyboyz.Core
             Triggers = new OpeningTriggers(Mission, rooms);
             Triggers.Fired += Record;
             Flood = new FloodEscape(Mission.Passage, survey);
+            Exit = new VeteranExit(progress, Mission.Passage, () => Changed?.Invoke());
         }
 
         public BasketMission Basket { get; private set; }
@@ -82,8 +84,12 @@ namespace Flyboyz.Core
         {
             Dialogue = new OpeningDialogue();
             Basket?.Retry();
+            Exit.Reset();
             var pocket = Flood.Retry();
             if (Finished) return Return;
+            if (Mission.Passage.Checkpoint == RescueCheckpoint.Rescued && Exit.Count == 0) return VeteranExit.Wake;
+            if (Mission.Passage.Checkpoint == RescueCheckpoint.Rescued && Exit.Count > 0)
+                return Exit.Count == 1 ? new Vector3(14,-108,-46) : VeteranExit.Strike;
             return Mission.Objective switch
             {
                 Arrival => Start,

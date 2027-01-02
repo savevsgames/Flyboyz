@@ -36,7 +36,7 @@ namespace Flyboyz.Core
             new OpeningLine(Seal, Dad, "DRAFT | Eyes on me, son. Keep those wings tucked.", true),
             new OpeningLine(Extract, Kid, "DRAFT | Where's my dad?", true),
             new OpeningLine(Extract, "actor.veteran_01", "DRAFT | That was the Commander's pod. Who's leading us out?", true),
-            new OpeningLine(Extract, Scout, "DRAFT | Stick with me, little brother. See that gap?", true),
+            new OpeningLine(Extract, Scout, "DRAFT | Jackpot needs a wing at the coils. Meet me at the vent, little brother.", true),
             new OpeningLine(Release, Kid, "DRAFT | Got it! Come through!", false),
             new OpeningLine(Reunion, Scout, "DRAFT | Five of us. Stay low. I'll slip ahead and check the vent.", true),
             new OpeningLine("event.basket.questions", Kid, "DRAFT | Who sent you to strip the fruit trees?", true),

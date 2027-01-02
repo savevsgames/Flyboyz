@@ -97,14 +97,27 @@ void Run(OpeningRooms rooms, string slot)
     Check(s.Mission.Complete(Extract, null, RescueMission.KidPod), "extraction");
     s.Applied(RescueCheckpoint.Rescued, false);
     Frozen();
-    Restore(Extract, Release, s.Flood.Pocket);
+    Restore(Extract, Release, VeteranExit.Wake);
     Check(s.Mission.Pilot == RescueMission.Kid && !s.Spend(Talent.Strength), "menu closed");
     s.MenuOpen = true;
     Frozen();
     Check(s.Spend(Talent.Strength) && s.Progress.Points == 1, "purchase");
     s.MenuOpen = false;
-    Restore(Extract, Release, s.Flood.Pocket);
+    Restore(Extract, Release, VeteranExit.Wake);
 
+    s.Exit.StrikePipe(true);
+    s.Exit.Step(VeteranExit.Switches[1], .1, true, false);
+    Check(s.Exit.Count == 0 && s.Exit.Switch == 0, "job skipped");
+    s.Exit.Step(VeteranExit.Switches[0], .1, true, false);
+    s.Exit.Step(VeteranExit.Switches[1], .1, true, false);
+    Check(s.Exit.Switch == 1, "live coil");
+    for (int i=1; i<3; i++) s.Exit.Step(VeteranExit.Switches[i], 1.1, true, false);
+    Restore("event.rescue.coils", Release, new Vector3(14,-108,-46));
+    s.Exit.StrikePipe(false);
+    Check(s.Exit.Count == 1 && s.Exit.Joined(2) && !s.Exit.Joined(1), "light moved pipe");
+    s.Exit.StrikePipe(true);
+    Restore("event.rescue.pipe", Release, VeteranExit.Strike);
+    Check(s.Exit.Count == 2 && s.Exit.Joined(1) && !s.Exit.Joined(3), "Tiny missing");
     var crossing = new RescuePassage();
     bool Cross()
     {
@@ -115,13 +128,15 @@ void Run(OpeningRooms rooms, string slot)
         () => s.Mission.Passage.UseFarFork(RescueMission.Kid));
     Check(!Fork(true) && Cross() && !Fork(false), "fork without crossing or fresh press");
     Check(s.Flood.Step(wet, wet, .5, s.Paused) == EscapeHit.Water, "water failure");
-    Check(s.Retry() == s.Flood.Pocket && s.Flood.Hit == EscapeHit.None &&
+    Check(s.Retry() == VeteranExit.Strike && s.Flood.Hit == EscapeHit.None &&
           !s.Mission.Passage.Across && !Fork(true), "crossing leaked through retry");
     Check(Cross() && Fork(true), "fork");
     Restore(Release, Reunion, s.Flood.Pocket);
 
-    Check(!RescuePassage.Occupancy(s.Mission.Passage, 15) &&
-          RescuePassage.Occupancy(s.Mission.Passage, 31), "reunion occupancy");
+    Check(s.Exit.Count == 3 && s.Exit.Joined(3) && !s.Exit.Joined(0), "Scout missing");
+    Check(!s.Exit.Step(VeteranExit.Brace,1,false,true) && !s.Exit.Step(default,1,false,true) &&
+        !s.Exit.Step(VeteranExit.Brace,1,false,true) && s.Exit.Step(VeteranExit.Brace,.5,false,true)
+        && s.Mission.Passage.FinishBrace(), "continuous brace");
     s.Applied(RescueCheckpoint.Regrouped, false);
     s.ReachSurface(MissionSession.Return);
     Check(s.Paused && !s.Finished, "surface during dialogue");
@@ -147,7 +162,7 @@ void Run(OpeningRooms rooms, string slot)
     s.ReachSurface(MissionSession.Return);
     s.ReachSurface(MissionSession.Return);
     Restore(MissionSession.Surface, null, MissionSession.Return);
-    Check(s.Finished && writes == 12 && s.Progress.Points == 2 &&
+    Check(s.Finished && writes == 14 && s.Progress.Points == 2 &&
           s.Progress.Rank(Talent.Strength) == 1, "duplicate award, save or lost purchase");
 }
 

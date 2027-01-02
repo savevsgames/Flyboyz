@@ -113,6 +113,9 @@ namespace Flyboyz.Runtime
             }
             level = pilot.gameObject.AddComponent<RescueLevel>();
             level.Bind(closed.Find("SerumLab/room.shiter.serum_lab"), pilot, veterans, null, Mission.Passage);
+            level.Exit = run.Exit;
+            pilot.GetComponent<SquadFollow>().Exit = run.Exit;
+            MakeJobs();
             level.Applied += Stage;
             run.Changed += Changed;
             weapons = pilot.gameObject.AddComponent<PilotWeaponry>();
@@ -192,7 +195,7 @@ namespace Flyboyz.Runtime
                 Mission.Step == OpeningStep.Ceremony ? 180 : Mission.Objective == Training ? 0 : -90;
             Guide();
             gate.SetActive(!run.Triggers.GateOpen);
-            level.RestorePlacement();
+            level.RestorePlacement(Mission.Passage.HandedOff ? at : (Vector3?)null);
             if (Mission.Step < OpeningStep.Sealed)
             {
                 for (int i = 0; i < veterans.Length; i++) veterans[i].position = Mark("pod_0" + (i+1)).position;
@@ -344,6 +347,12 @@ namespace Flyboyz.Runtime
                 return;
             }
             Vector3 p = pilot.transform.position;
+            if (Mission.Passage.HandedOff && run.Exit.Count < 4)
+            {
+                var use = map.FindAction("Interact", true);
+                if (run.Exit.Step(Point(p), Time.deltaTime, use.WasPressedThisFrame(), use.IsPressed()))
+                    level.FinishBrace();
+            }
             Engineering();
             Escort();
             Drill(p);
@@ -404,7 +413,7 @@ namespace Flyboyz.Runtime
             if (stop && !suspended) { oldScale = menu ? 1 : Time.timeScale; suspended = true; }
             if (stop) Time.timeScale = 0;
             else if (suspended) { Time.timeScale = oldScale; suspended = false; }
-            if (ready) ShowHazards();
+            if (ready) { ShowHazards(); ShowJobs(); }
         }
 
         private void OnDisable()
@@ -438,6 +447,64 @@ namespace Flyboyz.Runtime
             paint.SetColor("_Color",color);
             obj.GetComponent<Renderer>().SetPropertyBlock(paint);
             return obj;
+        }
+
+        private GameObject coils, pipe, floodDoor, braceDoor;
+        private Targetable pipeTarget;
+        private readonly GameObject[] evac = new GameObject[2];
+        // Pod order is Conquer, Tiny, Jackpot, Scout.
+        private readonly Vector3[] posts = {
+            new Vector3(40,-108,-48), new Vector3(22,-108,-48.5f),
+            new Vector3(9,-111,-49), new Vector3(29,-108,-48)
+        };
+
+        private void MakeJobs()
+        {
+            coils = Block("Jackpot relay", Vector3.zero, Vector3.one * .7f, Color.yellow);
+            floodDoor = Block("Flood door", new Vector3(17,-108,-46), new Vector3(1,10,8),Color.yellow,true);
+            pipe = Block("Tiny's pipe", new Vector3(25,-108,-45),new Vector3(1.4f,1.8f,9.6f),Color.red,true);
+            // Keep the strike point outside the world collider for the line-of-sight check.
+            var spot = Block("Strike here", new Vector3(23.7f,-108,-46),Vector3.one*.55f,Color.yellow);
+            spot.transform.SetParent(pipe.transform,true);
+            pipeTarget = spot.AddComponent<Targetable>();
+            for (int i=0; i<evac.Length; i++)
+                evac[i] = Block("Trapped fly",new Vector3(36+2*i,-108,-48),Vector3.one*.65f,Color.white);
+            pipeTarget.Hit += _ =>
+            {
+                if (!BlockInput) run.Exit.StrikePipe(pipeTarget.LastWeight == StrikeWeight.Heavy);
+            };
+            braceDoor = Block("Conquer's door", new Vector3(41,-108,-45),new Vector3(.6f,8,9.6f),Color.cyan,true);
+            foreach (var obj in new[] { coils, floodDoor, pipe, braceDoor }) obj.SetActive(false);
+        }
+
+        private void ShowJobs()
+        {
+            var jobs = run.Exit;
+            bool active = Mission.Passage.HandedOff && !run.Finished;
+            int n = jobs.Count;
+            coils.SetActive(active && n == 0);
+            floodDoor.SetActive(active && n == 0);
+            pipe.SetActive(active);
+            pipeTarget.gameObject.SetActive(active && n == 1);
+            for (int i=0; i<evac.Length; i++)
+            {
+                evac[i].SetActive(active && (n == 2 || n == 3));
+                if (n != 3) continue;
+                var queue = new Vector3(39-i*2,-109,-43);
+                evac[i].transform.position = Vector3.Lerp(queue,queue+Vector3.right*(4+i*2),
+                    Mathf.Clamp01((float)(jobs.Held/VeteranExit.Hold)*1.25f-.2f*i));
+            }
+            pipe.transform.position = new Vector3(25,n >= 2 ? -112 : -108,-45);
+            braceDoor.SetActive(active && n < 4);
+            braceDoor.transform.position = new Vector3(41,n == 3 && jobs.Held > 0 ? -103 : -108,-45);
+            if (!active) return;
+            if (n == 0)
+            {
+                coils.transform.position = World(VeteranExit.Switches[jobs.Switch]);
+                coils.transform.localScale = Vector3.one * (jobs.SafeNow ? .7f : 1.3f);
+            }
+            for (int i = 0; i < veterans.Length; i++)
+                if (!jobs.Joined(i)) veterans[i].position = posts[i];
         }
 
         private void MakeHazards()
@@ -505,6 +572,14 @@ namespace Flyboyz.Runtime
             if (run.Finished) return chase != null ? chase.Objective : "All five made it back to the diamond.";
             if (run.NeedsAmbush) return fight.Remaining == 0 ? "Take the squad to Engineering." :
                 $"Clear Engineering with the squad. Right click to call a target.   {fight.Remaining} left";
+            if (Mission.Passage.HandedOff && run.Exit.Count < 4)
+                return run.Exit.Count switch
+                {
+                    0 => $"Jackpot   Coil {run.Exit.Switch+1}/3   " + (run.Exit.SafeNow ? "OFF   E at the relay" : "LIVE   Wait"),
+                    1 => "Lt. Tiny   Face the pipe. Hold left click until charged, then release.",
+                    2 => Mission.Passage.Across ? "E   Open the vent for the Scout and evacuees" : "Help the Scout. Slip through the crack.",
+                    _ => $"Conquer   DRAFT | I’ve got it!    Hold E beside him   {run.Exit.Held/VeteranExit.Hold:P0}"
+                };
             return Mission.Objective switch
             {
                 Arrival => "Lead your son through the plank, over the bench and down the seat to the amber bars.",
@@ -514,7 +589,7 @@ namespace Flyboyz.Runtime
                     !noticed ? "Fly into the training ring" : $"Bandito drill   Wave {fight.Wave}   {fight.Remaining} left",
                 Ceremony => "Report to the serum lab. Assemble in front of pod 05.",
                 Seal => escort.AtMark ? "E   Get your son into pod 05!" : "Wait for your son beside pod 05.",
-                Extract => "E   Signal the squad to open the sealed pod",
+                Extract => "E   Signal the Scout to open the sealed pod",
                 Release => Mission.Passage.Across ? "E   Activate the far switch" : "Slip through the narrow crack in the door.",
                 Reunion => "Regroup with all four veterans at the lift.",
                 _ => "Escape through the exhaust. Cross the fan on green. Return to the diamond."
@@ -579,6 +654,12 @@ namespace Flyboyz.Runtime
                 if (shots.Sealing || shots.Briefing || shots.Waking || Mission.Pilot == null || Camera.main == null) return;
                 if (run.Finished ? chase == null || chase.Complete : path == null) return;
                 Vector3 aim = run.Finished ? chase.Target : path[waypoint];
+                if (Mission.Passage.HandedOff)
+                {
+                    if (run.Exit.Count == 0) aim = coils.transform.position;
+                    if (run.Exit.Count == 1) aim = pilot.transform.position.x < -7 ? new Vector3(-7,-108,-45) : World(VeteranExit.Strike);
+                    if (run.Exit.Count == 3) aim = World(VeteranExit.Brace);
+                }
                 Vector3 local = Camera.main.transform.InverseTransformPoint(aim);
                 var point = Camera.main.WorldToScreenPoint(aim);
                 float x = point.z <= 0 ? (local.x < 0 ? 0 : Screen.width) : point.x;

@@ -106,3 +106,5 @@ Run `dotnet run --project Tests/FlightSounds -c Release` for deterministic rende
 ### P8-FINALE-01 · ASTRA · January 2, 2027
 
 Original AI-assisted club approach for Flyboyz. ClubFinaleScene.cs and ClubFinale.cs generate an amber slit, dark shutter and four squad markers from Unity 6000.7.1f1 primitive cubes and default pipeline material. Version 1 uses deterministic JanuarySites sockets and the existing moth formation, club and Mantis trials. No external assets, new dependencies or audio. Generate locally with Make club finale after Bootstrap. The generated scene stays out of source control. Unity and release review pending.
+
+- P3 veteran exit markers, doors, pipe and evacuation cubes. Original Unity primitives by ASTRA with Codex using Greg’s sequence and ATLAS survey #200. No imported media.

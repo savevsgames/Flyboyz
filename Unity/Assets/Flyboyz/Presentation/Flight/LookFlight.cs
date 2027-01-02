@@ -11,10 +11,10 @@ namespace Flyboyz.Presentation.Flight
     public static class LookFlight
     {
         /// <summary>Looking this close to the horizon is exactly level, with a climb of exactly zero.</summary>
-        public const float LevelWithin = 6f;
+        public const float LevelWithin = 3f;
 
         /// <summary>From here on the flight angle is the view angle.</summary>
-        public const float TrueFrom = 15f;
+        public const float TrueFrom = 8f;
 
         /// <summary>On the floor, forward takes off only when looking up more than this.</summary>
         public const float TakeOffAbove = 25f;
@@ -31,8 +31,8 @@ namespace Flyboyz.Presentation.Flight
         // Keep boosted flares conservative for either profile.
         private static readonly FlightTuning Fastest = FlightTuning.Swift;
 
-        // Easing out of a descent, below the 52 units/s² the weaker brake can manage.
-        private const float FlareRate = 45f;
+        // Easing out of a descent, below the 104 units/s² the weaker brake can manage.
+        private const float FlareRate = 75f;
         private const float FlareSoftness = 4.5f;
 
         public struct Command
@@ -70,7 +70,7 @@ namespace Flyboyz.Presentation.Flight
         /// <param name="onFloor">Standing or walking, or asking for the near-ground stance.</param>
         /// <param name="gap">Gap under the soles, FlightGround.Range or more when there is no floor in reach.</param>
         public static Command Steer(
-            float strafe, float forward, float climb, float pitch, bool boost, bool onFloor, float gap, float cruiseSpeed = 12f)
+            float strafe, float forward, float climb, float pitch, bool boost, bool onFloor, float gap, float cruiseSpeed = 24f)
         {
             var level = new Command { Forward = forward, Strafe = strafe, Climb = climb };
             float angle = Angle(pitch);

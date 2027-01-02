@@ -16,12 +16,12 @@ namespace Flyboyz.Presentation.FlightCamera
         public float FastFieldOfView = 72f;
 
         // Speeds at which the boom and field of view start and finish widening.
-        public float CruiseSpeed = 8f;
-        public float FastSpeed = 20f;
+        public float CruiseSpeed = 14f;
+        public float FastSpeed = 34f;
         public float SpeedResponseTime = 0.35f;
 
         // The camera trails the pivot. MaxLag is a soft ceiling that is approached but never reached.
-        public float LagTime = 0.1f;
+        public float LagTime = 0.04f;
         public float MaxLag = 2.3f;
 
         // Short of 90 so the horizon never flips and yaw always stays meaningful.
@@ -70,6 +70,6 @@ namespace Flyboyz.Presentation.FlightCamera
         public float LiftFieldOfView = 78f;
 
         // A larger single-step move is treated as a respawn or character switch and snaps.
-        public float SnapDistance = 10f;
+        public float SnapDistance = 20f;
     }
 }

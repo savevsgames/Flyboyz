@@ -17,25 +17,25 @@ namespace Flyboyz.Tests.EditMode
         public void Create() => selector = new FlightClipSelector();
 
         [TestCase(0f, 0f, 0f, FlightClipSelector.Hover)]
-        [TestCase(10f, 0f, 0f, FlightClipSelector.FlyForward)]
-        [TestCase(12f, 0f, 0f, FlightClipSelector.FlyForward)] // Swift cruise is not boost
-        [TestCase(20f, 0f, 0f, FlightClipSelector.Boost)]
-        [TestCase(0f, 10f, 0f, FlightClipSelector.Climb)]
-        [TestCase(0f, -10f, 0f, FlightClipSelector.Dive)]
-        [TestCase(7.07f, 7.07f, 0f, FlightClipSelector.FlyForward)]
-        [TestCase(5f, 8.66f, 0f, FlightClipSelector.FlyForward)] // 60 degrees, he tilts instead
-        [TestCase(5f, -8.66f, 0f, FlightClipSelector.FlyForward)]
-        [TestCase(10f, 17.3f, 0f, FlightClipSelector.Boost)]
-        [TestCase(10f, 0f, 150f, FlightClipSelector.BankRight)]
-        [TestCase(10f, 0f, -150f, FlightClipSelector.BankLeft)]
-        [TestCase(20f, 0f, 150f, FlightClipSelector.Boost)]
+        [TestCase(20f, 0f, 0f, FlightClipSelector.FlyForward)]
+        [TestCase(24f, 0f, 0f, FlightClipSelector.FlyForward)] // Swift cruise is not boost
+        [TestCase(40f, 0f, 0f, FlightClipSelector.Boost)]
+        [TestCase(0f, 20f, 0f, FlightClipSelector.Climb)]
+        [TestCase(0f, -20f, 0f, FlightClipSelector.Dive)]
+        [TestCase(14.14f, 14.14f, 0f, FlightClipSelector.FlyForward)]
+        [TestCase(10f, 17.3f, 0f, FlightClipSelector.FlyForward)] // 60 degrees, he tilts instead
+        [TestCase(10f, -17.3f, 0f, FlightClipSelector.FlyForward)]
+        [TestCase(20f, 34.6f, 0f, FlightClipSelector.Boost)]
+        [TestCase(20f, 0f, 150f, FlightClipSelector.BankRight)]
+        [TestCase(20f, 0f, -150f, FlightClipSelector.BankLeft)]
+        [TestCase(40f, 0f, 150f, FlightClipSelector.Boost)]
         public void SteadyMotionPicksItsClip(float horizontal, float vertical, float turnRate, string clip)
         {
             Assert.That(Hold(horizontal, vertical, 0.5f, turnRate), Is.EqualTo(clip));
         }
 
-        [TestCase(10f)]
         [TestCase(20f)]
+        [TestCase(40f)]
         public void StoppingFromSpeedBrakesOnceThenHovers(float speed)
         {
             Hold(speed, 0f, 2f);
@@ -46,11 +46,11 @@ namespace Flyboyz.Tests.EditMode
             Assert.That(Hold(0f, 0f, 2f), Is.EqualTo(FlightClipSelector.Hover));
         }
 
-        [TestCase(10f, 0.3f, FlightClipSelector.Hover)]
-        [TestCase(10f, 1.2f, FlightClipSelector.Hover)]
-        [TestCase(10f, 1.7f, FlightClipSelector.BrakeToHover)]
-        [TestCase(20f, 0.4f, FlightClipSelector.Hover)]
-        [TestCase(20f, 1f, FlightClipSelector.BrakeToHover)]
+        [TestCase(20f, 0.3f, FlightClipSelector.Hover)]
+        [TestCase(20f, 1.2f, FlightClipSelector.Hover)]
+        [TestCase(20f, 1.7f, FlightClipSelector.BrakeToHover)]
+        [TestCase(40f, 0.4f, FlightClipSelector.Hover)]
+        [TestCase(40f, 1f, FlightClipSelector.BrakeToHover)]
         public void OnlyALongEnoughFlightEndsInAFullStop(float speed, float seconds, string clip)
         {
             Hold(0f, 0f, 1f);
@@ -64,8 +64,8 @@ namespace Flyboyz.Tests.EditMode
         {
             for (int i = 0; i < 6; i++)
             {
-                Hold(10f, 0f, 0.5f);
-                SlowDown(10f);
+                Hold(20f, 0f, 0.5f);
+                SlowDown(20f);
                 Assert.That(Hold(0f, 0f, 0.4f), Is.EqualTo(FlightClipSelector.Hover));
             }
         }
@@ -74,8 +74,8 @@ namespace Flyboyz.Tests.EditMode
         public void TheFullStopDistanceCanBeTuned()
         {
             selector.FullStopDistance = 3f;
-            Hold(10f, 0f, 0.5f);
-            SlowDown(10f);
+            Hold(20f, 0f, 0.5f);
+            SlowDown(20f);
             Assert.That(Hold(0f, 0f, 0.2f), Is.EqualTo(FlightClipSelector.BrakeToHover));
         }
 
@@ -89,20 +89,20 @@ namespace Flyboyz.Tests.EditMode
         [Test]
         public void ReversingDirectionNeverHovers()
         {
-            Hold(10f, 0f, 0.5f);
-            for (float v = 10f; v > -10f; v -= 50f * Frame)
+            Hold(20f, 0f, 0.5f);
+            for (float v = 20f; v > -20f; v -= 100f * Frame)
             {
                 Assert.That(selector.Step(Mathf.Abs(v), 0f, 0f, Frame), Is.EqualTo(FlightClipSelector.FlyForward));
             }
         }
 
         // Each pair straddles the point where a clip starts, so a single threshold would flicker.
-        [TestCase(13.5f, 0f, 14.5f, 0f, 0f, 0f)]
+        [TestCase(27f, 0f, 29f, 0f, 0f, 0f)]
         [TestCase(2f, 0f, 3f, 0f, 0f, 0f)]
         [TestCase(7f, 6.5f, 6.5f, 7f, 0f, 0f)]
         [TestCase(3f, 9f, 3f, 9.6f, 0f, 0f)]
         [TestCase(3f, -9f, 3f, -9.6f, 0f, 0f)]
-        [TestCase(10f, 0f, 10f, 0f, 90f, 110f)]
+        [TestCase(20f, 0f, 20f, 0f, 90f, 110f)]
         public void WobbleAtAThresholdChangesTheClipAtMostOnce(
             float h1, float v1, float h2, float v2, float turn1, float turn2)
         {
@@ -185,7 +185,7 @@ namespace Flyboyz.Tests.EditMode
         {
             Floor(1.056f, 0.5f);
             Near(2f, 1f, 0.05f, 0.05f);
-            Assert.That(Hold(20f, 3f, 0.2f), Is.EqualTo(FlightClipSelector.Boost));
+            Assert.That(Hold(40f, 3f, 0.2f), Is.EqualTo(FlightClipSelector.Boost));
         }
 
         [Test]
@@ -245,7 +245,7 @@ namespace Flyboyz.Tests.EditMode
         public void StanceNeedsTheFloorCloseAndASlowGlide()
         {
             Assert.That(Near(0f, 0f, 0.36f, 0.5f), Is.EqualTo(FlightClipSelector.Hover), "boots would stand on air");
-            Assert.That(Near(10f, 0f, 0.05f, 0.5f), Is.EqualTo(FlightClipSelector.FlyForward), "a fast skim is flight");
+            Assert.That(Near(20f, 0f, 0.05f, 0.5f), Is.EqualTo(FlightClipSelector.FlyForward), "a fast skim is flight");
         }
 
         [Test]
@@ -260,7 +260,7 @@ namespace Flyboyz.Tests.EditMode
 
         private void SlowDown(float speed)
         {
-            for (float v = speed; v > 0f; v -= 80f * Frame)
+            for (float v = speed; v > 0f; v -= 160f * Frame)
             {
                 selector.Step(v, 0f, 0f, Frame);
             }

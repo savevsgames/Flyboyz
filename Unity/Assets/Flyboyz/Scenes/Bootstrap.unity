@@ -20122,10 +20122,10 @@ MonoBehaviour:
     Height: 0.9
     FieldOfView: 60
     FastFieldOfView: 72
-    CruiseSpeed: 8
-    FastSpeed: 20
+    CruiseSpeed: 14
+    FastSpeed: 34
     SpeedResponseTime: 0.35
-    LagTime: 0.1
+    LagTime: 0.04
     MaxLag: 2.3
     MaxPitch: 80
     ClimbAssistPitch: 0
@@ -20150,7 +20150,7 @@ MonoBehaviour:
     TrackMinPitch: -65
     TrackShoulder: 2.1
     TrackBlendTime: 0.2
-    SnapDistance: 10
+    SnapDistance: 20
 --- !u!114 &1644956986
 MonoBehaviour:
   m_ObjectHideFlags: 0

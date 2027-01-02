@@ -29,7 +29,7 @@ namespace Flyboyz.Presentation.Flight
 
         [SerializeField] private float fadeSeconds = 0.15f;
         [SerializeField, Min(0f), Tooltip("Units flown before a stop plays the full air brake. 15 is 1.5 s of cruise.")]
-        private float fullStopDistance = 15f;
+        private float fullStopDistance = 30f;
 
         [SerializeField, Tooltip("Fade into Hover after a shorter flight.")] private float settleSeconds = 0.25f;
 

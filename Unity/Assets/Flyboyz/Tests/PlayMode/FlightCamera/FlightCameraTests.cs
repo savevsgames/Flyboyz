@@ -53,6 +53,7 @@ namespace Flyboyz.Tests.PlayMode
             FlightCameraPreview preview = Spawn("Preview").AddComponent<FlightCameraPreview>();
             CourseProbe probe = Spawn("Probe").AddComponent<CourseProbe>();
             probe.Preview = preview;
+            preview.Rig.GetComponent<Camera>().aspect = 16f / 9f; // Matches the pictures.
 
             while (!probe.Finished)
             {

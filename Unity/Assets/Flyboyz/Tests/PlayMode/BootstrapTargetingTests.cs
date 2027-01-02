@@ -43,8 +43,9 @@ namespace Flyboyz.Tests.PlayMode
             yield return StartAt(12f, 0f);
             Transform creature = Creature(flight.transform.position + new Vector3(0f, 0f, 4f));
             TargetMarker marker = Lock(creature);
-            marker.SetCandidate(Creature(flight.transform.position + new Vector3(9f, 4f, 10f)));
-            yield return Hold(0.3f);
+            marker.SetCandidate(Creature(flight.transform.position + new Vector3(6f, 3f, 9f)));
+            yield return Hold(0.5f);
+            Capture("LockCandidate");
             yield return Hold(1f, Key.D);
             Capture("LockCircle");
             yield return Hold(1f, Key.D);
@@ -58,6 +59,8 @@ namespace Flyboyz.Tests.PlayMode
 
         private TargetMarker Lock(Transform creature)
         {
+            // Pictures are 16:9, and the marker is laid out before they are taken.
+            rig.GetComponent<Camera>().aspect = 16f / 9f;
             TargetMarker marker = rig.gameObject.AddComponent<TargetMarker>();
             marker.SetLocked(creature);
             rig.TrackTarget = creature;

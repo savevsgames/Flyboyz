@@ -8,8 +8,8 @@ namespace Flyboyz.Presentation.Targeting
 {
     /// <summary>
     /// Thins wings close to the camera: those of the locked or next target, which can fill half the view in first
-    /// person, and his own when a wall pushes the camera in. The clear parts fade and the dark veins stay, so the wings still read as wings.
-    /// From the normal distance none of this shows.
+    /// person, and his own when a wall pushes the camera in. The clear parts
+    /// fade and the dark veins stay, so the wings still read as wings. From the normal distance none of this shows.
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(1100)] // After FlightCameraRig has placed the camera.
@@ -22,6 +22,7 @@ namespace Flyboyz.Presentation.Targeting
 
         private readonly Dictionary<Component, Renderer[]> wings = new Dictionary<Component, Renderer[]>();
         private readonly HashSet<Component> thinned = new HashSet<Component>();
+        private readonly List<Component> dropped = new List<Component>();
         private MaterialPropertyBlock block;
 
         /// <summary>Share of the normal opacity at a distance from the camera.</summary>
@@ -44,14 +45,27 @@ namespace Flyboyz.Presentation.Targeting
             Thin(self, self != null ? self.transform : null);
             Thin(locked, locked != null ? locked.Aim : null);
             Thin(next, next != null ? next.Aim : null);
-            foreach (Component creature in thinned.Where(creature => creature != self && creature != locked && creature != next).ToArray())
+
+            // Forget the others, destroyed ones included.
+            foreach (Component creature in wings.Keys)
             {
-                thinned.Remove(creature);
-                if (creature != null)
+                if (creature == null || (creature != self && creature != locked && creature != next))
+                {
+                    dropped.Add(creature);
+                }
+            }
+
+            foreach (Component creature in dropped)
+            {
+                if (thinned.Remove(creature) && creature != null)
                 {
                     Show(creature, 1f);
                 }
+
+                wings.Remove(creature);
             }
+
+            dropped.Clear();
         }
 
         private void Thin(Component creature, Transform middle)

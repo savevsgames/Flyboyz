@@ -1,3 +1,4 @@
+using System;
 using Flyboyz.Core;
 using Flyboyz.Runtime;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace Flyboyz.Presentation.Menu
 
         private const float DesignHeight = 1080f;
 
+        private static readonly Weapon[] Slots = (Weapon[])Enum.GetValues(typeof(Weapon));
+
         private static readonly (string Key, string Action)[] Keys =
         {
             ("Left click", "Light attack"),
@@ -24,7 +27,7 @@ namespace Flyboyz.Presentation.Menu
             ("Hold Ctrl", "Slow time. Mouse up or down to aim"),
             ("Space", "Dodge"),
             ("Tab", "Switch target"),
-            ("1 to 4", "Change gear, with this menu closed"),
+            ("1 to " + Slots.Length, "Change gear, with this menu closed"),
             ("Shift", "Fly faster"),
             ("C", "Hover near the ground, on or off"),
             ("Mouse wheel", "Zoom"),
@@ -32,8 +35,8 @@ namespace Flyboyz.Presentation.Menu
             ("M", "Close this menu")
         };
 
-        // By slot. A slot stays empty until he has learned to use its gear.
-        private static readonly string[] Gear = { "Fists", "Toothpick staff", "Pebble on floss", "Fly paper reel" };
+        // By slot, past the gear that Weapon lists so far. A slot stays empty until he has learned to use its gear.
+        private static readonly string[] Gear = { "Fists", "Toothpick staff", "Pebble on floss", "Fly paper reel", "Needle", "Nunchucks" };
 
         private GUIStyle title, text, faint;
         private PilotWeaponry weapons;
@@ -87,7 +90,7 @@ namespace Flyboyz.Presentation.Menu
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
             // To the left, so that he stays in view.
-            var panel = new Rect(60f, 90f, 880f, 920f);
+            var panel = new Rect(60f, 45f, 880f, 990f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
                 new Color(0.05f, 0.04f, 0.03f, 0.85f), 0f, 0f);
 
@@ -96,9 +99,9 @@ namespace Flyboyz.Presentation.Menu
             Line(ref y, text, "Fly-Kwan-Do");
             y += 24f;
             Line(ref y, title, "Gear");
-            for (int slot = 1; slot <= 4; slot++)
+            foreach (Weapon item in Slots)
             {
-                var item = (Weapon)slot;
+                int slot = (int)item;
                 bool has = weapons != null ? weapons.Has(item) : item == Weapon.Unarmed;
                 bool held = item == (weapons != null ? weapons.Selected : Weapon.Unarmed);
                 Line(ref y, held ? text : faint, slot + "   " + (has ? Gear[slot - 1] : "Empty") + (held ? ", in use" : ""));

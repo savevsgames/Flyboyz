@@ -22,11 +22,15 @@ namespace Flyboyz.Runtime
         public event Action<Targetable> TargetChanged;
         public event Action<Targetable, StrikeKind, int> StrikeRequested;
 
+        private FlightController pilot;
+        private void Awake() => pilot = GetComponent<FlightController>();
+
         private void OnDisable() => Clear();
 
         public void Clear()
         {
             Candidate = null;
+            if (pilot != null) pilot.CancelApproach();
             chain.Reset();
             strikes.Reset();
             SetCurrent(null);
@@ -57,7 +61,7 @@ namespace Flyboyz.Runtime
                 if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
                     !contact.transform.IsChildOf(transform) && InReach(contact) &&
                     Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
-                    contact.Receive(strikes.Kind);
+                    contact.Receive(strikes.Kind, transform.position);
                 if (!isActiveAndEnabled) return;
             }
             targets.Clear();
@@ -109,6 +113,7 @@ namespace Flyboyz.Runtime
             Vector3 delta = recipient.Aim.position - transform.position;
             float elevation = Mathf.Atan2(delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
             strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance);
+            if (pilot != null) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
             StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }
 

@@ -108,6 +108,49 @@ internal static class Program
         sequence.Queue("b");
         sequence.Reset();
         Check(sequence.TakeContact(4) == null && sequence.TakeReady(4) == null, "clear cancels both");
+        foreach (var (angle, floor) in new[] { (0, false), (70, false), (-70, false), (0, true) })
+        foreach (var kind in new[] { StrikeKind.Punch, StrikeKind.Kick })
+        {
+            sequence.Start("partner", kind, false, 2, angle, floor);
+            float radians = angle * MathF.PI / 180;
+            var aim = new Vector3(0, MathF.Sin(radians), MathF.Cos(radians)) * (floor ? 2.6f : 9.5f);
+            var metadata = export.RootElement.GetProperty("moves").GetProperty(sequence.Clip);
+            double start = 2 + metadata.GetProperty("travel")[0][0].GetDouble();
+            double hit = 2 + metadata.GetProperty("contact_times")[0].GetDouble();
+            Check(StrikeApproach.TryPlan(aim, .75f, sequence.Clip, 2, sequence.FirstContact, .02f, out var plan),
+                "approach " + sequence.Clip);
+            Check(plan.Offset(start).Length() < .0001f, "windup");
+            for (int phase = 0; phase < 20; phase++)
+            {
+                double t = 2 + phase * .001;
+                float remaining = aim.Length();
+                for (; t <= hit; t += .02)
+                {
+                    float next = Vector3.Distance(plan.Offset(t), aim);
+                    Check(next <= remaining + .0001f && next >= 1.299f, "monotone stop");
+                    remaining = next;
+                }
+                Check(Math.Abs(remaining - 1.3f) < .001f, "within reach on contact");
+            }
+        }
+        foreach (float z in new[] { 0, 1.8f, 10.1f, float.PositiveInfinity, float.NaN })
+            Check(!StrikeApproach.TryPlan(new Vector3(0, 0, z), .75f, "StrikeDashPunch", 0, .34, .02f, out _),
+                "no unsafe dash");
+        var partners = new[] { new PracticeHealth(), new PracticeHealth(), new PracticeHealth() };
+        foreach (var partner in partners)
+        {
+            Check(partner.Remaining == 4 && !partner.IsStaggered(0), "fresh partner");
+            Check(partner.Apply(StrikeKind.Punch, 1) && partner.Remaining == 3, "punch");
+            Check(partner.IsStaggered(1.29) && !partner.IsStaggered(1.3), "stagger expires");
+            Check(partner.Apply(StrikeKind.Punch, 1.4) && partner.Apply(StrikeKind.Kick, 1.8), "finish");
+            Check(partner.KnockedOut && !partner.IsStaggered(1.81) &&
+                !partner.Apply(StrikeKind.Kick, 2) && partner.Remaining == 0, "only one knockout");
+        }
+        foreach (var partner in partners)
+        {
+            partner.Reset();
+            Check(!partner.KnockedOut && partner.Remaining == 4 && !partner.IsStaggered(0), "replay");
+        }
         var chain = new StrikeChain();
         Check(chain.Press(0) == StrikeKind.Punch && chain.Press(.25) == StrikeKind.Punch &&
             chain.Press(.6) == StrikeKind.Kick && chain.Count == 3, "punch punch kick");

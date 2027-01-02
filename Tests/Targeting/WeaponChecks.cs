@@ -16,7 +16,7 @@ internal static partial class Program
         {
             string path = Path.Combine(dir, "campaign.save");
             ProgressFile.Save(path, progress);
-            foreach (var id in new[] { Weapon.Staff, Weapon.Pebble, Weapon.Reel })
+            foreach (var id in new[] { Weapon.Staff, Weapon.Pebble, Weapon.Reel, Weapon.Needle, Weapon.Nunchucks })
             {
                 Check(kit.Teach(id) && !kit.Teach(id), "lesson is idempotent");
                 ProgressFile.Save(path, progress);
@@ -38,11 +38,23 @@ internal static partial class Program
                 button.Sample(1.20, false, false);
                 Check(strike.Advance(1.52, button) && strike.Clip == row.HeavyClip &&
                     Math.Abs(stamina.Value - (1 - row.Cost)) < .0001, "row heavy");
-                Check(strike.TakeContact(1.52 + row.Contact) == "actor", "heavy connects");
+                Check(strike.TakeContact(1.52 + row.HeavyContact) == "actor", "heavy connects");
             }
         }
         finally { Directory.Delete(dir, true); }
 
+        var combo = new StrikeSequence<string>();
+        combo.Start("foe", StrikeKind.Punch, true, 0, count: 2, weapon: Weapon.Needle);
+        Check(combo.Clip == "NeedleThrust" && combo.TakeContact(.19) == null && combo.TakeContact(.20) == "foe", "needle thrust");
+        combo.Start("foe", StrikeKind.Punch, true, 0, count: 2, weapon: Weapon.Nunchucks);
+        Check(combo.Clip == "NunchuckFlurry", "flurry");
+        foreach (double mark in new[] { .16, .30, .44 })
+            Check(combo.TakeContact(mark - .001) == null && combo.TakeContact(mark) == "foe", "three separate marks");
+        Check(combo.TakeContact(1) == null, "no fourth contact");
+        combo.Start("foe", StrikeKind.Punch, true, 0, count: 2, weapon: Weapon.Nunchucks);
+        Check(combo.TakeContact(1) == "foe" && combo.TakeContact(1) == "foe" && combo.TakeContact(1) == "foe" &&
+            combo.TakeContact(1) == null, "late frame drains exactly three");
+        Check(WeaponRow.For(Weapon.Reel).LightClip == "ReelFire" && WeaponRow.For(Weapon.Reel).Contact == .22, "reel cue");
         var staff = WeaponRow.For(Weapon.Staff);
         var pebble = WeaponRow.For(Weapon.Pebble);
         Vector3 aim = Vector3.UnitZ * 12;

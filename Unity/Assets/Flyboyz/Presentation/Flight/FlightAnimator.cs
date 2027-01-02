@@ -37,6 +37,7 @@ namespace Flyboyz.Presentation.Flight
         private const float HoldFadeSeconds = 0.1f;
         private const float FloorTurnSpeed = 0.25f;
         private const float WalkBlendSeconds = 0.05f;
+        private const float TurnRateSeconds = 0.12f;
 
         private readonly FlightClipSelector selector = new FlightClipSelector();
         private readonly Dictionary<string, float> clipLengths = new Dictionary<string, float>();
@@ -247,7 +248,8 @@ namespace Flyboyz.Presentation.Flight
                 yaw = Mathf.Repeat(yaw + Mathf.DeltaAngle(yaw, Heading(toTarget)) * blend, 360f);
             }
 
-            turnRate = Mathf.Lerp(turnRate, step / deltaTime, blend);
+            // Smoothed on its own, so a quick body does not make the banking flicker with uneven mouse movement.
+            turnRate = Mathf.Lerp(turnRate, step / deltaTime, 1f - Mathf.Exp(-deltaTime / TurnRateSeconds));
         }
 
         private bool TryGetTarget(out Vector3 toTarget)

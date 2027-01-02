@@ -18,7 +18,8 @@ namespace Flyboyz.Runtime
         private readonly StrikeChain chain = new StrikeChain();
 
         private readonly StrikeSequence<Targetable> strikes = new StrikeSequence<Targetable>();
-        internal Targetable ActiveRecipient => strikes.ActiveRecipient;
+        // A held wind-up must not suppress the opponent's warning or movement.
+        internal Targetable ActiveRecipient => strikes.Charging ? null : strikes.ActiveRecipient;
         private readonly StrikeButton button = new StrikeButton();
         private bool strikeDown;
         public StrikeZone AimZone { get; private set; }
@@ -86,13 +87,21 @@ namespace Flyboyz.Runtime
                 if (strikes.Charging) InterruptStrike();
                 return;
             }
-            if (!strikes.Advance(now, button, PayHeavy)) return;
+            bool affordable = pilot != null && pilot.Stamina + 1e-7f >= strikes.Equipment.Cost;
+            if (!strikes.Advance(now, button, PayHeavy, affordable)) return;
             if (pilot != null)
             {
                 pilot.CancelApproach();
-                if (!strikes.Charging && strikes.Equipment.Id == Weapon.Unarmed) pilot.Approach(actor, strikes.Clip, now, strikes.FirstContact);
+                pilot.HoldForCharge = strikes.Charging;
+                if (!strikes.Charging && strikes.ActiveRecipient != null && strikes.Equipment.Id == Weapon.Unarmed) pilot.Approach(actor, strikes.Clip, now, strikes.FirstContact);
             }
             StrikeRequested?.Invoke(actor, strikes.Kind, chain.Count);
+        }
+
+        public float ChargeProgress => strikes.ChargeProgress;
+        internal void CancelCharge()
+        {
+            if (strikes.Charging) InterruptStrike();
         }
 
         public string StrikeClip => strikes.Clip;
@@ -107,7 +116,16 @@ namespace Flyboyz.Runtime
         private FlightController pilot;
         private void Awake() => pilot = GetComponent<FlightController>();
 
-        private void OnDisable() => Clear();
+        private void OnEnable()
+        {
+            if (pilot != null) pilot.PoseReset += Clear;
+        }
+
+        private void OnDisable()
+        {
+            if (pilot != null) pilot.PoseReset -= Clear;
+            Clear();
+        }
 
         public void Clear()
         {
@@ -120,7 +138,11 @@ namespace Flyboyz.Runtime
         internal void InterruptStrike()
         {
             lockNext = false;
-            if (pilot != null) pilot.CancelApproach();
+            if (pilot != null)
+            {
+                pilot.HoldForCharge = false;
+                pilot.CancelApproach();
+            }
             chain.Reset();
             strikes.Reset();
         }

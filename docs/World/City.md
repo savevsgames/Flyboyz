@@ -4,7 +4,7 @@
 
 ![Quarryton route map with the park west, research lab north, club east and crops south](City.svg)
 
-> **Greg reviewed the places on January 2.** His [review](../GameDesign.md#gregs-review-of-the-places) wins over older text and studies. The rows and views for 02, 02H, 04, 05, 06, 10, R1 and R2 below follow it. The geometry has not changed yet.
+> **Greg reviewed the places on January 2.** His [review](../GameDesign.md#gregs-review-of-the-places) wins over older text and studies. The rows and views for 02, 02H, 04, 05, 06, 10, R1 and R2 below follow it. The [attic geometry](AtticStudy.md) now places the family among the stored things.
 
 **Greg’s direction**, from [Game Design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army), establishes the insect-sized cast, mountains, lake, crater, base, club, lab, young captive watching martial arts on a scientist’s TV, the two uses of the serum, and a roomful of fruit flies destined for food crops in crates. The [roadmap](../Roadmap.md) supplies the delivery targets. **Atlas proposes** every street position, route, prop, original local name, dimension and encounter staging below. The household and perimeter are existing design proposals. The story follows Greg’s decisions below. The household leg is Fable’s suggested placement.
 
@@ -224,19 +224,18 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 ### 02H · Coming home
 
 - Fly at the height of a ladybird on a clover leaf. Look past the latch and up to a bright attic vent.
-- Each white picket rises more than a hundred fly lengths. Keep the whole house behind them.
+- Each white picket rises more than a hundred fly lengths. Show the full human house and its closed siding beyond them.
 - Late sun, fresh paint, a bicycle dropped on the lawn and two coffee mugs on the porch.
 - A folded local paper rests under a sprinkler’s rainbow. A neat strip of garden runs to the gate.
-- One loose corner of the screen upstairs is the front door the kid knows by heart.
+- Through the loose corner of the attic screen, catch the eye of an old rocking horse.
 
 ### 02H · Under the rafters
 
-- This is the human family’s storage space: Christmas ornaments, a rocking horse, photo albums, toys and clothes. No dollhouse. A fly-sized kitchen table stands beside a stack of cookbooks.
-- From the loose screen look down the long floorboard toward the family’s low nest.
-- A cloth patch bridges the space between two wood ribs. A shirt button makes a broad table.
-- Sunset reaches the patch in bars. Suspend flecks of lint in the light.
-- Warm pine, faded blue cotton and an old line of paired practice marks on the wood.
-- His fly mother takes off in a hurry. Leave the kid alone beside Dad’s empty place.
+- From the screen follow the floorboard past a red Christmas ornament to a patch of blue cloth.
+- A stack of cookbooks towers over the family’s kitchen table, a shirt button with two seats and a single cup.
+- On the right a wool sleeve slips over toy blocks. The children outgrew the rocking horse beside them.
+- Light from the far louvre glances off a row of photographs on the album covers.
+- His mother leaves to look for Dad. Hold the empty seat in the foreground as the kid settles down.
 
 ### 02H · What Dad taught him
 
@@ -257,9 +256,9 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 ### 02H · The last night at home
 
 - Return to the same attic view, then drop to the folded edge of the kid’s bed.
-- Moonlight cuts through one broken louvre at the far end. Moth wings close over the beam, and a spider waits in the dark.
-- The narrow shadow crosses the button, the pillow and the spot where the kid was sleeping.
-- The old wire gates shine against the roof. Keep the gap under the yarn legible in the dark.
+- Two moths slip in under the louvre and rise together. Their wings close over a thin bar of moonlight.
+- As the glint fades from his cup, a spider breaks from the shadow beneath the lowest cookbook.
+- The old wire gates shine against the roof. Show the open turn between the folded sleeve and the horse.
 - After the fight, leave the bedding turned down and the loose screen swinging in the breeze.
 
 The flashback can start in the mitt before the trip to the lab. In the [attic study](AtticStudy.md) the curtain rail is a separate memory set below the boards. In the present, the kid returns to the mitt after the ambush. From then on that is his base. The kitchen crossing at 03 is a different location.

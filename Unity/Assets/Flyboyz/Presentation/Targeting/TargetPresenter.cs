@@ -1,0 +1,97 @@
+using Flyboyz.Core;
+using Flyboyz.Presentation.Flight;
+using Flyboyz.Presentation.FlightCamera;
+using Flyboyz.Runtime;
+using UnityEngine;
+
+namespace Flyboyz.Presentation.Targeting
+{
+    /// <summary>
+    /// Shows what TargetLock chose: the marker follows it every frame, and the camera turns to it on each new lock or
+    /// attack. When the player turns the mouse, the rig lets go and the lock stays until its target leaves the frame.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(900)] // Before the rig and the marker.
+    [RequireComponent(typeof(FlightCameraRig), typeof(TargetMarker))]
+    public sealed class TargetPresenter : MonoBehaviour
+    {
+        [SerializeField] private FlightInputDriver driver;
+
+        private FlightCameraRig rig;
+        private TargetMarker marker;
+        private TargetLock targeting;
+        private Camera view;
+
+        private void Awake()
+        {
+            rig = GetComponent<FlightCameraRig>();
+            marker = GetComponent<TargetMarker>();
+            view = GetComponent<Camera>();
+        }
+
+        private void OnDisable()
+        {
+            Listen(null);
+            rig.TrackTarget = null;
+            marker.SetLocked(null);
+            marker.SetCandidate(null);
+        }
+
+        private void LateUpdate()
+        {
+            // The driver finds its TargetLock when it is enabled, which can be after this component.
+            TargetLock source = driver != null ? driver.Targeting : null;
+            if (source != targeting)
+            {
+                Listen(source);
+                if (source != null)
+                {
+                    Track(source.Current);
+                }
+            }
+
+            // Looking away on purpose gives up the lock. While the camera tracks, a target may pass out of view.
+            if (targeting != null && targeting.Current != null && rig.TrackTarget == null && !InFrame(targeting.Current.Aim.position))
+            {
+                targeting.Clear();
+            }
+
+            Targetable current = targeting != null ? targeting.Current : null;
+            Targetable candidate = targeting != null ? targeting.Candidate : null;
+            marker.SetLocked(current != null ? current.Aim : null, current != null ? current.Radius : 0f);
+            marker.SetCandidate(candidate != null ? candidate.Aim : null, candidate != null ? candidate.Radius : 0f);
+        }
+
+        private bool InFrame(Vector3 point)
+        {
+            Vector3 at = view.WorldToViewportPoint(point);
+            return at.z > 0f && at.x > 0f && at.x < 1f && at.y > 0f && at.y < 1f;
+        }
+
+        private void Listen(TargetLock source)
+        {
+            if (!ReferenceEquals(targeting, null))
+            {
+                targeting.TargetChanged -= Track;
+                targeting.StrikeRequested -= TrackStrike;
+            }
+
+            targeting = source;
+            if (source != null)
+            {
+                source.TargetChanged += Track;
+                source.StrikeRequested += TrackStrike;
+            }
+        }
+
+        private void Track(Targetable target)
+        {
+            rig.TrackTarget = target != null ? target.Aim : null;
+        }
+
+        private void TrackStrike(Targetable target, StrikeKind kind, int count)
+        {
+            Track(target);
+        }
+    }
+}

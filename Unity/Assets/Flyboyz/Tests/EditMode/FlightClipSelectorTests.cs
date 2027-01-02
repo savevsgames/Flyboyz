@@ -23,6 +23,9 @@ namespace Flyboyz.Tests.EditMode
         [TestCase(0f, 10f, 0f, FlightClipSelector.Climb)]
         [TestCase(0f, -10f, 0f, FlightClipSelector.Dive)]
         [TestCase(7.07f, 7.07f, 0f, FlightClipSelector.FlyForward)]
+        [TestCase(5f, 8.66f, 0f, FlightClipSelector.FlyForward)] // 60 degrees, he tilts instead
+        [TestCase(5f, -8.66f, 0f, FlightClipSelector.FlyForward)]
+        [TestCase(10f, 17.3f, 0f, FlightClipSelector.Boost)]
         [TestCase(10f, 0f, 150f, FlightClipSelector.BankRight)]
         [TestCase(10f, 0f, -150f, FlightClipSelector.BankLeft)]
         [TestCase(20f, 0f, 150f, FlightClipSelector.Boost)]
@@ -68,7 +71,8 @@ namespace Flyboyz.Tests.EditMode
         [TestCase(13.5f, 0f, 14.5f, 0f, 0f, 0f)]
         [TestCase(2f, 0f, 3f, 0f, 0f, 0f)]
         [TestCase(7f, 6.5f, 6.5f, 7f, 0f, 0f)]
-        [TestCase(6f, 7.3f, 6f, 7.7f, 0f, 0f)]
+        [TestCase(3f, 9f, 3f, 9.6f, 0f, 0f)]
+        [TestCase(3f, -9f, 3f, -9.6f, 0f, 0f)]
         [TestCase(10f, 0f, 10f, 0f, 90f, 110f)]
         public void WobbleAtAThresholdChangesTheClipAtMostOnce(
             float h1, float v1, float h2, float v2, float turn1, float turn2)

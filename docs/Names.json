@@ -5,7 +5,8 @@
   "anchor": ["anchor.shiter.pod_01", "anchor.shiter.pod_02", "anchor.shiter.pod_03", "anchor.shiter.pod_04", "anchor.shiter.pod_05"],
   "Gameplay": {
     "Move": "Vector2", "Look": "Vector2", "Climb": "Axis", "Boost": "Button",
-    "Strike": "Button", "Counter": "Button", "Evade": "Button", "Interact": "Button", "Pause": "Button", "LowHover": "Button"
+    "Strike": "Button", "Counter": "Button", "Evade": "Button", "Interact": "Button", "Pause": "Button", "LowHover": "Button",
+    "LaunchKick": "Button", "GrabThrow": "Button", "SwitchTarget": "Button", "Equipment1": "Button", "Equipment2": "Button", "Equipment3": "Button", "Equipment4": "Button"
   },
   "clips": [
     "Hover", "Stand", "Guard", "FlyForward", "Boost", "Climb", "Dive", "BankLeft", "BankRight",

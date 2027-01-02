@@ -1,0 +1,101 @@
+using System.Collections;
+using Flyboyz.Runtime;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+
+namespace Flyboyz.Tests.PlayMode
+{
+    public sealed partial class BootstrapFlightTests
+    {
+        [UnityTest]
+        public IEnumerator ClickChainsAndTabOnlySwitches()
+        {
+            TargetLock selection = driver.Targeting;
+            var root = new GameObject("Target test");
+            try
+            {
+                Targetable Add(Vector3 offset)
+                {
+                    var actor = new GameObject("Training creature");
+                    actor.transform.SetParent(root.transform);
+                    actor.transform.position = Spawn + offset;
+                    return actor.AddComponent<Targetable>();
+                }
+
+                var centre = Add(new Vector3(0, .9f, 1.4f));
+                var right = Add(new Vector3(3, .9f, 4));
+                var above = Add(new Vector3(0, 4, 5));
+                int changes = 0, requests = 0, hits = 0;
+                selection.TargetChanged += _ => changes++;
+                selection.StrikeRequested += (target, kind, count) => requests++;
+                centre.Hit += _ => hits++;
+                right.Hit += _ => hits++;
+                yield return null;
+                Assert.That(selection.Candidate, Is.SameAs(centre));
+
+                yield return Hold(.05f, Key.Escape);
+                yield return Hold(.05f);
+                yield return Click();
+                Assert.That(requests, Is.Zero, "cursor recapture attacked");
+                yield return Click();
+                Assert.That(selection.Current, Is.SameAs(centre));
+                Assert.That(hits, Is.EqualTo(1));
+                Press(Key.D);
+                yield return Click();
+                Press();
+                Assert.That(selection.Current, Is.SameAs(right));
+                Assert.That(requests, Is.EqualTo(2));
+                Assert.That(hits, Is.EqualTo(1), "remote melee damage");
+                yield return Hold(.05f, Key.Tab);
+                Assert.That(selection.Current, Is.SameAs(above));
+                Assert.That(requests, Is.EqualTo(2));
+                Assert.That(changes, Is.EqualTo(3));
+
+                above.gameObject.SetActive(false);
+                yield return null;
+                Assert.That(selection.Current, Is.Null);
+                Assert.That(changes, Is.EqualTo(4));
+                yield return Click();
+                flight.RequestSpawn(Spawn);
+                yield return new WaitForFixedUpdate();
+                Assert.That(selection.Current, Is.Null);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WorldCoverBlocksSelectionAndReleasesLock()
+        {
+            var actor = new GameObject("Covered creature");
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                actor.transform.position = Spawn + Vector3.forward * 6;
+                var target = actor.AddComponent<Targetable>();
+                wall.layer = 6;
+                wall.transform.position = Spawn + Vector3.forward * 3;
+                wall.transform.localScale = new Vector3(4, 4, .25f);
+                Physics.SyncTransforms();
+                yield return Click();
+                Assert.That(driver.Targeting.Current, Is.Null);
+                wall.SetActive(false);
+                yield return Click();
+                Assert.That(driver.Targeting.Current, Is.SameAs(target));
+                wall.SetActive(true);
+                Physics.SyncTransforms();
+                yield return null;
+                Assert.That(driver.Targeting.Current, Is.Null);
+            }
+            finally
+            {
+                Object.DestroyImmediate(actor);
+                Object.DestroyImmediate(wall);
+            }
+        }
+    }
+}

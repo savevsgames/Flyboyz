@@ -12,12 +12,13 @@ namespace Flyboyz.Core
         public readonly float Radius, Height, Sole;
         public float CenterY => Height * .5f + Skin - Sole;
 
-        public FlightCapsule(FlightBuild build)
+        public FlightCapsule(FlightBuild build, float adultSole = .762f)
         {
             bool adult = build == FlightBuild.Adult;
             Radius = adult ? .50f : .35f;
             Height = adult ? 1.56f : FlightGround.CapsuleHeight;
-            Sole = adult ? .70f : FlightGround.Sole;
+            Sole = adult ? adultSole : FlightGround.Sole;
+            if (!(Sole > 0 && Sole < Height + 2 * Skin)) throw new ArgumentOutOfRangeException(nameof(adultSole));
         }
     }
 

@@ -32,13 +32,16 @@ internal static class Program
             bool adult = build == FlightBuild.Adult;
             float half = body.Height * .5f + FlightCapsule.Skin;
             float radius = body.Radius + FlightCapsule.Skin;
-            Check(Math.Abs(body.CenterY - half + (adult ? .70f : .504f)) < .0001f, "sole plane");
-            Check(Math.Abs(body.CenterY + half - (adult ? .94f : .676f)) < .0001f, "helmet plane");
+            Check(Math.Abs(body.CenterY - half + (adult ? .762f : .504f)) < .0001f, "sole plane");
+            Check(Math.Abs(body.CenterY + half - (adult ? .878f : .676f)) < .0001f, "helmet plane");
             Check(Math.Abs(radius - (adult ? .54f : .39f)) < .0001f, "inflated radius");
             Check(body.Height > 2 * body.Radius && body.CenterY + half < 2, "4 unit tube");
         }
+        var veteran = new FlightCapsule(FlightBuild.Adult, .65f);
+        Check(Math.Abs(veteran.CenterY - .17f) < .0001f, "independent adult sole");
+        Reject(() => new FlightCapsule(FlightBuild.Adult, float.NaN));
         CheckStamina();
-        CheckSlideRetry();
+        CheckWallSweep();
         Near(FlightMotor.Heading(Vector3.UnitY, Vector3.UnitX), Vector3.UnitX, "vertical view");
         Near(FlightMotor.Heading(-Vector3.UnitY, default), Forward, "initial fallback");
         Near(FlightMotor.Wish(Vector3.UnitX, Vector3.UnitX), -Forward, "turned right");
@@ -99,26 +102,42 @@ internal static class Program
         Console.WriteLine($"{checks} checks passed");
     }
 
-    static void CheckSlideRetry()
+    static void CheckWallSweep()
     {
-        foreach (int angle in new[] { 5, 10, 12, 15, 18, 20, 45 })
+        foreach (var tune in new[] { FlightTuning.Precise, FlightTuning.Swift })
+        foreach (bool boost in new[] { false, true })
+        foreach (int angle in new[] { 5, 10, 12, 15, 18, 20, 25, 30, 35, 40, 42, 45, 75, 90 })
+        foreach (int pitch in new[] { 0, 10, -10, 20, -20 })
         {
-            float radians = angle * MathF.PI / 180;
-            var requested = new Vector3(MathF.Sin(radians), 0, MathF.Cos(radians)) * (26 * Dt);
-            var previous = Forward * requested.Z;
-            foreach (float share in new[] { 0f, .3f })
+            float a = angle * MathF.PI / 180, p = pitch * MathF.PI / 180;
+            var tangent = new Vector3(0, MathF.Sin(p), MathF.Cos(p));
+            var wish = Vector3.UnitX * MathF.Sin(a) + tangent * MathF.Cos(a);
+            float expected = (boost ? tune.Boost : tune.Cruise) * MathF.Cos(a);
+            Vector3 velocity = default, position = default;
+            float min = float.MaxValue, drift = 0;
+            int contacts = 0;
+            for (int tick = 0; tick < 390; ++tick)
             {
-                var actual = previous * share;
-                var retry = FlightMotor.SlideRetry(previous, requested, actual);
-                Check(Math.Abs((actual + retry).Z - requested.Z) < 1e-5f, "remaining tangent only");
-                Check(retry.X <= 0 && retry.X >= -.00101f && retry.Y == 0, "no wall penetration or lift");
+                var step = FlightMotor.Step(velocity, wish, boost, tune, Dt);
+                var d = step.Displacement;
+                float hit = (6 - .39f + FlightMotor.WallInset - position.X) * d.Length() / d.X;
+                var actual = hit <= d.Length() * 3 + .02f ? FlightMotor.ClipWall(d, -Vector3.UnitX, hit) : d;
+                velocity = actual == d ? step.Velocity : FlightMotor.AfterContact(step, actual, Dt);
+                position += actual;
+                if (position.X > 5.55f && ++contacts > 1)
+                    min = Math.Min(min, Vector3.Dot(actual, tangent) / Dt);
+                drift = Math.Max(drift, Math.Abs(position.Y * tangent.Z - position.Z * tangent.Y));
             }
-            Near(FlightMotor.SlideRetry(previous, requested, previous), default, "full sweep");
-            Near(FlightMotor.SlideRetry(default, requested, default), default, "no previous slide");
-            Near(FlightMotor.SlideRetry(previous, -requested, default), default, "reverse");
-            Near(FlightMotor.SlideRetry(previous, Vector3.UnitX, default), default, "head on");
-            Near(FlightMotor.SlideRetry(previous, requested + Vector3.UnitY, default), default, "climb");
+            Check(contacts > 20 && position.X <= 5.611f, "thin wall");
+            Check(min > expected * .95f - .01f, $"slide {angle} pitch {pitch} got {min} expected {expected}");
+            Check(drift < .01f, "tangent drift");
         }
+        var move = new Vector3(.1f, .2f, .3f);
+        var slide = FlightMotor.ClipWall(move, -Vector3.UnitX, 0);
+        Near(FlightMotor.ClipWall(slide, -Vector3.UnitZ, 0), Vector3.UnitY * .2f, "corner");
+        Near(FlightMotor.ClipWall(move, Vector3.UnitX, 0), move, "release");
+        Near(FlightMotor.ClipWall(move, -Vector3.UnitY, 0), move, "ceiling unchanged");
+        Near(FlightMotor.ClipWall(move, -Vector3.Normalize(Vector3.One), 0), move, "bore unchanged");
     }
 
     static void CheckStamina()

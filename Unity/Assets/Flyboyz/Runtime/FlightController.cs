@@ -30,7 +30,7 @@ namespace Flyboyz.Runtime
 
         private CharacterController body;
         private NVec heading = NVec.UnitZ;
-        private NVec wish, lastSlide;
+        private NVec wish;
         private bool boost, lowHover;
         private readonly FlightGround ground = new FlightGround();
         private Vector3 floorNormal = Vector3.up;
@@ -109,7 +109,7 @@ namespace Flyboyz.Runtime
 
         private void ClearInput()
         {
-            wish = lastSlide = NVec.Zero;
+            wish = NVec.Zero;
             boost = lowHover = false;
         }
 
@@ -159,14 +159,10 @@ namespace Flyboyz.Runtime
                 // the skin, which would force a competing downhill correction.
                 travel.y = -(travel.x * floorNormal.x + travel.z * floorNormal.z) / floorNormal.y - gap;
             }
+            WallNormal = SecondWallNormal = Vector3.zero;
+            if (!walking) travel = SweepWalls(travel);
             var flags = body.Move(travel);
-            bool side = (flags & CollisionFlags.Sides) != 0;
-            if (!walking && side && travel.y == 0f)
-            {
-                var retry = FlightMotor.SlideRetry(lastSlide, step.Displacement, ToCore(transform.position - previous));
-                // A real second wall still blocks this move. Never write the transform to bypass contact.
-                if (retry != NVec.Zero) flags |= body.Move(ToUnity(retry));
-            }
+            if (WallNormal != Vector3.zero) flags |= CollisionFlags.Sides;
             if ((flags & CollisionFlags.Above) != 0) ground.CancelLift();
             // A side sweep across a triangle seam can move the capsule vertically
             // even on a level pass. Sweep back safely, never teleport through geometry.
@@ -177,9 +173,6 @@ namespace Flyboyz.Runtime
             }
             current = transform.position;
             var actual = ToCore(current - previous);
-            lastSlide = !walking && side && travel.y == 0f &&
-                actual.LengthSquared() > .45f * step.Displacement.LengthSquared()
-                ? new NVec(actual.X, 0f, actual.Z) : NVec.Zero;
             if (walking)
                 Velocity = ToUnity(FlightGround.WalkVelocity(step, actual));
             else
@@ -189,6 +182,45 @@ namespace Flyboyz.Runtime
             stamina.Step(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
                 actual.LengthSquared() > 1e-8f, boostTuning, Time.fixedDeltaTime);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
+        }
+
+        private readonly RaycastHit[] wallHits = new RaycastHit[12];
+        public Vector3 WallNormal { get; private set; }
+        public Vector3 SecondWallNormal { get; private set; }
+
+        // Project against at most two upright faces. Leave slopes, the curved
+        // bore, floor and ceiling to the existing CharacterController sweep.
+        private Vector3 SweepWalls(Vector3 travel)
+        {
+            Vector3 centre = current + body.center;
+            Vector3 half = Vector3.up * Mathf.Max(0, body.height * .5f - body.radius);
+            float radius = body.radius + body.skinWidth - FlightMotor.WallInset;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float length = travel.magnitude;
+                if (length < .00001f) break;
+                // Look beyond the tick so a shallow approach sees the wall before
+                // the skin touches it. ClipWall only trims this tick's movement.
+                int count = Physics.CapsuleCastNonAlloc(centre - half, centre + half, radius,
+                    travel / length, wallHits, length * 3 + .02f, 1 << 6, QueryTriggerInteraction.Ignore);
+                float nearest = float.PositiveInfinity;
+                Vector3 clipped = travel, normal = Vector3.zero;
+                for (int i = 0; i < count; i++)
+                {
+                    RaycastHit hit = wallHits[i];
+                    if (hit.distance >= nearest) continue;
+                    Vector3 candidate = ToUnity(FlightMotor.ClipWall(ToCore(travel), ToCore(hit.normal), hit.distance));
+                    if ((travel - candidate).sqrMagnitude < 1e-12f) continue;
+                    nearest = hit.distance;
+                    clipped = candidate;
+                    normal = hit.normal;
+                }
+                if (normal == Vector3.zero) break;
+                if (pass == 0) WallNormal = normal;
+                else SecondWallNormal = normal;
+                travel = clipped;
+            }
+            return travel;
         }
 
         private void Update()

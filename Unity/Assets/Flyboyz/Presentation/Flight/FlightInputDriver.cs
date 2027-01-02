@@ -169,7 +169,7 @@ namespace Flyboyz.Presentation.Flight
             }
 
             if (attic != null && attic.isActiveAndEnabled &&
-                attic.Controls(Paused || menu.IsOpen, evade.WasPressedThisFrame()))
+                attic.Controls(Paused || menu.IsOpen, evade.WasPressedThisFrame(), map))
             {
                 flight.SetIntent(Vector2.zero, 0f, false);
                 return;

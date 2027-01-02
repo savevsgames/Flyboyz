@@ -103,7 +103,7 @@ namespace Flyboyz.Runtime
         {
             try
             {
-                run = new MissionSession(ProgressFile.Load(slot), JsonUtility.FromJson<OpeningRooms>(opening.text), survey);
+                run = new MissionSession(StoryPlayer.Active?.Ledger ?? ProgressFile.Load(slot), JsonUtility.FromJson<OpeningRooms>(opening.text), survey);
             }
             catch (Exception e) when (e is IOException || e is InvalidDataException ||
                 e is UnauthorizedAccessException || e is NotSupportedException || e is ArgumentException)
@@ -126,6 +126,7 @@ namespace Flyboyz.Runtime
 
         private void Save()
         {
+            if (StoryPlayer.Active != null) { StoryPlayer.Active.Save(); return; }
             try { ProgressFile.Save(slot, run.Progress); failure = null; }
             catch (Exception e) when (e is IOException || e is InvalidDataException ||
                 e is UnauthorizedAccessException || e is NotSupportedException) { failure = e.Message; }
@@ -285,7 +286,7 @@ namespace Flyboyz.Runtime
             var keys = Keyboard.current;
             if (failure != null)
             {
-                if (keys != null && keys.nKey.wasPressedThisFrame) Recover();
+                if (StoryPlayer.Active == null && keys != null && keys.nKey.wasPressedThisFrame) Recover();
                 else if (ready && keys != null && keys.rKey.wasPressedThisFrame) Save();
                 return;
             }
@@ -314,12 +315,18 @@ namespace Flyboyz.Runtime
             if (run.Paused) return;
             if (run.Finished)
             {
+                if (StoryPlayer.Active != null && StoryPlayer.Active.Chapter != StoryChapter.Crossing)
+                {
+                    StoryPlayer.Active.Finish(StoryChapter.Opening);
+                    return;
+                }
                 if (chase == null)
                 {
                     chase = pilot.gameObject.AddComponent<BasketChase>();
                     chase.Begin(run);
                 }
                 chase.Tick(map.FindAction("Interact", true).WasPressedThisFrame());
+                if (chase.Complete) StoryPlayer.Active?.Finish(StoryChapter.Crossing);
                 return;
             }
             if (beat.Step(Mission.Objective == Seal, false, keys != null &&

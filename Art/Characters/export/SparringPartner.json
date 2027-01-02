@@ -2064,9 +2064,6 @@
   "StrikeGroundKick": {
    "Arms": 0.05
   },
-  "Parry": {
-   "Arms": 0.19
-  },
   "AttackKick": {
    "Arms": 0.16
   }

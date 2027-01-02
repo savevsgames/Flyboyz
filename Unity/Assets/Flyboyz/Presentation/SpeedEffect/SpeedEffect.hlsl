@@ -6,7 +6,7 @@
 // straight across when he flies sideways.
 
 #define SHARP_AREAS 4
-#define BLUR_SAMPLES 12
+#define BLUR_SAMPLES 16
 #define SPEED_TWO_PI 6.2831853
 
 float4 _SpeedTravel;             // xyz direction of travel in view space, w effect amount from 0 to 1
@@ -42,19 +42,24 @@ float SpeedHash(float3 p)
 float3 SpeedBlur(float2 ray, float2 pixel, float open)
 {
     // Streaks across the screen hide more than streaks toward its edges, so they are shorter.
-    float span = _SpeedLook.x * open * _SpeedTravel.w * lerp(0.6, 1.0, abs(_SpeedTravel.z));
+    float span = 1.6 * _SpeedLook.x * open * _SpeedTravel.w * lerp(0.6, 1.0, abs(_SpeedTravel.z));
     // Shifts the samples a little per pixel, so few of them still read as a smooth smear.
     float jitter = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
     float3 sum = float3(0.0, 0.0, 0.0);
     float total = 0.0;
     for (int i = 0; i < BLUR_SAMPLES; i++)
     {
-        float t = ((float(i) + jitter) / float(BLUR_SAMPLES) - 0.5) * span;
+        float along = (float(i) + jitter) / float(BLUR_SAMPLES) * 2.0 - 1.0;
+        float t = along * 0.5 * span;
         float3 moved = float3(ray, 1.0) + _SpeedTravel.xyz * t;
         float2 at = moved.xy / max(moved.z, 0.1);
         float2 uv = RayToUv(at);
         // Sharp areas give almost nothing, so he leaves no ghost in the blur beside him.
         float weight = Openness(at) + 0.001;
+        // Fades each streak at both ends. Equal weights turn every floor line into a hard-edged band.
+        // The streak is 1.6 times longer to look as strong.
+        float bell = 1.0 - along * along;
+        weight *= bell * bell;
         weight *= (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) ? 1.0 : 0.0;
         sum += SpeedScene(uv) * weight;
         total += weight;

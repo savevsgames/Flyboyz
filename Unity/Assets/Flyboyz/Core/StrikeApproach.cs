@@ -6,7 +6,7 @@ namespace Flyboyz.Core
     // A committed line to a stationary target, never a pursuit or a teleport.
     public readonly struct StrikeApproach
     {
-        public const float Range = 10f;
+        public const float Range = 10.15f;
         private readonly Vector3 travel;
         private readonly double start, finish;
         public readonly double Contact;

@@ -31,3 +31,17 @@ What the [roadmap](Roadmap.md#playtest-record) asks to record for each session. 
 **Resulting changes.** A reticle, right click to lock, left click to attack, and a block, a parry and a dodge. See the fighting controls in the [game design](GameDesign.md#flight-and-combat). A softer stop after short flights.
 
 **Still to look at.** With his back to a wall and a target high above him, or under a low ceiling, the camera may lose one of them (#31).
+
+## January 1, 2027, training room fight
+
+| Field | Record |
+| --- | --- |
+| Build | Training room on `main`, without blocks, parries or dodges |
+| Tester | Greg |
+| Input | Mouse and keyboard |
+| Hardware, start and finish, active minutes | Not recorded |
+| Time lost, deaths, skips, first confusion | Not recorded |
+
+**Feedback, paraphrased.** It is coming along really well and feels really good. Greg beat all three partners, flew back out and used the speed burst. Normal flight should be twice as fast at its peak, and the burst twice as fast too. Flying up and down with W and S could be a little more sensitive, so that it is easier in combat.
+
+**Resulting change, in progress.** Cruise goes from 10 to 20 units per second and boost from 20 to 40. W and S start climbing closer to level. The camera, blur and poses follow the new speeds.

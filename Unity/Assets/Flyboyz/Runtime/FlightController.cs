@@ -123,6 +123,38 @@ namespace Flyboyz.Runtime
             pendingBuild = build;
         }
 
+        private Vector3 evadeVelocity, resumeVelocity;
+        private float evadeLeft;
+        public bool IsEvading => evadeLeft > 0;
+
+        internal void BeginEvade(Vector3 direction)
+        {
+            CancelApproach();
+            resumeVelocity = Velocity;
+            evadeVelocity = direction.normalized * Mathf.Max(17.5f, Velocity.magnitude);
+            Velocity = evadeVelocity;
+            evadeLeft = .20f;
+        }
+
+        internal void EndEvade()
+        {
+            if (IsEvading) Velocity = resumeVelocity;
+            evadeLeft = 0;
+        }
+
+        private void StepEvade()
+        {
+            float duration = Mathf.Min(Time.fixedDeltaTime, evadeLeft);
+            Vector3 delta = evadeVelocity * duration;
+            body.Move(delta);
+            current = transform.position;
+            if ((current - previous - delta).sqrMagnitude > .0004f || evadeLeft - duration < .00001f)
+                EndEvade();
+            else evadeLeft -= duration;
+            ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
+            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+        }
+
         private StrikeApproach approach;
         private Targetable destination;
         private Vector3 approachOrigin;
@@ -171,6 +203,7 @@ namespace Flyboyz.Runtime
         {
             if (pendingSpawn.HasValue)
             {
+                EndEvade();
                 CancelApproach();
                 body.enabled = false;
                 if (pendingBuild.HasValue && pendingBuild.Value != actorBuild)
@@ -193,6 +226,11 @@ namespace Flyboyz.Runtime
             }
 
             previous = current;
+            if (IsEvading)
+            {
+                StepEvade();
+                return;
+            }
             if (StepApproach()) return;
             bool fast = boost && CanBoost;
             float gap = SampleFloor();

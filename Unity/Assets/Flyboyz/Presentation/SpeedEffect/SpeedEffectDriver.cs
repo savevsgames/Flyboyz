@@ -111,7 +111,7 @@ namespace Flyboyz.Presentation.SpeedEffect
             // Unscaled, so the effect keeps pace with the player when Fly Time slows the world.
             float deltaTime = Time.unscaledDeltaTime;
             Vector3 velocity = flight.Velocity;
-            amount.Step(velocity.magnitude, deltaTime);
+            amount.Step(velocity.magnitude, flight.IsBoosting, deltaTime);
 
             // Blending the velocity keeps the streaks steady through a turn and lets a reversal swing round.
             travel = Vector3.Lerp(travel, velocity, 1f - Mathf.Exp(-deltaTime / 0.06f));

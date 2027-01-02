@@ -16,6 +16,7 @@ namespace Flyboyz.Runtime
         private readonly StrikeChain chain = new StrikeChain();
 
         private readonly StrikeSequence<Targetable> strikes = new StrikeSequence<Targetable>();
+        internal Targetable ActiveRecipient => strikes.ActiveRecipient;
         public string StrikeClip => strikes.Clip;
         public Targetable Current { get; private set; }
         public Targetable Candidate { get; private set; }
@@ -33,11 +34,16 @@ namespace Flyboyz.Runtime
         public void Clear()
         {
             Candidate = Lockable = null;
+            InterruptStrike();
+            SetCurrent(null);
+        }
+
+        internal void InterruptStrike()
+        {
             lockNext = false;
             if (pilot != null) pilot.CancelApproach();
             chain.Reset();
             strikes.Reset();
-            SetCurrent(null);
         }
 
         private void SetCurrent(Targetable target)
@@ -142,6 +148,11 @@ namespace Flyboyz.Runtime
             if (pilot != null) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
             StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }
+
+        // Would a strike started here connect? Partners add the assisted approach. Marks only, never a rule.
+        public bool CanReach(Targetable target) => InReach(target) ||
+            (target.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled &&
+                Vector3.Distance(transform.position, target.Aim.position) <= StrikeApproach.Range);
 
         private bool InReach(Targetable target) =>
             Vector3.Distance(transform.position, target.Aim.position) <= target.Radius + 1.25f;

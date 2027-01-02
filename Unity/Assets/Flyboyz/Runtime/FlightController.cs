@@ -16,6 +16,14 @@ namespace Flyboyz.Runtime
         [SerializeField] private Profile profile = Profile.Precise;
         [SerializeField] private bool usePreviewKeyboard = true;
 
+        [SerializeField] private BoostTuning boostTuning = BoostTuning.Default;
+        private readonly FlightStamina stamina = new FlightStamina();
+        private FlightTuning Tuning => profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
+        public float CruiseSpeed => Tuning.Cruise;
+        public float Stamina => stamina.Value;
+        public bool IsBoosting => stamina.IsBoosting;
+        public bool CanBoost => stamina.Available;
+
         private CharacterController body;
         private NVec heading = NVec.UnitZ;
         private NVec wish;
@@ -51,6 +59,7 @@ namespace Flyboyz.Runtime
         private void OnEnable()
         {
             body = GetComponent<CharacterController>();
+            if (!boostTuning.Valid) boostTuning = BoostTuning.Default;
             if (presentationRoot == null || presentationRoot.parent != transform || view == null)
             {
                 Debug.LogError("Flight needs a direct PresentationRoot child and a view transform.", this);
@@ -114,17 +123,18 @@ namespace Flyboyz.Runtime
                 Velocity = Vector3.zero;
                 ClearInput();
                 ground.Reset(SampleFloor());
+                stamina.Reset();
                 PoseReset?.Invoke();
                 return;
             }
 
             previous = current;
-            var tuning = profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
+            bool fast = boost && CanBoost;
             float gap = SampleFloor();
             ground.Observe(gap, ToCore(Velocity), lowHover);
-            var step = ground.Step(ToCore(Velocity), wish, boost, lowHover, tuning, Time.fixedDeltaTime);
+            var step = ground.Step(ToCore(Velocity), wish, fast, lowHover, Tuning, Time.fixedDeltaTime);
             Vector3 travel = ToUnity(step.Displacement);
-            bool walking = IsGrounded && !boost && wish.Y <= 0;
+            bool walking = IsGrounded && !fast && wish.Y <= 0;
             if (walking)
             {
                 // Follow the tangent at the requested planar speed. Never aim through
@@ -148,6 +158,8 @@ namespace Flyboyz.Runtime
                 Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
                     FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime));
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
+            stamina.Step(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
+                actual.LengthSquared() > 1e-8f, boostTuning, Time.fixedDeltaTime);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
         }
 

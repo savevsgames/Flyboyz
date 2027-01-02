@@ -270,7 +270,7 @@
                 {
                     "name": "",
                     "id": "94514226-b2a2-4ce7-b72c-14cd873b379c",
-                    "path": "<Keyboard>/q",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -281,7 +281,7 @@
                 {
                     "name": "",
                     "id": "4c38540c-4d17-48f3-a2d6-5d570ce25294",
-                    "path": "<Keyboard>/e",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -292,7 +292,7 @@
                 {
                     "name": "",
                     "id": "f0a8bbd2-bc87-4d19-8cd0-09efa2ed2ee3",
-                    "path": "<Keyboard>/r",
+                    "path": "<Keyboard>/space",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -336,7 +336,7 @@
                 {
                     "name": "",
                     "id": "ca0e20f9-40f2-4b98-8fc7-b992a1a59a64",
-                    "path": "<Keyboard>/space",
+                    "path": "<Keyboard>/q",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",

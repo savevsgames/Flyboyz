@@ -368,7 +368,7 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
-        /// <summary>The lock button, in one place because Greg may still move it.</summary>
+        /// <summary>Right click: locks, and defends while locked.</summary>
         private IEnumerator PressLock() => Click(MouseButton.Right);
 
         private IEnumerator Click(MouseButton button = MouseButton.Left)

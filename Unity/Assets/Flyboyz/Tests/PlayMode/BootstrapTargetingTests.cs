@@ -106,7 +106,7 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator ReticleShowsWhatCanBeLockedAndRightClickLetsGo()
+        public IEnumerator ReticleShowsWhatCanBeLockedAndEscapeLetsGo()
         {
             yield return StartAt(12f, 0f);
             rig.GetComponent<Camera>().aspect = 16f / 9f;
@@ -122,13 +122,19 @@ namespace Flyboyz.Tests.PlayMode
             yield return PressLock();
             yield return Hold(0.5f);
             Assert.That(driver.Targeting.Current, Is.SameAs(creature));
-            Assert.That(driver.Targeting.Lockable, Is.Null, "the next right click lets go");
+            Assert.That(driver.Targeting.Lockable, Is.Null, "already locked");
             Capture("ReticleLocked");
 
             yield return PressLock();
-            yield return null;
+            Assert.That(driver.Targeting.Current, Is.SameAs(creature), "the lock button defends while locked");
+
+            yield return Hold(0.05f, Key.Escape);
             Assert.That(driver.Targeting.Current, Is.Null);
             Assert.That(rig.TrackTarget, Is.Null);
+            Assert.That(driver.Paused, Is.False);
+            yield return Hold(0.05f);
+            yield return Hold(0.05f, Key.Escape);
+            Assert.That(driver.Paused, Is.True, "with no lock, Escape pauses");
         }
 
         [UnityTest, Timeout(60000)]

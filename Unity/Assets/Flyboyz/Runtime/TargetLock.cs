@@ -19,7 +19,7 @@ namespace Flyboyz.Runtime
         public string StrikeClip => strikes.Clip;
         public Targetable Current { get; private set; }
         public Targetable Candidate { get; private set; }
-        // What a lock press would take now. Null when it would release, or has nothing to take.
+        // What a lock press would take now. Null under a lock, or with nothing to take.
         public Targetable Lockable { get; private set; }
         private bool lockNext; // The queued strike was pressed under a lock, so the lock moves with it.
         public event Action<Targetable> TargetChanged;
@@ -94,18 +94,18 @@ namespace Flyboyz.Runtime
                 else Clear();
             }
             var held = new V2(move.x, move.y);
-            int lockable = current < 0 || freeAim ? TargetSelection.Pick(samples, -1, default, true) : -1;
+            int lockable = current < 0 ? TargetSelection.Pick(samples, -1, default, true) : -1;
             if (lockable < 0 && current < 0) lockable = TargetSelection.Nearest(samples);
             Lockable = lockable < 0 ? null : targets[lockable];
-            if (lockOn)
+            if (lockOn && Lockable != null)
             {
                 strikes.CancelQueue();
                 lockNext = false;
-                // Locking the same creature again still signals, so the camera turns back to it.
-                if (Lockable != null && Lockable == Current) TargetChanged?.Invoke(Current);
-                else SetCurrent(Lockable);
+                SetCurrent(Lockable);
                 current = lockable;
             }
+            // Under a lock the same button defends. Signal again, so a camera the player turned away looks back.
+            else if (lockOn && current >= 0 && freeAim) TargetChanged?.Invoke(Current);
             int click = TargetSelection.Pick(samples, current, held, true, freeAim && !lockOn);
             if (click < 0) click = lockable;
             Candidate = click < 0 ? null : targets[click];

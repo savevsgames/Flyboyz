@@ -92,7 +92,15 @@ namespace Flyboyz.Presentation.Flight
             bool resume = Paused && strike.WasPressedThisFrame();
             if (pause.WasPressedThisFrame())
             {
-                SetPaused(true);
+                // The lock button defends while locked, so Escape lets go first and pauses on the next press.
+                if (!Paused && Targeting.Current != null)
+                {
+                    Targeting.Clear();
+                }
+                else
+                {
+                    SetPaused(true);
+                }
             }
             else if (resume)
             {

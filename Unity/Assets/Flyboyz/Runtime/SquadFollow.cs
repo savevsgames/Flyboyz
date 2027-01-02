@@ -96,11 +96,12 @@ namespace Flyboyz.Runtime
                 if (roots[i] == null || (holds != null && holds[i] == null)) return;
                 positions[i] = CorePosition(roots[i].position);
             }
+            if (Regroup) formation.AssignRegroup(positions, heading);
             for (int i = 0; i < roots.Length; i++)
             {
                 if (Support != null && Support.State((Veteran)i) == Duty.Away) continue;
                 checking = i;
-                var goal = holds == null ? SquadFormation.Slot(i, leader, heading, Regroup) :
+                var goal = holds == null ? formation.Goal(i, leader, heading, Regroup) :
                     CorePosition(holds[i].position);
                 if (Support != null && !Regroup && holds == null) goal = CorePosition(Support.Goal(i, World(goal)));
                 var step = formation.Step(i, positions[i], goal, Regroup, Time.fixedDeltaTime, clear);

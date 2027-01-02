@@ -40,7 +40,7 @@ namespace Flyboyz.Editor.Build
             Light(place, "light.shaft", 100f, 90f);
             Light(place, "light.link", 40f, 40f);
             Light(place, "light.arena.0", 240f, 60f);
-            Light(place, "light.arena.1", 240f, 60f);
+            Light(place, "light.arena.1", 240f, 60f).shadows = LightShadows.Soft; // One only: a lamp draws six shadow maps.
 
             var spots = new Transform[3];
             for (int i = 0; i < spots.Length; i++)
@@ -60,7 +60,7 @@ namespace Flyboyz.Editor.Build
             Debug.Log("Training scene saved: " + Path);
         }
 
-        private static void Light(GameObject place, string socket, float intensity, float range)
+        private static Light Light(GameObject place, string socket, float intensity, float range)
         {
             var light = new GameObject(socket).AddComponent<Light>();
             light.transform.position = Child(place, socket).position;
@@ -68,7 +68,8 @@ namespace Flyboyz.Editor.Build
             light.color = new Color(1f, 0.9f, 0.75f);
             light.intensity = intensity;
             light.range = range;
-            light.shadows = LightShadows.Soft;
+            light.shadows = LightShadows.None;
+            return light;
         }
 
         private static GameObject Load(string path)

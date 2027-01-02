@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 namespace Flyboyz.Presentation.Rendering
 {
     /// <summary>
-    /// The finished look of a scene: glow on bright things, film-like contrast, smooth edges, and light from above
+    /// The finished look of a scene: glow on bright things, film-like contrast, and light from above
     /// that leaves undersides darker. Add it to the camera. Turning it off gives the plain picture back.
     /// Lamp shadows and corner shading are in the lights and the URP assets.
     /// </summary>
@@ -15,14 +15,14 @@ namespace Flyboyz.Presentation.Rendering
     {
         [Header("Light that reaches everywhere")]
         [SerializeField, ColorUsage(false)] private Color above = new Color(0.5f, 0.54f, 0.6f);
-        [SerializeField, ColorUsage(false)] private Color around = new Color(0.33f, 0.34f, 0.37f);
-        [SerializeField, ColorUsage(false)] private Color below = new Color(0.2f, 0.18f, 0.16f);
+        [SerializeField, ColorUsage(false)] private Color around = new Color(0.42f, 0.43f, 0.46f);
+        [SerializeField, ColorUsage(false)] private Color below = new Color(0.28f, 0.26f, 0.24f);
 
         [Header("Finishing")]
         [SerializeField, Min(0f)] private float glow = 0.35f;
         [SerializeField, Min(0f), Tooltip("Only things brighter than this glow.")] private float glowFrom = 1f;
-        [SerializeField, Range(-2f, 2f), Tooltip("In stops.")] private float exposure = 0.2f;
-        [SerializeField, Range(-100f, 100f)] private float contrast = 14f;
+        [SerializeField, Range(-2f, 2f), Tooltip("In stops.")] private float exposure = 0.3f;
+        [SerializeField, Range(-100f, 100f)] private float contrast = 10f;
         [SerializeField, Range(-100f, 100f)] private float saturation = 6f;
         [SerializeField, Range(0f, 1f)] private float vignette = 0.2f;
 
@@ -32,18 +32,12 @@ namespace Flyboyz.Presentation.Rendering
         private AmbientMode oldMode;
         private Color oldSky, oldEquator, oldGround;
         private bool oldPost;
-        private AntialiasingMode oldSmoothing;
-        private AntialiasingQuality oldQuality;
 
         private void OnEnable()
         {
             view = GetComponent<Camera>().GetUniversalAdditionalCameraData();
             oldPost = view.renderPostProcessing;
-            oldSmoothing = view.antialiasing;
-            oldQuality = view.antialiasingQuality;
             view.renderPostProcessing = true;
-            view.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            view.antialiasingQuality = AntialiasingQuality.High;
 
             oldMode = RenderSettings.ambientMode;
             oldSky = RenderSettings.ambientSkyColor;
@@ -62,7 +56,6 @@ namespace Flyboyz.Presentation.Rendering
             bloom.threshold.Override(glowFrom);
             bloom.intensity.Override(glow);
             bloom.scatter.Override(0.6f);
-            bloom.highQualityFiltering.Override(true);
             var grade = profile.Add<ColorAdjustments>();
             grade.postExposure.Override(exposure);
             grade.contrast.Override(contrast);
@@ -81,8 +74,6 @@ namespace Flyboyz.Presentation.Rendering
             if (view != null)
             {
                 view.renderPostProcessing = oldPost;
-                view.antialiasing = oldSmoothing;
-                view.antialiasingQuality = oldQuality;
             }
 
             RenderSettings.ambientMode = oldMode;

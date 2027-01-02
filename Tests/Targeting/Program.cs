@@ -205,6 +205,15 @@ internal static class Program
             AttackWindow.Defend(EnemyState.Attacking) == AttackOutcome.Blocked &&
             AttackWindow.Defend(EnemyState.Blocking) == AttackOutcome.Blocked &&
             AttackWindow.Defend(EnemyState.Parrying) == AttackOutcome.Parried, "enemy guard");
+        foreach (double cadence in new[] { .10, .15, .20, .25, .30, .35 })
+        {
+            var partner = new PartnerPressure();
+            Check(!partner.Record(0) && partner.Record(cadence), "two contacts force guard");
+            Check(partner.Guarding(cadence * 2) && !partner.Record(cadence * 2), "no stagger loop");
+            Check(!partner.Guarding(cadence + PartnerPressure.GuardDuration), "guard expires");
+            partner.Reset();
+            Check(!partner.Record(0) && !partner.Record(.81), "spaced hits");
+        }
         var partners = new[] { new PracticeHealth(), new PracticeHealth(), new PracticeHealth() };
         foreach (var partner in partners)
         {

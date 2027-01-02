@@ -147,7 +147,7 @@ Greg approved these as a starting point on January 1, 2027. Sheet: [squad](revie
 
 - The veterans are rough. Their shield, grapple and battery gadget are not made, and which one is `actor.veteran_01` to `_04` is open.
 - Only the kid and the sparring partner are exported for Unity so far. A preset's `clips` list limits an export to the clips it needs.
-- **Sparring partner.** Run **Flyboyz > Import Sparring Partner** after an export. Place `SparringPartner.prefab` in the air, or with its root 0.715 above a floor, and call `PracticeEnemy.Configure` on it. `HitReactions` turns it to face the player and follows `PracticeEnemy`. A punch makes it flinch, a kick it survives launches and dazes it, and a knockout drops it flat on its back until the reset. `HitReactions.Choose` decides between the first two. Only the picture moves. It has no collider and does not attack.
+- **Sparring partner.** Run **Flyboyz > Import Sparring Partner** after an export. For a character with no materials yet, run it twice. The second run rewrites the opaque materials once, and later runs change nothing. Place `SparringPartner.prefab` in the air, or with its root 0.715 above a floor, and call `PracticeEnemy.Configure` on it. `HitReactions` turns it to face the player and follows `PracticeEnemy`. A punch makes it flinch, a kick it survives launches and dazes it, and a knockout drops it flat on its back until the reset. `HitReactions.Choose` decides between the first two. Only the picture moves. It has no collider and does not attack.
 
 ## Findings
 

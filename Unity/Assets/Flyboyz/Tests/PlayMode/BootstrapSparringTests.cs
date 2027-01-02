@@ -95,6 +95,9 @@ namespace Flyboyz.Tests.PlayMode
                 Assert.That(Vector3.Angle(body.forward, Vector3.up), Is.LessThan(1f), "should lie on its back");
                 Assert.That(Physics.Raycast(body.position, Vector3.down, out RaycastHit floor, 2f, 1 << 6), Is.True);
                 Assert.That(floor.distance, Is.EqualTo(0.4f).Within(0.05f));
+                Transform view = Camera.main.transform; // the rig takes it back next frame
+                view.position = body.position + new Vector3(1.6f, 1.4f, -1.6f);
+                view.LookAt(body.position);
                 Capture("PartnerDown");
 
                 flight.RequestSpawn(start);

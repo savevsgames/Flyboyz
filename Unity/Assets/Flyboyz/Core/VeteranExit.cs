@@ -32,15 +32,16 @@ namespace Flyboyz.Core
             this.changed = changed;
         }
 
+        // Switched coils stay off through a retry.
         public void Reset()
         {
-            Switch = 0;
             Held = phase = 0;
         }
 
         private void Complete(string id)
         {
             if (!save.MarkOnce(id)) throw new InvalidOperationException("Cannot save veteran job");
+            Switch = 0;
             Reset();
             changed();
         }

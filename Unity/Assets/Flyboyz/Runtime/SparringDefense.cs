@@ -94,7 +94,7 @@ namespace Flyboyz.Runtime
 
         private void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint || OpeningShots.HidesHud) return;
             if (detectionEnabled && (observer != null || alert > 0))
             {
                 string hint = observer == null ? "" :

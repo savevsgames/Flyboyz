@@ -132,6 +132,7 @@ namespace Flyboyz.Core
         {
             if (Hit != EscapeHit.Fan || mission.Checkpoint != RescueCheckpoint.Regrouped) return Retry();
             Reset();
+            time = fan.safeStart; // Green at once, so that flying on always gets him through.
             return FanApproach;
         }
 

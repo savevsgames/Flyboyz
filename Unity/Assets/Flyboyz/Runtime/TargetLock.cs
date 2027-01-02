@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using Flyboyz.Core;
+using UnityEngine;
+using V2 = System.Numerics.Vector2;
+using V3 = System.Numerics.Vector3;
+
+namespace Flyboyz.Runtime
+{
+    [DisallowMultipleComponent]
+    public sealed class TargetLock : MonoBehaviour
+    {
+        private const int World = 1 << 6;
+        private readonly List<TargetSample> samples = new List<TargetSample>();
+        private readonly List<Targetable> targets = new List<Targetable>();
+        private readonly StrikeChain chain = new StrikeChain();
+
+        public Targetable Current { get; private set; }
+        public Targetable Candidate { get; private set; }
+        public event Action<Targetable> TargetChanged;
+        public event Action<Targetable, StrikeKind, int> StrikeRequested;
+
+        private void OnDisable() => Clear();
+
+        public void Clear()
+        {
+            Candidate = null;
+            chain.Reset();
+            SetCurrent(null);
+        }
+
+        private void SetCurrent(Targetable target)
+        {
+            // A destroyed Unity object compares equal to null. Still signal the release.
+            if (ReferenceEquals(Current, target)) return;
+            Current = target;
+            TargetChanged?.Invoke(target);
+        }
+
+        private static bool Visible(Vector3 from, Vector3 to) =>
+            !Physics.Linecast(from, to, World, QueryTriggerInteraction.Ignore);
+
+        // Called once per input frame. Both camera and actor must have a clear line.
+        public void ReadInput(Transform view, Vector2 move, bool strike, bool cycle)
+        {
+            if (!isActiveAndEnabled) return;
+            targets.Clear();
+            samples.Clear();
+            int current = -1;
+            Quaternion toView = Quaternion.Inverse(view.rotation);
+            foreach (Targetable target in Targetable.Active)
+            {
+                if (target == null || !target.isActiveAndEnabled || target.transform.IsChildOf(transform) ||
+                    target.gameObject.scene != gameObject.scene) continue;
+                Vector3 aim = target.Aim.position;
+                float distance = Vector3.Distance(transform.position, aim);
+                if (distance > TargetSelection.Retain) continue;
+                Vector3 local = toView * (aim - view.position);
+                var sample = new TargetSample(new V3(local.x, local.y, local.z), distance,
+                    Visible(transform.position, aim) && Visible(view.position, aim));
+                if (target == Current && TargetSelection.CanKeep(sample)) current = targets.Count;
+                targets.Add(target);
+                samples.Add(sample);
+            }
+
+            if (current == -1 && !ReferenceEquals(Current, null)) Clear();
+            var held = new V2(move.x, move.y);
+            int click = TargetSelection.Pick(samples, current, held, true);
+            Candidate = click < 0 ? null : targets[click];
+            if (strike && Candidate != null)
+            {
+                SetCurrent(Candidate);
+                StrikeKind kind = chain.Press(Time.timeAsDouble);
+                Targetable recipient = Current;
+                StrikeRequested?.Invoke(recipient, kind, chain.Count);
+                // A lock does not grant a remote melee hit. No movement or damage writer here.
+                if (recipient != null && recipient.isActiveAndEnabled &&
+                    Vector3.Distance(transform.position, recipient.Aim.position) <= recipient.Radius + 1.25f &&
+                    Visible(transform.position, recipient.Aim.position))
+                    recipient.Receive(kind);
+            }
+            else if (cycle && !strike)
+            {
+                int next = TargetSelection.Pick(samples, current, held, false);
+                SetCurrent(next < 0 ? null : targets[next]);
+                int preview = TargetSelection.Pick(samples, next, held, true);
+                Candidate = preview < 0 ? null : targets[preview];
+            }
+        }
+    }
+}

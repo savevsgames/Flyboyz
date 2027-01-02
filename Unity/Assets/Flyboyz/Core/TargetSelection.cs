@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace Flyboyz.Core
+{
+    public readonly struct TargetSample
+    {
+        public readonly Vector3 View; // Camera-local position, +Z forward
+        public readonly float Distance; // Player to aim point
+        public readonly bool Clear;
+
+        public TargetSample(Vector3 view, float distance, bool clear)
+        {
+            View = view;
+            Distance = distance;
+            Clear = clear;
+        }
+    }
+
+    public static class TargetSelection
+    {
+        public const float Acquire = 24, Retain = 30;
+        private const float ConeCos = .9063078f; // 25 degrees
+        private const float DirectionCos = .7071067f; // 45 degrees either side
+
+        private static bool Eligible(TargetSample s, float range) =>
+            s.Clear && s.Distance >= 0 && s.Distance <= range && s.View.LengthSquared() > 1e-8f;
+
+        public static bool CanKeep(TargetSample s) => Eligible(s, Retain);
+
+        private static Vector2 Screen(Vector3 v) => new Vector2(v.X, v.Y) / v.Z;
+
+        // Indices refer to the caller's stable registration order for this frame.
+        // click=false means Tab. A directional miss never redirects a strike.
+        public static int Pick(IReadOnlyList<TargetSample> samples, int current, Vector2 move, bool click)
+        {
+            if (current < 0 || current >= samples.Count || !CanKeep(samples[current])) current = -1;
+            bool directional = current >= 0 && move.LengthSquared() > .04f;
+            if (directional) move = Vector2.Normalize(move);
+            if (click && current >= 0 && !directional) return current;
+
+            Vector2 origin = current >= 0 && samples[current].View.Z > .001f
+                ? Screen(samples[current].View) : Vector2.Zero;
+            int best = -1, first = -1, next = -1;
+            float score = float.NegativeInfinity;
+            for (int i = 0; i < samples.Count; i++)
+            {
+                TargetSample s = samples[i];
+                if (i == current || !Eligible(s, Acquire)) continue;
+                if (!click && !directional)
+                {
+                    if (first < 0 || Earlier(samples, i, first)) first = i;
+                    if ((current < 0 || Earlier(samples, current, i)) &&
+                        (next < 0 || Earlier(samples, i, next))) next = i;
+                    continue;
+                }
+
+                if (s.View.Z <= .001f) continue;
+                float alignment;
+                if (directional)
+                {
+                    Vector2 delta = Screen(s.View) - origin;
+                    if (delta.LengthSquared() < .0001f) continue;
+                    alignment = Vector2.Dot(Vector2.Normalize(delta), move);
+                    if (alignment < DirectionCos) continue;
+                }
+                else
+                {
+                    alignment = s.View.Z / s.View.Length();
+                    if (alignment < ConeCos) continue;
+                }
+                if (alignment > score || (alignment == score && best >= 0 && Earlier(samples, i, best)))
+                {
+                    best = i;
+                    score = alignment;
+                }
+            }
+            if (!click && !directional) return next >= 0 ? next : first >= 0 ? first : current;
+            return best >= 0 ? best : current;
+        }
+
+        private static bool Earlier(IReadOnlyList<TargetSample> samples, int a, int b) =>
+            samples[a].Distance < samples[b].Distance ||
+            (samples[a].Distance == samples[b].Distance && a < b);
+    }
+
+    public enum StrikeKind { Punch, Kick }
+
+    public sealed class StrikeChain
+    {
+        public const float Window = .8f;
+        public int Count { get; private set; }
+        private double last;
+
+        public void Reset() => Count = 0;
+
+        public StrikeKind Press(double seconds)
+        {
+            if (seconds < last || seconds - last > Window) Reset();
+            last = seconds;
+            Count++;
+            return Count % 3 == 0 ? StrikeKind.Kick : StrikeKind.Punch;
+        }
+    }
+}

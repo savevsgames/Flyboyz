@@ -62,6 +62,10 @@ namespace Flyboyz.Presentation.Rendering
             grade.saturation.Override(saturation);
             profile.Add<Vignette>().intensity.Override(vignette);
 
+            // Corner shading takes its settings from volumes. The ones on the renderer feature do nothing in URP 17.7.
+            // All overridden, so the rest stays at URP's defaults, with fewer samples.
+            profile.Add<ScreenSpaceAmbientOcclusionVolumeOverride>(true).quality = ScreenSpaceAmbientOcclusionQuality.Low;
+
             holder = new GameObject("SceneLookVolume") { layer = gameObject.layer, hideFlags = HideFlags.DontSave };
             holder.transform.SetParent(transform, false);
             var volume = holder.AddComponent<Volume>();

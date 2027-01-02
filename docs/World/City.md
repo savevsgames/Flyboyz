@@ -4,6 +4,8 @@
 
 ![Quarryton route map with the park west, research lab north, club east and crops south](City.svg)
 
+> **The safehouse moved on January 2.** Greg replaced the catcher’s mitt with the I8 conference stump, and the I8 is attacked there later. His [story order](../GameDesign.md#the-story-from-the-title-to-the-credits) wins over this page. The map, the routes and their lengths still show the mitt until the stump has a site by the river. The mitt stays playable until then.
+
 > **Greg reviewed the places on January 2.** His [review](../GameDesign.md#gregs-review-of-the-places) wins over older text and studies. The rows and views for 02, 02H, 04, 05, 06, 10, R1 and R2 below follow it. The [attic geometry](AtticStudy.md) now places the family among the stored things.
 
 **Greg’s direction**, from [Game Design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army), establishes the insect-sized cast, mountains, lake, crater, base, club, lab, young captive watching martial arts on a scientist’s TV, the two uses of the serum, and a roomful of fruit flies destined for food crops in crates. The [roadmap](../Roadmap.md) supplies the delivery targets. **Atlas proposes** every street position, route, prop, original local name, dimension and encounter staging below. The household and perimeter are existing design proposals. The story follows Greg’s decisions below. The household leg is Fable’s suggested placement.
@@ -33,12 +35,12 @@ Dimensions are clear width × height × depth in adult lengths, except the overa
 |---|---|---|---|
 | 01 · Diamond and hut | 200 × 350 × 220 hut, 44 throat | Dad follows loose plank nails and drops through the seat. A ball seam, torn grass tips and chalk dust anchor the return. The kid brings four veterans up past the grates beside the fence. | Blue tank, then HQ. Reunite and reach 01S. |
 | 01 · S.H.I.T.E.R. | 52 × 74 × 40 hall, 42 × 19 × 28 lab | A wristwatch teaches the dive Dad later cannot lead. Visit the hangar pad, folding bunks, three-bar gym, suspended cell and I8 table. Seal 05, escape past that displaced watch. [Seven-room plan](Headquarters.md) and [flight card](EscapeRing.md). | Two grates into the same grass, then 01S. |
-| 01S · Safehouse | 42 × 22 × 68 | Under the third bleacher on the park’s northeast edge, enter a discarded catcher’s mitt through a torn seam. Five flies hide in its thumb, plan around a lost button and tire of waiting for scouts. | Thumb seam to 02. |
+| 01S · I8 conference stump | Size open. It replaces the 42 × 22 × 68 mitt | A giant old tree lies fallen by the river. Its hollow stump is an auditorium for thousands of insects. The squad breaks the news here, and the I8 holds a moment of silence for the General. It falls later, to moths above and spiders over the rim. | River line to 02. |
 | 02 · Research bench | 160 × 72 × 116 | Hover beneath the pen clip at the archive control. Watch the breakout and the staff complaint at three screens beside ten empty cages. | White fence at 02H. |
-| 02H · Family attic | 92 × 46 × 112 | Tell his fly mother what happened. She leaves to seek answers. Almost asleep, he is attacked by moths that block the light and spiders that strike in the dark. He fights his way out through the course he learned with Dad. | Leave home for the mitt at 01S. |
+| 02H · Family attic | 92 × 46 × 112 | Tell his fly mother what happened. She leaves to seek answers. Almost asleep, he is attacked by moths that block the light and spiders that strike in the dark. He fights his way out through the course he learned with Dad. | Leave home for the stump at 01S. |
 | 03 · Kitchen sill | 80 × 36 × 96 | Draw the Banditos across the swat lane between a cup and recipe books or sneak behind the spine. | Striped blind to the fruit stall. |
 | 09 · Fruit stall | 54 × 32 × 76 | Catch a fruit fly spoiling the display. Drive it under an overturned berry basket. The Scout covers the second hole while the kid questions it. | Cart track to R1. |
-| 06 · Local farms | 200 × 64 × 120 | Follow the irrigation wheel down to the first treated swarm stripping fruit. Save one picker’s basket. From above, the next beds are already lost. | The squad splits. Medical pennant to 10. |
+| 06 · Local farms | 200 × 64 × 120 | Follow the irrigation wheel down to the first treated swarm stripping fruit. Save one picker’s basket. From above, the next beds are already lost. | The plan fails. Back to the stump as it falls, then the medical pennant to 10. |
 | 10 · Fly hospital | 52 × 26 × 62 | Ward behind a clock dial, with many insects wounded in the attack. Land on the watch strap beside Dad. The kid calls the four back together after leaving his bedside. | Rear fence to the club. |
 | 04 · Club frontage | 84 × 42 × 96 | Reassemble below the crossed-out sign. Fruit flies stand in line to join the army. Use the hoarding to reach the door from the right, where Smitty and Stiltz are the doormen. | Enter the club. |
 | 04 · Main floor | 150 × 54 × 124 | The ladybug spies on the mat. Later, redirect roaches past the cap baths and pass through the mirror backing. | Into 05. |
@@ -58,7 +60,7 @@ Greg set the failed attempts and Jackpot teaching the kid weapons. The assignmen
 | R3 · Town bakehouse, 72 × 44 × 92 | Sweep a ring of crumb collectors off the bent whisk with the splinter staff. | The whisk clears and a rolling tray carries the remaining food out under the door. Optional between R1 and R2. |
 | R4 · Mountain quarry, 96 × 84 × 108 | Use the unarmed heavy punch to redirect a sentry into the survey bob and block a sealed cargo trail. | The main path closes. A hidden crew switches to the culvert. Optional after R2. |
 
-**January priority.** Build R1 first, R2 second. Commander Conquer, the second in command, loses the squad as the missions fail. At the mill everyone follows his signal. By the farm the kid has to go back for the others and bring them together. At the farm, show the first treated attackers while the ladybug sees the rest still queued inside the club. Dad was found only after the kid left for the lab. Deliver that news here, at the kid’s lowest point. At the ward he is alive, in a coma, with the best fly doctors. Let the ticking carry the pause. Give the kid the next decision, gathering the four and choosing the assault route.
+**January priority.** Build R1 first, R2 second. Commander Conquer, the second in command, gives up when the stump falls. At the mill and the farm everyone still follows his signal. At the farm, show the first treated attackers while the ladybug sees the rest still queued inside the club. Dad was found only after the kid left for the lab. Deliver that news here, at the kid’s lowest point. At the ward he is alive, in a coma, with the best fly doctors. Let the ticking carry the pause. Give the kid the next decision, gathering the four and choosing the assault route.
 
 ### Two screens, two memories
 
@@ -94,7 +96,7 @@ Start the reveal low behind a crate slat, with just a few feet visible. Rise alo
 Greg answered the open questions on January 2. The full wording is in the [game design](../GameDesign.md#backstory-the-cage-the-serum-and-the-army).
 
 1. **Escape.** They escaped together. Mantis broke his own cage first and freed the rest. The lab shows it on video feeds.
-2. **Order.** 01, then a new **safehouse**, then 02, the family home, questioning, failed harvest raids, the farms, Dad’s ward and the assault. The proposed site is 01S.
+2. **Order.** 01, then the **I8 stump**, then 02, the family home, the stump again, questioning, failed harvest raids, the farms, the fall of the stump, Dad’s ward and the assault. The stump is 01S.
 3. **Army room.** 05 is inside Booty Upskirts.
 4. **Shipments.** Fable reads Greg's answer as nothing delivered yet when the base falls.
 5. **Screen content.** An original, unnamed-on-screen film star as described in the game design. He can appear on the films and posters. Keep the name off them, because it may change.
@@ -197,13 +199,13 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - Two separate square mouths open into the same grassy hollow beside chalk.
 - Frame five silhouettes together and a huge irrigation wheel beyond the fence.
 
-### 01S · The catcher’s mitt
+### 01S · The I8 conference stump
 
-- Crouch inside the thumb looking north past five places around a lost button.
-- A thick leather lace spans the 42-body pocket like a roof beam.
-- A blade of white sun slides through the split as feet cross the bleachers.
-- Ochre leather cups the squad. Teal thread knots point toward the rear seam.
-- Leave the entrance empty in the background. The scouts are taking too long.
+- From the river, a dead giant lies across the bank. The broken stump stands higher than a house to a fly.
+- Enter through a knothole in the bark and come out high above ring after ring of seats.
+- Growth rings mark the floor, and shelf fungus carries the balconies. Delegations of every kind fill them.
+- Daylight falls through the open top onto one small speaker’s place in the middle.
+- Later the same circle of daylight closes as the moths cross it, and legs reach over the rim.
 
 ### 02 · Cage and clue bench
 
@@ -261,7 +263,7 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 - The old wire gates shine against the roof. Show the open turn between the folded sleeve and the horse.
 - After the fight, leave the bedding turned down and the loose screen swinging in the breeze.
 
-The flashback can start in the mitt before the trip to the lab. In the [attic study](AtticStudy.md) the curtain rail is a separate memory set below the boards. In the present, the kid returns to the mitt after the ambush. From then on that is his base. The kitchen crossing at 03 is a different location.
+The flashback can start at the stump before the trip to the lab. In the [attic study](AtticStudy.md) the curtain rail is a separate memory set below the boards. In the present, the kid warns the squad and meets them at the stump after the ambush. The kitchen crossing at 03 is a different location.
 
 ### 03 · Household crossing
 

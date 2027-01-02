@@ -25,7 +25,7 @@ Play the military stakes straight. A decorated officer can give a solemn briefin
 - **The Scout.** One of the four professionals, and female. She is a stealth master, about 18 in human terms, and the youngest member of the squad other than the kid. She is like a big sister to him on the team, and as he grows up they might become good friends who can relate to one another. He has an innocent crush on her that he keeps to himself. She treats him as a little brother, and nothing romantic happens between them in this game. Greg may explore a romance in a later story, once both are adults. Give her anthropomorphic feminine qualities and a practical look. Name open.
 - **Lt. Tiny.** A veteran, and the squad's tank and bruiser.
 - **Jackpot.** A veteran and the engineer, who loves gadgets. Over time he teaches the kid to use new weapons, which is how they unlock.
-- **Commander Conquer.** The second in command, a veteran with a moustache. He tries to take the lead after Dad, but can't keep the squad together.
+- **Commander Conquer.** The second in command, a veteran with a moustache. He tries to take the lead after Dad, but can't keep the squad together. He loses his spirit when the I8 is wiped out, and the kid takes over.
 - **The enemy.** Evil Mantis is a patient martial arts master and a natural leader. He broke out of his cage first and then freed Dr. Longlegs and the others. In Greg's words he is "like magneto - powerful and wants to protect insect kind over humanity". The I8 wants to live in harmony with humans. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters is an abandoned, "infested" club. Its old name, Boony Outskirts, is crossed out, and Booty Upskirts is spray painted over it.
 - **The fruit fly army.** Bred immune to pesticide. They fill a whole room in formation, like a legion, excited to get out and ruin food crops all over the world. Greg's "foaming at the mouth" means eager, like an army before a battle. A few may really foam, but not all of them.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
@@ -46,20 +46,20 @@ Greg set this on January 2, and answered the open questions the same night.
 - **The attack on the local crops.** Mantis tests the army on Quarryton first. The fruit flies that have had the antidote attack the local crops and farms, while the rest line up for theirs and Mantis prepares the shipping crates.
 - **The family home.** The kid and his dad grew up in the attic of a family house with a white picket fence. In Greg's words, "They lived a perfect fly life among their humans living the american dream". The human father is a reporter, and the human mother works at the lab in town. The kid and Dad did their training in that house. It's the kid's home base emotionally, even with his dad gone.
 - **The flashback.** One day the kid and his dad were spying, and overheard the couple talking about the chemicals that leaked at the lab. It's another reason the kid thinks of the lab.
-- **The spy ladybug.** The player sees glimpses of Mantis's progress as short cutscenes, through the eyes of a spy ladybug.
+- **The spy ladybug.** The player sees glimpses of Mantis's progress as short cutscenes, through the eyes of a spy ladybug. She leads all the ladybugs, and the squad meets her.
 
-**The story order:** the base falls, the kid helps each veteran on the way out, the five fight their way into the sunshine together, and then they regroup at a **safehouse** where they can lie low, talk and plan. They don't know where he is and are tired of waiting for scouts to return, so they go to the **lab** for clues.
+**The story order:** the base falls, the kid helps each veteran on the way out, the five fight their way into the sunshine together, and then they regroup at the **I8 conference stump**, where they can talk and plan. They don't know where he is and are tired of waiting for scouts to return, so they go to the **lab** for clues.
 
 Greg set the rest on January 2 as well:
 
 1. **They don't go straight to the club.** They have to put the pieces together: the lab's video archive, and questioning a fruit fly that they catch causing trouble around town.
-2. **After the lab, the kid goes home** and tells his mom. She rushes off to find out what happened. He lies down and almost falls asleep, then wakes up just in time to avoid an assassination attempt. Evil Mantis knows who he is, and there would be more. He can't stay there any more. Evil Mantis has to be stopped.
-3. **They try to stop him in several ways,** at the places where his insects harvest resources, and they always fail. The squad comes apart. Commander Conquer can't hold it together, so it's up to the kid to bring them all back from the edge and lead the assaults.
-4. **Dad is alive.** He's in a coma. They find him passed out only after the kid has left for the lab. The kid learns it when he is at his lowest: his dad has been found, and is in the fly hospital with the best fly doctors.
+2. **After the lab, the kid goes home** and tells his mom. She rushes off to find out what happened. He lies down and almost falls asleep, then wakes up just in time to avoid an assassination attempt. It was meant for Dad. Mantis wants all the Flyboyz dead, so the kid warns the others. He can't stay there any more. Evil Mantis has to be stopped.
+3. **They try to stop him in several ways,** at the places where his insects harvest resources, and they always fail. Then the I8 is wiped out at the stump, and the squad comes apart. Commander Conquer gives up, so it's up to the kid to bring them all back from the edge and lead the assaults.
+4. **Dad is alive.** He's in a coma. They find him passed out under a bottle cap, with just enough air, only after the kid has left for the lab. The kid learns it when he is at his lowest: his dad has been found, and is in the fly hospital with the best fly doctors.
 5. **They blow up the club.** Dr. Longlegs has hooked giant tanks to the **infusion chambers**, made from plain paper cups with straws and gum seals, where the fruit flies breathe in the antidote. The Flyboyz blow the tanks and the whole place up.
 6. **The final fight.** Mantis escapes the explosion and falls back. The kid tries to stop him, blinds him in one eye and wins. Mantis retreats, to fight again in a later story.
 
-**Places Greg wants as scenes:** S.H.I.T.E.R., the family home with its attic, the safehouse, the lab with the cage and the video feeds, places where Mantis's insects harvest resources, the local farms, the fly hospital, the Booty Upskirts headquarters, and inside it the room that holds the army. The rest of the city is in the proposed [city plan](World/City.md).
+**Places Greg wants as scenes:** S.H.I.T.E.R., the family home with its attic, the I8 conference stump, the lab with the cage and the video feeds, places where Mantis's insects harvest resources, the local farms, the fly hospital, the Booty Upskirts headquarters, and inside it the room that holds the army. The rest of the city is in the proposed [city plan](World/City.md).
 
 ### Greg's review of the places
 
@@ -73,7 +73,7 @@ Greg reviewed the concept pictures on January 2. Where this differs from older t
 - **The attack on the farms** is a thick formation of troops, not a tornado.
 - **The fly hospital** is full of insects wounded in the attack, not only Dad. Mom can still be visiting. She and Dad call the kid together over walkie-talkie and tell him that Dad is proud of him.
 - **The mountain lift.** Teams carry the loads along the line of the ski lift. They don't use the lift itself, because the humans would notice.
-- **S.H.I.T.E.R., the safehouse and the fruit stall** are good as drawn.
+- **S.H.I.T.E.R. and the fruit stall** are good as drawn. The safehouse was too, but Greg replaced it with the stump later the same day.
 
 **Fable's reading of the review, not Greg's words:**
 
@@ -81,20 +81,66 @@ Greg reviewed the concept pictures on January 2. Where this differs from older t
 - At the mountain lift, fruit flies carry the loads.
 - Mantis stands on two legs in all of his scenes.
 - **Stiltz can be both the doorman and the creature at the lift.** The lift comes first. The kid trips him there, he gets up after the kid has left, and he's back at the club door for the assault. Smitty stands there alone in between.
-- **Dad and the call.** Dad is in a coma when the kid hears that he's alive. So the call comes later, after Dad has woken up, just before the assault on the club.
+- **Dad and the call.** Dad is in a coma when the kid hears that he's alive. So the call comes later, after Dad has woken up, midway through the assault on the club.
 - At the club front, the way in is through the line and past the two doormen. The moths' eclipse formation moves to the attic, where the spiders join it.
 
 **Fable's reading, not Greg's words:**
 
 - No crate has been delivered when the base falls, because the breakthrough is still being tested. That keeps the goal of stopping the first shipment.
 - "He", whose whereabouts the flies don't know, is Mantis.
-- **The safehouse and the home both fit.** The squad regroups at the safehouse before the lab, as Greg set first. After the lab the kid slips away to the family home by himself. The attack there drives him back to the safehouse, which is his base from then on.
+- After the lab the kid slips away to the family home by himself. After the attack he goes back to the stump.
 - "After the lab" is the lab in town, not the serum lab inside the base. "His mom" is his fly mother. The human mother is the one who works at the lab.
 - Proposed: his mom is the one who finds Dad. She rushes off to find out what happened, and the news from the fly hospital comes from her at the kid's lowest point.
-- Proposed: the flashback plays at the safehouse, when the squad asks where to look and the kid remembers. It can be short and playable, with the kid and Dad on a curtain rail above the couple.
+- Proposed: the flashback plays at the stump, when the squad asks where to look and the kid remembers. It can be short and playable, with the kid and Dad on a curtain rail above the couple.
 - The household crossing comes after that, and it's a good place to catch the fruit fly.
 - For January, one or two resource sites are enough to show the plans failing. The hospital can be a short scene.
 - "Blow up the tanks" replaces the earlier ending, where the squad only locks the shipment in. The crates that are waiting burn with the club, so nothing leaves town.
+
+## The story from the title to the credits
+
+Greg answered the open story questions on January 2 at 19:12 UTC. This section wins over every older text and study. The full story is in the story document, and the saves are in [story progress](StoryProgress.md).
+
+**What Greg set:**
+
+- **The I8 conference stump** replaces the baseball mitt as the place where the squad regroups, because the mitt felt too temporary: "someone could pick it up". It's a giant, very old, dead tree, fallen over near the river that runs through the town. The stump is hollowed out and turned into an insect auditorium, where thousands of representatives meet to talk politics.
+- **General Fliesenhover really drowned.** The squad breaks the news of the attack to the rest of the I8, and there is a moment of silence for him at the stump.
+- **The squad meets the ladybug.** She's a cool, capable spy who leads all the ladybugs. The Scout looks up to her and is good friends with her, and they catch up now and then during the story.
+- **The attack at home was meant for Dad.** Mantis doesn't know where the kid is, or that the kid got the serum. His own spies told him who the Flyboyz were supposed to be, so he tries to kill them all. The kid survives, warns the others, and they all survive too. They regroup at the stump and thank him for calling them.
+- **The stump falls.** The I8 meets there while the Flyboyz are away. Hundreds of moths fly overhead and block out the sun. Then the spiders come crawling over the top of the stump, trap the politicians and kill them. The whole I8 is wiped out midway through the game.
+- **Commander Conquer loses his spirit** there and gives up. The kid steps up and becomes the leader.
+- **Trust brings the squad back.** The kid earns it over time as he gains points and skills, but most of all with his hero heart. When he's the first one to rush into danger, they're all reminded of his dad. He protects the innocent at the I8 and saves a few of its leaders.
+- **How Dad survived.** He passed out inside a bottle cap with just enough air. When the water had drained away, they found him under the cap while cleaning up debris, and rushed him to the hospital.
+- **Dad is proud of him.** They talk midway through the final push, on the way to Mantis in his new lair.
+- **Dr. Longlegs is a boss fight** before Evil Mantis. They have to destroy his lab, and he wants to stop them.
+- **The ending.** Mantis retreats. The army regroups and they burn down the Booty Upskirts. The credits roll to the fire. Then there's one last flash of Evil Mantis, plotting his revenge while the fire burns, until his eye hurts.
+
+**The order:**
+
+1. The opening, up to the title.
+2. The stump: the news, the moment of silence, the ladybug, the staff, and the curtain rail flashback.
+3. The lab.
+4. Home, and the attack. The kid wins and warns the squad.
+5. The stump again. They thank him. Jackpot teaches the pebble and the reel.
+6. The crossing and the fruit stall.
+7. The ants' mill.
+8. The mountain lift.
+9. The farms. The plan fails, but the squad stays together.
+10. The stump falls. The kid is the first to rush in, and saves a few leaders. Conquer gives up, and the squad comes apart.
+11. The fly hospital.
+12. The veterans come back, one by one.
+13. The club front, and then Mom and Dad's call inside the club.
+14. Dr. Longlegs, in his lab. The tanks go up.
+15. Evil Mantis.
+16. The club burns, the credits roll over the fire, and one last flash of Mantis.
+
+**Fable's reading, not Greg's words,** and easy to change:
+
+- The farms draw the squad away while the stump falls.
+- The veterans come back in four short talks, each about something the kid did at the stump. There are no new rescues, because the opening has those.
+- The Mantis fight stays outside on the crater rim. The lab is already on fire during the fight, and the whole club burns afterwards.
+- "The army" that regroups is the surviving insects of the I8 together with the Flyboyz.
+- Keep the deaths at the stump in shadow and at a distance. The player sees the dark, the spiders and the empty seats, not the killing.
+- The auditorium is our own design: bark, knotholes, seats on shelf fungus and a ring of old wood. It doesn't copy any film set, and the ladybug doesn't copy any film character.
 
 ## Flight and combat
 
@@ -146,7 +192,7 @@ Until they are decided, E interacts, F grabs and throws, Q is the launching kick
 | Order | Item | What it's for (proposed) | Where he learns it (proposed) |
 | --- | --- | --- | --- |
 | 1 | Unarmed | The base style, with the heavy punch | From the start |
-| 2 | Toothpick splinter staff | Reach, and sweeps that clear a circle around him | Safehouse |
+| 2 | Toothpick splinter staff | Reach, and sweeps that clear a circle around him | The stump |
 | 3 | Dental floss with a pebble | A "lasso rock throw" that reaches far and knocks back a group | Before the first swarm of fruit flies |
 | 4 | Fly paper reel | Snares an enemy, reels it in or drags it down, or carries him along behind a stronger one | Before the first resource site |
 | 5 | Sewing needle blade | Fast and precise, best at the weak points in slow time | After the squad comes back together |
@@ -208,7 +254,7 @@ Greg set this on January 2: "the veterans are all fighting and doing hero stuff 
 - Proposed: the Scout gets him out of the pod, since the others have already gone to help. That keeps her line about the gap.
 - Every veteran stays capable. Each was holding on without him, and each job goes faster with two.
 - The fight at the entrance is the first one with the whole squad. Keep it short and winnable, with the fruit flies that are already in the game.
-- The later part of the story still stands: after the failed plans the squad comes apart, and the kid brings them back. It needs to be a different kind of scene, about trust and not about finishing jobs in danger, or it repeats the opening.
+- After the stump falls the squad comes apart, and the kid brings them back. That is about trust and not about finishing jobs in danger, so it doesn't repeat the opening.
 
 ### Geometry for the first greybox
 
@@ -233,9 +279,9 @@ Proposed sequence: arrival → clearance → training → ceremony → sealed po
 
 ## From survivor to leader
 
-**Enemy cutaway.** It follows the title. Evil Mantis and Dr. Longlegs infuse test fruit flies to finish the formula. The rest is a proposal: it's seen through the spy ladybug's eyes, and Smitty the dung beetle and Stiltz the walking stick report the I8 destroyed and Fliesenhover drowned. This is their report. The player learns later that Dad is alive. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
+**Enemy cutaway.** It follows the title. Evil Mantis and Dr. Longlegs infuse test fruit flies to finish the formula. The rest is a proposal: it's seen through the spy ladybug's eyes, and Smitty the dung beetle and Stiltz the walking stick report S.H.I.T.E.R. destroyed, and Fliesenhover and Dad drowned. They're right about the General and wrong about Dad. Evil Mantis stops practising on fruit fly minions and orders Dr. Longlegs to accelerate phase two before harvest.
 
-**First contribution.** At the safehouse, after the diamond, the kid spots a flaw in the veterans' assault plan. Tie it to something the player learned in training. They laugh because his father would have caught it too. After arguing over sending him home, they agree he can stay. He wants to make Dad proud.
+**First contribution.** At the stump, after the diamond, the kid spots a flaw in the veterans' assault plan. Tie it to something the player learned in training. They laugh because his father would have caught it too. After arguing over sending him home, they agree he can stay. He wants to make Dad proud.
 
 **Trust changes the controls.** Dad could command. The kid initially follows. After a successful rescue he can request help. When the squad accepts his judgment, hold a command input to slow time, choose a teammate and direct a strike, distraction or regroup. Test one command first. The four veterans remain distinct through their actions and dialogue.
 
@@ -245,15 +291,17 @@ Proposed sequence: arrival → clearance → training → ceremony → sealed po
 
 | Encounter | New decision | Completion |
 | --- | --- | --- |
-| Safehouse | Rest, talk and plan with the squad. Jackpot hands over the staff. Flashback to the family home | Decide to search the lab |
+| I8 stump | Break the news, and a moment of silence for the General. Meet the ladybug. Jackpot hands over the staff. Flashback to the family home | Decide to search the lab |
 | The lab | Find the cage, hack the video feeds and search the archive | Learn who Mantis is, and that the staff had a bar on the edge of town |
-| Family home | Tell his mom, rest in the attic, then wake up in time and use its training spots against the moths and spiders | He leaves home, and knows that Mantis is after him |
+| Family home | Tell his mom, rest in the attic, then wake up in time and use its training spots against the moths and spiders | He warns the squad, and they meet again at the stump |
 | Household crossing | Lure the Mosquito Banditos into a swat or sneak through cover. Catch a fruit fly and question it | Put the pieces together: where he is and what he needs |
-| Resource sites and local farms | Attack what Mantis needs, with a different weapon each time | Each plan fails. The squad comes apart |
-| The lowest point | The kid alone, until word comes that Dad is alive | He brings each veteran back and leads |
+| Resource sites and local farms | Attack what Mantis needs, with a different weapon each time | Each plan fails |
+| The stump falls | Rush in first under the moths, hold off the spiders and get a few leaders out | The I8 is gone. Conquer gives up, and the squad comes apart |
+| The lowest point | The kid alone, until word comes that Dad is alive | Each veteran comes back because of what he did at the stump, and he leads |
 | Club front | Get through the line of fruit flies and past the doormen, Smitty and Stiltz, using slow time or squad support | Reach the entrance |
-| Booty Upskirts | Redirect durable cockroaches near their improvised hot tubs, then reach Longlegs's tanks | Blow up the tanks and get out |
-| Evil Mantis | Vary timing against a master who counters repetition. Finish with Dad's move and the heavy punch | Mantis loses an eye and retreats. The army never leaves town |
+| Booty Upskirts | Redirect durable cockroaches near their improvised hot tubs, then hear from Mom and Dad on the way in | Reach the lab |
+| Dr. Longlegs | Beat the doctor while he defends his lab | The tanks blow up, and they get out |
+| Evil Mantis | Vary timing against a master who counters repetition. Finish with Dad's move and the heavy punch | Mantis loses an eye and retreats. The club burns, and the army never leaves town |
 
 Group encounters can carry boss weight. Combine locations if needed. Preserve a playable ending and a visible consequence for the town. Test whether a new player can explain whom they saved and how.
 

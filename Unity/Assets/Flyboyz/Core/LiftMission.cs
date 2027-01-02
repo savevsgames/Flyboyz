@@ -17,6 +17,17 @@ namespace Flyboyz.Core
         public LiftStage Stage { get; private set; }
         public int Health { get; private set; }
         public double Left { get; private set; }
+        // The first load leaves during the fight. The second waits at the
+        // line until Stiltz falls. Neither load belongs to the human lift.
+        private double elapsed, afterHit, afterTurn;
+        public float Rise => (float)Math.Clamp(afterTurn / .6, 0, 1);
+        public float Departure => (float)Math.Clamp((afterTurn - .6) / 1.4, 0, 1);
+        public Vector3 Shipment(bool second)
+        {
+            float t = (float)(second ? afterHit / 3.5 : elapsed / 8);
+            float x = second ? -20 : 0;
+            return Centre + Vector3.Lerp(new Vector3(x,20,33), new Vector3(64,37,33), Math.Min(t,1));
+        }
         public double Turns => wrap.Turns;
         public int LapsLeft => wrap.Left;
         private readonly LegWrap wrap = new LegWrap();
@@ -46,6 +57,7 @@ namespace Flyboyz.Core
 
         public void Reset()
         {
+            elapsed = afterHit = afterTurn = 0;
             Stage = LiftStage.Orbit;
             Health = Maximum;
             Left = 0;
@@ -61,6 +73,9 @@ namespace Flyboyz.Core
         public void Step(Vector3 pilot, bool attached, double dt)
         {
             if (!(dt >= 0) || double.IsInfinity(dt)) throw new ArgumentOutOfRangeException(nameof(dt));
+            elapsed += dt;
+            if (Health == 0) afterHit += dt;
+            if (Stage == LiftStage.Exit || Stage == LiftStage.Complete) afterTurn += dt;
             switch (Stage)
             {
                 case LiftStage.Orbit:

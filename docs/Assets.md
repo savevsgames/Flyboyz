@@ -130,3 +130,7 @@ RecruitmentLine reuses BanditoEncounter fruit fly geometry for the six soldiers 
 ### R1-MILL-02 · ASTRA · January 2, 2027
 
 MarketMill uses the existing BanditoEncounter procedural fruit fly for both thieves. ASTRA with Codex in Unity 6000.7.1f1. Original project primitives, no imports. Game and trailer use, disclose AI assistance.
+
+### P5-LIFT-02 · ASTRA · January 2, 2027
+
+MountainLift.Delivery reuses BanditoEncounter’s original procedural fruit flies with new flask and sling cubes. MountainLift.Pose adds a procedural recovery and exit to P5-LIFT-STILTZ-01. ASTRA with Codex in Unity 6000.7.1f1. No changes to human lift assets or outside imports. Game and trailer use, disclose AI assistance.

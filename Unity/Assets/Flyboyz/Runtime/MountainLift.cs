@@ -15,6 +15,7 @@ namespace Flyboyz.Runtime
         private Targetable target;
         private FlyPaperLine line;
         private Transform root, torso, head;
+        private readonly Transform[] loads = new Transform[2];
         private readonly Transform[] legs = new Transform[6];
         private const int Pieces = 32;
         private readonly Transform[] coils = new Transform[Pieces * LegWrap.Laps];
@@ -58,18 +59,39 @@ namespace Flyboyz.Runtime
                 strip.localRotation = Quaternion.Euler(0,-angle*Mathf.Rad2Deg,0);
                 coils[i] = strip;
             }
+            for (int i = 0; i < loads.Length; ++i) loads[i] = Delivery(i);
             target = Part("Catch",Vector3.one*1.2f,Color.yellow).gameObject.AddComponent<Targetable>();
             target.Impact += Hit;
             pilot.PoseReset += ResetLift;
             ResetLift();
         }
 
-        private Transform Part(string id, Vector3 size, Color color)
+        private Transform Delivery(int index)
+        {
+            var group = new GameObject("Flask team " + index).transform;
+            group.SetParent(room, false);
+            Part("Flask", new Vector3(2,2,2), new Color(.14f,.93f,.58f), group);
+            Part("Stopper", Vector3.one, Color.yellow, group).localPosition = Vector3.up;
+            for (int i = 0; i < 4; ++i)
+            {
+                var corner = new Vector3(i < 2 ? -1 : 1, 0, i%2 == 0 ? -1 : 1);
+                Part("Sling", new Vector3(.09f,1.5f,.09f), Color.white, group).localPosition =
+                    corner + Vector3.up*1.5f;
+                var fly = new GameObject("Carrier " + i).transform;
+                fly.SetParent(group,false);
+                BanditoEncounter.FruitFly(fly);
+                fly.localPosition = corner + Vector3.up*2.3f;
+                fly.localRotation = Quaternion.Euler(0,90,0);
+            }
+            return group;
+        }
+
+        private Transform Part(string id, Vector3 size, Color color, Transform parent = null)
         {
             var obj = FlightPrimitive.Make(PrimitiveType.Cube, color);
             obj.name = id;
             obj.GetComponent<Collider>().enabled = false;
-            obj.transform.SetParent(root,false);
+            obj.transform.SetParent(parent ? parent : root,false);
             obj.transform.localScale = size;
             return obj.transform;
         }
@@ -99,6 +121,7 @@ namespace Flyboyz.Runtime
             if (target) target.Impact -= Hit;
             Release();
             if (root) Destroy(root.gameObject);
+            foreach (var team in loads) if (team) Destroy(team.gameObject);
         }
 
         private void Hit(StrikeKind kind, Vector3 direction, int bonus, float distance)
@@ -122,12 +145,21 @@ namespace Flyboyz.Runtime
 
         private void Pose()
         {
+            for (int i = 0; i < loads.Length; ++i)
+            {
+                var at = Mission.Shipment(i == 1);
+                loads[i].position = World(at) + Vector3.up * (.25f*Mathf.Sin((float)clock*3+i));
+                loads[i].gameObject.SetActive(at.X < Mission.Centre.X + 64);
+            }
+            root.position = World(Mission.Centre) + Vector3.left * (65 * Mission.Departure);
+            root.localRotation = Quaternion.Euler(0,180 * Mission.Rise,0);
+            root.gameObject.SetActive(Mission.Departure < 1);
             var stage = Mission.Stage;
             float fall = stage switch
             {
                 LiftStage.Orbit or LiftStage.Clear => 0,
                 LiftStage.Falling => 1 - (float)(Mission.Left/LiftMission.DropSeconds),
-                _ => 1
+                _ => 1 - Mission.Rise
             };
             torso.localPosition = Vector3.Lerp(Vector3.up*22,new Vector3(1.5f,3,0),fall);
             head.localPosition = Vector3.Lerp(new Vector3(11,22,0),World(Mission.Head-Mission.Centre),fall);
@@ -143,7 +175,7 @@ namespace Flyboyz.Runtime
                 leg.localScale = new Vector3(.7f,(hip-foot).magnitude,.7f);
             }
             for (int i=0; i<coils.Length; i++)
-                coils[i].gameObject.SetActive(fall < .75f && i < Pieces*Mission.Turns);
+                coils[i].gameObject.SetActive(Mission.Health > 0 && fall < .75f && i < Pieces*Mission.Turns);
             target.transform.position = World(stage == LiftStage.Down ? Mission.Head + V.UnitX*2 :
                 Attached ? Mission.Centre + V.UnitY*8 : Mission.Hook);
             target.gameObject.SetActive(stage == LiftStage.Orbit || stage == LiftStage.Down);
@@ -162,7 +194,7 @@ namespace Flyboyz.Runtime
                 case LiftStage.Falling: return "Stay east. Stiltz is falling!";
                 case LiftStage.Down: return $"1   Fists    •    Close on the yellow catch. Heavy damage ×2    •    {Mission.Health} HP    {Mission.Left:0.0} s";
                 case LiftStage.Lane: return "Stiltz down! Follow the east lane around him.";
-                case LiftStage.Exit: return "DRAFT | The second carrier got away. Head for the farms!";
+                case LiftStage.Exit: return "DRAFT | The fruit flies have both flasks! Head for the farms!";
                 default: return "DRAFT | The shipment is gone. R   Replay";
             }
         }

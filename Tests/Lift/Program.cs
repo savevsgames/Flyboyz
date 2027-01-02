@@ -31,6 +31,9 @@ foreach (float r in new[]{16,22,30})
 foreach (int sign in new[]{-1,1})
 {
     m.Reset();
+    var first = m.Shipment(false);
+    var second = m.Shipment(true);
+    Check(m.Departure == 0 && m.Rise == 0 && first.X > second.X, "reset teams and Stiltz");
     int samples = (int)Math.Ceiling(2*Math.PI*r*hz/speed);
     for(int i=0;i<=3*samples;i++)
     {
@@ -48,12 +51,16 @@ foreach (int sign in new[]{-1,1})
     Check(m.Stage == LiftStage.Down,"safe landing");
     m.Hit(3,StrikeWeight.Heavy);
     Check(m.Health == 4,"double damage");
+    Check(m.Shipment(false).X > first.X && m.Shipment(true) == second, "first team leaves while second waits");
     m.Hit(4,StrikeWeight.Light);
     m.Step(m.Exit,false,1);
     Check(m.Stage == LiftStage.Lane,"no skipping lane");
     m.Step(m.Turn,false,1);
+    Check(m.Shipment(true).X > second.X && m.Rise == 0, "second team moves while Stiltz stays down");
     m.Step(m.Exit,false,1);
-    Check(m.Stage == LiftStage.Complete,"exit");
+    Check(m.Stage == LiftStage.Complete && m.Rise == 1 && m.Departure > 0, "Stiltz gets up after the kid turns");
+    m.Step(m.Exit,false,2);
+    Check(m.Departure == 1 && m.Shipment(true).X > m.Exit.X, "Stiltz retreats, flasks leave");
 }
 foreach (var invalid in new[]{At(15,0),At(31,0),At(22,0,3),At(22,0,17),At(22,Math.PI)})
 {

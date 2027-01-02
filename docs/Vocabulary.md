@@ -38,6 +38,8 @@ The action path includes the map. Clip names are case-sensitive within a rig. Re
 
 - Each controllable actor has a separate PlayerRoot. Handoff redirects input and camera follow to the new actor. It never teleports one root onto the other.
 - CameraTarget is the follow pivot. TrackTarget is an optional subject to keep in frame. Combat chooses its own target independently.
+- While TrackTarget is set, fly "forward" along FlightCameraRig.PlanarForward and AimPitch. AimPitch is the view pitch in free look and the line to the target while tracking, because the view then aims beside and below it.
+- TargetMarker draws the locked target and the candidate, which is what a lock or switch would choose next. It draws only what it is given.
 - AddLook takes degrees this frame. Multiply stick input by degrees per second and elapsed seconds. Scale mouse delta by sensitivity only.
 - **PlayerRoot** owns simulation and collision. Runtime interpolates its child **PresentationRoot**. Under that sit **Visual** for art and **CameraTarget** for the camera. The skeleton's **Root** bone belongs under Visual. Hips can lean without shifting collision.
 - **Body length** means crown to abdomen tip. One world unit equals one reference adult body length. **Hover height**, **spread wingspan** and **capsule height** are separate measurements. Report the axis and unit. Rates use seconds. Use +Y up and +Z forward.

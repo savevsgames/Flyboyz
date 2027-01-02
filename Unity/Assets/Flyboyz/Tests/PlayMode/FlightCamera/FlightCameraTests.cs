@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Flyboyz.Presentation.FlightCamera;
 using Flyboyz.Presentation.FlightCamera.Preview;
+using Flyboyz.Presentation.Targeting;
 using Flyboyz.Runtime;
 using NUnit.Framework;
 using UnityEngine;
@@ -302,6 +303,81 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator MarkerFollowsTheLockedTargetAndPointsToItOffScreen()
+        {
+            FlightCameraRig rig = Rig(out Transform root);
+            Camera view = rig.GetComponent<Camera>();
+            view.clearFlags = CameraClearFlags.SolidColor;
+            view.backgroundColor = Color.blue;
+            view.aspect = 16f / 9f;
+            TargetMarker marker = rig.gameObject.AddComponent<TargetMarker>();
+            Transform near = Spawn("Near").transform;
+            Transform behind = Spawn("Behind").transform;
+            near.position = new Vector3(3f, 2f, 10f);
+            behind.position = new Vector3(-12f, 0f, -14f);
+            Mesh drawn = rig.GetComponentInChildren<MeshFilter>().sharedMesh;
+
+            yield return Wait(0.1f);
+            Assert.That(drawn.vertexCount, Is.Zero, "Nothing targeted");
+
+            marker.SetLocked(near);
+            yield return Wait(0.3f);
+            drawn.RecalculateBounds();
+            Vector3 middle = view.WorldToViewportPoint(rig.transform.TransformPoint(drawn.bounds.center));
+            Vector3 expected = view.WorldToViewportPoint(near.position);
+            Assert.That(Vector2.Distance(middle, expected), Is.LessThan(0.01f));
+            AssertOrange(view, expected, "Marker-locked");
+
+            marker.SetLocked(behind);
+            marker.SetCandidate(near);
+            yield return Wait(0.3f);
+            AssertOrange(view, new Vector2(0.07f, 0.47f), "Marker-arrow");
+
+            marker.SetCandidate(null);
+            rig.TrackTarget = behind;
+            yield return Wait(1.5f);
+            Assert.That(view.WorldToViewportPoint(behind.position).z, Is.GreaterThan(0f));
+            Vector3 line = behind.position - root.position;
+            Assert.That(Vector3.Angle(rig.PlanarForward, new Vector3(line.x, 0f, line.z)), Is.LessThan(1f));
+            Assert.That(rig.AimPitch, Is.EqualTo(0f).Within(0.5f), "Forward must fly along the line to the target");
+
+            Object.DestroyImmediate(behind.gameObject);
+            yield return null;
+            yield return null;
+            Assert.That(drawn.vertexCount, Is.Zero, "A destroyed target leaves no marker");
+        }
+
+        private static void AssertOrange(Camera view, Vector2 expected, string name)
+        {
+            Texture2D picture = Capture(view, name, keep: true);
+            if (picture == null)
+            {
+                return;
+            }
+
+            // The background is blue, so orange can only be the marker, and its middle must sit on the target.
+            var sum = Vector2.zero;
+            int count = 0;
+            for (int y = 0; y < picture.height; y++)
+            {
+                for (int x = 0; x < picture.width; x++)
+                {
+                    Color c = picture.GetPixel(x, y);
+                    if (c.r > 0.6f && c.g > 0.3f && c.b < 0.5f)
+                    {
+                        sum += new Vector2(x, y);
+                        count++;
+                    }
+                }
+            }
+
+            Object.DestroyImmediate(picture);
+            Assert.That(count, Is.GreaterThan(20), name + " must be drawn");
+            Vector2 center = sum / count / new Vector2(960f, 540f);
+            Assert.That(Vector2.Distance(center, expected), Is.LessThan(0.06f), $"{name} is at {center}");
+        }
+
         private static IEnumerator Wait(float seconds)
         {
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
@@ -344,11 +420,11 @@ namespace Flyboyz.Tests.PlayMode
             return item;
         }
 
-        private static void Capture(Camera view, string name)
+        private static Texture2D Capture(Camera view, string name, bool keep = false)
         {
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
             {
-                return;
+                return null;
             }
 
             string folder = Path.Combine(Application.dataPath, "../Artifacts/FlightCamera");
@@ -364,9 +440,15 @@ namespace Flyboyz.Tests.PlayMode
             File.WriteAllBytes(Path.Combine(folder, name + ".png"), picture.EncodeToPNG());
             view.targetTexture = previousTarget;
             RenderTexture.active = previousActive;
-            Object.DestroyImmediate(picture);
             target.Release();
             Object.DestroyImmediate(target);
+            if (keep)
+            {
+                return picture;
+            }
+
+            Object.DestroyImmediate(picture);
+            return null;
         }
 
         /// <summary>Checks after the camera's LateUpdate, when the frame is final.</summary>
@@ -380,7 +462,7 @@ namespace Flyboyz.Tests.PlayMode
             {
                 { 2.5f, 5.4f }, { 1.6f, 4.3f }, { 2.25f, 3.5f }, { 0.75f, 6.2f },
                 { 2.5f, 4.8f }, { 1.4f, 2.9f }, { 3.3f, 5.5f }, { 1.7f, 4.5f },
-                { 1.8f, 3.3f }
+                { 1.8f, 3.3f }, { 2.6f, 4.4f }
             };
 
             public readonly List<string> Failures = new List<string>();

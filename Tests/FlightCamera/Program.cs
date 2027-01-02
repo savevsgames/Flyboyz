@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Text.Json;
 using Flyboyz.Presentation.FlightCamera;
 using Flyboyz.Presentation.FlightCamera.Preview;
+using Flyboyz.Presentation.Targeting;
 
 // Checks the camera logic without Unity. Exit code is the number of failed checks.
 // "--trace <file>" also writes the stations at 60 frames per second for replay.
@@ -32,6 +33,9 @@ internal static class Program
         CheckHover();
         CheckHighSpeed();
         CheckTracking();
+        CheckLockAndSwitch();
+        CheckLockedSteering();
+        CheckMarker();
         CheckHorizon();
         CheckGround();
         CheckCeiling();
@@ -211,6 +215,124 @@ internal static class Program
         float release = MathF.Abs(frames[frames.Count - 1].Pose.Pitch - frames[0].Pose.Pitch)
             + MathF.Abs(frames[frames.Count - 1].Pose.Yaw - frames[0].Pose.Yaw);
         Check($"Tracking: releasing the target moves the view {release:0.0}", release < 0.1f);
+    }
+
+    private static void CheckLockAndSwitch()
+    {
+        List<Frame> frames = Run(Station("Lock and switch"), 60f);
+        IEnumerable<Frame> Between(float from, float to) => frames.Where(f => f.Time > from && f.Time < to);
+        static float Off(Frame f)
+        {
+            Vector3 to = f.Input.TrackTarget.Value - f.Input.Pivot;
+            return MathF.Abs(MathF.IEEERemainder(MathF.Atan2(to.X, to.Z) * 180f / MathF.PI - f.Pose.Yaw, 360f));
+        }
+
+        float circling = Between(2.1f, 3.8f).Max(Off);
+        Check($"Lock: circling at 3 units and 10 units/s leaves the view {circling:0.0} degrees behind", circling < 3f);
+
+        float edge = Between(1.6f, 4.2f).Concat(Between(5f, 5.8f)).Concat(Between(6.6f, 8f)).Max(f => Edge(f.Pose, f.Input.TrackTarget.Value));
+        Check($"Lock: once the view has arrived the creature stays within {edge:0.00} of the frame", edge < 0.9f);
+
+        float turn = 0f, jerk = 0f, last = 0f;
+        for (int i = 1; i < frames.Count; i++)
+        {
+            float rate = MathF.IEEERemainder(frames[i].Pose.Yaw - frames[i - 1].Pose.Yaw, 360f) * 60f;
+            turn = MathF.Max(turn, MathF.Abs(rate));
+            if (frames[i].Time > 4.2f) jerk = MathF.Max(jerk, MathF.Abs(rate - last));
+            last = rate;
+        }
+
+        float arrive = Between(4.2f, 5.8f).First(f => Off(f) < 5f).Time - 4.2f;
+        Check($"Switch: reaches the next creature in {arrive:0.00} s, fastest {turn:0}/s, largest change in one frame {jerk:0}/s",
+            arrive < 0.9f && turn <= 271f && jerk < 90f);
+    }
+
+    // Holds a key as the input driver would and moves along the camera's heading and AimPitch.
+    private static void CheckLockedSteering()
+    {
+        float worst = 0f, viewOnly = 0f, slowest = 0f;
+        foreach (Vector3 direction in Sphere())
+        {
+            foreach (bool aimed in new[] { true, false })
+            {
+                Vector3 target = direction * 12f, pivot = Vector3.Zero;
+                var solver = new FlightCameraSolver(new FlightCameraTuning());
+                FlightCameraPose pose = solver.Snap(pivot, 0f, 0f, null);
+                float nearest = float.MaxValue, when = 0f;
+                for (int i = 0; i < 180; i++)
+                {
+                    pivot += FlightCameraSolver.Direction(pose.Yaw, aimed ? pose.AimPitch : pose.Pitch) * (12f / 60f);
+                    pose = solver.Step(new FlightCameraInput { Pivot = pivot, TrackTarget = target, TrackTargetId = 1 }, null, 1f / 60f);
+                    float d = Vector3.Distance(pivot, target);
+                    if (d < nearest - 1e-3f) { nearest = d; when = i / 60f; }
+                    if (d < 1f) break;
+                }
+
+                if (aimed) { worst = MathF.Max(worst, nearest); slowest = MathF.Max(slowest, when); }
+                else viewOnly = MathF.Max(viewOnly, nearest);
+            }
+        }
+
+        Check($"Locked steering: forward passes within {worst:0.0} of a creature anywhere around him in {slowest:0.0} s, {viewOnly:0.0} if it used the view pitch", worst < 1.6f);
+
+        foreach (float fps in new[] { 30f, 60f, 144f })
+        {
+            Vector3 pivot = Vector3.Zero, target = new Vector3(0f, 0f, 4f);
+            var solver = new FlightCameraSolver(new FlightCameraTuning());
+            FlightCameraPose pose = solver.Snap(pivot, 0f, 0f, null);
+            for (int i = 0; i < fps * 3f; i++)
+            {
+                pivot += FlightCameraSolver.Direction(pose.Yaw + 90f, 0f) * (10f / fps);
+                pose = solver.Step(new FlightCameraInput { Pivot = pivot, TrackTarget = target, TrackTargetId = 1 }, null, 1f / fps);
+            }
+
+            Console.WriteLine($"  Note: holding sideways at 10 units/s from 4 units is {Vector3.Distance(pivot, target):0.0} away after 3 s at {fps} fps");
+        }
+
+        // The aim must not jump when a lock starts or ends.
+        var easing = new FlightCameraSolver(new FlightCameraTuning());
+        float aim = easing.Snap(Vector3.Zero, 0f, 0f, null).AimPitch, jump = 0f;
+        for (int i = 0; i < 180; i++)
+        {
+            Vector3? target = i >= 30 && i < 120 ? new Vector3(0f, 8f, 8f) : (Vector3?)null;
+            FlightCameraPose pose = easing.Step(new FlightCameraInput { TrackTarget = target, TrackTargetId = 1 }, null, 1f / 60f);
+            jump = MathF.Max(jump, MathF.Abs(pose.AimPitch - aim));
+            aim = pose.AimPitch;
+            if (i == 179) Check($"Locked steering: aim moves at most {jump:0.0} degrees a frame and returns to the view, {pose.AimPitch - pose.Pitch:0.0} apart", jump <= 4.6f && MathF.Abs(pose.AimPitch - pose.Pitch) < 0.1f);
+        }
+    }
+
+    private static void CheckMarker()
+    {
+        var pose = new FlightCameraSolver(new FlightCameraTuning()).Snap(Vector3.Zero, 30f, 10f, null);
+        Vector3 At(float right, float up, float forward) => pose.Position
+            + FlightCameraSolver.Direction(pose.Yaw + 90f, 0f) * right + FlightCameraSolver.Direction(pose.Yaw, pose.Pitch + 90f) * up
+            + FlightCameraSolver.Direction(pose.Yaw, pose.Pitch) * forward;
+        MarkerPlacement Place(Vector3 point, float radius = 0.5f)
+        {
+            Vector3 o = point - pose.Position;
+            return TargetMarkerLayout.Place(new Vector3(
+                Vector3.Dot(o, FlightCameraSolver.Direction(pose.Yaw + 90f, 0f)), Vector3.Dot(o, FlightCameraSolver.Direction(pose.Yaw, pose.Pitch + 90f)),
+                Vector3.Dot(o, FlightCameraSolver.Direction(pose.Yaw, pose.Pitch))), radius, pose.FieldOfView, 16f / 9f);
+        }
+
+        MarkerPlacement centre = Place(At(0f, 0f, 10f)), far = Place(At(0f, 0f, 60f)), huge = Place(At(0f, 0f, 1f), 3f);
+        Check($"Marker: fits the creature at {centre.Size:0.000}, at least {far.Size:0.000} far away, at most {huge.Size:0.00} up close",
+            centre.Visible && centre.Position.Length() < 1e-3f && centre.Size > 0.08f && far.Size >= 0.03f && huge.Size < 0.8f);
+
+        bool edges = true;
+        foreach (Vector3 direction in Sphere())
+        {
+            MarkerPlacement m = Place(pose.Position + direction * 15f);
+            Vector3 offset = direction * 15f;
+            float right = Vector3.Dot(offset, FlightCameraSolver.Direction(pose.Yaw + 90f, 0f));
+            edges &= float.IsFinite(m.Position.X) && float.IsFinite(m.Position.Y);
+            edges &= MathF.Abs(m.Position.X) < 16f / 9f && MathF.Abs(m.Position.Y) < 1f;
+            edges &= m.Visible == (Edge(pose, pose.Position + offset) <= 0.95f);
+            if (!m.Visible && MathF.Abs(right) > 1f) edges &= MathF.Sign(m.Position.X) == MathF.Sign(right);
+        }
+
+        Check("Marker: a creature off screen or behind gets an arrow on the correct side, always inside the frame", edges);
     }
 
     private static void CheckHorizon()
@@ -434,7 +556,7 @@ internal static class Program
             var input = new FlightCameraInput
             {
                 Pivot = sample.Pivot, LookYaw = sample.LookRate.X / rate, LookPitch = sample.LookRate.Y / rate,
-                TrackTarget = sample.Target
+                TrackTarget = sample.Target, TrackTargetId = sample.Locked
             };
             frames.Add(new Frame(i / rate, input, solver.Step(input, world, 1f / rate)));
         }

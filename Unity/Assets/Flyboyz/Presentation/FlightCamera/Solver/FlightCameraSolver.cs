@@ -25,6 +25,9 @@ namespace Flyboyz.Presentation.FlightCamera
 
         /// <summary>World position to keep in frame with the pivot, or null for free look.</summary>
         public Vector3? TrackTarget;
+
+        /// <summary>Any number that differs between targets, so a switch is not mistaken for a fast target.</summary>
+        public int TrackTargetId;
     }
 
     public struct FlightCameraPose
@@ -36,6 +39,12 @@ namespace Flyboyz.Presentation.FlightCamera
 
         /// <summary>Degrees above the horizon. There is no roll, so the horizon is always level.</summary>
         public float Pitch;
+
+        /// <summary>
+        /// Degrees above the horizon for flying "forward". The view pitch in free look, and the line from the pivot
+        /// to the target while tracking, because the view then aims beside and below the target.
+        /// </summary>
+        public float AimPitch;
 
         public float FieldOfView;
 
@@ -68,6 +77,13 @@ namespace Flyboyz.Presentation.FlightCamera
         private float assistRate;
         private float steepTime;
         private float trackPitchRate;
+        private float aim;
+        private float aimRate;
+        private bool targetKnown;
+        private int targetId;
+        private float targetHeading;
+        private float targetPitch;
+        private float targetElevation;
         private float trackBlend;
         private float speedBlend;
         private float drop;
@@ -127,11 +143,18 @@ namespace Flyboyz.Presentation.FlightCamera
             bool tracking = input.TrackTarget.HasValue && IsFinite(input.TrackTarget.Value);
             if (tracking)
             {
-                Track(input.TrackTarget.Value, dt);
+                Track(input.TrackTarget.Value, input.TrackTargetId != targetId, dt);
+                targetId = input.TrackTargetId;
             }
             else
             {
+                float before = Pitch;
                 Look(input.LookYaw, input.LookPitch, dt);
+
+                // Look moves the aim directly. What a released target leaves behind fades out.
+                aim = Pitch + (aim - before) * (1f - Blend(dt, tuning.TrackBlendTime));
+                aimRate = 0f;
+                targetKnown = false;
             }
 
             trackBlend += ((tracking ? 1f : 0f) - trackBlend) * Blend(dt, tuning.TrackBlendTime);
@@ -155,10 +178,13 @@ namespace Flyboyz.Presentation.FlightCamera
             yawRate = 0f;
             trackPitchRate = 0f;
             trackBlend = 0f;
+            aimRate = 0f;
+            targetKnown = false;
             speedBlend = 0f;
             shortfall = 0f;
             returnDelay = 0f;
             FeelGround(obstruction, float.PositiveInfinity);
+            aim = Pitch;
         }
 
         private void FeelGround(ICameraObstruction obstruction, float dt)
@@ -257,7 +283,7 @@ namespace Flyboyz.Presentation.FlightCamera
             assistPitch = Spring(assistPitch, want, ref assistRate, tuning.ClimbAssistTime, 120f, dt);
         }
 
-        private void Track(Vector3 target, float dt)
+        private void Track(Vector3 target, bool changed, float dt)
         {
             basePitch = Pitch;
             assistPitch = 0f;
@@ -267,18 +293,40 @@ namespace Flyboyz.Presentation.FlightCamera
             Vector3 offset = target - pivot;
             if (offset.LengthSquared() < 1e-4f)
             {
+                targetKnown = false;
                 return;
             }
 
-            // Heading is meaningless for a target overhead, so let go of yaw as it gets there.
             float flat = MathF.Sqrt(offset.X * offset.X + offset.Z * offset.Z);
-            float turn = WrapAngle(MathF.Atan2(offset.X, offset.Z) / DegToRad - yaw);
-            float wantYaw = yaw + turn * SmoothStep(0.5f, 2.5f, flat);
-            yaw = WrapAngle(Spring(yaw, wantYaw, ref yawRate, tuning.TrackTime, tuning.TrackMaxTurnRate, dt));
-
+            float heading = MathF.Atan2(offset.X, offset.Z) / DegToRad;
             float elevation = MathF.Atan2(offset.Y, flat) / DegToRad;
             float wantPitch = Clamp(elevation - tuning.TrackPitchBias, tuning.TrackMinPitch, tuning.MaxPitch);
-            basePitch = Spring(basePitch, wantPitch, ref trackPitchRate, tuning.TrackTime, tuning.TrackMaxTurnRate, dt);
+
+            // Turn along with the same target, so circling it does not leave the view behind. The springs then
+            // only close what remains, which after a new lock or a switch is the whole turn.
+            bool carry = targetKnown && !changed;
+            float carryYaw = carry ? WrapAngle(heading - targetHeading) : 0f;
+            float carryPitch = carry ? wantPitch - targetPitch : 0f;
+            float carryAim = carry ? elevation - targetElevation : 0f;
+            targetKnown = true;
+            targetHeading = heading;
+            targetPitch = wantPitch;
+            targetElevation = elevation;
+
+            // Heading is meaningless for a target overhead, so let go of yaw as it gets there.
+            float hold = SmoothStep(0.5f, 2.5f, flat);
+            yaw = WrapAngle(yaw + Turn(carryYaw * hold, WrapAngle(heading - yaw) * hold, ref yawRate, dt));
+            basePitch += Turn(carryPitch, wantPitch - basePitch, ref trackPitchRate, dt);
+            aim += Turn(carryAim, elevation - aim, ref aimRate, dt);
+        }
+
+        /// <summary>Degrees to turn this step: what the target moved, plus a spring over the rest.</summary>
+        private float Turn(float carry, float error, ref float rate, float dt)
+        {
+            float limit = tuning.TrackMaxTurnRate * dt;
+            carry = Clamp(carry, -limit, limit);
+            float close = Spring(0f, error - carry, ref rate, tuning.TrackTime, tuning.TrackMaxTurnRate, dt);
+            return Clamp(carry + close, -limit, limit);
         }
 
         private void Place(ICameraObstruction obstruction, float dt)
@@ -328,6 +376,7 @@ namespace Flyboyz.Presentation.FlightCamera
             pose.Position = pivot + direction * distance;
             pose.Yaw = yaw;
             pose.Pitch = pitch;
+            pose.AimPitch = aim;
             pose.FieldOfView = fieldOfView;
             pose.Distance = distance;
             pose.SubjectVisibility = SmoothStep(tuning.FadeEnd, tuning.FadeStart, distance);

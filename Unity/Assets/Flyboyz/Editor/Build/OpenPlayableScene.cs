@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -25,7 +26,7 @@ namespace Flyboyz.Editor.Build
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
             if (!SessionState.GetBool(Opened, false))
             {
-                EditorApplication.delayCall += OpenAtStartup;
+                EditorApplication.update += OpenAtStartup;
             }
         }
 
@@ -39,7 +40,7 @@ namespace Flyboyz.Editor.Build
         /// <summary>Opens the training room in place of an untouched Untitled scene. False when it left things alone.</summary>
         public static bool OpenIfUntitled()
         {
-            if (!IsUntouchedUntitled() || AssetDatabase.LoadAssetAtPath<SceneAsset>(TrainingScene.Path) == null)
+            if (!IsUntouchedUntitled() || !File.Exists(TrainingScene.Path))
             {
                 return false;
             }
@@ -50,6 +51,13 @@ namespace Flyboyz.Editor.Build
 
         private static void OpenAtStartup()
         {
+            // The first start of a fresh clone imports everything, and may load this class again, before it is ready.
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                return;
+            }
+
+            EditorApplication.update -= OpenAtStartup;
             SessionState.SetBool(Opened, true);
             if (!EditorApplication.isPlayingOrWillChangePlaymode)
             {
@@ -59,7 +67,8 @@ namespace Flyboyz.Editor.Build
 
         private static void OnPlayModeChanged(PlayModeStateChange change)
         {
-            if (change != PlayModeStateChange.ExitingEditMode || !IsUntouchedUntitled())
+            if (change != PlayModeStateChange.ExitingEditMode || !IsUntouchedUntitled() ||
+                !File.Exists(TrainingScene.Path))
             {
                 return;
             }

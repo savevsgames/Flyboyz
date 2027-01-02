@@ -31,6 +31,7 @@ namespace Flyboyz.Presentation.Flight
 
         private readonly FlightClipSelector selector = new FlightClipSelector();
         private readonly Dictionary<string, float> clipLengths = new Dictionary<string, float>();
+        private TargetLock targeting;
         private Animator animator;
         private GameObject wingBlur;
         private Transform view;
@@ -171,8 +172,30 @@ namespace Flyboyz.Presentation.Flight
                 step = Mathf.DeltaAngle(yaw, target) * blend;
                 yaw = Mathf.Repeat(yaw + step, 360f);
             }
+            else if (TryGetTarget(out Vector3 toTarget))
+            {
+                // Hovering or standing still, he keeps his eyes on the locked target. No step, so he does not bank.
+                yaw = Mathf.Repeat(yaw + Mathf.DeltaAngle(yaw, Heading(toTarget)) * blend, 360f);
+            }
 
             turnRate = Mathf.Lerp(turnRate, step / deltaTime, blend);
+        }
+
+        private bool TryGetTarget(out Vector3 toTarget)
+        {
+            toTarget = Vector3.zero;
+            if (targeting == null)
+            {
+                targeting = flight.GetComponent<TargetLock>(); // FlightInputDriver adds it at run time.
+            }
+
+            if (targeting == null || targeting.Current == null)
+            {
+                return false;
+            }
+
+            toTarget = targeting.Current.Aim.position - flight.transform.position;
+            return new Vector2(toTarget.x, toTarget.z).sqrMagnitude > 0.25f; // right above or below has no heading
         }
 
         private void Tilt(Vector3 velocity, float horizontal, float deltaTime)

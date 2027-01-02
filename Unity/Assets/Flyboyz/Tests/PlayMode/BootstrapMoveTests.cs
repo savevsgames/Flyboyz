@@ -47,5 +47,16 @@ namespace Flyboyz.Tests.PlayMode
             AssertPlaying(FlightClipSelector.Hover);
             Assert.That(flightAnimator.PlayMove("NoSuchClip", Vector3.forward), Is.False);
         }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator HoveringHeTurnsToTheLockedTarget()
+        {
+            yield return StartAt(12f, 0f);
+            yield return LockWithTab(Creature(flight.transform.position + new Vector3(8f, 3f, -8f)));
+            yield return Hold(0.3f);
+            AssertFacing(135f);
+            AssertPlaying(FlightClipSelector.Hover);
+            Capture("LockFacing");
+        }
     }
 }

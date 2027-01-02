@@ -1,9 +1,22 @@
 {
-  "name": "Commander",
+  "name": "Dad",
   "body_length": 1.0,
-  "torso_width": 1.18,
-  "limb_girth": 1.15,
-  "limb_length": 1.06,
-  "hand_size": 1.05,
-  "wing_length": 1.08
+  "head_size": 1.02,
+  "torso_width": 1.14,
+  "limb_girth": 1.2,
+  "limb_length": 1.04,
+  "hand_size": 1.22,
+  "boot_size": 1.26,
+  "eye_size": 0.86,
+  "eye_spread": 1.08,
+  "wing_length": 1.05,
+  "wing_width": 1.08,
+  "wing_drop": 0.03,
+  "leg_length": 1.24,
+  "helmet": false,
+  "crown_fur": 110,
+  "long_sleeves": true,
+  "collar": true,
+  "rank_bars": 2,
+  "back_roll": true
 }

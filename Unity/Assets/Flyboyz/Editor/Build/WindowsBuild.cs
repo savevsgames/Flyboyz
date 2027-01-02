@@ -11,6 +11,7 @@ namespace Flyboyz.Editor.Build
     public static class WindowsBuild
     {
         private const string OutputPath = "Builds/Windows/Flyboyz.exe";
+        private const string TrainingPath = "Builds/Training/Flyboyz.exe";
 
         [MenuItem("Flyboyz/Build Windows")]
         public static void Build()
@@ -25,11 +26,20 @@ namespace Flyboyz.Editor.Build
                 throw new InvalidOperationException("No enabled scenes in Build Settings.");
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
+            Build(scenes, OutputPath);
+        }
+
+        /// <summary>A build that starts at the outhouse. Make the training scene first.</summary>
+        [MenuItem("Flyboyz/Build Windows training")]
+        public static void BuildTraining() => Build(new[] { TrainingScene.Path }, TrainingPath);
+
+        private static void Build(string[] scenes, string output)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = OutputPath,
+                locationPathName = output,
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,
                 options = BuildOptions.StrictMode

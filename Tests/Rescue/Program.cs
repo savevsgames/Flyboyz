@@ -85,4 +85,6 @@ foreach (var actor in team) Check(RescuePassage.MayPass(run, actor, near, far), 
 Check(!RescuePassage.Occupancy(run, 30) && !RescuePassage.Occupancy(run, 15), "simultaneous exit");
 Check(RescuePassage.Occupancy(run, 31) && !RescuePassage.Occupancy(run, 31), "reunion once");
 Check(RescuePassage.InReunion(new Vector3(2,0,2)) && !RescuePassage.InReunion(new Vector3(3,0,0)), "volume");
+Check(RescuePassage.KidAtLift(new Vector3(2.5f,0,0)) && RescuePassage.KidAtLift(new Vector3(2.5f,-4.5f,-5.5f)) &&
+    !RescuePassage.KidAtLift(new Vector3(-3,0,0)) && !RescuePassage.KidAtLift(new Vector3(0,6,0)), "kid anywhere in the bay");
 Console.WriteLine($"{checks} rescue checks passed");

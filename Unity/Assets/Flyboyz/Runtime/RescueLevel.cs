@@ -154,8 +154,9 @@ namespace Flyboyz.Runtime
             for (int i = 0; i <= veterans.Length; i++)
             {
                 Transform root = i == veterans.Length ? kid.transform : veterans[i];
-                if (root != null && root.gameObject.activeInHierarchy &&
-                    RescuePassage.InReunion(Point(root.position - reunion.position))) mask |= 1 << i;
+                if (root == null || !root.gameObject.activeInHierarchy) continue;
+                var offset = Point(root.position - reunion.position);
+                if (i == veterans.Length ? RescuePassage.KidAtLift(offset) : RescuePassage.InReunion(offset)) mask |= 1 << i;
             }
             gathering = (mask & 1 << veterans.Length) != 0 ? gathering + Time.fixedDeltaTime : 0;
             if (gathering >= RescuePassage.GatherSeconds) mask = (1 << (veterans.Length + 1)) - 1;

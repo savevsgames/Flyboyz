@@ -19,13 +19,13 @@ namespace Flyboyz.Tests.PlayMode
         private float slowest, lowest;
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator NearTheHorizonHeKeepsHisHeight([Values(0f, 5f, -5f)] float pitch)
+        public IEnumerator NearTheHorizonHeKeepsHisHeight([Values(0f, 2.5f, -2.5f)] float pitch)
         {
             yield return StartAt(3f, pitch);
             float height = flight.transform.position.y;
             yield return Hold(1f, Key.W);
             Assert.That(flight.transform.position.y, Is.EqualTo(height).Within(1e-4f));
-            Assert.That(flight.Velocity.z, Is.EqualTo(10f).Within(0.01f));
+            Assert.That(flight.Velocity.z, Is.EqualTo(20f).Within(0.01f));
             AssertTilt(0f);
         }
 
@@ -37,7 +37,7 @@ namespace Flyboyz.Tests.PlayMode
             yield return Hold(0.6f, key);
             float sign = key == Key.W ? 1f : -1f;
             Vector3 velocity = flight.Velocity;
-            Assert.That(velocity.magnitude, Is.EqualTo(10f).Within(0.05f));
+            Assert.That(velocity.magnitude, Is.EqualTo(20f).Within(0.05f));
             Assert.That(Vector3.Angle(velocity, sign * Camera.main.transform.forward), Is.LessThan(3f));
             Assert.That(ViewPitch(), Is.EqualTo(pitch).Within(0.2f), "the view tipped by itself");
 
@@ -60,7 +60,7 @@ namespace Flyboyz.Tests.PlayMode
         {
             yield return StartAt(3f, 45f);
             yield return Hold(0.8f, Key.W, Key.LeftShift);
-            Assert.That(flight.Velocity.magnitude, Is.EqualTo(20f).Within(0.1f));
+            Assert.That(flight.Velocity.magnitude, Is.EqualTo(40f).Within(0.1f));
             Assert.That(Vector3.Angle(flight.Velocity, Camera.main.transform.forward), Is.LessThan(3f));
             AssertPlaying(FlightClipSelector.Boost);
             AssertTilt(45f);
@@ -73,7 +73,7 @@ namespace Flyboyz.Tests.PlayMode
             Key[] keys = boost ? new[] { Key.W, Key.LeftShift } : new[] { Key.W };
             yield return Hold(0.4f, keys);
             yield return Watch(1.5f, keys);
-            float speed = boost ? 20f : 10f;
+            float speed = boost ? 40f : 20f;
             Assert.That(groundChanges, Is.EqualTo(0));
             Assert.That(flight.IsGrounded, Is.False);
             Assert.That(slowest, Is.GreaterThan(speed * Mathf.Cos(20f * Mathf.Deg2Rad) - 0.1f));

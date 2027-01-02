@@ -1,0 +1,344 @@
+{
+  "sites": {
+    "park": [
+      230,
+      626,
+      "Ballpark / HQ",
+      "Fence and floodlights",
+      200,
+      350,
+      220
+    ],
+    "lab": [
+      231,
+      346,
+      "Research lab",
+      "Twin roof vents",
+      160,
+      72,
+      116
+    ],
+    "home": [
+      439,
+      337,
+      "Kitchen",
+      "Striped blind",
+      80,
+      36,
+      96
+    ],
+    "club": [
+      887,
+      334,
+      "Booty Upskirts",
+      "Painted-over sign",
+      84,
+      42,
+      96
+    ],
+    "crops": [
+      613,
+      635,
+      "Local farms",
+      "First field attack",
+      200,
+      64,
+      120
+    ],
+    "ferry": [
+      115,
+      218,
+      "Ferry landing",
+      "Orange life ring",
+      72,
+      30,
+      88
+    ],
+    "drain": [
+      1090,
+      224,
+      "Rim culvert",
+      "Split drain grille",
+      44,
+      26,
+      112
+    ],
+    "safehouse": [
+      215,
+      486,
+      "Safehouse",
+      "Catcher’s mitt",
+      42,
+      22,
+      68
+    ],
+    "army": [
+      887,
+      440,
+      "Works & ranks",
+      "Inside the club",
+      144,
+      64,
+      196
+    ],
+    "capture": [
+      446,
+      456,
+      "Fruit stall",
+      "Inverted punnet",
+      54,
+      32,
+      76
+    ],
+    "mill": [
+      646,
+      330,
+      "Market mill",
+      "Jam funnel",
+      96,
+      56,
+      132
+    ],
+    "ridge": [
+      636,
+      201,
+      "Ridge camp",
+      "Hanging flask",
+      92,
+      70,
+      112
+    ],
+    "bakery": [
+      399,
+      217,
+      "Bakehouse",
+      "Bent whisk",
+      72,
+      44,
+      92
+    ],
+    "quarry": [
+      874,
+      193,
+      "Quarry ledge",
+      "Survey bob",
+      96,
+      84,
+      108
+    ],
+    "ward": [
+      861,
+      585,
+      "Fly hospital",
+      "Quiet clock",
+      52,
+      26,
+      62
+    ],
+    "rim": [
+      1080,
+      549,
+      "Last fight",
+      "Rim lookout",
+      112,
+      54,
+      104
+    ]
+  },
+  "routes": [
+    [
+      "park",
+      "safehouse",
+      "main",
+      "Bleacher shadow",
+      128
+    ],
+    [
+      "safehouse",
+      "lab",
+      "main",
+      "Sprinkler line",
+      205
+    ],
+    [
+      "lab",
+      "home",
+      "main",
+      "Dryer vents",
+      148
+    ],
+    [
+      "home",
+      "capture",
+      "main",
+      "Market blind",
+      127
+    ],
+    [
+      "capture",
+      "mill",
+      "main",
+      "Fruit carts",
+      144
+    ],
+    [
+      "mill",
+      "ridge",
+      "main",
+      "Lift cable",
+      178
+    ],
+    [
+      "ridge",
+      "crops",
+      "main",
+      "Irrigation channel",
+      220
+    ],
+    [
+      "crops",
+      "ward",
+      "main",
+      "Ambulance pennant",
+      130
+    ],
+    [
+      "ward",
+      "club",
+      "main",
+      "Rear fence",
+      184
+    ],
+    [
+      "club",
+      "army",
+      "clue",
+      "Mirror backing",
+      12
+    ],
+    [
+      "army",
+      "rim",
+      "main",
+      "Fire escape",
+      162
+    ],
+    [
+      "lab",
+      "capture",
+      "option",
+      "Market shortcut",
+      170
+    ],
+    [
+      "mill",
+      "crops",
+      "option",
+      "Cut ridge camp",
+      160
+    ],
+    [
+      "safehouse",
+      "ferry",
+      "option",
+      "Reed tops",
+      128
+    ],
+    [
+      "ferry",
+      "lab",
+      "option",
+      "Mooring rope",
+      158
+    ],
+    [
+      "mill",
+      "bakery",
+      "option",
+      "Flour trail",
+      154
+    ],
+    [
+      "bakery",
+      "ridge",
+      "option",
+      "Lift cable",
+      188
+    ],
+    [
+      "ridge",
+      "quarry",
+      "option",
+      "Survey tape",
+      151
+    ],
+    [
+      "quarry",
+      "drain",
+      "option",
+      "Tailrace",
+      176
+    ]
+  ],
+  "ids": {
+    "park": "01",
+    "safehouse": "01S",
+    "lab": "02",
+    "home": "03",
+    "club": "04",
+    "army": "05",
+    "crops": "06",
+    "ferry": "07",
+    "drain": "08",
+    "capture": "09",
+    "mill": "R1",
+    "ridge": "R2",
+    "bakery": "R3",
+    "quarry": "R4",
+    "ward": "10",
+    "rim": "11"
+  },
+  "inside": {
+    "army": "club"
+  },
+  "via": {
+    "ridge:crops": [
+      [
+        750,
+        260
+      ],
+      [
+        755,
+        460
+      ]
+    ],
+    "ward:club": [
+      [
+        780,
+        499
+      ],
+      [
+        780,
+        334
+      ]
+    ],
+    "mill:bakery": [
+      [
+        532,
+        266
+      ]
+    ],
+    "mill:crops": [
+      [
+        611,
+        506
+      ]
+    ],
+    "safehouse:ferry": [
+      [
+        94,
+        401
+      ]
+    ]
+  }
+}

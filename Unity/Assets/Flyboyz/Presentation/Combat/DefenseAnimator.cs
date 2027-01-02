@@ -40,7 +40,7 @@ namespace Flyboyz.Presentation.Combat
             Listen(null);
             Follow(null);
             Watch(null);
-            animator.EndMove();
+            animator.EndMove("Block");
         }
 
         private void Update()
@@ -120,7 +120,7 @@ namespace Flyboyz.Presentation.Combat
             }
             else
             {
-                animator.EndMove(); // a tapped parry still finishes
+                animator.EndMove("Block"); // a tapped parry still finishes, and so does a charge
             }
         }
 
@@ -151,7 +151,7 @@ namespace Flyboyz.Presentation.Combat
         private void Strike(Targetable target, StrikeKind kind, int count) =>
             Watch(target != null ? target.GetComponent<PracticeEnemy>() : null);
 
-        /// <summary>A blocked strike follows through. A parried one throws his arm wide.</summary>
+        /// <summary>A strike that is blocked or breaks the guard follows through. A parried one throws his arm wide.</summary>
         private void Defended(StrikeKind kind, AttackOutcome outcome)
         {
             if (outcome == AttackOutcome.Parried)

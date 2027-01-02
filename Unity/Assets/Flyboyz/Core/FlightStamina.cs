@@ -31,20 +31,21 @@ namespace Flyboyz.Core
             IsBoosting = false;
         }
 
-        public void Step(bool movingBoost, BoostTuning tuning, float dt)
+        public void Step(bool movingBoost, BoostTuning tuning, float dt, bool focused = false)
         {
             if (!tuning.Valid || !(dt > 0) || float.IsInfinity(dt))
                 throw new ArgumentException("Invalid stamina timing.");
-            if (Available && movingBoost)
+            if (Available && (movingBoost || focused))
             {
-                remaining -= (double)dt / tuning.Duration;
+                if (movingBoost) remaining -= (double)dt / tuning.Duration;
+                if (focused) remaining -= (double)dt * FlyTime.DrainPerSecond;
                 delay = tuning.Delay;
                 if (remaining <= 1e-7)
                 {
                     remaining = 0;
                     Available = false;
                 }
-                IsBoosting = Available;
+                IsBoosting = Available && movingBoost;
                 return;
             }
 

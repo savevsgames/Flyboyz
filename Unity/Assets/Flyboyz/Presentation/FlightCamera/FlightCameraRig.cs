@@ -67,6 +67,9 @@ namespace Flyboyz.Presentation.FlightCamera
         /// </summary>
         public float AimPitch => Solver.Pose.AimPitch;
 
+        /// <summary>While true, looking up and down does nothing. Slow time uses that movement to aim.</summary>
+        public bool HoldPitch { get; set; }
+
         /// <summary>1 when the character should be drawn, 0 when the camera is inside it.</summary>
         public float SubjectVisibility => Solver.Pose.SubjectVisibility;
 
@@ -98,6 +101,12 @@ namespace Flyboyz.Presentation.FlightCamera
             look += degrees;
         }
 
+        /// <summary>Wheel notches, positive to come closer, down to first person.</summary>
+        public void AddZoom(float notches)
+        {
+            Solver.AddZoom(notches);
+        }
+
         private void OnDisable()
         {
             Hide(false);
@@ -118,6 +127,11 @@ namespace Flyboyz.Presentation.FlightCamera
             {
                 look = Vector2.zero;
                 return;
+            }
+
+            if (HoldPitch)
+            {
+                look.y = 0f;
             }
 
             if (trackTarget != null)

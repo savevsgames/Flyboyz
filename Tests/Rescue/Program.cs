@@ -1,3 +1,4 @@
+using System.Numerics;
 using System;
 using System.IO;
 using System.Linq;
@@ -60,4 +61,28 @@ foreach (var last in team)
 }
 try { _ = new RescueMission((RescueCheckpoint)99); throw new Exception("invalid save"); }
 catch (ArgumentOutOfRangeException) { checks++; }
+var passage = new RescuePassage();
+var near = -Vector3.UnitX;
+var far = Vector3.UnitX;
+foreach (float offset in new[] { 0f, .43f, -.43f, .44f, -.44f })
+{
+    var m = new RescueMission(Rescued);
+    var side = Vector3.UnitZ * offset;
+    passage.Reset(near + side);
+    Check(passage.Sample(m, far + side) == (Math.Abs(offset) < .435f), "swept aperture");
+    if (m.Across) Check(passage.Sample(m, near + side) && !m.Across, "reverse sweep");
+}
+var run = new RescueMission(Rescued);
+passage.Reset(near);
+Check(!passage.Sample(run, default) && !passage.Sample(run, near), "back out");
+Check(!passage.Sample(run, Vector3.UnitY) && !passage.Sample(run, far), "helmet catches");
+passage.Reset(near);
+Check(!passage.Sample(run, default) && passage.Sample(run, far), "two-step crossing");
+foreach (var actor in team.Append(Dad))
+    Check(RescuePassage.MayPass(run, actor, near, far) == (actor == Kid), "closed leaf");
+Check(run.UseFarFork(Kid), "unlock");
+foreach (var actor in team) Check(RescuePassage.MayPass(run, actor, near, far), "released leaf");
+Check(!RescuePassage.Occupancy(run, 30) && !RescuePassage.Occupancy(run, 15), "simultaneous exit");
+Check(RescuePassage.Occupancy(run, 31) && !RescuePassage.Occupancy(run, 31), "reunion once");
+Check(RescuePassage.InReunion(new Vector3(2,0,2)) && !RescuePassage.InReunion(new Vector3(3,0,0)), "volume");
 Console.WriteLine($"{checks} rescue checks passed");

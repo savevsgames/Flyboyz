@@ -1,0 +1,414 @@
+{
+  "stages": [
+    {
+      "stage": "Dry",
+      "wet": false,
+      "level": 0,
+      "risePerSecond": 0,
+      "current": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "stage": "Surge",
+      "wet": true,
+      "level": -112,
+      "risePerSecond": 8,
+      "current": [
+        0,
+        0,
+        -6
+      ]
+    },
+    {
+      "stage": "Rescue",
+      "wet": true,
+      "level": -123,
+      "risePerSecond": 0,
+      "current": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "stage": "DoorOpen",
+      "wet": true,
+      "level": -121,
+      "risePerSecond": 0.5,
+      "current": [
+        0,
+        0,
+        -2
+      ]
+    }
+  ],
+  "later": [
+    {
+      "stage": "Ring",
+      "level": -119,
+      "current": [
+        0,
+        0,
+        -3
+      ]
+    },
+    {
+      "stage": "Ruin",
+      "level": -116,
+      "current": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "basins": [
+    {
+      "key": "room.shiter.atrium",
+      "low": [
+        -26.0,
+        -126,
+        -20.0
+      ],
+      "high": [
+        26.0,
+        -52,
+        20.0
+      ]
+    },
+    {
+      "key": "room.shiter.serum_lab",
+      "low": [
+        -17.0,
+        -120,
+        -67.0
+      ],
+      "high": [
+        25.0,
+        -101,
+        -39.0
+      ]
+    }
+  ],
+  "pockets": [
+    {
+      "checkpoint": "BeforeSeal",
+      "stage": "Dry",
+      "center": [
+        12.5,
+        -117,
+        -55
+      ],
+      "sealed": false,
+      "actors": [
+        {
+          "key": "actor.dad",
+          "centre": [
+            12.5,
+            -117,
+            -55
+          ]
+        },
+        {
+          "key": "actor.kid",
+          "centre": [
+            15,
+            -117,
+            -55
+          ]
+        },
+        {
+          "key": "actor.veteran_01",
+          "centre": [
+            -5.5,
+            -117,
+            -60
+          ]
+        },
+        {
+          "key": "actor.veteran_02",
+          "centre": [
+            -1.0,
+            -117,
+            -60
+          ]
+        },
+        {
+          "key": "actor.veteran_03",
+          "centre": [
+            3.5,
+            -117,
+            -60
+          ]
+        },
+        {
+          "key": "actor.veteran_04",
+          "centre": [
+            8.0,
+            -117,
+            -60
+          ]
+        }
+      ]
+    },
+    {
+      "checkpoint": "Protected",
+      "stage": "Surge",
+      "center": [
+        12.5,
+        -117,
+        -60
+      ],
+      "sealed": true,
+      "actors": [
+        {
+          "key": "actor.kid",
+          "centre": [
+            12.5,
+            -117,
+            -60
+          ]
+        },
+        {
+          "key": "actor.veteran_01",
+          "centre": [
+            -5.5,
+            -117,
+            -60
+          ]
+        },
+        {
+          "key": "actor.veteran_02",
+          "centre": [
+            -1.0,
+            -117,
+            -60
+          ]
+        },
+        {
+          "key": "actor.veteran_03",
+          "centre": [
+            3.5,
+            -117,
+            -60
+          ]
+        },
+        {
+          "key": "actor.veteran_04",
+          "centre": [
+            8.0,
+            -117,
+            -60
+          ]
+        }
+      ]
+    },
+    {
+      "checkpoint": "Rescued",
+      "stage": "Rescue",
+      "center": [
+        25.0,
+        -108,
+        -46
+      ],
+      "sealed": false,
+      "actors": [
+        {
+          "key": "actor.kid",
+          "centre": [
+            25.0,
+            -108,
+            -46
+          ]
+        },
+        {
+          "key": "actor.veteran_01",
+          "centre": [
+            27,
+            -108,
+            -48
+          ]
+        },
+        {
+          "key": "actor.veteran_02",
+          "centre": [
+            29,
+            -108,
+            -48
+          ]
+        },
+        {
+          "key": "actor.veteran_03",
+          "centre": [
+            27,
+            -108,
+            -46
+          ]
+        },
+        {
+          "key": "actor.veteran_04",
+          "centre": [
+            29,
+            -108,
+            -46
+          ]
+        }
+      ]
+    },
+    {
+      "checkpoint": "Released",
+      "stage": "DoorOpen",
+      "center": [
+        37,
+        -108,
+        -44
+      ],
+      "sealed": false,
+      "actors": [
+        {
+          "key": "actor.kid",
+          "centre": [
+            37,
+            -108,
+            -44
+          ]
+        },
+        {
+          "key": "actor.veteran_01",
+          "centre": [
+            35.2,
+            -108,
+            -42.2
+          ]
+        },
+        {
+          "key": "actor.veteran_02",
+          "centre": [
+            38.8,
+            -108,
+            -42.2
+          ]
+        },
+        {
+          "key": "actor.veteran_03",
+          "centre": [
+            35.2,
+            -108,
+            -45.8
+          ]
+        },
+        {
+          "key": "actor.veteran_04",
+          "centre": [
+            38.8,
+            -108,
+            -45.8
+          ]
+        }
+      ]
+    },
+    {
+      "checkpoint": "Regrouped",
+      "stage": "DoorOpen",
+      "center": [
+        43,
+        -108,
+        -44
+      ],
+      "sealed": false,
+      "actors": [
+        {
+          "key": "actor.kid",
+          "centre": [
+            43,
+            -108,
+            -44
+          ]
+        },
+        {
+          "key": "actor.veteran_01",
+          "centre": [
+            41.2,
+            -108,
+            -42.2
+          ]
+        },
+        {
+          "key": "actor.veteran_02",
+          "centre": [
+            44.8,
+            -108,
+            -42.2
+          ]
+        },
+        {
+          "key": "actor.veteran_03",
+          "centre": [
+            41.2,
+            -108,
+            -45.8
+          ]
+        },
+        {
+          "key": "actor.veteran_04",
+          "centre": [
+            44.8,
+            -108,
+            -45.8
+          ]
+        }
+      ]
+    }
+  ],
+  "fan": {
+    "min": [
+      -69.0,
+      -66.0,
+      30.6
+    ],
+    "max": [
+      -61.0,
+      -58.0,
+      31.4
+    ],
+    "period": 4,
+    "safeStart": 1,
+    "safeEnd": 3,
+    "centre": [
+      -65,
+      -62,
+      31.0
+    ],
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "radius": 4.0,
+    "halfDepth": 0.4,
+    "hubRadius": 0.8,
+    "bladeCount": 3,
+    "bladeHalfAngleDeg": 9,
+    "lanes": [
+      {
+        "key": "west",
+        "centre": [
+          -67.5,
+          -62,
+          31.0
+        ]
+      },
+      {
+        "key": "east",
+        "centre": [
+          -62.5,
+          -62,
+          31.0
+        ]
+      }
+    ]
+  }
+}

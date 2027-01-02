@@ -21,6 +21,7 @@ namespace Flyboyz.Runtime
         private RescueLevel level;
         private KidFollow escort;
         private BanditoEncounter fight;
+        private SparringDefense defense;
         private OpeningInput input;
         private InputActionMap map;
         private Transform trainingWait, kidWait;
@@ -91,6 +92,8 @@ namespace Flyboyz.Runtime
             level.Bind(closed.Find("SerumLab/room.shiter.serum_lab"), pilot, veterans, null, Mission.Passage);
             level.Applied += Stage;
             run.Changed += Changed;
+            defense = pilot.GetComponent<SparringDefense>();
+            defense.BindHealth(run.Progress, Retry);
             ready = true;
             Retry();
         }
@@ -229,7 +232,7 @@ namespace Flyboyz.Runtime
                 else if (ready && keys != null && keys.rKey.wasPressedThisFrame) Save();
                 return;
             }
-            if (!ready || map == null) return;
+            if (!ready || map == null || defense.Defeated) return;
             run.MenuOpen = menu;
             if (menu)
             {

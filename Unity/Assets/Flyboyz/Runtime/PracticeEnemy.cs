@@ -111,7 +111,10 @@ namespace Flyboyz.Runtime
 
         private void OnImpact(StrikeKind kind, Vector3 direction, int bonus)
         {
-            if (!isActiveAndEnabled || !state.Apply(kind, Now, bonus)) return;
+            if (!isActiveAndEnabled || state.KnockedOut) return;
+            if (player != null && player.TryGetComponent<SparringDefense>(out var pilotDefense) &&
+                pilotDefense.isActiveAndEnabled) bonus = pilotDefense.ImpactBonus(kind, bonus);
+            if (!state.Apply(kind, Now, bonus)) return;
             FinishAttack(false);
             if (state.KnockedOut) target.enabled = false;
             else if (Now >= brokenUntil && player != null && player.TryGetComponent<SparringDefense>(out var bout) &&

@@ -10,6 +10,46 @@ namespace Flyboyz.Runtime
     [DisallowMultipleComponent, RequireComponent(typeof(FlightController))]
     public sealed class SparringDefense : MonoBehaviour
     {
+        [SerializeField] private bool healthEnabled;
+        [SerializeField, Min(1)] private float hitCapacity = PilotHealth.BaseHits;
+        [SerializeField, Min(0)] private float recoveryDelay = PilotHealth.Delay;
+        [SerializeField, Min(0)] private float recoveryRate = PilotHealth.HitsPerSecond;
+        private PilotHealth health;
+        private Action checkpointRetry;
+        private Vector3 spawn;
+        public bool Defeated => healthEnabled && health != null && health.Defeated;
+
+        public void BindHealth(CampaignProgress progress, Action retry)
+        {
+            health ??= new PilotHealth(hitCapacity, recoveryDelay, recoveryRate);
+            health.Progress = progress;
+            checkpointRetry = retry;
+            healthEnabled = true;
+        }
+
+        internal int ImpactBonus(StrikeKind kind, int bonus) => health.ImpactBonus(kind, bonus);
+
+        private void LateUpdate()
+        {
+            if (!healthEnabled) return;
+            if (!health.Defeated)
+            {
+                health.Step(Time.deltaTime);
+                return;
+            }
+            // Resolve and all subscribers must finish before an encounter is rebuilt.
+            health.Reset();
+            if (checkpointRetry != null) checkpointRetry();
+            else flight.RequestSpawn(spawn);
+        }
+
+        private void OnGUI()
+        {
+            if (healthEnabled && Event.current.type == EventType.Repaint)
+                GUI.Box(new Rect(Screen.width - 196, Screen.height - 54, 180, 34),
+                    $"Health   {health.Remaining:0.0} / {health.Maximum:0.0}");
+        }
+
         private readonly AttackWindow window = new AttackWindow();
         private readonly GuardWindow guard = new GuardWindow();
         [SerializeField] private bool pressureEnabled = true;
@@ -164,6 +204,7 @@ namespace Flyboyz.Runtime
 
         private void OnEnable()
         {
+            health ??= new PilotHealth(hitCapacity, recoveryDelay, recoveryRate);
             flight = GetComponent<FlightController>();
             flight.PoseReset += ResetBout;
             ResetBout();
@@ -179,6 +220,8 @@ namespace Flyboyz.Runtime
         {
             ring?.Reset();
             HitsTaken = 0;
+            spawn = transform.position;
+            health.Reset();
             Suspend();
         }
 
@@ -328,6 +371,7 @@ namespace Flyboyz.Runtime
             if (countered) guard.RewardParry();
             if (source != null) source.GetComponent<PracticeEnemy>()?.FinishAttack(true, countered);
             if (outcome == AttackOutcome.Hit) HitsTaken++;
+            if (healthEnabled) health.Resolve(outcome);
             Resolved?.Invoke(source, outcome);
         }
     }

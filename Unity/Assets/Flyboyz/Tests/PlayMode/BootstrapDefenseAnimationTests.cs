@@ -93,6 +93,29 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator HeavyChargePicture()
+        {
+            yield return StartAt(12f, 0f);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, 1.4f));
+            var targeting = flight.GetComponent<TargetLock>();
+            try
+            {
+                yield return Hold(0.1f);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                targeting.SetCombatInput(false, true, StrikeZone.None);
+                yield return WaitFor(() => flightAnimator.Clip == "HeavyHold", 0.5f);
+                yield return null; // Allow Animator to evaluate the requested clip.
+                AssertPlaying("HeavyHold");
+                Capture("HeavyCharge");
+            }
+            finally
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
         /// <summary>He takes the blow, then charges into the block that follows it.</summary>
         [UnityTest, Timeout(60000)]
         public IEnumerator AHeavyAttackBreaksTheGuard()
@@ -116,7 +139,6 @@ namespace Flyboyz.Tests.PlayMode
                 AssertPlaying("HeavyHold");
                 yield return Hold(0.2f);
                 AssertPlaying("HeavyHold");
-                Capture("HeavyCharge");
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 targeting.SetCombatInput(false, false, StrikeZone.None);
                 yield return WaitFor(() => flightAnimator.Clip == "HeavyPunch", 0.5f);

@@ -89,8 +89,16 @@ namespace Flyboyz.Presentation.Flight
 
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
-            flight.SetIntent(move.ReadValue<Vector2>(), climb.ReadValue<float>(), boost.IsPressed());
-            flight.SetLowHover(lowHover.IsPressed());
+
+            // He flies where the picture points, so this reads the camera's real pitch.
+            float pitch = Mathf.Asin(Mathf.Clamp(rig.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+            Vector2 planar = move.ReadValue<Vector2>();
+            bool stance = lowHover.IsPressed();
+            LookFlight.Command command = LookFlight.Steer(
+                planar.x, planar.y, climb.ReadValue<float>(), pitch, boost.IsPressed(),
+                flight.IsGrounded || stance, flight.GroundDistance);
+            flight.SetIntent(new Vector2(command.Strafe, command.Forward), command.Climb, boost.IsPressed());
+            flight.SetLowHover(stance);
         }
 
         private void SnapCamera()

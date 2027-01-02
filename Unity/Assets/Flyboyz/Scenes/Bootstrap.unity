@@ -20111,15 +20111,16 @@ MonoBehaviour:
     LagTime: 0.1
     MaxLag: 2.3
     MaxPitch: 80
-    ClimbAssistPitch: 50
+    ClimbAssistPitch: 0
     ClimbAssistDelay: 0.35
     ClimbAssistTime: 0.6
-    ClimbAssistMinSpeed: 2
+    ClimbAssistMinSpeed: 1000
     GroundBoomLength: 4
     GroundFullHeight: 1
     GroundEndHeight: 2
     GroundBlendTime: 0.35
     GroundFrameEdge: 0.7
+    CeilingMinDistance: 5
     ProbeRadius: 0.25
     ProbeSkin: 0.02
     ReturnDelay: 0.15

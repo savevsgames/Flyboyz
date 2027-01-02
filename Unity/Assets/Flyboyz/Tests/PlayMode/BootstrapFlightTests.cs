@@ -18,7 +18,7 @@ namespace Flyboyz.Tests.PlayMode
     /// Plays Bootstrap through a virtual keyboard and mouse, so the action map, driver, controller, camera and
     /// kid are all the real ones. Pictures go to Unity/Artifacts/BootstrapFlight when there is a graphics device.
     /// </summary>
-    public sealed class BootstrapFlightTests
+    public sealed partial class BootstrapFlightTests
     {
         private static readonly Vector3 Spawn = new Vector3(0f, 2f, 0f);
 
@@ -118,13 +118,16 @@ namespace Flyboyz.Tests.PlayMode
         [UnityTest, Timeout(60000)]
         public IEnumerator ClimbsDivesAndKeepsFacing()
         {
-            yield return Hold(0.6f, Key.D);
+            yield return LookTo(0f, 90f);
+            yield return Hold(0.6f, Key.W);
             AssertFacing(90f);
-            yield return Hold(1f, Key.Space);
+            yield return LookTo(80f);
+            yield return Hold(1f, Key.W);
             AssertPlaying(FlightClipSelector.Climb);
             AssertFacing(90f);
             Capture("Climb");
-            yield return Hold(0.6f, Key.LeftCtrl);
+            yield return LookTo(-80f);
+            yield return Hold(0.6f, Key.W);
             AssertPlaying(FlightClipSelector.Dive);
             AssertFacing(90f);
             Capture("Dive");
@@ -193,17 +196,16 @@ namespace Flyboyz.Tests.PlayMode
             yield return Hold(0.5f, Key.W);
             float floor = flight.transform.position.y;
 
-            Press(Key.W, Key.Space);
-            yield return null;
+            yield return LookTo(45f);
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
             Assert.That(flight.IsGrounded, Is.False);
             Assert.That(flight.transform.position.y, Is.GreaterThan(floor));
             yield return null;
             AssertPlaying(FlightClipSelector.WalkTakeOff);
-            yield return Hold(0.06f, Key.W, Key.Space);
+            yield return Hold(0.06f, Key.W);
             Capture("WalkTakeOff");
-            yield return Hold(0.5f, Key.W, Key.Space);
+            yield return Hold(0.5f, Key.W);
             Assert.That(flightAnimator.Clip, Is.EqualTo(FlightClipSelector.FlyForward).Or.EqualTo(FlightClipSelector.Climb));
         }
 
@@ -230,7 +232,8 @@ namespace Flyboyz.Tests.PlayMode
         [UnityTest, Timeout(60000)]
         public IEnumerator LandsFromTheAirAndStands()
         {
-            yield return Hold(2f, Key.LeftCtrl);
+            yield return LookTo(-45f);
+            yield return Hold(1f, Key.W);
             yield return Hold(0.5f);
             Assert.That(flight.IsGrounded, Is.True, "Did not land, gap " + flight.GroundDistance);
             AssertPlaying(FlightClipSelector.Stand);

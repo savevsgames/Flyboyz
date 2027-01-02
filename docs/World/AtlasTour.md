@@ -13,3 +13,7 @@ P3-TOUR-01 · ATLAS with ChatGPT/Codex for Greg, January 2, 2027. No imports or 
 - FarmStudy and WardStudy come from the parallel 06 and 10 studies in this batch. The snapshots omit earlier variants of the same site.
 
 AtlasTour.cs uses SurveyRoomGenerator with the existing palette. Unity 6000.7.1f1 outputs Generated/Survey/Tour_{key}/GeneratedBlockout.prefab and Unity metadata for each key in stops. Verify the labels, first and last step wrap, camera placement, repeat generation and closing the scene in Unity. Disclose AI assistance.
+
+## Picture review refresh
+
+Rebuild the snapshot from #220, #221, #222 and #231 together. The tour opens with the approved mitt, visits the cage dojo and family attic and continues through the grain mill, ski line, advancing ranks, ward, recruitment queue and bar. The six practice moths stay in the standalone gym. In the attic, inspect the moonlight slit from sleep for the pair that blinds the room. The updated tour and phone drawings extend P3-TOUR-01 and P3-PLATES-01 using the same recipes and original geometry. No external assets.

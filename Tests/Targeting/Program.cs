@@ -146,6 +146,7 @@ internal static partial class Program
         var samples = new[] { At(0, 0, 10, 6), At(2, 0, 7, 3), At(0, 3, 9, 5) };
         RingChecks();
         PressureChecks();
+        HeavyChecks();
         var right = Vector2.UnitX;
         var up = Vector2.UnitY;
         int Pick(int current, Vector2 held = default, bool click = true) =>

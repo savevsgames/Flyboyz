@@ -21,7 +21,12 @@ namespace Flyboyz.Runtime
         private double brokenUntil = double.NegativeInfinity;
         public StrikeZone GuardedZones => StrikeStyle.Guarded(State);
         internal bool BreakingOut => pressure.Guarding(Now);
-        public bool IsStaggered => Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
+        private double downUntil = double.NegativeInfinity;
+        private EnemyThrow thrown;
+        public bool IsLightweight { get; set; }
+        public bool IsThrown => thrown != null && thrown.isActiveAndEnabled;
+        private bool Down => IsThrown || Now < downUntil;
+        public bool IsStaggered => Down || Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
         public bool IsKnockedOut => state.KnockedOut;
 
         public EnemyState State { get; private set; }
@@ -54,6 +59,7 @@ namespace Flyboyz.Runtime
 
         private void Update()
         {
+            if (Down) { Change(EnemyState.Open); return; }
             if (State != EnemyState.Attacking && !IsKnockedOut)
                 Change(BreakingOut ? EnemyState.Blocking : AttackWindow.RecoveryState(Now - resolvedAt, countered));
         }
@@ -70,6 +76,23 @@ namespace Flyboyz.Runtime
             if (outcome == AttackOutcome.Hit) return false;
             StrikeDefended?.Invoke(kind, outcome);
             return true;
+        }
+
+        public void KnockDown()
+        {
+            if (IsKnockedOut || !isActiveAndEnabled) return;
+            pressure.Reset();
+            FinishAttack(false);
+            downUntil = Now + HeavyStrike.DownSeconds;
+            Staggered?.Invoke();
+        }
+
+        public void Launch(Vector3 direction, float distance)
+        {
+            if (player == null || direction.sqrMagnitude < 1e-8f || !(distance > 0)) return;
+            if (IsThrown) thrown.Stop();
+            KnockDown();
+            thrown = EnemyThrow.StartFlight(player, this, direction.normalized, distance);
         }
 
         public event Action Staggered;
@@ -99,6 +122,8 @@ namespace Flyboyz.Runtime
 
         private void Restore()
         {
+            if (IsThrown) thrown.Stop();
+            downUntil = double.NegativeInfinity;
             Velocity = Vector3.zero;
             state.Reset();
             brokenUntil = double.NegativeInfinity;

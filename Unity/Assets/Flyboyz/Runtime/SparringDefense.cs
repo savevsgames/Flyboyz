@@ -43,6 +43,9 @@ namespace Flyboyz.Runtime
             }
         }
 
+        internal Vector3 ClampThrow(Vector3 from, Vector3 goal) =>
+            ring != null && arena.Contains(from) ? WorldPoint(ring.Clamp(Point(goal))) : goal;
+
         public void SetArena(Bounds room)
         {
             ring = new SparringRing(Point(room.min), Point(room.max));

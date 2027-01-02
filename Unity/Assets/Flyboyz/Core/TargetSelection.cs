@@ -150,12 +150,19 @@ namespace Flyboyz.Core
         }
 
         // Advance before draining contacts. A missed frame still owes the first floor jab.
-        public bool Advance(double now, StrikeButton button)
+        public bool Advance(double now, StrikeButton button, Func<bool> payHeavy = null)
         {
             if (active == null) return false;
             if (Weight == StrikeWeight.Light && button.Heavy(currentPress, now))
             {
                 if (second > 0 && now >= contact) return false;
+                // Commit once per press. A declined charge remains the original light
+                // even if regeneration crosses the threshold before contact.
+                if (payHeavy != null && !payHeavy())
+                {
+                    currentPress = 0;
+                    return false;
+                }
                 Charging = true;
                 Weight = StrikeWeight.Heavy;
                 releaseAt = now + StrikeButton.Charge;

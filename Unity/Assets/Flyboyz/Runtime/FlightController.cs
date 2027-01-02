@@ -52,6 +52,13 @@ namespace Flyboyz.Runtime
         public float CruiseSpeed => Tuning.Cruise;
         public FlyTime Clock { get; } = new FlyTime();
         public double EnemyTime => Clock.EnemyTime(Time.timeAsDouble);
+        internal bool TrySpendStamina(float cost)
+        {
+            if (!stamina.TrySpend(cost, boostTuning)) return false;
+            if (!stamina.Available && Clock.Active) Clock.Set(Time.timeAsDouble, true, true, false);
+            return true;
+        }
+
         private void Spend(bool movingBoost)
         {
             stamina.Step(movingBoost, boostTuning, Time.fixedDeltaTime, Clock.Active);

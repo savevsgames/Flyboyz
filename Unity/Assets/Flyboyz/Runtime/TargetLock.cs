@@ -31,6 +31,8 @@ namespace Flyboyz.Runtime
             AimZone = StrikeStyle.Aim(pilot.Clock.Active, selected);
         }
 
+        private bool PayHeavy() => pilot != null && pilot.TrySpendStamina(HeavyStrike.Cost);
+
         private void AdvanceCharge(double now)
         {
             var actor = strikes.ActiveRecipient;
@@ -39,7 +41,7 @@ namespace Flyboyz.Runtime
                 if (strikes.Charging) InterruptStrike();
                 return;
             }
-            if (!strikes.Advance(now, button)) return;
+            if (!strikes.Advance(now, button, PayHeavy)) return;
             if (pilot != null)
             {
                 pilot.CancelApproach();

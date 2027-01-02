@@ -30,6 +30,8 @@ namespace Flyboyz.Runtime
                 return;
             Vector3 delta = Aim.position - origin;
             Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward, zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus);
+            if (weight == StrikeWeight.Heavy && enemy != null)
+                enemy.Launch(delta, HeavyStrike.Distance);
             Hit?.Invoke(kind);
         }
     }

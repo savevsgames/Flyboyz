@@ -183,6 +183,7 @@ namespace Flyboyz.Presentation.Flight
                 return;
             }
 
+            if (opening == null && flight.TryGetComponent(out MarketMill mill)) mill.Read(map);
             if (opening == null && flight.TryGetComponent(out PracticeMenu practice)) practice.Read(map);
 
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.

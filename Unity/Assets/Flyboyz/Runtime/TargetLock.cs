@@ -15,17 +15,24 @@ namespace Flyboyz.Runtime
         private readonly List<Targetable> targets = new List<Targetable>();
         private readonly StrikeChain chain = new StrikeChain();
 
+        private readonly StrikeSequence<Targetable> strikes = new StrikeSequence<Targetable>();
+        public string StrikeClip => strikes.Clip;
         public Targetable Current { get; private set; }
         public Targetable Candidate { get; private set; }
         public event Action<Targetable> TargetChanged;
         public event Action<Targetable, StrikeKind, int> StrikeRequested;
+
+        private FlightController pilot;
+        private void Awake() => pilot = GetComponent<FlightController>();
 
         private void OnDisable() => Clear();
 
         public void Clear()
         {
             Candidate = null;
+            if (pilot != null) pilot.CancelApproach();
             chain.Reset();
+            strikes.Reset();
             SetCurrent(null);
         }
 
@@ -41,9 +48,22 @@ namespace Flyboyz.Runtime
             !Physics.Linecast(from, to, World, QueryTriggerInteraction.Ignore);
 
         // Called once per input frame. Both camera and actor must have a clear line.
-        public void ReadInput(Transform view, Vector2 move, bool strike, bool cycle)
+        public void ReadInput(Transform view, Vector2 move, bool strike, bool cycle, bool freeAim = false,
+            bool groundStance = false)
         {
             if (!isActiveAndEnabled) return;
+            double now = Time.timeAsDouble;
+            // Resolve before scanning. A hit listener may disable a creature or reset the player.
+            // Drain both jab contacts if a slow frame crossed both marks.
+            Targetable contact;
+            while (!ReferenceEquals(contact = strikes.TakeContact(now), null))
+            {
+                if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
+                    !contact.transform.IsChildOf(transform) && InReach(contact) &&
+                    Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
+                    contact.Receive(strikes.Kind, transform.position);
+                if (!isActiveAndEnabled) return;
+            }
             targets.Clear();
             samples.Clear();
             int current = -1;
@@ -63,29 +83,41 @@ namespace Flyboyz.Runtime
                 samples.Add(sample);
             }
 
-            if (current == -1 && !ReferenceEquals(Current, null)) Clear();
-            var held = new V2(move.x, move.y);
-            int click = TargetSelection.Pick(samples, current, held, true);
-            Candidate = click < 0 ? null : targets[click];
-            if (strike && Candidate != null)
+            // A defeated creature can disappear on contact. Preserve recovery and a queued redirect.
+            if (current == -1 && !ReferenceEquals(Current, null))
             {
-                SetCurrent(Candidate);
-                StrikeKind kind = chain.Press(Time.timeAsDouble);
-                Targetable recipient = Current;
-                StrikeRequested?.Invoke(recipient, kind, chain.Count);
-                // A lock does not grant a remote melee hit. No movement or damage writer here.
-                if (recipient != null && recipient.isActiveAndEnabled &&
-                    Vector3.Distance(transform.position, recipient.Aim.position) <= recipient.Radius + 1.25f &&
-                    Visible(transform.position, recipient.Aim.position))
-                    recipient.Receive(kind);
+                if (Current == null || !Current.isActiveAndEnabled) SetCurrent(null);
+                else Clear();
             }
-            else if (cycle && !strike)
+            var held = new V2(move.x, move.y);
+            int click = TargetSelection.Pick(samples, current, held, true, freeAim);
+            Candidate = click < 0 ? null : targets[click];
+            if (strike && Candidate != null) strikes.Queue(Candidate);
+            if (cycle && !strike)
             {
+                strikes.CancelQueue();
                 int next = TargetSelection.Pick(samples, current, held, false);
                 SetCurrent(next < 0 ? null : targets[next]);
                 int preview = TargetSelection.Pick(samples, next, held, true);
                 Candidate = preview < 0 ? null : targets[preview];
             }
+
+            Targetable recipient = strikes.TakeReady(now);
+            if (recipient == null) return;
+            int index = targets.IndexOf(recipient);
+            if (index < 0 || !TargetSelection.CanKeep(samples[index]) ||
+                (recipient != Current && samples[index].Distance > TargetSelection.Acquire)) return;
+            SetCurrent(recipient);
+            if (Current != recipient || !isActiveAndEnabled || recipient == null || !recipient.isActiveAndEnabled) return;
+            StrikeKind kind = chain.Press(now);
+            Vector3 delta = recipient.Aim.position - transform.position;
+            float elevation = Mathf.Atan2(delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
+            strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance);
+            if (pilot != null) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
+            StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }
+
+        private bool InReach(Targetable target) =>
+            Vector3.Distance(transform.position, target.Aim.position) <= target.Radius + 1.25f;
     }
 }

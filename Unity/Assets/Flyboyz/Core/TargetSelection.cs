@@ -33,12 +33,17 @@ namespace Flyboyz.Core
 
         // Indices refer to the caller's stable registration order for this frame.
         // click=false means Tab. A directional miss never redirects a strike.
-        public static int Pick(IReadOnlyList<TargetSample> samples, int current, Vector2 move, bool click)
+        public static int Pick(IReadOnlyList<TargetSample> samples, int current, Vector2 move, bool click, bool freeAim = false)
         {
             if (current < 0 || current >= samples.Count || !CanKeep(samples[current])) current = -1;
             bool directional = current >= 0 && move.LengthSquared() > .04f;
             if (directional) move = Vector2.Normalize(move);
-            if (click && current >= 0 && !directional) return current;
+            if (click && current >= 0 && !directional)
+            {
+                if (!freeAim) return current;
+                int aimed = Pick(samples, -1, default, true);
+                return aimed >= 0 ? aimed : current;
+            }
 
             Vector2 origin = current >= 0 && samples[current].View.Z > .001f
                 ? Screen(samples[current].View) : Vector2.Zero;
@@ -101,6 +106,71 @@ namespace Flyboyz.Core
             last = seconds;
             Count++;
             return Count % 3 == 0 ? StrikeKind.Kick : StrikeKind.Punch;
+        }
+    }
+
+    // One slot keeps the first early click and its intended creature across camera motion.
+    public sealed class StrikeSequence<T> where T : class
+    {
+        public const double Recovery = .13;
+        private T active, queued;
+        private double contact, second, ready;
+        public double FirstContact { get; private set; }
+        public string Clip { get; private set; }
+        public StrikeKind Kind { get; private set; }
+
+        public void Queue(T target) => queued ??= target;
+        public void CancelQueue() => queued = null;
+
+        public void Reset()
+        {
+            active = queued = null;
+            Clip = null;
+            ready = 0;
+        }
+
+        public T TakeContact(double now)
+        {
+            if (active == null || now < contact) return null;
+            T target = active;
+            if (second > 0)
+            {
+                contact = second;
+                second = 0;
+            }
+            else active = null;
+            return target;
+        }
+
+        public T TakeReady(double now)
+        {
+            if (active != null || now < ready) return null;
+            T target = queued;
+            queued = null;
+            return target;
+        }
+
+        public void Start(T target, StrikeKind kind, bool near, double now,
+            float elevation = 0, bool groundStance = false)
+        {
+            Kind = kind;
+            active = target;
+            bool punch = kind == StrikeKind.Punch;
+            double delay;
+            // The floor takes priority over steep angles. A jab is one command with two contacts.
+            if (groundStance)
+                (Clip, delay) = punch ? ("StrikeGroundJab", .09) : ("StrikeGroundKick", .24);
+            else if (elevation > 50)
+                (Clip, delay) = punch ? ("StrikeUppercut", .38) : ("StrikeFlipKick", .34);
+            else if (elevation < -50)
+                (Clip, delay) = punch ? ("StrikeHammer", .42) : ("StrikeDiveStomp", .40);
+            else if (near)
+                (Clip, delay) = punch ? ("StrikePunch", .18) : ("StrikeSide", .20);
+            else
+                (Clip, delay) = punch ? ("StrikeDashPunch", .34) : ("StrikeFlyingKick", .36);
+            FirstContact = contact = now + delay;
+            second = groundStance && punch ? now + .25 : 0;
+            ready = Math.Max(contact, second) + Recovery;
         }
     }
 }

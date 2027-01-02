@@ -37,7 +37,8 @@ namespace Flyboyz.Tests.PlayMode
         [UnityTest, Timeout(60000)]
         public IEnumerator NewMovesPlay(
             [Values("StrikePunchLeft", "StrikeLaunchKick", "GrabReach", "ThrowAhead", "ThrowBack", "ThrowLeft",
-                "ThrowRight", "Grabbed", "EvadeRollLeft", "EvadeBackflip")]
+                "ThrowRight", "Grabbed", "EvadeRollLeft", "EvadeBackflip", "EvadeForward", "Block", "BlockHit",
+                "Parry", "Parried", "AttackPunch", "AttackKick")]
             string clip)
         {
             yield return StartAt(12f, 0f);

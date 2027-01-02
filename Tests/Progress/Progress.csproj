@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="../../Unity/Assets/Flyboyz/Core/RescueMission.cs" Link="RescueMission.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/CampaignProgress.cs" Link="CampaignProgress.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/StoryTable.cs" />
     <Compile Include="../../Unity/Assets/Flyboyz/Core/ProgressFile.cs" Link="ProgressFile.cs" />
   </ItemGroup>
 </Project>

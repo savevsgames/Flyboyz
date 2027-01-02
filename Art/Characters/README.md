@@ -141,7 +141,7 @@ Greg approved these as a starting point on January 1, 2027. Sheet: [squad](revie
 | `commander` | Dad, `actor.dad` | 0.762 | 1.57 | Bare head, swept-back fur, rank on the shoulders |
 | `veteran_heavy` | Heavy | 0.729 | 1.56 | Bandana, bare arms, widest |
 | `veteran_officer` | Officer | 0.768 | 1.58 | Beret, moustache, dog tags |
-| `veteran_scout` | The Scout, female, the youngest after the kid, stealth master | 0.604 | 1.37 | Flying cap, goggles, jaw-length fur, lashes, dark green kit |
+| `veteran_scout` | The Scout, a woman of about 18, the youngest after the kid, stealth master | 0.705 | 1.53 | Flying cap, goggles, jaw-length fur, lashes, covered plate vest, narrow waist, dark green kit |
 | `veteran_engineer` | Engineer | 0.652 | 1.43 | Raised welding mask, yellow goggles, power pack |
 | `sparring_partner` | Training opponent, no story role | 0.715 | 1.52 | Mustard headguard, chest pad and gloves |
 

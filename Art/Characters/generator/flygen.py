@@ -545,8 +545,13 @@ def character(p):
     body, eyes, gear = Module("Body"), Module("Eyes"), Module("Gear")
 
     # Torso and abdomen
-    body.add(ellipsoid((0, 0.01, 0.14), (0.150 * w, 0.130, 0.165), seg=20, rings=12), "Olive", "Chest")
-    body.add(ellipsoid((0, 0.005, -0.045), (0.105 * w, 0.095, 0.095)), "Camo1", "Hips")
+    woman = p["womans_build"]                        # an adult figure: modest bust under a plate vest, narrow waist, wider hips
+    wide = 1.22 if woman else 1
+    if woman:
+        body.add(lathe((0, .010, -.030), (0, 0, 1), [(0, 0), (.108, 0), (.098, .050), (.100, .090), (.122, .150), (.138, .210), (.130, .265), (.090, .305), (0, .330)], 20, squash=(w, .90)), "Olive", "Chest")
+    else:
+        body.add(ellipsoid((0, 0.01, 0.14), (0.150 * w, 0.130, 0.165), seg=20, rings=12), "Olive", "Chest")
+    body.add(ellipsoid((0, 0.005, -0.045), (0.105 * w * wide, 0.095, 0.095)), "Camo1", "Hips")
     body.add(limb(b["Neck"][1] - V((0, 0, .03)), b["Head"][1] + V((0, 0, .03)), .05, .05), "ChitinLight", "Neck")
     a = p["abdomen_size"]
     for bone, n, r0 in (("Abdomen1", 2, 0.105), ("Abdomen2", 3, 0.100)) if p["abdomen"] else ():
@@ -660,22 +665,28 @@ def character(p):
     body.pair(ellipsoid(ankle + flat * .032 * k + V((0, 0, -.040 * k)), (.045 * k, .012 * k, .084 * k), frame(flat, (0, 0, 1)), box=0.5), "Brow", "Foot")
 
     # Field gear: plate vest, webbing, belt and patches
-    gear.add(ellipsoid((0, 0.010, 0.120), (0.163 * w, 0.143, 0.135), seg=20, rings=10, box=0.85), "OliveDark", "Chest")
-    for z, R in ((0.060, 0.140), (0.095, 0.147)):
+    if woman:
+        gear.add(lathe((0, .010, .030), (0, 0, 1), [(0, 0), (.112, .002), (.116, .050), (.134, .095), (.149, .150), (.140, .205), (.100, .235), (0, .245)], 20, squash=(w, .90)), "OliveDark", "Chest")
+        gear.add(ellipsoid((0, -.088, .156), (.118 * w, .058, .056), seg=24, rings=12, box=.8), "OliveDark", "Chest")    # one covered panel
+    else:
+        gear.add(ellipsoid((0, 0.010, 0.120), (0.163 * w, 0.143, 0.135), seg=20, rings=10, box=0.85), "OliveDark", "Chest")
+    for z, R in ((.050, .106), (.078, .110)) if woman else ((0.060, 0.140), (0.095, 0.147)):
         gear.add(torus((0, 0.010, z), (0, 0, 1), R, 0.0085, squash=(w * 1.12, 1.0)), "Camo3", "Chest")
     for x in (1, -1):
-        pts = [V((x * .085 * w, -.118, .185)), V((x * .088 * w, -.070, .262)), V((x * .085 * w, .050, .268)), V((x * .080 * w, .135, .190))]
+        pts = [V((x * .085 * w, -.118, .205 if woman else .185)), V((x * .088 * w, -.070, .262)), V((x * .085 * w, .050, .268)), V((x * .080 * w, .135, .190))]
         for p0, p1 in zip(pts, pts[1:]):
             gear.add(limb(p0, p1, .019, .019, 8, 0), "OliveDark", "Chest")
-        gear.add(ellipsoid((x * 0.082 * w, -0.136, 0.070), (0.036, 0.026, 0.036), box=0.45, seg=12, rings=8), "Leather", "Chest")
-        gear.add(ellipsoid((x * 0.082 * w, -0.141, 0.090), (0.038, 0.026, 0.014), box=0.45, seg=12, rings=6), "Camo3", "Chest")
+        if not woman:                                # chest pouches
+            gear.add(ellipsoid((x * 0.082 * w, -0.136, 0.070), (0.036, 0.026, 0.036), box=0.45, seg=12, rings=8), "Leather", "Chest")
+            gear.add(ellipsoid((x * 0.082 * w, -0.141, 0.090), (0.038, 0.026, 0.014), box=0.45, seg=12, rings=6), "Camo3", "Chest")
         for px, py, size in ((.112, -.040, 1.0), (.085, .078, .9)):
-            gear.add(ellipsoid((x * px * w, py, -0.045), V((0.030, 0.032, 0.040)) * size, box=0.45, seg=12, rings=8), "Leather", "Hips")
-            gear.add(ellipsoid((x * px * w, py, -0.018), V((0.032, 0.034, 0.014)) * size, box=0.45, seg=12, rings=6), "Camo3", "Hips")
-    gear.add(torus((0, 0.003, -0.015), (0, 0, 1), 0.103, 0.018, squash=(w, 0.93)), "Leather", "Hips")
+            gear.add(ellipsoid((x * px * w * wide, py, -0.045), V((0.030, 0.032, 0.040)) * size, box=0.45, seg=12, rings=8), "Leather", "Hips")
+            gear.add(ellipsoid((x * px * w * wide, py, -0.018), V((0.032, 0.034, 0.014)) * size, box=0.45, seg=12, rings=6), "Camo3", "Hips")
+    gear.add(torus((0, 0.003, -0.015), (0, 0, 1), 0.103, 0.018, squash=(w * wide, 0.93)), "Leather", "Hips")
     gear.add(ellipsoid((0, -0.108, -0.015), (0.026, 0.012, 0.022), box=0.5, seg=12, rings=6), "Brass", "Hips")
-    gear.add(ellipsoid((0, -0.126, 0.160), (0.062, 0.014, 0.030), box=0.35, seg=12, rings=6), "Olive", "Chest")
-    badge(gear, plane((0, -0.141, 0.157), (.0195, 0, 0), (0, 0, .0195)), "Chest")
+    up = .066 if woman else 0                        # the winged star sits on the collarbone
+    gear.add(ellipsoid((0, -0.126 + up * .45, 0.160 + up), (0.062, 0.014, 0.030), box=0.35, seg=12, rings=6), "Olive", "Chest")
+    badge(gear, plane((0, -0.141 + up * .45, 0.157 + up), (.0195, 0, 0), (0, 0, .0195)), "Chest")
     _, a0, ad, an = b["ArmUpper_L"]
     out = (V((1, 0, 0)) - ad * ad.x).normalized()
     for side, sx in (("_L", 1), ("_R", -1)):         # shoulder flags, union to the front on both arms

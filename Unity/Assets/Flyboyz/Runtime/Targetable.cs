@@ -35,7 +35,7 @@ namespace Flyboyz.Runtime
             Vector3 delta = Aim.position - origin;
             LastWeight = weight;
             Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward,
-                row.Bonus + (zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus), row.Push(weight == StrikeWeight.Heavy));
+                row.DamageBonus(kind, weight == StrikeWeight.Heavy) + (zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus), row.Push(weight == StrikeWeight.Heavy));
             Hit?.Invoke(kind);
         }
     }

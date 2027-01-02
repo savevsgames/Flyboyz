@@ -120,6 +120,12 @@ namespace Flyboyz.Runtime
         {
             if (!visible && !room.Contains(transform.position)) return;
             visible = true;
+            if (mode == 0 && partners.Length > 0)
+            {
+                won = true;
+                foreach (var partner in partners)
+                    if (!partner.IsKnockedOut) { won = false; break; }
+            }
             gear.Read(gameplay);
             var k = Keyboard.current;
             if (k == null) return;

@@ -33,7 +33,12 @@ namespace Flyboyz.Core
             var result = StrikeStyle.Resolve(state, aim, weight);
             if (result == AttackOutcome.GuardBroken) Reset();
             if (result != AttackOutcome.Hit || aim == StrikeZone.None) return result;
-            if (At(now) == aim) return AttackOutcome.Blocked;
+            if (At(now) == aim)
+            {
+                if (weight != StrikeWeight.Heavy) return AttackOutcome.Blocked;
+                Reset();
+                return AttackOutcome.GuardBroken;
+            }
             zone = aim;
             until = now + duration;
             return result;

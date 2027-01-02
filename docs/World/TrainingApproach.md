@@ -35,3 +35,5 @@ Edit Dimensions in Tests/World/training.py. Keep the 200 × 350 × 220 hut, 44 t
     python Tools/check_names.py --require-exports
 
 TrainingLayout.json is a deterministic editor input. The cloud check detects stale data, walks the same portal IDs used to cut the openings, sweeps root-relative boxes on the sample route and checks target distances, sightlines, layer-independent enclosure samples and rejected changes. Negative cases include a 0.6 bore with an otherwise connected graph and a missing outlet. This proves geometric clearance for the sampled path. It cannot establish Unity collision response, flight timing or camera visibility.
+
+The final three cross-lines viewed from the entrance now measure 0.10 U across. The earlier ones remain 0.06 U. Check for shimmer while flying low in both directions in the player. Spacing, gold strike cues, placement markers and colliders stay unchanged.

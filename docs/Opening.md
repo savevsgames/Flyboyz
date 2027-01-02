@@ -25,3 +25,7 @@ Deserialize the triggers subset of OpeningRooms.json with JsonUtility, then crea
 With #88 share RescueLevel.Mission, pass RescueLevel.UseFork and a delegate calling RescueLevel.Seal with Dad and pod_05. These callbacks enforce physical reach and apply stage changes. Extraction comes separately from the squad. Never also call Complete on a transition handled by the level.
 
 Run dotnet run --project Tests/Opening -- path/to/OpeningRooms.json to check Atlas placements.
+
+## DRAFT dialogue
+
+All lines are provisional for Greg. The Scout (actor.veteran_04) looks out for the kid like a big sister. No audio or new art. Subscribe OpeningDialogue.Begin to Fired, and send the extraction and regroup events on successful transitions only. Display Current, call Advance for a line or Skip for the current exchange. Suppress gameplay triggers and suspend hazard simulation for HazardsPaused, including the water clock and fan. Optional radio lines can be interrupted. Pause at the simulation boundary without modifying global time scale. Restoring a completed objective does not dispatch its dialogue.

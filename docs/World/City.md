@@ -38,7 +38,7 @@ Dimensions are clear width × height × depth in adult lengths, except the overa
 | 10 · Fly hospital | 52 × 26 × 62 | Quiet ward behind a clock dial. Land on the watch strap beside Dad. The kid calls the four back together after leaving his bedside. | Rear fence to the club. |
 | 04 · Club frontage | 84 × 42 × 96 | Reassemble below the crossed-out sign. Use the hoarding to approach the moth eclipse from the right. | Enter the club. |
 | 04 · Main floor | 150 × 54 × 124 | The ladybug spies on the mat. Later, redirect roaches past the cap baths and pass through the mirror backing. | Into 05. |
-| 05 · Ranks and works inside 04 | 144 × 64 × 196 | Follow a strap over the ranks to plain paper cups, giant tanks and the line of packing crates. Interrupt the launch. | Side vent to the lookout. |
+| 05 · Ranks and works inside 04 | 144 × 64 × 196 | Follow a strap over the ranks to the paper-cup infusion chambers, giant tanks and the line of packing crates. Interrupt the launch. | Side vent to the lookout. |
 | 11 · Rim lookout | 112 × 54 × 104 | Circle a damaged roadside reflector. Fight Mantis on the ledge above the burning club. | He retreats into the split rim. |
 | 07 · Proposed ferry landing | 72 × 30 × 88 | Dive through a life ring, follow the rope. | Optional approach to 02. |
 | 08 · Proposed rim culvert | 44 × 26 × 112 | Climb a bolt thread past a split grille. | Optional scouting route from R4. |
@@ -54,7 +54,7 @@ Greg set the failed attempts and Jackpot teaching the kid weapons. The assignmen
 | R3 · Town bakehouse, 72 × 44 × 92 | Sweep a ring of crumb collectors off the bent whisk with the splinter staff. | The whisk clears and a rolling tray carries the remaining food out under the door. Optional between R1 and R2. |
 | R4 · Mountain quarry, 96 × 84 × 108 | Use the unarmed heavy punch to redirect a sentry into the survey bob and block a sealed cargo trail. | The main path closes. A hidden crew switches to the culvert. Optional after R2. |
 
-**January priority.** Build R1 first, R2 second. The second in command loses the squad as the missions fail. At the farm, show the first treated attackers while the ladybug sees the rest still queued inside the club. Dad was found only after the kid left for the lab. Deliver that news here, at the kid’s lowest point. At the ward he is alive, in a coma, with the best fly doctors. Let the ticking carry the pause. Give the kid the next decision, gathering the four and choosing the assault route.
+**January priority.** Build R1 first, R2 second. Commander Conquer, the second in command, loses the squad as the missions fail. At the mill everyone follows his signal. By the farm the kid has to go back for the others and bring them together. At the farm, show the first treated attackers while the ladybug sees the rest still queued inside the club. Dad was found only after the kid left for the lab. Deliver that news here, at the kid’s lowest point. At the ward he is alive, in a coma, with the best fly doctors. Let the ticking carry the pause. Give the kid the next decision, gathering the four and choosing the assault route.
 
 ### Two screens, two memories
 
@@ -64,7 +64,7 @@ To the east, nine empty cages run along the near edge of the bench. Hover at (10
 
 ### The works and the exit
 
-Beyond the ranks, Longlegs’s two giant tanks tower over plain paper cups. Oversized straws, uneven gum seals, empty positions in the queue and a shudder through the line tell the story of the painful gas treatment. Some do not survive. Leave the chambers unnamed. On the far side, treated flies queue beside open shipping crates. Use abstract visual states only.
+Beyond the ranks, Longlegs’s two giant tanks tower over the infusion chambers, each made from a plain paper cup. Oversized straws, uneven gum seals, empty positions in the queue and a shudder through the line tell the story of the painful gas treatment. Some do not survive. Paint **INFUSION CHAMBERS** on the queue sign and repeat it above the last cup, facing the packing line. On the far side, treated flies queue beside open shipping crates. Use abstract visual states only.
 
 After the Flyboyz destroy the tanks, the high sign goes dark, the mirror falls across the old route and the room fills with light from below. The kid follows the exposed right wall, climbs past the cups and turns east out of the vent. Mantis is already heading for a roadside reflector above the crater. From the lookout, turn back to frame the burning club below the rail. The kid blinds Mantis in one eye and wins. Leave the gap on the far side open for Mantis to escape and fight again.
 
@@ -260,7 +260,7 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 ### 05 · Longlegs’s works
 
 - Look down from the strap toward the narrow east vent.
-- Two tanks nearly sixty bodies high dwarf the line of ordinary paper cups.
+- Frame the **INFUSION CHAMBERS** sign between two tanks nearly sixty bodies high. Under it, the infusion chambers resolve into ordinary paper cups.
 - A pulse inside the cups throws straw shadows onto the low rafters.
 - Plain white rims, ragged pink gum, dull steel and the square mouths of crates.
 - Let the next fly hesitate at an empty space where a neighbour stood.
@@ -356,7 +356,3 @@ All are proposed views. One adult body is 1 U. Keep insects small against the sa
 ## Map recipe
 
 [City.json](City.json) stores board X/Y, label, landmark and W/H/D for each site. The ids field preserves location numbers and inside records the club interior. Route rows give endpoints, class, guide and interactive length. Run `python Tests/World/check_city.py --write` then `python Tests/World/check_city.py`. The map has no runtime dependency or registered mission IDs. P3-CITY-01, original ATLAS planning diagram with ChatGPT/Codex, January 2, 2027. Python 3.12 draws [City.svg](City.svg) from local data with vector primitives and system text. No imported assets.
-
-## Open for Greg
-
-What should the paper-cup chambers eventually be called? Their on-screen faces stay blank pending that choice.

@@ -44,6 +44,20 @@ namespace Flyboyz.Tests.PlayMode
             flight.RequestSpawn(entry.position + entry.forward);
             yield return new WaitForSeconds(0.2f);
             Assert.That(room.Entered, Is.True);
+
+            // The ring needs the size of the real room, which the sparring tests set by hand.
+            float moved = 0f;
+            for (float t = 0f; t < 4f; t += Time.deltaTime)
+            {
+                yield return null;
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 spot = place.Find("anchor.shiter.training_enemy_0" + (i + 1)).position;
+                    moved = Mathf.Max(moved, Vector3.Distance(room.Partners[i].transform.position, spot));
+                }
+            }
+
+            Assert.That(moved, Is.GreaterThan(2f), "the partners stood still");
         }
 
         /// <summary>The flight and camera tests need a world without colliders.</summary>

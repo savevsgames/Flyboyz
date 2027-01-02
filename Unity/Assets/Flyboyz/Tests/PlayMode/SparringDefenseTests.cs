@@ -34,6 +34,32 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator TwoHitsGiveThePartnerATurn()
+        {
+            var defense = flight.gameObject.AddComponent<SparringDefense>();
+            var front = Creature(Spawn + Vector3.forward * 6);
+            var side = Creature(Spawn + new Vector3(5, 0, 4));
+            var enemy = front.gameObject.AddComponent<PracticeEnemy>();
+            enemy.Configure(flight, front.transform.position);
+            var start = side.transform.position;
+            side.gameObject.AddComponent<PracticeEnemy>().Configure(flight, start);
+            yield return PressLock();
+            Assert.That(driver.Targeting.Current, Is.SameAs(front));
+            for (int i = 0; i < 6; i++)
+            {
+                yield return Click();
+                yield return Hold(.11f);
+            }
+            Assert.That(enemy.Health, Is.EqualTo(2));
+            Assert.That(defense.Attacker, Is.SameAs(front));
+            Assert.That(side.transform.position.x, Is.LessThan(start.x));
+            flight.RequestSpawn(Spawn);
+            yield return new WaitForFixedUpdate();
+            Assert.That(side.transform.position, Is.EqualTo(start));
+            Assert.That(enemy.Health, Is.EqualTo(4));
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator GuardDoesNotCoverAnotherPartner()
         {
             var defense = flight.gameObject.AddComponent<SparringDefense>();
@@ -103,14 +129,19 @@ namespace Flyboyz.Tests.PlayMode
         }
 
         [UnityTest, Timeout(30000)]
-        public IEnumerator DodgeStopsAtWorld()
+        public IEnumerator DodgeStopsAtWorld([Values(false, true)] bool fromBoost)
         {
             flight.gameObject.AddComponent<SparringDefense>();
+            if (fromBoost)
+            {
+                yield return Hold(.5f, Key.W, Key.LeftShift);
+                Assert.That(flight.Velocity.magnitude, Is.EqualTo(40f).Within(.1f));
+            }
             var cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
             creatures.Add(cover);
             cover.layer = 6;
-            cover.transform.position = Spawn + Vector3.right * 1.4f;
-            cover.transform.localScale = new Vector3(.1f, 4, 4);
+            cover.transform.position = flight.transform.position + Vector3.right * 1.4f;
+            cover.transform.localScale = new Vector3(.02f, 4, 24);
             Physics.SyncTransforms();
             Press(Key.D, Key.Space);
             yield return null;

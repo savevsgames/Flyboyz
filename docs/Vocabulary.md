@@ -1,6 +1,6 @@
 # Shared vocabulary
 
-Astra and Fable use this page for meaning, and [the shared name registry](Names.json) for exact spellings. This proposal takes effect on acceptance into dev. It covers cross-team code, art handoffs, tests, tickets and design notes. Characters can still speak naturally.
+Astra, Atlas and Fable use this page for meaning, and [the shared name registry](Names.json) for exact spellings. This proposal takes effect on acceptance into dev. It covers cross-team code, art handoffs, tests, tickets and design notes. Characters can still speak naturally.
 
 ## Start with the noun
 
@@ -66,6 +66,6 @@ Reserve `actor.veteran_01` through `actor.veteran_04` for the four professionals
 ## Adding a name
 
 1. Search this page, the registry and open PRs. Reuse the exact name for an existing concept. Private helper names need no registration.
-2. Reserve new shared names in the introducing PR before parallel work depends on them. Include meaning, owner and consumer. Astra maintains gameplay IDs and input after F0. Fable maintains rig and clip exports. Both review changes to meaning across that boundary.
+2. Reserve new shared names in the introducing PR before parallel work depends on them. Include meaning, owner and consumer. Astra maintains gameplay IDs and input after F0. Atlas proposes room and anchor IDs, and Astra reviews them. Fable maintains rig and clip exports. Both review changes to meaning across that boundary.
 3. Run `python Tools/check_names.py` at repo root. For an integrated checkout use `python Tools/check_names.py --require-exports` to require F0 and F1. The check covers registered IDs, action names and types, exported clips and attachment sockets. It does not infer intent from prose or validate live scenes.
 4. For a rename update producers, consumers, fixtures and docs together. Preserve Unity GUIDs. Supply a migration and a load test for persisted IDs, and retire old IDs without reassigning them. Disagreements stay on the PR. Continue independent work using the last agreed contract.

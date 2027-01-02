@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Unity/Assets/Flyboyz/Core/RescueMission.cs" Link="RescueMission.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/RescuePassage.cs" Link="RescuePassage.cs" />
+    <Compile Include="../../Unity/Assets/Flyboyz/Core/SquadFormation.cs" Link="SquadFormation.cs" />
     <None Include="../../docs/Names.json" Link="Names.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using static Flyboyz.Core.OpeningMission;
+
+namespace Flyboyz.Core
+{
+    public readonly struct OpeningLine
+    {
+        public readonly string Trigger, Speaker, Text;
+        public readonly bool Required;
+        public OpeningLine(string trigger, string speaker, string text, bool required)
+        {
+            Trigger = trigger;
+            Speaker = speaker;
+            Text = text;
+            Required = required;
+        }
+    }
+
+    public static class OpeningScript
+    {
+        private const string Dad = RescueMission.Dad, Kid = RescueMission.Kid,
+            General = "actor.general_fliesenhover", Scout = "actor.veteran_04";
+
+        public static readonly IReadOnlyList<OpeningLine> Lines = Array.AsReadOnly(new[]
+        {
+            new OpeningLine(Arrival, Kid, "DRAFT | You fly down here every morning?", false),
+            new OpeningLine(Arrival, Dad, "DRAFT | Only on the days I go to work.", false),
+            new OpeningLine(Scan, Dad, "DRAFT | Wings out, son. It counts them.", false),
+            new OpeningLine(Briefing, General, "DRAFT | One last drill, Commander. Then report to the serum lab.", true),
+            new OpeningLine(Briefing, Kid, "DRAFT | Dad, show me the turn again.", true),
+            new OpeningLine(Briefing, Dad, "DRAFT | Watch my feet. Let him throw the punch first.", true),
+            new OpeningLine(Training, Kid, "DRAFT | I always turn too early.", false),
+            new OpeningLine(Training, Dad, "DRAFT | So did I. We'll try again after work.", false),
+            new OpeningLine(Ceremony, General, "DRAFT | Squad, take one through four. Commander, five is yours.", true),
+            new OpeningLine(Seal, Dad, "DRAFT | Eyes on me, son. Keep those wings tucked.", true),
+            new OpeningLine(Extract, Kid, "DRAFT | Where's my dad?", true),
+            new OpeningLine(Extract, "actor.veteran_01", "DRAFT | That was the Commander's pod. Who's leading us out?", true),
+            new OpeningLine(Extract, Scout, "DRAFT | Stick with me, little brother. See that gap?", true),
+            new OpeningLine(Release, Kid, "DRAFT | Got it! Come through!", false),
+            new OpeningLine(Reunion, Scout, "DRAFT | Five of us. Stay low. I'll slip ahead and check the vent.", true)
+        });
+    }
+
+    public sealed class OpeningDialogue
+    {
+        private readonly HashSet<string> seen = new HashSet<string>();
+        private readonly Queue<OpeningLine> pending = new Queue<OpeningLine>();
+        public OpeningLine? Current => pending.Count == 0 ? (OpeningLine?)null : pending.Peek();
+        public bool HazardsPaused => Current?.Required == true;
+
+        // Subscribe directly to Fired. Mandatory beats supersede ambient banter.
+        public void Begin(string trigger)
+        {
+            if (seen.Contains(trigger)) return;
+            foreach (var line in OpeningScript.Lines)
+            {
+                if (line.Trigger != trigger) continue;
+                if (line.Required && !HazardsPaused) pending.Clear();
+                if (!line.Required && HazardsPaused) return;
+                seen.Add(trigger);
+                pending.Enqueue(line);
+            }
+        }
+
+        public void Advance()
+        {
+            if (pending.Count > 0) pending.Dequeue();
+        }
+
+        public void Skip()
+        {
+            string id = Current?.Trigger;
+            while (pending.Count > 0 && pending.Peek().Trigger == id) pending.Dequeue();
+        }
+    }
+}

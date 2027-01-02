@@ -13,7 +13,7 @@ ENEMIES = tuple(f"anchor.shiter.training_enemy_{i:02}" for i in range(1, 4))
 PROFILES = { # radius, root to bottom, root to top, including skin
     "preview": (.39, .504, .476),
     "kid": (.39, .504, .676),
-    "adult": (.54, .700, .940),
+    "adult": (.54, .762, .878),
 }
 
 

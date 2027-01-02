@@ -59,7 +59,7 @@ namespace Flyboyz.Runtime
                 gear.Teach(Weapon.Reel);
             }
             defense.SetArena(new Bounds(room.position, new Vector3(96,56,132)));
-            defense.BindHealth(progress, () => pilot.RequestSpawn(World(Mission.Start)));
+            defense.BindHealth(progress, () => { StoryPlayer.Active?.Stats.Retry(); pilot.RequestSpawn(World(Mission.Start)); });
             defense.DetectionEnabled = true;
             defense.Resolved += Resolved;
             for (int i = 0; i < guards.Length; ++i)

@@ -235,6 +235,7 @@ namespace Flyboyz.Presentation.Flight
                 return;
             }
 
+            StoryPlayer.Active?.GetComponent<PlayRecordListener>()?.Control(flight);
             if (flight.TryGetComponent(out ClubFinale finale) && finale.isActiveAndEnabled) finale.Read(map);
             if (opening == null && flight.TryGetComponent(out ClubWorks club) && club.isActiveAndEnabled)
                 SetStart(club.Read(map));
@@ -245,6 +246,7 @@ namespace Flyboyz.Presentation.Flight
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.
             if (opening == null && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {
+                StoryPlayer.Active?.Stats.Retry();
                 flight.RequestSpawn(flight.TryGetComponent(out PracticeMenu round) && round.CurtainRound
                     ? round.CurtainStart : startPosition);
             }

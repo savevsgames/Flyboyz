@@ -23,6 +23,7 @@ namespace Flyboyz.Runtime
 
         private void OnDisable() => Active.Remove(this);
         internal event Action<StrikeKind, Vector3, int, float> Impact;
+        internal Weapon LastWeapon { get; private set; }
         internal StrikeWeight LastWeight { get; private set; }
         internal StrikeZone LastZone { get; private set; }
 
@@ -34,6 +35,7 @@ namespace Flyboyz.Runtime
             if (TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled && enemy.Defends(kind, zone, weight))
                 return;
             Vector3 delta = Aim.position - origin;
+            LastWeapon = row.Id;
             LastWeight = weight;
             LastZone = zone;
             Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward,

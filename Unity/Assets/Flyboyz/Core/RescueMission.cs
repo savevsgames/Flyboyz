@@ -82,7 +82,7 @@ namespace Flyboyz.Core
             return true;
         }
 
-        internal bool FinishBrace()
+        public bool FinishBrace()
         {
             if (Checkpoint != RescueCheckpoint.Released) return false;
             Checkpoint = RescueCheckpoint.Regrouped;

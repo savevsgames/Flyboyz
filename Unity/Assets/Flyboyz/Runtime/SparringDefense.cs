@@ -87,6 +87,7 @@ namespace Flyboyz.Runtime
                     !target.TryGetComponent<PracticeEnemy>(out var member) || !member.isActiveAndEnabled ||
                     !member.TrainsWith(flight)) continue;
                 member.Velocity = Vector3.zero;
+                if (TryGetComponent(out SquadSupport support) && support.Restrained(target)) continue;
                 if ((group == null || group.Contains(member)) && arena.Contains(member.transform.position)) roster.Add(member);
             }
             if (!pressureEnabled || !arena.Contains(transform.position) || roster.Count == 0) return;
@@ -205,6 +206,7 @@ namespace Flyboyz.Runtime
             if (target == null || !target.isActiveAndEnabled || target.gameObject.scene != gameObject.scene ||
                 !target.TryGetComponent<PracticeEnemy>(out var enemy) || !enemy.isActiveAndEnabled ||
                 !enemy.TrainsWith(flight) || enemy.IsStaggered || enemy.IsKnockedOut) return false;
+            if (TryGetComponent(out SquadSupport support) && support.Restrained(target)) return false;
             if (group != null && (!group.Contains(enemy) || !arena.Contains(transform.position))) return false;
             Vector3 aim = target.Aim.position;
             return Vector3.Distance(transform.position, aim) <= 1.25f + target.Radius &&
@@ -253,6 +255,7 @@ namespace Flyboyz.Runtime
             if (helper == null) return;
             var actor = helper;
             helper = null;
+            if (TryGetComponent(out SquadSupport support) && support.Restrained(actor)) return;
             if (!actor.isActiveAndEnabled || actor == incoming ||
                 !actor.TryGetComponent<PracticeEnemy>(out var partner) || !partner.isActiveAndEnabled ||
                 !partner.TrainsWith(flight) || partner.State != EnemyState.Open || partner.IsStaggered) return;
@@ -327,6 +330,8 @@ namespace Flyboyz.Runtime
             bool countered = outcome == AttackOutcome.Countered;
             if (countered) guard.RewardParry();
             if (source != null) source.GetComponent<PracticeEnemy>()?.FinishAttack(true, countered);
+            if (outcome == AttackOutcome.Hit && TryGetComponent(out SquadSupport support) && support.Absorb(source))
+                outcome = AttackOutcome.Blocked;
             if (outcome == AttackOutcome.Hit) HitsTaken++;
             Resolved?.Invoke(source, outcome);
         }

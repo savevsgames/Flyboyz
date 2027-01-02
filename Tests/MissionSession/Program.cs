@@ -126,10 +126,18 @@ void Run(OpeningRooms rooms, string slot)
     s.ReachSurface(MissionSession.Return);
     Check(s.Paused && !s.Finished, "surface during dialogue");
     Restore(Reunion, null, s.Flood.Pocket);
+    s.ReachSurface(MissionSession.Return);
+    Check(!s.Finished && s.NeedsAmbush, "skipped engineering ambush");
+    s.ClearAmbush();
+    s.ClearAmbush();
+    Restore(MissionSession.Ambush, null, s.Flood.Pocket);
+    Check(!s.NeedsAmbush, "ambush replayed after clear");
     var fan = (Point(survey.fan.min) + Point(survey.fan.max)) / 2 + 2.5f * Vector3.UnitX;
     var approach = fan - 2 * Vector3.UnitZ;
     var exit = fan + 2 * Vector3.UnitZ;
     Check(s.Flood.Step(approach, exit, .2, s.Paused) == EscapeHit.Fan, "closed fan");
+    Check(Vector3.Distance(s.Flood.RetryFan(), fan - 2.5f * Vector3.UnitX - 12 * Vector3.UnitZ) < .01f &&
+          s.Flood.Hit == EscapeHit.None && !s.Flood.FanClear, "fan retry must rearm nearby");
     Check(s.Retry() == s.Flood.Pocket && s.Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped,
           "lost squad on fan retry");
     Check(s.Flood.Step(approach, approach, survey.fan.safeStart, s.Paused) == EscapeHit.None &&
@@ -139,7 +147,7 @@ void Run(OpeningRooms rooms, string slot)
     s.ReachSurface(MissionSession.Return);
     s.ReachSurface(MissionSession.Return);
     Restore(MissionSession.Surface, null, MissionSession.Return);
-    Check(s.Finished && writes == 11 && s.Progress.Points == 2 &&
+    Check(s.Finished && writes == 12 && s.Progress.Points == 2 &&
           s.Progress.Rank(Talent.Strength) == 1, "duplicate award, save or lost purchase");
 }
 

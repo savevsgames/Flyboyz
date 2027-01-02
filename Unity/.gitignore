@@ -11,6 +11,10 @@
 # Recreated by the Package Manager on each machine
 /ProjectSettings/PackageManager.policy
 
+# Defaults the editor writes whenever a window opens, with ids that can change
+/ProjectSettings/PackageManagerSettings.asset
+/ProjectSettings/UIToolkitProjectSettings.asset
+
 # Build and test outputs
 /[Bb]uild/
 /[Bb]uilds/

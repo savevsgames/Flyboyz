@@ -310,7 +310,7 @@ namespace Flyboyz.Runtime
         {
             if (target == null || !target.isActiveAndEnabled || target.gameObject.scene != gameObject.scene ||
                 !target.TryGetComponent<PracticeEnemy>(out var enemy) || !enemy.isActiveAndEnabled ||
-                !enemy.TrainsWith(flight) || !Engaged(enemy) || enemy.IsStaggered || enemy.IsKnockedOut) return false;
+                !enemy.TrainsWith(flight) || !Engaged(enemy) || enemy.IsSnared || enemy.IsStaggered || enemy.IsKnockedOut) return false;
             if (TryGetComponent(out SquadSupport support) && support.Restrained(target)) return false;
             if (group != null && (!group.Contains(enemy) || !arena.Contains(transform.position))) return false;
             Vector3 aim = target.Aim.position;

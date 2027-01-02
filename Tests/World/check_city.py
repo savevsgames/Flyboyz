@@ -53,7 +53,8 @@ def draw():
     for a,b,mode,_,_ in ROUTES:
         x,y = SITES[a][:2]
         u,v = SITES[b][:2]
-        d = f"M{x} {y} L{u} {v}"
+        bends = "".join(f" L{px} {py}" for px,py in DATA["via"].get(a+":"+b,[]))
+        d = f"M{x} {y}{bends} L{u} {v}"
         path(d,CREAM,12)
         path(d,COLORS[mode],6,dict(main="none",clue="14 6",option="4 7")[mode])
     for key,(x,y,title,cue,*_) in SITES.items():
@@ -85,13 +86,14 @@ class City(unittest.TestCase):
 
     def test_routes(self):
         core = [(a,b) for a,b,kind,_,_ in ROUTES if kind!="option"]
-        seq = "park safehouse lab home club army crops".split()
+        seq = "park safehouse lab home capture mill ridge crops ward club army rim".split()
         self.assertEqual(core,list(zip(seq,seq[1:])))
+        self.assertFalse(any(a=="lab" and b=="club" for a,b,*_ in ROUTES))
         self.assertEqual(DATA["inside"],{"army":"club"})
         self.assertEqual(set(SITES),set(DATA["ids"]))
         self.assertEqual(len(set(DATA["ids"].values())),len(SITES))
         self.assertEqual(SITES["safehouse"][4:],[42,22,68])
-        self.assertEqual(SITES["army"][4:],[144,64,112])
+        self.assertEqual(SITES["army"][4:],[144,64,196])
 
 
 if __name__=="__main__":

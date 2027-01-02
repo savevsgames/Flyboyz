@@ -42,6 +42,7 @@ namespace Flyboyz.Presentation.Targeting
             marker.SetReticle(false, false);
             marker.SetThreat(null);
             marker.HideZones();
+            marker.SetHover(false, false);
             slow = false;
         }
 
@@ -83,6 +84,7 @@ namespace Flyboyz.Presentation.Targeting
                 targeting != null && targeting.Lockable != null && targeting.CanReach(targeting.Lockable));
             Warn(current);
             ShowZones(current);
+            marker.SetHover(driver != null && driver.IsHoverOn, driver != null && driver.IsHoverHeld);
         }
 
         private void ShowZones(Targetable current)
@@ -97,7 +99,7 @@ namespace Flyboyz.Presentation.Targeting
             StrikeZone guarded = enemy != null ? enemy.GuardedZones : StrikeZone.None;
             // A heavy attack breaks the guard of a block or a swing, but not a parry.
             bool breakable = enemy != null && enemy.State != EnemyState.Parrying;
-            marker.SetZones(breakable ? guarded : StrikeZone.None, breakable ? StrikeZone.None : guarded,
+            marker.SetZones(breakable ? guarded : StrikeZone.None, breakable ? enemy.CoveredZone : guarded,
                 targeting.AimZone, driver.AimHeight);
         }
 

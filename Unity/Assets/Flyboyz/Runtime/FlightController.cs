@@ -255,18 +255,8 @@ namespace Flyboyz.Runtime
         private Targetable destination;
         private Vector3 approachOrigin;
 
-        private GrappleAnchor tether;
-        internal void CancelApproach() { destination = null; tether = null; }
-
-        internal bool Grapple(GrappleAnchor anchor)
-        {
-            if (IsEvading || anchor == null || destination != null || tether != null ||
-                !StrikeApproach.TryGrapple(ToCore(anchor.transform.position - current),
-                    Time.timeAsDouble, out approach)) return false;
-            approachOrigin = current;
-            tether = anchor;
-            return true;
-        }
+        internal void CancelApproach() => destination = null;
+        internal Vector3 ReelDrift { get; set; }
 
         internal void Approach(Targetable target, string clip, double now, double contact)
         {
@@ -281,9 +271,9 @@ namespace Flyboyz.Runtime
 
         private bool StepApproach()
         {
-            if (destination == null && tether == null) return false;
-            var goalPoint = tether != null ? tether.transform.position : destination.Aim.position;
-            if (!(tether != null ? tether.isActiveAndEnabled : destination.isActiveAndEnabled) ||
+            if (destination == null) return false;
+            var goalPoint = destination.Aim.position;
+            if (!destination.isActiveAndEnabled ||
                 Physics.Linecast(current, goalPoint, 1 << 6, QueryTriggerInteraction.Ignore))
             {
                 CancelApproach();
@@ -324,6 +314,7 @@ namespace Flyboyz.Runtime
                 transform.position = pendingSpawn.Value;
                 body.enabled = true;
                 pendingSpawn = null;
+                ReelDrift = Vector3.zero;
                 previous = current = transform.position;
                 presentationRoot.localPosition = Vector3.zero;
                 Velocity = Vector3.zero;
@@ -336,6 +327,12 @@ namespace Flyboyz.Runtime
             }
 
             previous = current;
+            if (ReelDrift.sqrMagnitude > 0)
+            {
+                MovePilot(ReelDrift, slide: true);
+                previous = current = transform.position;
+                ReelDrift = Vector3.zero;
+            }
             if (CurrentDrift.sqrMagnitude > 0)
             {
                 MovePilot(CurrentDrift);

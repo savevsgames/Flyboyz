@@ -20,8 +20,8 @@ def payload():
                 swarm=dict(pilot=p(0,6),forward=[0,0,1],centre=p(0,18),size=[14,3,14],
                            enemies=[p(i,j) for j in (14,18,22) for i in (-5,-2,2,5)]),
                 moths=dict(pilot=p(0,16),forward=[0,0,-1],
-                           enemies=[p(i,4,j) for i in (-3,0,3) for j in (-3,0,3)],
-                           release=[p(i*4 if i else 9,6,j*2) for i in (-3,0,3) for j in (-3,0,3)]),
+                           enemies=[p(i,12,j) for j in (-1.25,1.25) for i in (2.5,0,-2.5)],
+                           release=[p(i,10,j) for j in (-7,7) for i in (9,0,-9)]),
                 squad=dict(pilot=p(0,9),forward=[0,0,1],
                            allies=[p(-9,9),p(-5,6),p(5,6),p(9,9)],
                            enemies=[p(-7,20),p(0,20),p(7,20)]))
@@ -38,7 +38,7 @@ class Practice(unittest.TestCase):
             row = self.data[mode]
             roots = [row["pilot"],*row["enemies"],*row.get("allies",[])]
             for a,b in combinations(roots,2):
-                self.assertGreaterEqual(math.dist(a,b),3)
+                self.assertGreaterEqual(math.dist(a,b),2.5 if mode=='moths' else 3)
             for root in roots:
                 self.assertIsNone(obstruction(self.parts,row["pilot"],root,PROFILES["adult"]))
 
@@ -50,6 +50,22 @@ class Practice(unittest.TestCase):
         for point in row["enemies"]:
             for a,b,v in zip(point,row["centre"],row["size"]):
                 self.assertLessEqual(abs(a-b)+.9,v/2)
+
+    def test_shadow(self):
+        # #142 MothEclipse.Slot order after yaw 180. Two overlapping wing boxes.
+        row = self.data["moths"]
+        x,y,z = row["pilot"]
+        self.assertEqual(len(row["enemies"]),6)
+        for i,(u,v,w) in enumerate(row["enemies"]):
+            self.assertEqual((u-x,v-y,w-z),((1-i%3)*2.5,(i//3-.5)*2.5,-4))
+        width,height = .62*2+1.31,2.56
+        self.assertLess(.62*2,1.31)
+        self.assertGreater(min(width,height),2.5)
+        for behind in (0,4):
+            ratio = (4+behind)/(z+behind-self.data["opening"][2])
+            for aperture,mask in zip(self.data["clear"],(5+width,2.5+height)):
+                self.assertLess(aperture*ratio,mask)
+        self.assertGreater(12*12/16,2.5+height)  # old plane at entry + 4 leaks
 
     def test_eclipse(self):
         row = self.data["moths"]

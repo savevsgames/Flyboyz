@@ -6,7 +6,7 @@ OpeningDirector binds PilotWeaponry on the pilot to the same CampaignProgress an
 | --- | --- | --- | --- |
 | 1 | Unarmed | Existing Fly-Kwan-Do moves and assisted approaches | ⅓ |
 | 2 | Toothpick splinter staff | Hits within 3.8 U of the pilot, including behind | 25% |
-| 3 | Dental floss with a pebble | Reaches 16 U, hits within 1.25 U of contact with .55 s recovery and throws 4 U | 30% |
+| 3 | Dental floss with a pebble | Reaches 16 U, hits within 2 U of contact with .42 s recovery and throws 4 U | 30% |
 | 4 | Fly paper reel | Snares a foe and lets the other end hook to a wall or a second foe | 18% |
 | 5 | Needle | Slash at .18 s, second strike thrust at .20 s, cleave at .20 s | 22% |
 | 6 | Nunchucks | Whip at .16 s, second strike flurry at .16, .30 and .44 s, smash at .20 s | 24% |

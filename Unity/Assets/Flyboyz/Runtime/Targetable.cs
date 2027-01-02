@@ -26,6 +26,8 @@ namespace Flyboyz.Runtime
 
         internal void Receive(StrikeKind kind, Vector3 origin)
         {
+            if (TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled && enemy.Defends(kind))
+                return;
             Vector3 delta = Aim.position - origin;
             Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward);
             Hit?.Invoke(kind);

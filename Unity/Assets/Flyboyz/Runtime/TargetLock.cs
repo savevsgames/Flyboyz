@@ -16,6 +16,7 @@ namespace Flyboyz.Runtime
         private readonly StrikeChain chain = new StrikeChain();
 
         private readonly StrikeSequence<Targetable> strikes = new StrikeSequence<Targetable>();
+        internal Targetable ActiveRecipient => strikes.ActiveRecipient;
         public string StrikeClip => strikes.Clip;
         public Targetable Current { get; private set; }
         public Targetable Candidate { get; private set; }
@@ -33,11 +34,16 @@ namespace Flyboyz.Runtime
         public void Clear()
         {
             Candidate = Lockable = null;
+            InterruptStrike();
+            SetCurrent(null);
+        }
+
+        internal void InterruptStrike()
+        {
             lockNext = false;
             if (pilot != null) pilot.CancelApproach();
             chain.Reset();
             strikes.Reset();
-            SetCurrent(null);
         }
 
         private void SetCurrent(Targetable target)

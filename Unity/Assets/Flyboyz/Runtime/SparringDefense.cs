@@ -95,6 +95,7 @@ namespace Flyboyz.Runtime
             ring.Step(dt, count, window.Pending, CanAttack(current.GetComponent<Targetable>()), orbitSpeed);
             group?.Step(roster, flight.EnemyTime);
             int slot = group?.Lead ?? ring.Turn;
+            // All hurt means no lead this frame. MoveRing clears the previous lead before selection.
             if (slot >= 0) lead = roster[slot];
             V player = Point(transform.position);
             for (int i = 0; i < count; i++)
@@ -218,8 +219,10 @@ namespace Flyboyz.Runtime
             {
                 // Do not turn a dash into a guaranteed block on the last approach tick.
                 if (!CanAttack(target)) continue;
-                if (ring != null && (pressureEnabled || group != null) && target.GetComponent<PracticeEnemy>() != lead) continue;
-                if (target == incoming && !target.GetComponent<PracticeEnemy>().BreakingOut) continue;
+                var member = target.GetComponent<PracticeEnemy>();
+                bool rotating = ring != null && (pressureEnabled || group != null);
+                if (rotating && (lead == null || !arena.Contains(member.transform.position))) continue;
+                if (!PartnerPressure.MayWarn(!rotating || member == lead, target == incoming, group == null && member.BreakingOut)) continue;
                 float distance = (target.Aim.position - transform.position).sqrMagnitude;
                 if (distance >= nearest) continue;
                 nearest = distance;

@@ -297,7 +297,8 @@ namespace Flyboyz.Runtime
                 Velocity = ToUnity(FlightGround.WalkVelocity(step, actual));
             else
                 Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
-                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime));
+                    FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime,
+                        ToCore(WallNormal), ToCore(SecondWallNormal)));
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
             Spend(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
                 actual.LengthSquared() > 1e-8f);

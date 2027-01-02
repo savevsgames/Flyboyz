@@ -53,6 +53,12 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(enemy.Health, Is.EqualTo(2));
             Assert.That(defense.Attacker, Is.SameAs(front));
             Assert.That(side.transform.position.x, Is.LessThan(start.x));
+            for (int i = 0; i < 8 && defense.HitsTaken == 0; ++i)
+            {
+                yield return Click();
+                yield return Hold(.11f);
+            }
+            Assert.That(defense.HitsTaken, Is.EqualTo(1), "the warning survives continuing light attacks");
             flight.RequestSpawn(Spawn);
             yield return new WaitForFixedUpdate();
             Assert.That(side.transform.position, Is.EqualTo(start));

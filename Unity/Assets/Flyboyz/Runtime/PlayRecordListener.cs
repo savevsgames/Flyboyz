@@ -65,7 +65,7 @@ namespace Flyboyz.Runtime
         // The input driver calls only after its pause, menu and cinematic gates.
         public void Control(FlightController owner)
         {
-            if (!tracking || !loaded || !owner || owner.gameObject.scene != scene ||
+            if (!tracking || !loaded || !owner || StoryPlayer.Active?.AcceptingInput != true || owner.gameObject.scene != scene ||
                 Time.timeScale <= 0 || controlFrame == Time.frameCount) return;
             if (owner != pilot)
             {

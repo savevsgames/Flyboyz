@@ -40,7 +40,10 @@ try
     Reload(Safehouse);
     var memory = new RailSpy();
     Check(!route.Remember(memory) && !route.Complete(Safehouse), "no shortcut to lab");
-    Check(route.BeginMemory() && !route.BeginMemory() && route.InMemory, "accept Jackpot's staff once");
+    route.Playing.MarkOnce("event.jackpot.staff");
+    Check(!route.BeginMemory() && !route.InMemory, "finish staff practice first");
+    Reload(Safehouse);
+    route.Playing.MarkOnce(StaffLesson.Complete);
     Reload(Safehouse);
     Check(route.InMemory && !route.Reached(Lab), "continue on the rail");
     for (int i = 0; i < 4; i++)
@@ -54,6 +57,9 @@ try
     Check(route.Complete(Safehouse), "return with the clue");
     Reload(Lab);
     Check(new WeaponKit(route.Save).Learned(Weapon.Staff) && !new WeaponKit(route.Save).Learned(Weapon.Reel), "staff only");
+    Check(route.InIntro && !route.Complete(Lab) && route.ReadIntro(), "watch breakout");
+    Reload(Lab);
+    Check(!route.InIntro && !route.ReadIntro(), "resume at complaint");
     Check(route.Complete(Lab), "archive");
     Reload(Attic);
     var legacy = new CampaignProgress();
@@ -67,6 +73,8 @@ try
     var attic = new AtticMission();
     attic.Dialogue.Skip();
     attic.Tick(0,false,false);
+    route.Playing.MarkOnce(AtticMission.Home);
+    Reload(Attic);
     attic.Tick(AtticMission.RestSeconds,false,false);
     attic.Tick(.1f,false,true);
     for (int i=0;i<AtticMission.Count;i++) attic.AssassinDown(i);
@@ -99,10 +107,29 @@ try
     Reload(Mill);
     var kit = new WeaponKit(route.Playing);
     Check(kit.Select(Weapon.Staff) && kit.Select(Weapon.Pebble) && kit.Select(Weapon.Reel), "mill loadout");
+    route.Playing.MarkOnce(MillMission.StopFact);
+    Reload(Mill);
     Check(route.Complete(Mill) && !route.Complete(Mill), "one escape");
+    Reload(Lift);
+    route.Playing.MarkOnce(LiftMission.Stiltz);
+    Reload(Lift);
+    Check(route.Complete(Lift), "second team spotted");
+    Reload(Club);
+    Check(ClubApproach.IssueWeapons(route.Playing), "late gear");
+    foreach (var fact in new[]{ ClubApproach.Call, ClubApproach.Entered, ClubApproach.Escaped })
+    {
+        Check(route.Playing.MarkOnce(fact), fact);
+        Reload(Club);
+        Check(!route.Playing.MarkOnce(fact), "no duplicate " + fact);
+    }
+    Check(route.Complete(Club), "retreat");
+    Reload(Credits);
+    Check(route.Complete(Credits), "credits");
     Reload(Finished);
     Check(route.Select(Safehouse) && route.Replaying && !route.InMemory, "fresh replay at briefing");
-    Check(route.BeginMemory() && !route.Playing.HasSeen(StoryRoute.Leak) &&
+    route.Playing.MarkOnce("event.jackpot.staff");
+    route.Playing.MarkOnce(StaffLesson.Complete);
+    Check(route.InMemory && !route.Playing.HasSeen(StoryRoute.Leak) &&
         route.Save.HasSeen(StoryRoute.Leak) && route.Remember(memory) && route.Complete(Safehouse) &&
         route.Frontier == Finished, "replay preserves completed run");
     Check(route.Select(Opening) && route.Replaying && route.Playing.OpeningStep == 0, "fresh Dad");
@@ -121,6 +148,18 @@ try
     rows.Remove(extra);
     rows.Reverse();
     Check(new StoryRoute(route.Save,rows).Frontier == Finished, "remove and reorder");
+    var midway = new CampaignProgress();
+    foreach (var row in StoryTable.Rows.TakeWhile(r => r.Id != Mill)) row.Seed(midway);
+    var edit = StoryTable.Rows.ToList();
+    var lift = edit.Single(r => r.Id == Lift);
+    edit.Remove(lift);
+    edit.Insert(edit.FindIndex(r => r.Id == Lab), lift);
+    var reordered = new StoryRoute(midway, edit);
+    Check(reordered.Chapter == Lift && reordered.Complete(Lift) && reordered.Chapter == Mill,
+        "new earlier scene returns to first unfinished objective");
+    Check(reordered.Select(Lift) && !reordered.Playing.HasSeen(StoryRoute.Archive), "replay seeds by current order");
+    edit.Remove(lift);
+    Check(new StoryRoute(midway, edit).Chapter == Mill, "removed scene leaves existing progress intact");
     var earlier = new CampaignProgress();
     foreach (var row in rows.Where(r => r.Id != Return)) row.Seed(earlier);
     Check(new StoryRoute(earlier,rows).Frontier == Return, "old clue without gear");
@@ -160,7 +199,7 @@ try
     foreach(var row in StoryTable.Rows)
         Check(ids.Contains(row.Id) && row.Facts.Concat(row.Rewards).All(events.Contains) &&
             (row.Requires == null || row.Facts.Contains(row.Requires)), "unregistered " + row.Id);
-    var lessons = StoryTable.Rows.SelectMany(r=>r.Gear).Concat(StoryTable.ReservedGear).ToHashSet();
+    var lessons = StoryTable.Rows.SelectMany(r=>r.Gear).ToHashSet();
     foreach(var w in Enum.GetValues<Weapon>())
         if (w >= Weapon.Staff) Check(lessons.Contains(WeaponRow.For(w).Lesson),"missing lesson "+w);
 }

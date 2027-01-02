@@ -1,5 +1,5 @@
 {
-  "chapter": ["chapter.opening", "chapter.safehouse", "chapter.lab", "chapter.attic", "chapter.return", "chapter.crossing", "chapter.mill", "chapter.finished"],
+  "chapter": ["chapter.opening", "chapter.safehouse", "chapter.lab", "chapter.attic", "chapter.return", "chapter.crossing", "chapter.mill", "chapter.lift", "chapter.club", "chapter.credits", "chapter.finished"],
   "actor": ["actor.dad", "actor.kid", "actor.veteran_01", "actor.veteran_02", "actor.veteran_03", "actor.veteran_04", "actor.general_fliesenhover", "actor.evil_mantis", "actor.dr_longlegs", "actor.smitty", "actor.stiltz",
             "actor.fruit_fly",
             "actor.mom"],
@@ -12,8 +12,11 @@
              "anchor.shiter.training_enemy_01", "anchor.shiter.training_enemy_02", "anchor.shiter.training_enemy_03"],
   "event": ["event.opening.arrival", "event.opening.scan", "event.opening.briefing", "event.opening.training",
             "event.opening.ceremony", "event.opening.seal", "event.opening.rescue", "event.rescue.release", "event.rescue.reunion", "event.opening.surface",
+            "event.jackpot.staff_left", "event.jackpot.staff_middle", "event.jackpot.staff_right", "event.jackpot.staff_clear",
             "event.jackpot.staff", "event.jackpot.pebble", "event.jackpot.reel", "event.jackpot.needle", "event.jackpot.nunchucks",
             "event.rescue.relay_one", "event.rescue.relay_two", "event.rescue.entrance", "event.rescue.coils", "event.rescue.pipe", "event.rescue.door", "event.rescue.ambush", "event.basket.caught", "event.basket.questions", "event.basket.clue",
+            "event.lab.breakout", "event.mill.stopped", "event.lift.stiltz", "event.story.lift_exit",
+            "event.story.call", "event.club.entered", "event.club.escaped", "event.story.mantis_retreat", "event.story.complete",
             "event.attic.home", "event.attic.leave",
             "event.story.rail_leak", "event.story.archive", "event.story.mill_exit", "event.story.title", "event.story.farm_lost",
             "event.rally.veteran_01", "event.rally.veteran_02", "event.rally.veteran_03", "event.rally.veteran_04"],

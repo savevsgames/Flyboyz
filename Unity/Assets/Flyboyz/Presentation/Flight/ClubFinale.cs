@@ -12,13 +12,14 @@ namespace Flyboyz.Presentation.Flight
         [SerializeField] private Transform floor, ranks, duel;
         private FlightController pilot;
         private FlightInputDriver driver;
-        private MothEncounter moths;
+        private RecruitmentLine queue;
         private SquadSupport support;
         private readonly Transform[] team = new Transform[SquadFormation.Count];
         private ClubWorks works;
+        private PilotWeaponry gear;
+        private MantisEncounter finale;
         private GameObject shutter;
-        private bool escaped, handedOver, defeated;
-        private Transform centre;
+        private bool escaped, handedOver;
         public ClubApproach Approach { get; private set; }
         public static Vector3 Spawn(Transform hall) => Socket(hall,"flight.0") - Vector3.forward * ClubApproach.Approach;
 
@@ -50,6 +51,15 @@ namespace Flyboyz.Presentation.Flight
             pilot = GetComponent<FlightController>();
             driver = GetComponent<FlightInputDriver>();
             Approach = new ClubApproach(id => Point(Socket(floor,id)), id => Point(Socket(ranks,id)));
+            var story = StoryPlayer.Active;
+            Approach.Restore(story?.Ledger);
+            if (story != null)
+            {
+                if (ClubApproach.IssueWeapons(story.Ledger)) story.Save();
+                if (!TryGetComponent(out gear)) gear = gameObject.AddComponent<PilotWeaponry>();
+                gear.Bind(story.Ledger, story.Save);
+                GetComponent<SparringDefense>().BindHealth(story.Ledger, RetryFront);
+            }
             var gap = World(Approach.Gap);
             const float w = ClubApproach.HalfWidth, h = ClubApproach.HalfHeight;
             var gold = new Color(1,.65f,.08f);
@@ -58,25 +68,25 @@ namespace Flyboyz.Presentation.Flight
                 Block("Slit edge", gap + Vector3.right*i*(w+.65f), new Vector3(.2f,2*h+2,.3f), gold, true);
                 Block("Slit edge", gap + Vector3.up*i*(h+1), new Vector3(2*w+1.5f,.2f,.3f), gold, true);
             }
-            shutter = Block("Wing curtain", gap, new Vector3(2*w+1.3f,2*h+2,.2f),
+            shutter = Block("Recruitment gate", gap, new Vector3(2*w+1.3f,2*h+2,.2f),
                 new Color(.12f,.06f,.18f), true).gameObject;
-            centre = new GameObject("Moth formation").transform;
-            centre.SetParent(floor, false);
-            centre.SetPositionAndRotation(World(Approach.Curtain), Quaternion.Euler(0,180,0));
             support = GetComponent<SquadSupport>();
             for (int i = 0; i < team.Length; i++)
                 team[i] = Block(((Veteran)i).ToString(), transform.position + new Vector3(i*2-3,0,-3),
                     new Vector3(.65f,.8f,.6f), new Color(.27f,.46f,.19f), false);
             support.Begin(team);
             pilot.PoseReset += Retry;
-            moths = GetComponent<MothEncounter>();
-            moths.EntranceRevealed += Open;
-            moths.FightCleared += Cleared;
+            if (!TryGetComponent(out queue)) queue = gameObject.AddComponent<RecruitmentLine>();
+            queue.EntranceRevealed += Open;
             Physics.SyncTransforms();
-            moths.Begin(new Bounds(centre.position,new Vector3(38,24,44)), centre);
+            if (!Approach.Through) queue.Begin(Approach);
+            else
+            {
+                LeaveFront();
+                if (story.Ledger.HasSeen(ClubApproach.Escaped)) BeginDuel();
+                else pilot.RequestSpawn(World(Approach.InsideDoor));
+            }
         }
-
-        private void Cleared() => defeated = true;
 
         private void Open()
         {
@@ -84,57 +94,58 @@ namespace Flyboyz.Presentation.Flight
             shutter.SetActive(false);
         }
 
+        private void RetryFront()
+        {
+            StoryPlayer.Active?.Stats.Retry();
+            if (handedOver) pilot.RequestSpawn(Socket(duel, "club.view"));
+            else if (works && works.Mission != null) pilot.RequestSpawn(World(works.Mission.RetryPosition));
+            else pilot.RequestSpawn(World(Approach.Through ? Approach.InsideDoor : Approach.Start));
+        }
+
         private void Retry()
         {
             Approach.Reset();
-            // StopFight unsubscribes from pose resets when the whole group falls.
-            if (defeated)
-            {
-                defeated = false;
-                moths.Begin(new Bounds(centre.position,new Vector3(38,24,44)), centre);
-            }
+            queue.ResetLine();
             shutter.SetActive(true);
             for (int i = 0; i < team.Length; ++i)
                 team[i].position = World(Approach.Start) + new Vector3(i*2-3,0,-3);
         }
 
+        public bool OnRadio => Approach?.Radio.HazardsPaused == true;
+        public void Answer()
+        {
+            var keys = Keyboard.current;
+            if (keys == null || StoryPlayer.Active == null) return;
+            bool skip = keys.backspaceKey.wasPressedThisFrame;
+            if ((skip || keys.enterKey.wasPressedThisFrame) && Approach.Answer(StoryPlayer.Active.Ledger, skip))
+                StoryPlayer.Active.Save();
+        }
+
         // The driver supplies only live gameplay input, respecting the M menu and pause.
         public void Read(InputActionMap map)
         {
-            if (Approach == null || Approach.Through) return;
+            if (Approach == null || handedOver || works || OnRadio) return;
+            if (gear) gear.Read(map);
+            if (Approach.Through) return;
             if (driver.Targeting.Current && map.FindAction("Interact",true).WasPressedThisFrame())
                 support.Fight(Veteran.Second, driver.Targeting.Current);
         }
 
         private void LateUpdate()
         {
-            if (handedOver || driver.Paused) return;
+            if (handedOver || driver.Paused || OnRadio) return;
             if (escaped)
             {
-                handedOver = true;
-                works.Escaped -= Escaped;
-                works.enabled = false;
-                Destroy(works);
-                GetComponent<PilotWeaponry>().enabled = false;
-                var at = Socket(duel,"club.view");
-                driver.SetStart(at, Quaternion.LookRotation(Socket(duel,"flight.3") - at).eulerAngles.y);
-                pilot.RequestSpawn(at);
-                gameObject.AddComponent<MantisEncounter>().Configure(duel);
+                Checkpoint(ClubApproach.Escaped);
+                BeginDuel();
                 return;
             }
             if (works) return;
             Approach.Move(Point(transform.position));
-            if (Approach.Through && moths.enabled)
+            if (Approach.Through && queue.enabled)
             {
-                pilot.PoseReset -= Retry;
-                moths.EntranceRevealed -= Open;
-                moths.FightCleared -= Cleared;
-                moths.enabled = false;
-                support.enabled = false;
-                GetComponent<SquadFollow>().enabled = false;
-                foreach (var member in team) member.gameObject.SetActive(false);
-                driver.Targeting.Clear();
-                driver.SetStart(World(Approach.Gap) + Vector3.forward * 4);
+                LeaveFront();
+                Checkpoint(ClubApproach.Entered);
             }
             if (Approach.Step != ApproachStep.Inside) return;
             var entry = World(Approach.Handoff);
@@ -145,12 +156,61 @@ namespace Flyboyz.Presentation.Flight
             works.Escaped += Escaped;
         }
 
+        private static void Checkpoint(string fact)
+        {
+            var story = StoryPlayer.Active;
+            if (story != null && story.Ledger.MarkOnce(fact)) story.Save();
+        }
+
+        private void LeaveFront()
+        {
+            pilot.PoseReset -= Retry;
+            queue.EntranceRevealed -= Open;
+            queue.enabled = false;
+            support.enabled = false;
+            GetComponent<SquadFollow>().enabled = false;
+            foreach (var member in team) member.gameObject.SetActive(false);
+            shutter.SetActive(false);
+            driver.Targeting.Clear();
+            driver.SetStart(World(Approach.InsideDoor));
+        }
+
+        private void BeginDuel()
+        {
+            handedOver = true;
+            if (works)
+            {
+                works.Escaped -= Escaped;
+                works.enabled = false;
+                Destroy(works);
+            }
+            ClubWorks.SetProductionLine(ranks, false);
+            if (TryGetComponent(out PilotWeaponry kit)) kit.enabled = false;
+            var at = Socket(duel,"club.view");
+            driver.SetStart(at, Quaternion.LookRotation(Socket(duel,"flight.3") - at).eulerAngles.y);
+            pilot.RequestSpawn(at);
+            finale = gameObject.AddComponent<MantisEncounter>();
+            finale.Configure(duel);
+            finale.BurningClub = ranks.Find("glow");
+            finale.Retreated += Finish;
+        }
+
+        private void Finish()
+        {
+            finale.Retreated -= Finish;
+            var story = StoryPlayer.Active;
+            if (story == null) return;
+            story.Stats.BossBeaten();
+            story.Finish(StoryChapter.Club);
+        }
+
         private void Escaped() => escaped = true;
 
         private void OnDestroy()
         {
+            if (finale) finale.Retreated -= Finish;
             if (pilot) pilot.PoseReset -= Retry;
-            if (moths) { moths.EntranceRevealed -= Open; moths.FightCleared -= Cleared; }
+            if (queue) { queue.EntranceRevealed -= Open; }
             if (works) works.Escaped -= Escaped;
         }
 
@@ -158,21 +218,27 @@ namespace Flyboyz.Presentation.Flight
         private void OnGUI()
         {
             if (Approach == null || works || handedOver || !Camera.main || Time.timeScale < .5f) return;
+            if (Approach.Radio.Current is OpeningLine line)
+            {
+                string who = line.Speaker == AtticMission.Mom ? "MOM" : "DAD";
+                HudPanel.Instructions($"WALKIE-TALKIE    /    {who}    •    Enter   Next    Backspace   Skip\n{line.Text}");
+                return;
+            }
             label ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             label.fontSize = Mathf.Clamp(Screen.width / 80, 13, 24);
             var aim = World(Approach.Goal);
             var uv = Camera.main.WorldToViewportPoint(aim);
             string hint = Approach.Step switch
             {
-                ApproachStep.Curtain => $"Right click to lock a moth. Hold Left Ctrl ({moths.Focus / MothEclipse.FocusSeconds:P0}) or press E to call the squad.",
+                ApproachStep.Curtain => $"Lock a recruit. Hold Left Ctrl ({queue.Focus / MothEclipse.FocusSeconds:P0}) or press E to call the squad.",
                 ApproachStep.Gap => transform.position.z >= aim.z ? "Circle back outside. Enter the gold slit from the front." :
-                    "Fly through the gold slit! You can leave the assassins behind.",
+                    "Fly through the gold slit before the recruits surround you!",
                 _ => "Follow the aisle through the club to the tank seals."
             };
-            GUI.Box(new Rect(Screen.width*.1f, 14, Screen.width*.8f, label.fontSize*3.5f), "MOTH ASSASSINS\n"+hint, label);
+            HudPanel.Instructions((Approach.Through ? "CLUB" : "DRAFT | SMITTY & STILTZ    Welcome to Mantis’s army!") + "\n" + hint);
             var pos = new Rect(Mathf.Clamp(uv.x*Screen.width - 76, 4, Screen.width-156),
                 Mathf.Clamp((1-uv.y)*Screen.height + 36, 105, Screen.height-48), 152, 42);
-            GUI.Box(pos, (uv.z < 0 ? "Turn   " : "+   ") + Vector3.Distance(aim, transform.position).ToString("0.0") + " U", label);
+            HudPanel.Marker(pos, (uv.z < 0 ? "Turn   " : "+   ") + Vector3.Distance(aim, transform.position).ToString("0.0") + " U", label);
         }
     }
 }

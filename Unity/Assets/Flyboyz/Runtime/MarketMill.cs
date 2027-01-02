@@ -6,12 +6,11 @@ using V = System.Numerics.Vector3;
 
 namespace Flyboyz.Runtime
 {
-    // Opt-in R1 preview. No campaign file or opening progress is touched.
+    // Story runs resume by the switch. A directly opened preview always starts at the approach.
     [DisallowMultipleComponent, RequireComponent(typeof(FlightController), typeof(SparringDefense))]
     public sealed class MarketMill : MonoBehaviour
     {
         [SerializeField] private Transform room;
-        [SerializeField] private GameObject guardPrefab;
         private FlightController pilot;
         private SparringDefense defense;
         private PilotWeaponry gear;
@@ -26,11 +25,7 @@ namespace Flyboyz.Runtime
         public MillMission Mission { get; private set; }
         public event Action Escaped;
 
-        public void Configure(Transform shell, GameObject guard)
-        {
-            room = shell;
-            guardPrefab = guard;
-        }
+        public void Configure(Transform shell) => room = shell;
 
         private static V Point(Vector3 v) => new V(v.x,v.y,v.z);
         private static Vector3 World(V v) => new Vector3(v.X,v.Y,v.Z);
@@ -59,15 +54,17 @@ namespace Flyboyz.Runtime
                 gear.Teach(Weapon.Reel);
             }
             defense.SetArena(new Bounds(room.position, new Vector3(96,56,132)));
-            defense.BindHealth(progress, () => { StoryPlayer.Active?.Stats.Retry(); pilot.RequestSpawn(World(Mission.Start)); });
+            defense.BindHealth(progress, () => { StoryPlayer.Active?.Stats.Retry(); pilot.RequestSpawn(RetryPosition); });
             defense.DetectionEnabled = true;
             defense.Resolved += Resolved;
             for (int i = 0; i < guards.Length; ++i)
             {
                 Transform watch = Mark("watch." + i);
-                var guard = Instantiate(guardPrefab, watch.position, watch.rotation);
-                guard.name = i == 0 ? "Mill guard" : "Yard guard";
-                if (!guard.TryGetComponent(out PracticeEnemy enemy)) enemy = guard.AddComponent<PracticeEnemy>();
+                var guard = new GameObject(i == 0 ? "Mill guard" : "Yard guard");
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(guard, gameObject.scene);
+                guard.transform.SetPositionAndRotation(watch.position, watch.rotation);
+                BanditoEncounter.FruitFly(guard.transform);
+                var enemy = guard.AddComponent<PracticeEnemy>();
                 enemy.Lookout = false;
                 enemy.ReelWeight = MillMission.GuardWeight(i);
                 enemy.Configure(pilot, watch.position);
@@ -76,6 +73,7 @@ namespace Flyboyz.Runtime
             MakeLine();
             pilot.PoseReset += ResetMill;
             ResetMill();
+            if (Saved) pilot.RequestSpawn(RetryPosition);
         }
 
         private void MakeLine()
@@ -103,9 +101,12 @@ namespace Flyboyz.Runtime
             }
         }
 
+        private bool Saved => StoryPlayer.Active?.Ledger.HasSeen(MillMission.StopFact) == true;
+        public Vector3 RetryPosition => World(Saved ? Mission.Switch : Mission.Start);
+
         private void ResetMill()
         {
-            Mission.Reset();
+            Mission.Reset(Saved);
             rolling = 0;
             MoveLine();
         }
@@ -135,6 +136,7 @@ namespace Flyboyz.Runtime
                 (!aim || !Physics.Linecast(view.transform.position, mark, world, QueryTriggerInteraction.Ignore));
             Mission.Tick(Point(at), Time.deltaTime, interact.WasPressedThisFrame(), clear,
                 Point(view.transform.position), Point(view.transform.forward));
+            if (Mission.Stopped && StoryPlayer.Active?.Ledger.MarkOnce(MillMission.StopFact) == true) StoryPlayer.Active.Save();
             // The powered switch alerts the mill guard even after a silent approach.
             // Shared Detection still supplies a warning before the first attack.
             if (Mission.Step == MillStep.Hold && !guards[0].IsKnockedOut) guards[0].Awareness.Struck();

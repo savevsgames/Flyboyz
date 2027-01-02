@@ -38,7 +38,7 @@ namespace Flyboyz.Editor.Build
             player.AddComponent<SparringDefense>();
             player.AddComponent<DefenseAnimator>();
             player.AddComponent<SquadSupport>();
-            player.AddComponent<MothEncounter>();
+            player.AddComponent<RecruitmentLine>();
             player.AddComponent<ClubFinale>().Configure(floor, Place("ranks"), Place("duel"));
             if (!EditorSceneManager.SaveScene(scene, Path)) throw new IOException(Path);
         }

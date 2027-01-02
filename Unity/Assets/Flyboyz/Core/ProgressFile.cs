@@ -52,6 +52,7 @@ namespace Flyboyz.Core
                 if (!state.MarkOnce(lines[i])) throw new InvalidDataException("Invalid or duplicate event.");
             if (legacy)
             {
+                if (state.HasSeen("event.jackpot.staff")) state.MarkOnce("event.jackpot.staff_clear");
                 if (state.HasSeen("event.opening.surface")) state.MarkOnce(StoryTable.Title);
                 if (state.HasSeen("event.story.archive")) state.MarkOnce("event.story.rail_leak");
             }

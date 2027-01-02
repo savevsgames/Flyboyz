@@ -216,6 +216,8 @@ namespace Flyboyz.Runtime
             group = null;
         }
 
+        internal static void FruitFly(Transform root) => Body(root,true);
+
         private static void Body(Transform root, bool swarm)
         {
             void Part(string label, Vector3 position, Vector3 scale)

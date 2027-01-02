@@ -86,6 +86,11 @@ namespace Flyboyz.Runtime
             Travel();
         }
 
+        public void EnterMemory()
+        {
+            if (!menu && !loading && pending == null && route.InMemory) Travel();
+        }
+
         private void Travel()
         {
             pending = Destination();
@@ -120,6 +125,8 @@ namespace Flyboyz.Runtime
             catch (Exception e) { loading = false; loadingFailed = true; error = e.Message; }
         }
 
+        // The scene loader can leave the departing pilot alive until the end of the frame.
+        public bool AcceptingInput => !loading && pending == null && !menu;
         private bool Card => Current?.Card != null && !route.InMemory;
 
         private void Update()
@@ -167,7 +174,8 @@ namespace Flyboyz.Runtime
             }
             else if (Card && keys.enterKey.wasPressedThisFrame)
             {
-                if (route.BeginMemory()) Travel();
+                if (route.ReadIntro()) Save();
+                else if (route.BeginMemory()) Travel();
                 else Finish(Chapter);
             }
         }
@@ -192,7 +200,7 @@ namespace Flyboyz.Runtime
             }
             else if (Card)
             {
-                message = Current.Title + "     DRAFT\n\n" + Current.Card;
+                message = Current.Title + "     DRAFT\n\n" + (route.InIntro ? Current.Intro : Current.Card);
             }
             else
             {
@@ -200,7 +208,7 @@ namespace Flyboyz.Runtime
                 return;
             }
             var style = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleLeft,
-                padding = new RectOffset(20,20,12,12), wordWrap = true, fontSize = Mathf.Clamp(Screen.height / 26, 13, 26) };
+                padding = new RectOffset(20,20,12,12), wordWrap = true, fontSize = Mathf.Clamp(Screen.height / 32, 12, 24) };
             GUI.Box(new Rect(Screen.width * .1f, Screen.height * .1f, Screen.width * .8f, Screen.height * .8f), message, style);
         }
     }

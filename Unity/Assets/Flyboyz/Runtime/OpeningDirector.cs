@@ -24,6 +24,8 @@ namespace Flyboyz.Runtime
         private RescueLevel level;
         private KidFollow escort;
         private BanditoEncounter fight;
+        private SquadSupport support;
+        private GameObject batteryGate;
         private PilotWeaponry weapons;
         private SparringDefense defense;
         private OpeningInput input;
@@ -75,7 +77,11 @@ namespace Flyboyz.Runtime
             kidWait = Mark("kid_wait");
             escort = pilot.gameObject.AddComponent<KidFollow>();
             fight = pilot.gameObject.AddComponent<BanditoEncounter>();
-            fight.FightCleared += () => drillWon = true;
+            fight.FightCleared += () =>
+            {
+                if (run.NeedsAmbush) run.ClearAmbush();
+                else drillWon = true;
+            };
             pilot.PoseReset += Placed;
             beat = new BreachBeat(attackSeconds);
             if (attack != null) gameObject.AddComponent<BreachView>().Bind(intact,attack,beat,shake);
@@ -163,6 +169,7 @@ namespace Flyboyz.Runtime
         {
             if (!ready) return;
             fight.StopFight();
+            if (support != null) support.enabled = false;
             waitingAt = null;
             drillWon = false;
             var at = World(run.Retry());
@@ -225,6 +232,32 @@ namespace Flyboyz.Runtime
                 centre + Vector3.forward * 7, centre - Vector3.forward * 7 }, drillWaves);
         }
 
+        private void Engineering()
+        {
+            if (Mission.Passage.Checkpoint != RescueCheckpoint.Regrouped) return;
+            if (support == null) support = pilot.gameObject.AddComponent<SquadSupport>();
+            if (support.State(Veteran.Second) == Duty.Away || !support.enabled)
+            {
+                support.enabled = true;
+                support.Begin(veterans);
+            }
+            if (!run.NeedsAmbush) return;
+            if (fight.Wave == 0)
+            {
+                var room = new Bounds(new Vector3(56,-96,-20), new Vector3(38,20,34));
+                fight.Begin(room, new[] { new Vector3(48,-100,-27), new Vector3(53,-100,-24),
+                    new Vector3(46,-99,-21), new Vector3(50,-99,-17) }, 3);
+            }
+            if (support.State(Veteran.Second) != Duty.Following) return;
+            var focus = pilot.GetComponent<TargetLock>().Current;
+            foreach (var target in Targetable.Active)
+            {
+                if (!target.TryGetComponent<PracticeEnemy>(out var enemy) || !enemy.TrainsWith(pilot)) continue;
+                if (target == focus) { support.Fight(Veteran.Second, target); return; }
+                if (focus == null && enemy.Awareness.Alert) { support.Fight(Veteran.Second, target); return; }
+            }
+        }
+
         public void Controls(InputActionMap gameplay, bool menuOpen, bool cursorFree)
         {
             menu = menuOpen;
@@ -270,6 +303,7 @@ namespace Flyboyz.Runtime
                 return;
             }
             Vector3 p = pilot.transform.position;
+            Engineering();
             Escort();
             Drill(p);
             input ??= new OpeningInput(map,run.Triggers);
@@ -321,6 +355,7 @@ namespace Flyboyz.Runtime
         {
             if (gate != null) Destroy(gate);
             if (guard != null) Destroy(guard);
+            if (batteryGate != null) Destroy(batteryGate);
             if (ringGate != null) Destroy(ringGate);
             if (water != null) foreach (var pane in water) if (pane != null) Destroy(pane.gameObject);
             if (pilot != null) pilot.PoseReset -= Placed;
@@ -347,6 +382,8 @@ namespace Flyboyz.Runtime
             gate = Block("Scanner", Mark("scan").position + Vector3.left * 2.6f,
                 new Vector3(.2f,8,8), Color.yellow, true);
             ringGate = Block("Wait for all five",new Vector3(46,-108,-44),new Vector3(.2f,8,8),Color.yellow,true);
+            batteryGate = Block("Clear Engineering",new Vector3(37,-94,-16),new Vector3(.2f,8,8),Color.yellow,true);
+            batteryGate.SetActive(false);
             var fan = survey.fan;
             Vector3 lo = World(fan.min), hi = World(fan.max);
             guard = Block("Fan sweep",(hi+lo)*.5f,hi-lo,Color.red);
@@ -363,6 +400,7 @@ namespace Flyboyz.Runtime
 
         private void ShowHazards()
         {
+            batteryGate.SetActive(run.NeedsAmbush);
             ringGate.SetActive(Mission.Passage.Checkpoint == RescueCheckpoint.Released);
             guard.SetActive(Mission.Passage.DoorOpen && !run.Flood.FanClear);
             for (int i = 0; i < water.Length; i++)
@@ -379,6 +417,8 @@ namespace Flyboyz.Runtime
         {
             if (beat.Playing) return "Breach above the lab!     Backspace   Skip";
             if (run.Finished) return "All five made it back to the diamond.";
+            if (run.NeedsAmbush) return fight.Remaining == 0 ? "Take the squad to Engineering." :
+                $"Clear Engineering with the squad. Right click to call a target.   {fight.Remaining} left";
             return Mission.Objective switch
             {
                 Arrival => "Lead your son through the plank, over the bench and down the seat to the amber bars.",

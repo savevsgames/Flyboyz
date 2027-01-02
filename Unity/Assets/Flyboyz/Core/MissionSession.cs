@@ -55,9 +55,18 @@ namespace Flyboyz.Core
             return true;
         }
 
+        public const string Ambush = "event.rescue.ambush";
+        public bool NeedsAmbush => Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
+            !Finished && !Progress.HasSeen(Ambush);
+
+        public void ClearAmbush()
+        {
+            if (NeedsAmbush) Record(Ambush);
+        }
+
         public void ReachSurface(Vector3 at)
         {
-            if (!Paused && !Finished && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
+            if (!Paused && !Finished && !NeedsAmbush && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
                 Vector3.DistanceSquared(at, Return) <= 16) Record(Surface);
         }
 

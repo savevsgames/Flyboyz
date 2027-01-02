@@ -60,5 +60,42 @@ namespace Flyboyz.Tests.PlayMode
             }
             finally { PlayerPrefs.DeleteKey(key); PlayerPrefs.Save(); }
         }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BlockedVeteransCannotHoldUpTheLift()
+        {
+            var lab = new GameObject("Test lab");
+            creatures.Add(lab);
+            Transform Mark(string id, float x)
+            {
+                var t = new GameObject(id).transform;
+                t.SetParent(lab.transform);
+                t.position = Spawn + new Vector3(x, 500, 0);
+                return t;
+            }
+            var team = new Transform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                team[i] = Mark("Veteran" + i, -30 - i * 3);
+                Mark("anchor.shiter.pod_0" + (i + 1), -30 - i * 3);
+                Mark("socket.hold." + (i + 1), -5 - i * 3);
+            }
+            Mark(RescueMission.KidPod, -20);
+            Mark("socket.staging", -2);
+            Mark("socket.crossing", 0);
+            Mark("socket.far_fork", 4);
+            var lift = Mark("socket.reunion", 20);
+            foreach (string side in new[] { "upper", "lower", "north", "south" }) Mark("leaf." + side, 0);
+            var level = lab.AddComponent<RescueLevel>();
+            level.ExtraClearance = (actor, from, to) => false;
+            level.Bind(lab.transform, flight, team, null, new RescueMission(RescueCheckpoint.Released));
+            level.RestorePlacement();
+            yield return new WaitForFixedUpdate();
+            flight.RequestSpawn(lift.position);
+            yield return Hold(1);
+            Assert.That(level.Mission.Checkpoint, Is.EqualTo(RescueCheckpoint.Released), "no time to gather");
+            yield return Hold(RescuePassage.GatherSeconds);
+            Assert.That(level.Mission.Checkpoint, Is.EqualTo(RescueCheckpoint.Regrouped));
+        }
     }
 }

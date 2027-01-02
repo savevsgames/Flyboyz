@@ -39,6 +39,7 @@
     "BlockHit",
     "Parry",
     "Parried",
+    "GuardBroken",
     "AttackPunch",
     "AttackKick",
     "TakeOff",

@@ -138,6 +138,15 @@
   "BlockHit": 0.35,
   "Parry": 0.5,
   "Parried": 0.9,
+  "HeavyHold": 1,
+  "HeavyPunch": 0.85,
+  "HeavyKick": 0.95,
+  "GuardBroken": 1.2,
+  "StrikeHookRight": 0.62,
+  "StrikeHookLeft": 0.62,
+  "StrikeHighPunch": 0.55,
+  "StrikeLowPunch": 0.55,
+  "StrikeLowKick": 0.62,
   "AttackPunch": 1.2,
   "AttackKick": 1.2
  },
@@ -163,7 +172,8 @@
   "GroundRight",
   "Stunned",
   "Knockback",
-  "Block"
+  "Block",
+  "HeavyHold"
  ],
  "materials": [
   {
@@ -408,6 +418,216 @@
   }
  ],
  "moves": {
+  "HeavyPunch": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    -0.027,
+    0.01,
+    0.511
+   ],
+   "reach": 0.511,
+   "aim_error_deg": 3.2,
+   "contact_times": [
+    0.2
+   ],
+   "travel": [
+    [
+     0.04,
+     0
+    ],
+    [
+     0.2,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.85
+  },
+  "HeavyKick": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.0,
+    0.025,
+    0.496
+   ],
+   "reach": 0.496,
+   "aim_error_deg": 2.9,
+   "contact_times": [
+    0.28
+   ],
+   "travel": [
+    [
+     0.12,
+     0
+    ],
+    [
+     0.28,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.95
+  },
+  "StrikeHookRight": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    -0.099,
+    0.07,
+    0.393
+   ],
+   "reach": 0.393,
+   "aim_error_deg": 17.1,
+   "contact_times": [
+    0.22
+   ],
+   "travel": [
+    [
+     0.06,
+     0
+    ],
+    [
+     0.22,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.62
+  },
+  "StrikeHookLeft": {
+   "toward": [
+    0,
+    0,
+    1
+   ],
+   "contact": [
+    0.099,
+    0.07,
+    0.393
+   ],
+   "reach": 0.393,
+   "aim_error_deg": 17.1,
+   "contact_times": [
+    0.22
+   ],
+   "travel": [
+    [
+     0.06,
+     0
+    ],
+    [
+     0.22,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.62
+  },
+  "StrikeHighPunch": {
+   "toward": [
+    0,
+    0.62,
+    0.78
+   ],
+   "contact": [
+    -0.003,
+    0.339,
+    0.34
+   ],
+   "reach": 0.475,
+   "aim_error_deg": 8.1,
+   "contact_times": [
+    0.18
+   ],
+   "travel": [
+    [
+     0.05,
+     0
+    ],
+    [
+     0.18,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.55
+  },
+  "StrikeLowPunch": {
+   "toward": [
+    0,
+    -0.34,
+    0.94
+   ],
+   "contact": [
+    0.04,
+    -0.137,
+    0.447
+   ],
+   "reach": 0.466,
+   "aim_error_deg": 5.9,
+   "contact_times": [
+    0.18
+   ],
+   "travel": [
+    [
+     0.05,
+     0
+    ],
+    [
+     0.18,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.55
+  },
+  "StrikeLowKick": {
+   "toward": [
+    0,
+    -0.55,
+    0.84
+   ],
+   "contact": [
+    0.017,
+    -0.28,
+    0.44
+   ],
+   "reach": 0.523,
+   "aim_error_deg": 0.0,
+   "contact_times": [
+    0.2
+   ],
+   "travel": [
+    [
+     0.05,
+     0
+    ],
+    [
+     0.2,
+     1
+    ]
+   ],
+   "lift": 0,
+   "past": 0,
+   "length": 0.62
+  },
   "AttackPunch": {
    "toward": [
     0,
@@ -2424,8 +2644,36 @@
   "Parried": {
    "ScarfTails": 0.04
   },
+  "HeavyPunch": {
+   "ScarfTails": 0.96,
+   "Helmet": 0.04
+  },
+  "HeavyKick": {
+   "ScarfTails": 0.24
+  },
+  "GuardBroken": {
+   "ScarfTails": 0.27
+  },
+  "StrikeHookRight": {
+   "ScarfTails": 0.79,
+   "Helmet": 0.11
+  },
+  "StrikeHookLeft": {
+   "ScarfTails": 0.68,
+   "Helmet": 0.11
+  },
+  "StrikeHighPunch": {
+   "ScarfTails": 0.59
+  },
+  "StrikeLowPunch": {
+   "ScarfTails": 0.88,
+   "Helmet": 0.18
+  },
+  "StrikeLowKick": {
+   "ScarfTails": 0.79
+  },
   "AttackPunch": {
-   "ScarfTails": 0.62
+   "ScarfTails": 0.92
   },
   "AttackKick": {
    "ScarfTails": 0.54,

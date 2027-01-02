@@ -410,8 +410,7 @@ CLIPS = {
 }
 
 # Posed and checked, but not exported until the aimed strikes are agreed.
-DRAFTS = {"StrikeHighPunch", "StrikeLowPunch", "StrikeLowKick", "StrikeHookLeft", "StrikeHookRight",
-          "HeavyHold", "HeavyPunch", "HeavyKick", "GuardBroken"}
+DRAFTS = set()
 
 # Travel for gameplay to apply. The clips stay in place: whoever owns PlayerRoot moves it.
 # toward: direction of the target from him, as (right, up, forward). tip: bone that lands the blow.

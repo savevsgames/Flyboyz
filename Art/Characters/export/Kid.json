@@ -485,12 +485,12 @@
     1
    ],
    "contact": [
-    -0.099,
-    0.07,
-    0.393
+    0.084,
+    0.08,
+    0.355
    ],
-   "reach": 0.393,
-   "aim_error_deg": 17.1,
+   "reach": 0.355,
+   "aim_error_deg": 18.0,
    "contact_times": [
     0.22
    ],
@@ -515,12 +515,12 @@
     1
    ],
    "contact": [
-    0.099,
-    0.07,
-    0.393
+    -0.084,
+    0.08,
+    0.355
    ],
-   "reach": 0.393,
-   "aim_error_deg": 17.1,
+   "reach": 0.355,
+   "aim_error_deg": 18.0,
    "contact_times": [
     0.22
    ],
@@ -2645,8 +2645,7 @@
    "ScarfTails": 0.04
   },
   "HeavyPunch": {
-   "ScarfTails": 0.96,
-   "Helmet": 0.04
+   "ScarfTails": 0.96
   },
   "HeavyKick": {
    "ScarfTails": 0.24
@@ -2655,12 +2654,10 @@
    "ScarfTails": 0.27
   },
   "StrikeHookRight": {
-   "ScarfTails": 0.79,
-   "Helmet": 0.11
+   "ScarfTails": 0.53
   },
   "StrikeHookLeft": {
-   "ScarfTails": 0.68,
-   "Helmet": 0.11
+   "ScarfTails": 0.53
   },
   "StrikeHighPunch": {
    "ScarfTails": 0.59

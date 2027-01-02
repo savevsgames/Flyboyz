@@ -199,9 +199,9 @@ P["lowkick_hit"] = pose(P["guard"], hips=(-8, 46, -22), chest=(6, -16, 8), head=
                         arm_R=((.75, -.10, -.66), (.50, .45, .74)), arm_L=((.35, .70, -.62), (-.40, .60, .69)), scarf=(.2, .7, -.5))
 
 # ---- Heavy attacks that break a guard, and hooks that go around it ----------
-P["heavy_hold"] = pose(P["guard"], hips=(22, -52, 16), chest=(4, -22, 6), head=(-14, 70, -18), lid=24, world=("arm_L", "arm_R"),
-                       arm_R=((.98, -.20, .02), (.58, -.34, .74)), arm_L=((.30, .94, .10), (-.30, .80, .52)),
-                       leg_L=((.24, .96, -.14), (.05, -.50, -.86)), leg_R=((.50, -.30, -.81), (.15, -.80, -.58)), stroke=(36, 12), sweep=10, scarf=(-.3, .8, .2))
+P["heavy_hold"] = pose(P["guard"], hips=(4, -30, 20), chest=(0, -14, 8), head=(-4, 42, -22), lid=24, world=("arm_L", "arm_R"),    # from behind, the fist is drawn back clear of him and his wings
+                       arm_R=((.76, -.63, .13), (.70, -.58, .42)), arm_L=((.62, .76, -.20), (.05, .95, .30)),
+                       leg_L=((.30, .94, -.14), (.05, -.50, -.86)), leg_R=((.50, -.10, -.86), (.15, -.70, -.68)), stroke=(44, 8), sweep=26, scarf=(-.3, .8, .2))
 P["heavypunch_hit"] = pose(P["guard"], hips=(62, 34, 0), chest=(10, 26, 0), head=(-50, -48, 0), lid=24, world=("arm_R",),
                            arm_R=((.06, 1, .0), (-.04, 1, .03)), arm_L=((.75, -.62, -.20), (.30, -.50, -.81)),
                            leg_L=((.24, .15, -.96), (.10, -.55, -.83)), leg_R=((.30, -.55, -.78), (.15, -.45, -.88)), stroke=(4, 20), plane=80, sweep=24, scarf=(0, 1, .05))
@@ -211,11 +211,11 @@ P["heavykick_hit"] = pose(P["guard"], hips=(-62, 0, 0), chest=(6, 0, 0), head=(4
                           leg=((.10, .99, .04), (-.02, 1, .03)), arm=((.80, -.45, -.38), (.50, -.50, -.70)), stroke=(8, 30), plane=30, sweep=16, scarf=(0, 1, -.1))
 P["guard_broken"] = pose(P["hurt"], hips=(-38, 0, 0), chest=(-16, 0, 0), head=(-12, 0, 8), lid=50, world=("arm_L", "arm_R"),
                          arm=((.86, -.12, .50), (.62, -.40, .67)), leg=((.44, .82, -.36), (.25, .25, -.93)), stroke=(34, 12), sweep=-10, scarf=(0, -.6, .4))
-P["hook_R_hit"] = pose(P["guard"], hips=(40, 46, -18), chest=(8, 26, -8), head=(-34, -62, 20), lid=20, world=("arm_R",),
-                       arm_R=((.66, .74, -.14), (-.52, .84, -.12)), arm_L=((.55, .10, -.83), (-.25, .76, .60)),
-                       leg_L=((.20, .60, -.77), (.05, -.50, -.86)), leg_R=((.45, -.45, -.77), (.20, -.45, -.87)), stroke=(8, 40), scarf=(-.7, .7, -.1))
-P["hook_R_wind"] = pose(P["guard"], hips=(14, -34, 12), chest=(0, -14, 6), head=(-8, 44, -14), lid=20, world=("arm_R",),
-                        arm_R=((.95, -.10, -.05), (.60, .62, .50)))
+P["hook_R_hit"] = pose(P["guard"], hips=(44, 10, -28), chest=(10, 6, -10), head=(-44, -14, 34), lid=20, world=("arm_R", "arm_L", "leg_R"),    # arm and leg show on the striking side, the scarf on the other
+                       arm_R=((.97, .20, -.08), (-.25, .95, -.20)), arm_L=((.10, .50, -.86), (-.30, .55, .78)),
+                       leg_L=((.10, .60, -.79), (.05, -.50, -.86)), leg_R=((.84, -.20, -.50), (.70, -.45, -.55)), stroke=(4, 20), plane=80, sweep=24, scarf=(.8, .5, -.1))
+P["hook_R_wind"] = pose(P["guard"], hips=(8, -26, 24), chest=(0, -12, 10), head=(-4, 36, -28), lid=20, world=("arm_R",),
+                        arm_R=((.98, -.20, -.10), (.72, .55, .42)), stroke=(40, 10), sweep=20)
 P["hook_L_hit"], P["hook_L_wind"] = flipped(P["hook_R_hit"]), flipped(P["hook_R_wind"])
 
 # ---- Perch on a surface, then launch off it ---------------------------------

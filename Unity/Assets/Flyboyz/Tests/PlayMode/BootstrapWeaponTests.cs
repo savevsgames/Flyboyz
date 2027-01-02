@@ -189,6 +189,44 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
+        /// <summary>The blow knocks him away or down, and the line must not chase him there.</summary>
+        [UnityTest, Timeout(30000)]
+        public IEnumerator TheHeavyPebbleLineStaysOnItsTarget([Values(1.1f, 2f, 6f)] float distance)
+        {
+            yield return StartAt(12f, 0f);
+            Armed(Weapon.Pebble);
+            HitReactions partner = Partner(flight.transform.position + new Vector3(0f, 0f, distance));
+            Vector3 aim = partner.GetComponent<Targetable>().Aim.position;
+            try
+            {
+                yield return Hold(0.1f);
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                yield return WaitFor(() => flight.GetComponent<ChargeEffect>().Progress >= 1f, 2.5f);
+                aim = partner.GetComponent<Targetable>().Aim.position;
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return WaitFor(() => flightAnimator.Clip == "PebbleSlam", 0.5f);
+                Assert.That(flightAnimator.Clip, Is.EqualTo("PebbleSlam"));
+                yield return Hold(0.36f);
+                for (float t = 0f; t < 0.1f; t += Time.deltaTime)
+                {
+                    Transform line = Prop("Prop_PebbleLine");
+                    Vector3 middle = line.TransformPoint(line.GetComponent<MeshFilter>().sharedMesh.bounds.center);
+                    Vector3 stone = Prop("Prop_PebbleFree").position;
+                    Assert.That(Vector3.Distance(middle, (line.position + stone) * 0.5f), Is.LessThan(0.05f), "line and pebble");
+                    Assert.That(Vector3.Dot((stone - line.position).normalized, Vector3.forward), Is.GreaterThan(0.6f), "ahead");
+                    Assert.That(Vector3.Distance(stone, aim), Is.LessThan(1f), "where it hit");
+                    yield return null;
+                }
+
+                Capture("PebbleSlamLine" + distance.ToString("0"));
+            }
+            finally
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                Object.DestroyImmediate(partner.gameObject);
+            }
+        }
+
         private PilotWeaponry Armed(Weapon weapon)
         {
             if (!flight.TryGetComponent(out PilotWeaponry gear))

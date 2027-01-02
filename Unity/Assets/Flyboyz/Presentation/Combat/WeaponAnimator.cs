@@ -24,6 +24,7 @@ namespace Flyboyz.Presentation.Combat
         private const float SettleSeconds = 0.08f; // the loose part's blend into the next clip
         private const float HangSeconds = 0.12f;
         private const float HangLength = 0.45f;
+        private const float ShortestThrow = 0.35f;
 
         // The start of the clip names, the held part, the loose part and its line.
         private static readonly string[][] Models =
@@ -51,6 +52,8 @@ namespace Flyboyz.Presentation.Combat
         private string pose, lastClip, clipStem;
         private Vector3 direction = Vector3.down, settleFrom;
         private float length, settleLength, settle = 1f;
+        private Vector3 throwAt;
+        private bool throwing, landed;
 
         /// <summary>The start of the shown weapon's clip names, such as Staff. Null with empty hands.</summary>
         public string Shown => shown?.Stem;
@@ -306,11 +309,25 @@ namespace Flyboyz.Presentation.Combat
             Targetable target = strikes.Target;
             Vector3 way = direction;
             float line = length;
-            if (reach > 0f && target != null)
+            if (reach <= 0f)
             {
-                Vector3 to = target.Aim.position - from;
-                Vector3 surface = from + to.normalized * Mathf.Max(0f, to.magnitude - target.Radius);
-                Vector3 tip = Vector3.Lerp(from + direction * length, surface, reach);
+                throwing = landed = false;
+            }
+            else if (target != null || throwing)
+            {
+                // The blow throws the target or knocks it down, so from then on the pebble keeps to where it hit.
+                if (!landed && target != null && !(throwing && reach >= 1f))
+                {
+                    Vector3 to = target.Aim.position - from;
+                    float ahead = Vector3.Dot(to, character.transform.forward);
+                    throwAt = ahead < target.Radius + ShortestThrow
+                        ? from + character.transform.forward * ShortestThrow // almost touching: no throw backwards
+                        : from + to.normalized * (to.magnitude - target.Radius);
+                }
+
+                throwing = true;
+                landed |= reach >= 1f;
+                Vector3 tip = Vector3.Lerp(from + direction * length, throwAt, reach);
                 way = (tip - from).normalized;
                 line = Vector3.Distance(from, tip);
             }

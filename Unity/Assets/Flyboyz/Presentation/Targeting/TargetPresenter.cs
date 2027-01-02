@@ -47,7 +47,7 @@ namespace Flyboyz.Presentation.Targeting
             marker.SetReticle(false, false);
             marker.SetThreat(null);
             marker.HideZones();
-            wings.Watch(null, null);
+            wings.Watch(null, null, null);
             marker.SetHover(false, false);
             slow = false;
         }
@@ -90,7 +90,7 @@ namespace Flyboyz.Presentation.Targeting
                 targeting != null && targeting.Lockable != null && targeting.CanReach(targeting.Lockable));
             Warn(current);
             ShowZones(current);
-            wings.Watch(current, candidate);
+            wings.Watch(driver, current, candidate);
             marker.SetHover(driver != null && driver.IsHoverOn, driver != null && driver.IsHoverHeld);
         }
 

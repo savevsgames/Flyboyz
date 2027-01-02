@@ -61,6 +61,15 @@ namespace Flyboyz.Presentation.FlightCamera
         public float FadeEnd = 0.6f;
 
         // Target tracking
+        /// <summary>In free look with less room than this behind him, the camera starts to rise over his head.</summary>
+        public float PeekStart = 3.4f;
+
+        /// <summary>With this little room behind him it is all the way up.</summary>
+        public float PeekEnd = 1.5f;
+
+        /// <summary>How far above the pivot it rises. His helmet ends about 0.65 above it.</summary>
+        public float PeekHeight = 0.72f;
+        public float PeekTime = 0.1f;
         public float TrackTime = 0.2f;
         public float TrackMaxTurnRate = 270f;
         public float TrackPitchBias = 12f;

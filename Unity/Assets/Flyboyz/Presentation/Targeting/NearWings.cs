@@ -7,9 +7,9 @@ using UnityEngine.Rendering;
 namespace Flyboyz.Presentation.Targeting
 {
     /// <summary>
-    /// Thins the wings of the locked or next target close to the camera, because in first person a partner's spread wings can fill
-    /// half the view. The clear parts fade and the dark veins stay, so the wings still read as wings.
-    /// From behind the kid the camera is too far away for this to show.
+    /// Thins wings close to the camera: those of the locked or next target, which can fill half the view in first
+    /// person, and his own when a wall pushes the camera in. The clear parts fade and the dark veins stay, so the wings still read as wings.
+    /// From the normal distance none of this shows.
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(1100)] // After FlightCameraRig has placed the camera.
@@ -20,8 +20,8 @@ namespace Flyboyz.Presentation.Targeting
         private const float Thinnest = 0.15f; // share of the normal opacity
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
-        private readonly Dictionary<Targetable, Renderer[]> wings = new Dictionary<Targetable, Renderer[]>();
-        private readonly HashSet<Targetable> thinned = new HashSet<Targetable>();
+        private readonly Dictionary<Component, Renderer[]> wings = new Dictionary<Component, Renderer[]>();
+        private readonly HashSet<Component> thinned = new HashSet<Component>();
         private MaterialPropertyBlock block;
 
         /// <summary>Share of the normal opacity at a distance from the camera.</summary>
@@ -29,19 +29,22 @@ namespace Flyboyz.Presentation.Targeting
             Mathf.Lerp(Thinnest, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FadeTo, FadeFrom, distance)));
 
         private Targetable locked, next;
+        private Component self;
 
-        /// <summary>The creatures to look after, or null.</summary>
-        public void Watch(Targetable current, Targetable candidate)
+        /// <summary>The player and the creatures to look after, or null.</summary>
+        public void Watch(Component player, Targetable current, Targetable candidate)
         {
+            self = player;
             locked = current;
             next = candidate;
         }
 
         private void LateUpdate()
         {
-            Thin(locked);
-            Thin(next);
-            foreach (Targetable creature in thinned.Where(creature => creature != locked && creature != next).ToArray())
+            Thin(self, self != null ? self.transform : null);
+            Thin(locked, locked != null ? locked.Aim : null);
+            Thin(next, next != null ? next.Aim : null);
+            foreach (Component creature in thinned.Where(creature => creature != self && creature != locked && creature != next).ToArray())
             {
                 thinned.Remove(creature);
                 if (creature != null)
@@ -51,14 +54,14 @@ namespace Flyboyz.Presentation.Targeting
             }
         }
 
-        private void Thin(Targetable creature)
+        private void Thin(Component creature, Transform middle)
         {
             if (creature == null)
             {
                 return;
             }
 
-            float opacity = Opacity(Vector3.Distance(transform.position, creature.Aim.position));
+            float opacity = Opacity(Vector3.Distance(transform.position, middle.position));
             if (opacity < 1f)
             {
                 thinned.Add(creature);
@@ -72,7 +75,7 @@ namespace Flyboyz.Presentation.Targeting
 
         private void OnDisable()
         {
-            foreach (Targetable creature in thinned.Where(creature => creature != null))
+            foreach (Component creature in thinned.Where(creature => creature != null))
             {
                 Show(creature, 1f);
             }
@@ -81,7 +84,7 @@ namespace Flyboyz.Presentation.Targeting
             wings.Clear();
         }
 
-        private void Show(Targetable creature, float opacity)
+        private void Show(Component creature, float opacity)
         {
             if (!wings.TryGetValue(creature, out Renderer[] parts))
             {

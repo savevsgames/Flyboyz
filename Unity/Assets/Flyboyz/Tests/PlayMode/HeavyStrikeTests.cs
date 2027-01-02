@@ -104,7 +104,7 @@ namespace Flyboyz.Tests.PlayMode
                 .Invoke(body.GetComponent<Targetable>(), new object[]
                     { StrikeKind.Punch, at, StrikeZone.None, StrikeWeight.Heavy });
             Assert.That(body.IsThrown, Is.True);
-            Assert.That(body.Health, Is.EqualTo(1));
+            Assert.That(body.Health, Is.Zero, "a fully charged fist knocks out the partner");
             Assert.That(beside.IsStaggered, Is.True, "initial shock");
             yield return Hold(.35f);
             Assert.That(second.IsStaggered, Is.True, "all along the path");

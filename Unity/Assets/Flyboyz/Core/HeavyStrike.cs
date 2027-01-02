@@ -5,7 +5,7 @@ namespace Flyboyz.Core
 {
     public static class HeavyStrike
     {
-        public const int Bonus = 2;
+        public const int Bonus = 3;
         public const float RefillDelay = 1.5f, KnockdownRadius = 2.5f;
         public const float Cost = 1f / 3f, Distance = 9f, Speed = 26f, Radius = .54f, Skin = .02f;
         public const double DownSeconds = .85;

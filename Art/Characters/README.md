@@ -6,7 +6,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | --- | --- |
 | `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
-| `generator/poses.py` | Poses as limb directions, 72 clips and 3 drafts, travel, launch, throw and foot data, wing and scarf motion |
+| `generator/poses.py` | Poses as limb directions, 114 clips, travel, launch, throw and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
 | `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
@@ -181,6 +181,8 @@ Greg approved these as a starting point on January 1, 2027. Sheets: [squad](revi
 
 ## Found weapons
 
+Greg approved the weapons. The moves and the reel are in Unity for a first look and still wait for his yes.
+
 From Greg's list of January 2, 2027. He approved the first four and asked for the fly paper reel in place of a grapple launcher. No shield for the kid. Sheets: [weapons](review/weapons.jpg), [attacks](review/weapon_moves.jpg), [fly paper](review/fly_paper.jpg) and [tripping something big](review/tripwire.jpg). `generator/weapons.py` makes them with the characters' primitives and materials, in world units.
 
 | Weapon | Made from | Guard | Light attacks, with contact in seconds | Charge and heavy attack |
@@ -189,13 +191,15 @@ From Greg's list of January 2, 2027. He approved the first four and asked for th
 | `nunchucks` | Two toothpick pieces and dental floss | `NunchuckGuard` | `NunchuckWhip` .16, `NunchuckFlurry` .16 .30 .44 | `NunchuckCharge`, `NunchuckSmash` .20 |
 | `staff` | A toothpick splinter with floss grips | `StaffGuard` | `StaffSweep` .24, `StaffJab` .24 | `StaffCharge`, `StaffSlam` .24 |
 | `pebble` | A grain of gravel on floss | `PebbleGuard` | `PebbleThrow` .32 | `PebbleCharge`, `PebbleSlam` .32 |
-| `reel` | A bobbin of fly paper, a pen barrel and spring, a match, half a safety pin | `ReelGuard` | `ReelFire` .22 | None yet |
+| `reel` | A bobbin of fly paper, a pen barrel and spring, a match, half a safety pin | `ReelGuard` | `ReelFire` .22 | He aims in `ReelGuard` and fires `ReelFire` .22 |
 
 - **Reel.** `ReelFire` shoots the sticky end, `ReelPull` loops while he hauls, `ReelTow` loops while something stronger drags him, `ReelPayOut` loops while he flies a circle with the line behind him, and `ReelHook` clips the tail to something solid so a new bobbin can go in. `Snared` is the loop for whoever is caught, on any preset. The line is a wide twisted gold strip, so it reads from far away.
 - Each weapon runs along local Y from the middle of his right fist, and hangs on `Socket_Hand_R`. The reel fires along the socket's -Z. The staff and the needle's heavy attack put the left fist on the weapon too.
-- **Loose parts.** The free nunchuck stick, the pebble and the fly paper are parts of their own. `weapons.FREE` holds where they go in each clip, and `weapons.state` gives their place at any time. In the game, the lines should follow the real target. The lengths in the drafts are only examples.
-- Staff, pebble and reel contacts match Astra's `WeaponRow`. Needle and nunchucks have no row yet, so their times are proposals.
-- These clips are in `poses.DRAFTS`, so no export carries them yet. Not done: Unity exports, registered names, the runtime line, and attacks near the floor.
+- **Loose parts.** The free nunchuck stick, the pebble and the fly paper are parts of their own. `weapons.FREE` holds where they go in each clip, and `weapons.state` gives their place at any time. A kid export writes the same tracks to `LooseTracks.cs`. In the game the lines follow the real target, so the lengths of throws are only examples.
+- All contacts match Astra's `WeaponRow`, and `StrikeClipTests` compares them.
+- **In Unity.** Every weapon part is a plain mesh named `Prop_*` under `Socket_Hand_R` in `Kid.fbx`, and the wrap is `Prop_Snare` on the sparring partner's hips. The import hides them all. `WeaponAnimator` shows the selected weapon and moves its loose parts. `HitReactions` shows the wrap. Not done: no gameplay plays `StaffJab`, and there are no weapon attacks near the floor.
+- **Charge.** A charge loops until release. Let go too early and the `*Miss` clip plays: `NeedleMiss`, `NunchuckMiss`, `StaffMiss`, `PebbleMiss`, and `HeavyMiss` or `HeavyKickMiss` with bare hands. The game adds the tremble and the speed lines.
+- After a blow, the free nunchuck stick goes straight on round and meets the guard's spin at the end of the clip.
 - `build.py` checks that every weapon attack lands within 25 degrees of dead ahead and that the left fist reaches its grip.
 
 ## Findings

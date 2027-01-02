@@ -49,12 +49,15 @@ namespace Flyboyz.Runtime
             var lip = stream.TransformPoint(new Vector3(-.5f, .44444445f, 0));
             Mission = new MillMission(id => Point(Mark(id).position), Point(lip));
 
-            var progress = new CampaignProgress();
+            var progress = StoryPlayer.Active?.Ledger ?? new CampaignProgress();
             gear = gameObject.AddComponent<PilotWeaponry>();
             gear.Bind(progress, null);
-            gear.Teach(Weapon.Staff);
-            gear.Teach(Weapon.Pebble);
-            gear.Teach(Weapon.Reel);
+            if (StoryPlayer.Active == null)
+            {
+                gear.Teach(Weapon.Staff);
+                gear.Teach(Weapon.Pebble);
+                gear.Teach(Weapon.Reel);
+            }
             defense.SetArena(new Bounds(room.position, new Vector3(96,56,132)));
             defense.BindHealth(progress, () => pilot.RequestSpawn(World(Mission.Start)));
             defense.DetectionEnabled = true;
@@ -90,7 +93,7 @@ namespace Flyboyz.Runtime
             // The second stream runs throughout, including while the primary carts stop.
             for (int i = 0; i < cargo.Length; ++i)
             {
-                var grain = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var grain = FlightPrimitive.Make(PrimitiveType.Cube);
                 grain.name = "Bypass load " + i;
                 grain.GetComponent<Collider>().enabled = false;
                 grain.transform.SetParent(room, false);
@@ -125,7 +128,7 @@ namespace Flyboyz.Runtime
             gear.Read(map);
             interact ??= map.FindAction("Interact", true);
             Vector3 at = transform.position;
-            bool aim = Mission.Step == MillStep.Aim;
+            bool aim = Mission.Step == MillStep.Reveal || Mission.Step == MillStep.Aim;
             var mark = World(aim ? Mission.Bypass : Mission.Switch);
             const int world = 1 << 6;
             bool clear = !Physics.Linecast(at, mark, world, QueryTriggerInteraction.Ignore) &&
@@ -139,6 +142,7 @@ namespace Flyboyz.Runtime
             {
                 defense.Suspend();
                 Escaped?.Invoke();
+                StoryPlayer.Active?.Finish(StoryChapter.Mill);
             }
         }
 

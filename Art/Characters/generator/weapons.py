@@ -181,21 +181,33 @@ def spin(turns, elevation, length=None, side=0.0, level=False):
     return at
 
 
+def whirl(start, end, turns, side):
+    """Keys that carry a blow landing straight ahead on round, and end upright where the guard's spin takes over."""
+    out = []
+    for i in range(1, round(turns * 8) + 1):
+        k = i / (turns * 8)
+        a = math.tau * (.25 + i / 8)
+        out.append((round(start + (end - start) * k, 3), (.12 + (side - .12) * math.sin(math.pi * k), math.sin(a), math.cos(a))))
+    return out
+
+
 AHEAD, UP = (0, 1, .30), (.12, 0, 1)
 # What the loose part does: (seconds, direction as out to his right, forward and up, length of line).
 # The nunchucks' free stick turns about the top of the held one. The other two are points at the end of a line.
 FREE = {
     "NunchuckGuard": spin(2, 0, side=.12),
-    "NunchuckWhip": [(0, UP), (.08, (.35, -.90, .15)), (.16, (-.06, .99, .05)), (.26, (-.85, .20, -.45)), (.36, (-.10, .60, -.78)), (.46, (.10, .98, .0)), (.55, UP)],
+    "NunchuckWhip": [(0, UP), (.08, (.35, -.90, .15)), (.16, (-.06, .99, .05)), *whirl(.16, .55, .75, .30)],
     "NunchuckFlurry": [(0, UP), (.08, (.35, -.90, .15)), (.16, (-.06, .99, .05)), (.23, (-.92, -.05, .35)), (.30, (.06, .99, .0)), (.37, (.55, -.80, .20)), (.44, (-.06, .99, .05)),
-                       (.54, (-.85, .20, -.45)), (.64, (-.10, .60, -.78)), (.75, (.10, .98, .0)), (.85, UP)],
+                       *whirl(.44, .85, .75, .30)],
     "NunchuckCharge": spin(3, 0, side=.20),
-    "NunchuckSmash": [(0, UP), (.08, (.10, -.75, .66)), (.14, (.04, .05, 1)), (.20, (0, .99, .05)), (.30, (0, .50, -.87)), (.48, (0, .35, -.94)), (.66, (.10, .98, -.10)), (.85, UP)],
+    "NunchuckSmash": [(0, UP), (.08, (.10, -.75, .66)), (.14, (.04, .05, 1)), (.20, (0, .99, .05)), *whirl(.20, .85, 1.75, .35)],
+    "NunchuckMiss": [(0, UP), (.08, (.10, -.60, .75)), (.16, (.15, .55, .80)), (.24, (.20, .95, -.20)), (.34, (.25, .10, -1)), (.42, (.25, -.95, -.30)), (.55, UP)],
     "PebbleGuard": spin(2, .30, .62, level=True),
     "PebbleThrow": [(0, AHEAD, .62), (.06, (.95, .10, .30), .62), (.12, (.25, -.92, .35), .62), (.17, (.30, -.10, .95), .66), (.22, (0, .98, .20), .75), (.32, (0, 1, -.02), 3), (.36, (0, 1, -.03), 3),
                     (.58, (.10, .95, -.28), .75), (.80, AHEAD, .62)],
     "PebbleCharge": spin(3, .34, .80, level=True),
     "PebbleSlam": [(0, AHEAD, .80), (.08, (.92, .05, .35), .90), (.16, (.15, -.90, .42), 1.1), (.24, (.05, -.05, 1), 1.4), (.32, (0, .98, -.16), 1.8), (.50, (0, .95, -.32), 1.8), (.76, (.15, .94, -.30), .80), (1, AHEAD, .62)],
+    "PebbleMiss": [(0, AHEAD, .80), (.10, (.60, -.75, .25), .75), (.20, (.45, .60, -.65), .70), (.34, (.20, .55, -.80), .62), (.60, AHEAD, .62)],
     "ReelFire": [(.14, (0, 1, .05), .10), (.22, (0, 1, .0), 3), (.60, (0, 1, .0), 3)],
     "ReelPull": [(0, (0, 1, .0), 2.6), (.5, (0, 1, .0), 2.6)],
     "ReelTow": [(0, (0, 1, .16), 2.4), (1, (0, 1, .16), 2.4)],
@@ -275,6 +287,81 @@ def bind(rig):
 def poses_matrix(rig, bone):
     """What a bone does to a point that was modelled at rest beside it."""
     return rig.pose.bones[bone].matrix @ rig.data.bones[bone].matrix_local.inverted()
+
+
+def props(rig, name):
+    """The parts a character carries into Unity as plain meshes on a bone, hidden until needed. Names start with Prop_."""
+    out = []
+
+    def hang(module, bone, at, size=1):
+        module.verts = [V(v) * size for v in module.verts]
+        holder, ob = make(module)
+        bpy.data.objects.remove(holder)
+        ob.name = ob.data.name = "Prop_" + module.name
+        ob.parent, ob.parent_type, ob.parent_bone = rig, "BONE", bone
+        bpy.context.view_layer.update()
+        ob.matrix_world = rig.matrix_world @ at
+        out.append(ob)
+
+    poses.apply(rig, {})
+    bpy.context.view_layer.update()
+    if name == "kid":
+        grip = rig.data.bones["Socket_Hand_R"].matrix_local
+        for weapon, parts in WEAPONS.items():
+            anchor = Matrix.Translation(ANCHOR.get(weapon, (0, 0, 0)))
+            if weapon == "reel":                     # loaded: pointing out of the barrel
+                anchor = anchor @ Matrix.Rotation(math.radians(-90), 4, "X")
+            for i, module in enumerate(parts()):
+                if module:
+                    hang(module, "Socket_Hand_R", grip @ anchor if i else grip)
+    if name == "sparring_partner":
+        hang(snare(), "Hips", Matrix.Identity(4), rig["body_length"])
+    return out
+
+
+STRETCH = {"PebbleThrow": .75, "PebbleSlam": 1.4, "ReelFire": .10}     # past this length, the line reaches for the real target
+
+
+def unity_tracks():
+    """LooseTracks.cs: the same tracks for the game, where x is right, y up and z forward."""
+    num = lambda v: f"{v:.4g}f"
+    rows = []
+    for clip, track in FREE.items():
+        if callable(track):
+            a = track.__closure__
+            c = dict(zip(track.__code__.co_freevars, (q.cell_contents for q in a)))
+            body = f"Spin({num(c['turns'])}, {num(c['elevation'])}, {num(c['side'])}, {num(c['length'] or 0)}, {str(c['level']).lower()})"
+        else:
+            keys = []
+            for k in track:
+                d = V((k[1][0], k[1][2], k[1][1])).normalized()
+                keys.append(f"                new Key({num(k[0])}, {num(d.x)}, {num(d.y)}, {num(d.z)}, {num(k[2] if len(k) > 2 else 0)})")
+            body = f"Keys({num(STRETCH.get(clip, 99))},\n" + ",\n".join(keys) + ")"
+        rows.append(f'            {{ "{clip}", {body} }}')
+    return """// Written by Art/Characters/generator/build.py from weapons.FREE. Change it there and export the kid again.
+using System.Collections.Generic;
+
+namespace Flyboyz.Presentation.Combat
+{
+    public sealed partial class LooseTrack
+    {
+        private static readonly Dictionary<string, LooseTrack> Tracks = new Dictionary<string, LooseTrack>
+        {
+""" + ",\n".join(rows) + """
+        };
+    }
+}
+"""
+
+
+def moves(rig, clips):
+    """Weapon attacks in the same form as check.contacts, for the strikes table."""
+    out, found = {}, hits(rig)
+    for clip, (_, times) in HITS.items():
+        at, off = found[clip, times[0]]
+        out[clip] = {"weapon": weapon_of(clip), "toward": (0, 0, 1), "contact": at, "reach": at[2], "aim_error_deg": off,
+                     "contact_times": times, "length": clips[clip][1][-1][0]}
+    return out
 
 
 def slack(rig):

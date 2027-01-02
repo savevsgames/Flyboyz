@@ -60,13 +60,56 @@ namespace Flyboyz.Core
             return leader + right * (side * lateral) + forward * along;
         }
 
-        public void Reset() => Array.Clear(members, 0, Count);
+        // Rank the actual roots once, before anyone moves. Only destinations change,
+        // never actor IDs, clearances, support roles or the order of the roots.
+        private readonly int[] places = { 0, 1, 2, 3 };
+        private bool assigned;
+
+        public void AssignRegroup(Vector3[] positions, Vector3 heading)
+        {
+            if (assigned) return;
+            if (positions == null || positions.Length != Count) throw new ArgumentException(nameof(positions));
+            heading.Y = 0;
+            var forward = heading.LengthSquared() > .0001f ? Vector3.Normalize(heading) : Vector3.UnitZ;
+            var right = Vector3.Cross(Vector3.UnitY, forward);
+            // Stable ties preserve pod order. Each pair keeps its nearer side.
+            for (int i = 0; i < Count; i++)
+            {
+                int rank = 0;
+                for (int j = 0; j < Count; j++)
+                {
+                    float ahead = Vector3.Dot(positions[j] - positions[i], forward);
+                    if (ahead > 0 || (ahead == 0 && j < i)) rank++;
+                }
+                places[i] = rank;
+            }
+            for (int i = 0; i < Count; i++)
+            for (int j = i+1; j < Count; j++)
+            {
+                if (places[i]/2 != places[j]/2) continue;
+                bool left = Vector3.Dot(positions[i] - positions[j], right) <= 0;
+                int pair = places[i] / 2 * 2;
+                places[i] = pair + (left ? 0 : 1);
+                places[j] = pair + (left ? 1 : 0);
+            }
+            assigned = true;
+        }
+
+        public Vector3 Goal(int actor, Vector3 leader, Vector3 heading, bool regroup) =>
+            Slot(regroup ? places[actor] : actor, leader, heading, regroup);
+
+        public void Reset()
+        {
+            Array.Clear(members, 0, Count);
+            for (int i = 0; i < Count; i++) places[i] = i;
+            assigned = false;
+        }
 
         public bool Regrouped(Vector3[] positions, Vector3 leader, Vector3 heading)
         {
             if (positions == null || positions.Length != Count) return false;
             for (int i = 0; i < Count; i++)
-                if (!(Vector3.DistanceSquared(positions[i], Slot(i, leader, heading, true)) <= Arrival * Arrival))
+                if (!(Vector3.DistanceSquared(positions[i], Goal(i, leader, heading, true)) <= Arrival * Arrival))
                     return false;
             return true;
         }
@@ -99,7 +142,7 @@ namespace Flyboyz.Core
             if (member.Stalled + 1e-6f >= RetryDelay)
             {
                 member.Stalled = 0;
-                member.Detouring = TryDetour(id, current, goal, clear, out member.Waypoint);
+                member.Detouring = TryDetour(id, current, goal, regroup, clear, out member.Waypoint);
             }
 
             Vector3 target = member.Detouring ? member.Waypoint : goal;
@@ -116,7 +159,7 @@ namespace Flyboyz.Core
 
         // One short local bypass. Require BOTH legs clear before leaving the route.
         // A sealed passage needs a new waypoint or a door release, never a teleport.
-        private static bool TryDetour(string id, Vector3 from, Vector3 goal, SquadClearance clear, out Vector3 via)
+        private static bool TryDetour(string id, Vector3 from, Vector3 goal, bool regroup, SquadClearance clear, out Vector3 via)
         {
             Vector3 axis = Vector3.Normalize(goal - from);
             Vector3 side = Vector3.Normalize(Vector3.Cross(
@@ -128,6 +171,14 @@ namespace Flyboyz.Core
                 Vector3 direction = i % 4 < 2 ? side : up;
                 float distance = (i < 4 ? 2f : 4f) * (i % 2 == 0 ? 1 : -1);
                 via = mid + direction * distance;
+                if (clear(id, from, via) && clear(id, via, goal)) return true;
+            }
+            // A centred detour can still clip the near jamb. Try stepping
+            // laterally on this side before committing to the crossing.
+            side = Math.Abs(side.X) > Math.Abs(side.Z) ? Vector3.UnitX : Vector3.UnitZ;
+            for (int i=0; regroup && i<4; i++)
+            {
+                via = from + side * (i < 2 ? 1f : 2f) * (i % 2 == 0 ? 1 : -1);
                 if (clear(id, from, via) && clear(id, via, goal)) return true;
             }
             via = default;

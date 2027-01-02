@@ -91,14 +91,11 @@ namespace Flyboyz.Runtime
 
         private static Transform Part(Transform parent, PrimitiveType shape, Vector3 at, Vector3 size, Color tint)
         {
-            var go = GameObject.CreatePrimitive(shape);
+            var go = FlightPrimitive.Make(shape, tint);
             go.GetComponent<Collider>().enabled = false;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = at;
             go.transform.localScale = size;
-            var paint = new MaterialPropertyBlock();
-            paint.SetColor("_BaseColor", tint);
-            go.GetComponent<Renderer>().SetPropertyBlock(paint);
             return go.transform;
         }
 

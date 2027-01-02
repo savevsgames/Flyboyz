@@ -14,11 +14,20 @@ namespace Flyboyz.Presentation.Combat
     public sealed class StrikeAnimator : MonoBehaviour
     {
         private const string Charge = "HeavyHold";
+        private const string KickCharge = "HeavyHoldKick";
+        private const float WindUpSeconds = 0.25f; // slow enough to see him load up
 
         private FlightAnimator animator;
         private FlightInputDriver driver;
         private TargetLock targeting;
         private Targetable charging;
+        private WeaponAnimator weapons;
+        private string chargeClip = Charge;
+
+        /// <summary>Who the latest strike goes for.</summary>
+        internal Targetable Target { get; private set; }
+
+        internal bool IsCharging => !ReferenceEquals(charging, null);
 
         /// <summary>
         /// The same strike with the other arm for the second punch of a chain. A clip swapped in here must land its
@@ -31,6 +40,15 @@ namespace Flyboyz.Presentation.Combat
         {
             animator = GetComponent<FlightAnimator>();
             driver = GetComponent<FlightInputDriver>();
+            if (!TryGetComponent(out weapons))
+            {
+                weapons = gameObject.AddComponent<WeaponAnimator>();
+            }
+
+            if (!TryGetComponent(out ChargeEffect _))
+            {
+                gameObject.AddComponent<ChargeEffect>();
+            }
         }
 
         private void OnDisable()
@@ -52,21 +70,21 @@ namespace Flyboyz.Presentation.Combat
                 return;
             }
 
-            // A dodge or a lost target ends a charge without an event. Being hit does not end it.
+            // A dodge, a block, a hit or a lost target ends a charge without an event.
             if (targeting == null || targeting.StrikeClip != Charge || charging == null)
             {
                 StopCharge();
             }
-            else if (animator.Held == null || animator.Held == Charge) // a raised guard shows over the charge
+            else if (animator.Held == null || animator.Held == chargeClip) // a raised guard shows over the charge
             {
-                animator.HoldMove(Charge, charging.Aim.position - transform.position);
+                animator.HoldMove(chargeClip, charging.Aim.position - transform.position);
             }
         }
 
         private void StopCharge()
         {
             charging = null;
-            animator.EndMove(Charge);
+            animator.EndMove(chargeClip);
         }
 
         private void Listen(TargetLock source)
@@ -91,11 +109,17 @@ namespace Flyboyz.Presentation.Combat
                 return;
             }
 
+            Target = target;
             Vector3 facing = target.Aim.position - transform.position;
             if (targeting.StrikeClip == Charge)
             {
                 charging = target;
-                animator.HoldMove(Charge, facing);
+                chargeClip = weapons.ChargeClip ?? (kind == StrikeKind.Kick ? KickCharge : Charge);
+                if (!animator.HoldMove(chargeClip, facing, WindUpSeconds))
+                {
+                    chargeClip = Charge;
+                    animator.HoldMove(Charge, facing, WindUpSeconds);
+                }
             }
             else
             {

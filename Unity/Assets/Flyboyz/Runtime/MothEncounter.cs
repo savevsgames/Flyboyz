@@ -84,15 +84,12 @@ namespace Flyboyz.Runtime
 
         private static void Part(Transform parent, string label, PrimitiveType shape, Vector3 position, Vector3 size)
         {
-            var go = GameObject.CreatePrimitive(shape);
+            var go = FlightPrimitive.Make(shape, shape == PrimitiveType.Cube ? new Color(.13f, .08f, .2f) : Color.yellow);
             go.name = label;
             go.GetComponent<Collider>().enabled = false;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = position;
             go.transform.localScale = size;
-            var tint = new MaterialPropertyBlock();
-            tint.SetColor("_BaseColor", shape == PrimitiveType.Cube ? new Color(.13f, .08f, .2f) : Color.yellow);
-            go.GetComponent<Renderer>().SetPropertyBlock(tint);
         }
 
         private void Assist(SupportMove move, Targetable target)

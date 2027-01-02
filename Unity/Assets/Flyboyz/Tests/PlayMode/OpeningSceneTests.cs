@@ -23,16 +23,20 @@ namespace Flyboyz.Tests.PlayMode
             string slot = Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid().ToString("N") + ".sav");
             var background = InputSystem.settings.backgroundBehavior;
             var editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
-            var keyboard = InputSystem.AddDevice<Keyboard>();
-            var mouse = InputSystem.AddDevice<Mouse>();
+            Keyboard keyboard = null;
+            Mouse mouse = null;
             string previous = OpeningDirector.TestSavePath;
             try
             {
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                 InputSystem.settings.editorInputBehaviorInPlayMode =
                     InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                // Load the scene's input configuration before registering test devices.
                 OpeningDirector.TestSavePath = slot;
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                keyboard = InputSystem.AddDevice<Keyboard>();
+                mouse = InputSystem.AddDevice<Mouse>();
                 yield return null;
                 var owner = Object.FindAnyObjectByType<OpeningDirector>();
                 var pilot = GameObject.Find("/PlayerRoot").GetComponent<FlightController>();
@@ -59,8 +63,8 @@ namespace Flyboyz.Tests.PlayMode
             finally
             {
                 OpeningDirector.TestSavePath = previous;
-                InputSystem.RemoveDevice(keyboard);
-                InputSystem.RemoveDevice(mouse);
+                if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
+                if (mouse != null && mouse.added) InputSystem.RemoveDevice(mouse);
                 InputSystem.settings.backgroundBehavior = background;
                 InputSystem.settings.editorInputBehaviorInPlayMode = editorInput;
                 File.Delete(slot);

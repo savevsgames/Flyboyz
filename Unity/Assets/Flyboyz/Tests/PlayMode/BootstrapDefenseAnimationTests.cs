@@ -112,6 +112,7 @@ namespace Flyboyz.Tests.PlayMode
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 targeting.SetCombatInput(false, true, StrikeZone.None);
                 yield return WaitFor(() => flightAnimator.Clip == "HeavyHold", 0.5f);
+                yield return null; // Allow Animator to evaluate the requested clip.
                 AssertPlaying("HeavyHold");
                 yield return Hold(0.2f);
                 AssertPlaying("HeavyHold");
@@ -119,6 +120,7 @@ namespace Flyboyz.Tests.PlayMode
                 InputSystem.QueueStateEvent(mouse, new MouseState());
                 targeting.SetCombatInput(false, false, StrikeZone.None);
                 yield return WaitFor(() => flightAnimator.Clip == "HeavyPunch", 0.5f);
+                yield return null; // Allow Animator to evaluate the requested clip.
                 AssertPlaying("HeavyPunch");
                 yield return WaitFor(() => partner.Clip == "GuardBroken", 0.5f);
                 Assert.That(partner.Clip, Is.EqualTo("GuardBroken"));
@@ -202,6 +204,7 @@ namespace Flyboyz.Tests.PlayMode
                 InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
                 targeting.SetCombatInput(false, true, StrikeZone.None);
                 yield return WaitFor(() => flightAnimator.Clip == "HeavyHold", 0.5f);
+                yield return null; // Allow Animator to evaluate the requested clip.
                 AssertPlaying("HeavyHold");
                 targeting.Clear();
                 yield return Hold(0.4f);

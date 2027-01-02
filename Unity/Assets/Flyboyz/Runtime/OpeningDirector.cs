@@ -81,7 +81,11 @@ namespace Flyboyz.Runtime
             fight.FightCleared += () =>
             {
                 if (run.NeedsAmbush) run.ClearAmbush();
-                else drillWon = true;
+                else
+                {
+                    drillWon = true;
+                    fight.StopFight();
+                }
             };
             pilot.PoseReset += Placed;
             beat = new BreachBeat(attackSeconds);

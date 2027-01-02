@@ -172,15 +172,16 @@ Secret Headquarters of Information Technology and Experimental Research. Build o
 
 ### The way out with the veterans
 
-Greg set this on January 2: "the veterans are all fighting and doing hero stuff and he has to help each of them out rather than save them". It replaces the quiet reunion on the diamond and the earlier step where the squad waits for the kid at the lift.
+Greg set this on January 2: "the veterans are all fighting and doing hero stuff and he has to help each of them out rather than save them". He approved the four jobs, the fight at the entrance, the title and the cut to the enemy the same day. It replaces the quiet reunion on the diamond and the earlier step where the squad waits for the kid at the lift.
 
-| Veteran | Job | What the kid does | Source |
-| --- | --- | --- | --- |
-| Jackpot | Open a flood door | Helps bypass the power coils | Greg's example. Proposed play: fly between the coils while they're off, and hit each switch |
-| Lt. Tiny | Move a broken pipe out of the way | Adds his own brute force | Greg's example. Proposed play: the kid's first charged heavy attack, and the first sign of what the serum did to him |
-| The Scout | Get survivors past a jammed bulkhead | Slips through the crack and opens it from the far side | Proposal. It reuses the crack and release that are already built |
-| Commander Conquer | Keep the way up open for everyone | Gets through the fan in its open window and stops it | Proposal. It reuses the fan that is already built |
+| Veteran | Job (approved) | What the kid does (proposed play) |
+| --- | --- | --- |
+| Jackpot | Bypass the power coils to open the flood door | Fly between the coils while they're off, and hit each switch |
+| Lt. Tiny | Shift a broken pipe out of the way | Adds his own brute force with his first charged heavy attack. It's the first sign of what the serum did to him |
+| The Scout | Get trapped flies out through a narrow vent | Be her second pair of wings. He slips through the gap, opens it from the far side and leads them out. It can reuse the crack and release that are already built |
+| Commander Conquer | Hold a door against the water, and not admit that he can't do it alone | Put his shoulder to the door beside him until everyone is through |
 
+- The fan that is already built can stay as an obstacle on the way up, after the four jobs.
 - Proposed: the order is fixed, because the water rises behind him. Each veteran joins when the job is done and flies with him from then on.
 - Proposed: the Scout gets him out of the pod, since the others have already gone to help. That keeps her line about the gap.
 - Every veteran stays capable. Each was holding on without him, and each job goes faster with two.

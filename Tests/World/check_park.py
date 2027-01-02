@@ -139,23 +139,23 @@ def payload():
     for i in range(5):
         put(f"stand.{i}",(-519,4+i*8,146+i*10),(140,8,10),"steel",False)
     # Same dark plank door and moon silhouette as the foreground postern.
-    distant("hut",(-542,43,-142),(48,86,54),"brass")
-    distant("door",(-517,36,-142),(2,72,38),"deck")
-    distant("moon",(-515,57,-142),(2,11,11),"ice")
-    distant("shadow",(-513,59,-139),(2,9,7),"deck")
+    distant("hut",(-546,43,-242),(48,86,54),"brass")
+    distant("door",(-521,36,-242),(2,72,38),"deck")
+    distant("moon",(-519,57,-242),(2,11,11),"ice")
+    distant("shadow",(-517,59,-239),(2,9,7),"deck")
     for i in range(4):
-        distant(f"roof.{i}",(-542,89+i*6,-142),(56,6,64-15*i),"steel")
-    for i in range(15):
+        distant(f"roof.{i}",(-546,89+i*6,-242),(56,6,64-15*i),"steel")
+    for i in range(11):
         # A low tree line and alternating roofs, below the title strip.
-        pz = -270+40*i
+        pz = -296+40*i if i<2 else 108+40*(i-2)
         top = 38+7*(i%4)
         distant(f"trunk.{i}",(-608,top/2,pz),(9,top,9),"brass")
         distant(f"crown.{i}",(-608,top+14,pz),(32,28,37),"steel")
         distant(f"crest.{i}",(-608,top+35,pz),(21,14,23),"deck")
     for i in range(6):
         h = 42+16*(i%3)
-        distant(f"house.{i}",(-641,h/2,-232+90*i),(24,h,68),"brass")
-        distant(f"eave.{i}",(-641,h+4,-232+90*i),(28,8,73),"deck")
+        distant(f"house.{i}",(-641,h/2,-282 if i==0 else 114+73*(i-1)),(24,h,68),"brass")
+        distant(f"eave.{i}",(-641,h+4,-282 if i==0 else 114+73*(i-1)),(28,8,73),"deck")
     mark("start",FLIGHT[0],(1,0,0))
     for i,p in enumerate(MEET):
         mark("return."+str(i),p)

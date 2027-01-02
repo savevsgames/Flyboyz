@@ -21,6 +21,7 @@ namespace Flyboyz.Presentation.Flight
         public TargetLock Targeting { get; private set; }
         private Vector3 startPosition;
         private float startYaw;
+        private InputAction lockTarget;
 
         /// <summary>True while the cursor is free and the player's input is ignored. The world keeps running.</summary>
         public bool Paused { get; private set; }
@@ -40,6 +41,7 @@ namespace Flyboyz.Presentation.Flight
             if (Targeting == null) Targeting = flight.gameObject.AddComponent<TargetLock>();
             RegisterCourseTargets();
             pause = map.FindAction("Pause", true);
+            lockTarget = map.FindAction("LockTarget", true);
             map.Enable();
 
             startPosition = flight.transform.position;
@@ -106,7 +108,7 @@ namespace Flyboyz.Presentation.Flight
             }
 
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.backspaceKey.wasPressedThisFrame)
             {
                 flight.RequestSpawn(startPosition);
             }
@@ -115,7 +117,8 @@ namespace Flyboyz.Presentation.Flight
             Targeting.ReadInput(rig.transform, move.ReadValue<Vector2>(),
                 !resume && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame(),
                 freeAim: rig.TrackTarget == null, groundStance: flight.IsGrounded ||
-                    (flight.IsLowHover && pose != null && pose.InStance));
+                    (flight.IsLowHover && pose != null && pose.InStance),
+                lockOn: lockTarget.WasPressedThisFrame());
 
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);

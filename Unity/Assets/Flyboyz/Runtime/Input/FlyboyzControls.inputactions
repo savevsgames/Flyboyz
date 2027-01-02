@@ -52,6 +52,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Block",
+                    "type": "Button",
+                    "id": "724d0e1b-33eb-4386-a151-1f889f5acb95",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Counter",
                     "type": "Button",
                     "id": "a70352ae-39a6-441b-8cb5-b9f90119e40e",
@@ -118,6 +127,15 @@
                     "name": "SwitchTarget",
                     "type": "Button",
                     "id": "f797ee1f-4cd1-4383-8c6f-e24845835114",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "LockTarget",
+                    "type": "Button",
+                    "id": "a1902e3d-ca3a-47f6-92c2-01e73c5ff32c",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -251,8 +269,19 @@
                 },
                 {
                     "name": "",
+                    "id": "94514226-b2a2-4ce7-b72c-14cd873b379c",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "Block",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "4c38540c-4d17-48f3-a2d6-5d570ce25294",
-                    "path": "<Mouse>/rightButton",
+                    "path": "<Keyboard>/e",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -263,7 +292,7 @@
                 {
                     "name": "",
                     "id": "f0a8bbd2-bc87-4d19-8cd0-09efa2ed2ee3",
-                    "path": "<Keyboard>/space",
+                    "path": "<Keyboard>/r",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -307,7 +336,7 @@
                 {
                     "name": "",
                     "id": "ca0e20f9-40f2-4b98-8fc7-b992a1a59a64",
-                    "path": "<Keyboard>/q",
+                    "path": "<Keyboard>/space",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -334,6 +363,17 @@
                     "processors": "",
                     "groups": "KeyboardMouse",
                     "action": "SwitchTarget",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "481f6a59-434f-4b48-9aeb-ec7e29a4b46f",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "LockTarget",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -55,6 +55,15 @@ internal static class Program
         Check(Pick(0) == 0, "tracked click stays locked");
         samples[1] = At(0, 0, -1, 3);
         Check(TargetSelection.Pick(samples, 0, default, true, true) == 0, "free aim fallback");
+        int Nearest() => TargetSelection.Nearest(samples);
+        samples[0] = At(4, 0, 5, 4);
+        samples[1] = At(-4, 0, 5, 3);
+        samples[2] = At(0, 0, 12, 12);
+        Check(Nearest() == 1 && Pick(-1) == 2, "nearest ignores the reticle, the reticle ignores the nearest");
+        samples[1] = At(-4, 0, 5, 3, false);
+        Check(Nearest() == 0, "nearest needs sight");
+        samples[0] = At(6, 0, 5, 4);
+        Check(Nearest() == -1, "nearest stays within 45 degrees and 5 units");
 
         var sequence = new StrikeSequence<string>();
         using var export = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(

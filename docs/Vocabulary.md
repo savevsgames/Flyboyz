@@ -29,10 +29,12 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | Gameplay/Boost | A held request for increased speed, even when stationary | Clip Boost and module WingBlur describe visible fast motion. |
 | Gameplay/LowHover | A held request to stay in near-ground hover. Runtime settles him to the floor and caps his speed. Climb and Boost take priority. | Clips GroundGuard, GroundForward, GroundBack, GroundLeft and GroundRight, facing the camera heading |
 | Gameplay/SwitchTarget | Tab changes the lock without attacking | TargetLock.Current is the lock. Candidate previews the next strike. TargetChanged sends the new Targetable or null. Aim and Radius drive the marker. |
-| Gameplay/LaunchKick and Gameplay/GrabThrow | Q requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
+| Gameplay/LaunchKick and Gameplay/GrabThrow | Space requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
 | Gameplay/Equipment1 through Gameplay/Equipment4 | Number keys 1–4 select equipment slots | No equipment assigned yet |
-| Gameplay/Strike | Left click selects and requests a punch or kick. Direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
-| Gameplay/Counter or Gameplay/Evade | Right click counters, Space dodges | Clip Counter or EvadeRoll |
+| Gameplay/LockTarget | Right click locks the creature at the reticle, or releases the lock | TargetLock.Lockable is what it would lock now, and lights the reticle. |
+| Gameplay/Strike | Left click requests a punch or kick on the locked creature, or without a lock on the one at the reticle. Under a lock, direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
+| Gameplay/Block | Q blocks | Reserved for the combat executor |
+| Gameplay/Counter or Gameplay/Evade | E parries, R dodges | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
 | Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
 

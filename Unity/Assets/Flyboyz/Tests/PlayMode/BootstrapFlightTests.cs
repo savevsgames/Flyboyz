@@ -263,7 +263,7 @@ namespace Flyboyz.Tests.PlayMode
 
             bool reset = false;
             flight.PoseReset += () => reset = true;
-            Press(Key.R);
+            Press(Key.Backspace);
             for (float t = 0f; !reset && t < 1f; t += Time.deltaTime)
             {
                 yield return null;
@@ -368,9 +368,12 @@ namespace Flyboyz.Tests.PlayMode
             }
         }
 
-        private IEnumerator Click()
+        /// <summary>The lock button, in one place because Greg may still move it.</summary>
+        private IEnumerator PressLock() => Click(MouseButton.Right);
+
+        private IEnumerator Click(MouseButton button = MouseButton.Left)
         {
-            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(button));
             yield return null;
             InputSystem.QueueStateEvent(mouse, new MouseState());
             yield return null;

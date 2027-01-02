@@ -7,7 +7,8 @@ namespace Flyboyz.Presentation.Targeting
 {
     /// <summary>
     /// Draws corner brackets on the locked target, a small pointer above the next choice, and an arrow at the screen
-    /// edge when either is out of view. Add it to the camera. It only draws: Combat decides what is targeted.
+    /// edge when either is out of view. The reticle at the centre opens and lights up when a creature can be locked.
+    /// Add it to the camera. It only draws: Combat decides what is targeted.
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(1100)] // After FlightCameraRig has placed the camera.
@@ -17,16 +18,22 @@ namespace Flyboyz.Presentation.Targeting
         // Lengths are in half screen heights, so the marker looks the same at any resolution or field of view.
         private const float Line = 0.006f;
         private const float Outline = 0.005f;
-        private const float PointerSize = 0.022f;
+        private const float PointerSize = 0.034f;
         private const float ArrowSize = 0.05f;
         private const float PulseTime = 0.15f;
         private const float PulseScale = 1.6f;
+        private const float ReticleDot = 0.005f;
+        private const float ReticleGap = 0.018f;
+        private const float ReticleOpenGap = 0.032f;
+        private const float ReticleTick = 0.016f;
+        private const float ReticleTime = 0.08f;
 
         // Just past the near plane. The shader ignores depth, so nothing can cover it.
         private const float Depth = 1f;
 
         [SerializeField] private Color lockedColor = new Color(1f, 0.66f, 0.08f);
         [SerializeField] private Color candidateColor = new Color(0.95f, 0.95f, 0.9f);
+        [SerializeField] private Color reticleColor = new Color(0.95f, 0.95f, 0.9f, 0.55f);
         [SerializeField] private Color outlineColor = new Color(0.05f, 0.04f, 0.03f, 0.85f);
 
         private readonly List<Vector3> vertices = new List<Vector3>();
@@ -37,6 +44,9 @@ namespace Flyboyz.Presentation.Targeting
         private float lockedRadius;
         private float candidateRadius;
         private float sinceLock;
+        private bool reticleShown;
+        private bool reticleReady;
+        private float reticleOpen;
         private float halfHeight;
         private Camera view;
         private GameObject drawing;
@@ -60,6 +70,13 @@ namespace Flyboyz.Presentation.Targeting
         {
             candidate = target;
             candidateRadius = radius;
+        }
+
+        /// <summary>Show where the view aims. Ready means a creature there can be locked.</summary>
+        public void SetReticle(bool shown, bool ready)
+        {
+            reticleShown = shown;
+            reticleReady = ready;
         }
 
         private void OnEnable()
@@ -124,6 +141,12 @@ namespace Flyboyz.Presentation.Targeting
                 }
             }
 
+            reticleOpen = Mathf.MoveTowards(reticleOpen, reticleReady ? 1f : 0f, Time.unscaledDeltaTime / ReticleTime);
+            if (reticleShown)
+            {
+                Reticle();
+            }
+
             mesh.Clear();
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
@@ -135,6 +158,25 @@ namespace Flyboyz.Presentation.Targeting
             // Not InverseTransformPoint, which a scaled parent would distort.
             Vector3 local = Quaternion.Inverse(transform.rotation) * (target.position - transform.position);
             return TargetMarkerLayout.Place(new NVector3(local.x, local.y, local.z), radius, view.fieldOfView, view.aspect);
+        }
+
+        private void Reticle()
+        {
+            Color fill = Color.Lerp(reticleColor, lockedColor, reticleOpen);
+            float gap = Mathf.Lerp(ReticleGap, ReticleOpenGap, reticleOpen);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float grow = pass == 0 ? Outline * 0.7f : 0f;
+                Color color = pass == 0 ? outlineColor : fill;
+                color.a = pass == 0 ? outlineColor.a * fill.a : fill.a;
+                Bar(Vector2.one * -(ReticleDot + grow), Vector2.one * (ReticleDot + grow), color);
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 along = i < 2 ? new Vector2(i * 2 - 1, 0f) : new Vector2(0f, i * 2 - 5);
+                    Vector2 across = new Vector2(along.y, along.x) * (Line * 0.6f + grow);
+                    Bar(along * (gap - grow) - across, along * (gap + ReticleTick + grow) + across, color);
+                }
+            }
         }
 
         private void Brackets(Vector2 center, float size)

@@ -52,6 +52,8 @@ On the floor `Walk` plays at his real speed divided by 1.056, so the boots hold 
 
 `SpeedEffectDriver` on the Main Camera blurs the scene along the flight path and draws comic speed lines above about 13 units per second, so cruising is clear and boosting shows it. It follows real speed, not the key. The kid, the locked target, the next target and anything added to `Focus` stay sharp. `Strength` is the player comfort setting, from 0 (off) to 1. While the blur is strong this camera also draws at lower detail, which saves time only on models that have an LOD Group or Mesh LOD.
 
+`Training.unity` is the outhouse, pipe and training room with three sparring partners. **Flyboyz → Make training scene** (`TrainingScene.Generate`) makes it from `Bootstrap`, `GeneratedBlockout.prefab` and the partner prefab, so change those and run it again instead of editing the scene. `TrainingRoom` places the partners, and moves the place R returns to once he reaches the room. `WindowsBuild.BuildTraining` builds it alone to `Unity/Builds/Training/`. It is not in the normal build yet.
+
 The practice course is under the scene root `Course`, on layer `World`: a 4-unit tube straight ahead of the start, then a tall hall with platforms, an 8-unit landing ring and three markers to fly through.
 
 `BootstrapFlightTests` flies the scene with a virtual keyboard and mouse. With a graphics device it also saves pictures to `Unity/Artifacts/BootstrapFlight/`.

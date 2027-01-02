@@ -1,7 +1,10 @@
 {
     "name": "Flyboyz.Editor.Build",
     "rootNamespace": "Flyboyz.Editor.Build",
-    "references": [],
+    "references": [
+        "Flyboyz.Runtime",
+        "Flyboyz.Presentation"
+    ],
     "includePlatforms": [
         "Editor"
     ],

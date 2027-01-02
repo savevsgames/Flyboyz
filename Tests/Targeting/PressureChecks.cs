@@ -6,9 +6,36 @@ internal static partial class Program
 {
     private static void PressureChecks()
     {
+        const double brokenAt = 4, interruptedAt = 4.02;
+        double until = brokenAt + StrikeStyle.BrokenSeconds;
+        foreach (double now in new[] { 4.02, 4.63, 4.80, 4.899999 })
+            Check(AttackWindow.AfterSwing(now, interruptedAt, false, until, true) == EnemyState.Open &&
+                  AttackWindow.AfterSwing(now, interruptedAt, false, until, false) == EnemyState.Open,
+                  "interruption cannot prematurely restore a broken guard");
+        Check(AttackWindow.AfterSwing(until, interruptedAt, false, until, false) == EnemyState.Blocking &&
+              AttackWindow.AfterSwing(until, interruptedAt, true, until, false) == EnemyState.Open,
+              "resume the original recovery clock at the exact break deadline");
         Check(!PartnerPressure.MayWarn(true, true, false), "opening dash");
         Check(!PartnerPressure.MayWarn(false, false, false), "orbit waits");
         Check(PartnerPressure.MayWarn(false, true, true), "breakout overrides rotation and queued light");
+        // During a warning the guard covers high and middle. A heavy breaks it,
+        // and the low opening still accepts a damaging, staggering hit.
+        Check(StrikeStyle.Guarded(EnemyState.Attacking) == (StrikeZone.High | StrikeZone.Middle), "warning mask");
+        foreach (var zone in new[] { StrikeZone.None, StrikeZone.High, StrikeZone.Middle, StrikeZone.Low })
+        foreach (var weight in new[] { StrikeWeight.Light, StrikeWeight.Heavy })
+        {
+            var window = new AttackWindow();
+            var target = new PracticeHealth();
+            window.Step(0, true, GuardState.None, false);
+            var answer = StrikeStyle.Resolve(EnemyState.Attacking, zone, weight);
+            Check(answer == (zone == StrikeZone.Low ? AttackOutcome.Hit :
+                weight == StrikeWeight.Heavy ? AttackOutcome.GuardBroken : AttackOutcome.Blocked), "warning defense");
+            if (answer == AttackOutcome.Hit) target.Apply(StrikeKind.Punch, .1, StrikeStyle.AimBonus);
+            bool eligible = answer != AttackOutcome.GuardBroken && !target.IsStaggered(.1);
+            var outcome = window.Step(.1, eligible, GuardState.None, false);
+            Check(answer == AttackOutcome.Blocked ? window.Pending : outcome == AttackOutcome.Interrupted,
+                "heavy or open hit interrupts, plain light does not");
+        }
         foreach (int hz in new[] { 30, 60, 144 })
         foreach (float radius in new[] { .30f, .75f })
         foreach (double cadence in new[] { .11, .18, .25 })
@@ -41,7 +68,7 @@ internal static partial class Program
             {
                 var state = attacker == first ? EnemyState.Attacking :
                     guards[first].Guarding(now) ? EnemyState.Blocking : EnemyState.Open;
-                if (AttackWindow.Defend(state) == AttackOutcome.Hit && contact.Apply(strikes.Kind, now))
+                if (StrikeStyle.Resolve(state, StrikeZone.None, StrikeWeight.Light) == AttackOutcome.Hit && contact.Apply(strikes.Kind, now))
                 {
                     if (!contact.KnockedOut) guards[first].Record(now);
                     else if (++first == 3) break;

@@ -57,6 +57,9 @@ namespace Flyboyz.Presentation.Flight
         /// <summary>Level direction he faces.</summary>
         public Vector3 Facing => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
 
+        /// <summary>The clip HoldMove keeps, also while a PlayMove runs over it. Null when there is none.</summary>
+        public string Held => held;
+
         /// <summary>True while a clip from PlayMove or HoldMove runs.</summary>
         public bool IsMoving => move != null;
 
@@ -104,8 +107,14 @@ namespace Flyboyz.Presentation.Flight
         }
 
         /// <summary>Lets go of the clip from HoldMove. A clip from PlayMove still runs to its end.</summary>
-        public void EndMove()
+        /// <param name="clip">Let go only if this is the held clip. Null lets go of any.</param>
+        public void EndMove(string clip = null)
         {
+            if (clip != null && held != clip)
+            {
+                return;
+            }
+
             if (held != null && move == held)
             {
                 moveLeft = 0f;

@@ -77,7 +77,7 @@ namespace Flyboyz.Tests.PlayMode
             AssertPlaying(FlightClipSelector.Hover);
             Capture("Spawn");
 
-            yield return Hold(.56f, Key.W);
+            yield return Hold(.51f, Key.W);
             AssertPlaying(FlightClipSelector.FlyForward);
             Assert.That(flight.Velocity.z, Is.EqualTo(20f).Within(0.1f));
             Assert.That(flight.transform.position.z, Is.InRange(8f, 11f));

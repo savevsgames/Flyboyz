@@ -24,7 +24,27 @@ Play the military stakes straight. A decorated officer can give a solemn briefin
 - **The kid.** About 15 or 16 in human terms, a scrawny version of his father.
 - **The Scout.** One of the four professionals, and female. She is a stealth master, about 18 in human terms, and the youngest member of the squad other than the kid. She is like a big sister to him on the team, and as he grows up they might become good friends who can relate to one another. He has an innocent crush on her that he keeps to himself. She treats him as a little brother, and nothing romantic happens between them in this game. Greg may explore a romance in a later story, once both are adults. Give her anthropomorphic feminine qualities and a practical look. Name open.
 - **The enemy.** Evil Mantis is a patient martial arts master who rescued Dr. Longlegs from the lab. The doctor's wild, many-limbed improvisation contrasts with the master's precise movement. Their headquarters occupies the abandoned Booty Upskirts club.
+- **The fruit fly army.** Bred immune to pesticide. They fill a whole room in formation, like a legion, practically foaming at the mouth to get out and ruin food crops all over the world.
 - **Scale test.** A straw is a service tunnel, floss is a cable, a bottle cap is a platform. Give every area a familiar human object whose function matters to the player.
+
+## Backstory: the cage, the serum and the army
+
+Greg set this on January 2.
+
+- **The cage.** Evil Mantis was caught as a youngster and trapped in a laboratory for experiments. One of the scientists loved Bruce Lee and watched his films all the time. From inside the cage the young mantis copied his hero and taught himself martial arts. He vowed to escape one day.
+- **The serum** came from that lab. The housefly scientists and Dr. Longlegs did different things with it. The good side made super soldiers. The bad side made fruit flies immune to pesticide, to build an army.
+- **The stakes.** The army travels in crates. Wherever the crates are delivered, all over the world, the fruit flies ruin the food crops.
+- **The lab as a scene.** The flies probably go there to pick up Mantis's trail and find clues about how to stop him.
+
+**Places Greg wants as scenes:** S.H.I.T.E.R., the Booty Upskirts headquarters, the lab with the cage, and the room that holds the army. The rest of the city is being planned on [#28](https://github.com/savevsgames/Flyboyz/issues/28).
+
+**Open, for Greg:**
+
+- This page says that Mantis rescued Dr. Longlegs from the lab. Did Mantis break out first and then free Longlegs, or did they escape together?
+- Where does the lab visit come in the story? Fable suggests after the surface reunion and before the household crossing, so that what the kid learns there helps in the final fight.
+- Is the army's room inside Booty Upskirts, or a place of its own?
+- This page has the heroes stop the first shipment before it leaves Quarryton. Have any crates already been delivered?
+- Bruce Lee's name, face, voice and films belong to others and would need permission in a released game. Fable suggests an invented film star in the same spirit, shown only as our own flickering silhouettes.
 
 ## Flight and combat
 

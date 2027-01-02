@@ -34,8 +34,26 @@ namespace Flyboyz.Runtime
         {
             health ??= new PilotHealth(hitCapacity, recoveryDelay, recoveryRate);
             health.Progress = progress;
+            if (progress != null) progress.CombatProbe = () => this && InCombat();
             checkpointRetry = retry;
             healthEnabled = PilotPreferences.HealthOr(true);
+        }
+
+        internal bool InCombat()
+        {
+            if (group != null) return true;
+            foreach (var target in Targetable.Active)
+            {
+                if (!target || !target.TryGetComponent<PracticeEnemy>(out var enemy) ||
+                    !enemy.isActiveAndEnabled || enemy.IsKnockedOut || !enemy.TrainsWith(flight)) continue;
+                var a = transform.position;
+                var b = target.Aim.position;
+                float gap = Vector3.Distance(a,b);
+                if (CampaignProgress.Threat(false, enemy.Awareness.Alert, gap,
+                    gap <= CampaignProgress.CombatRange && !Physics.Linecast(a,b,1<<6,QueryTriggerInteraction.Ignore)))
+                    return true;
+            }
+            return false;
         }
 
         internal int ImpactBonus(StrikeKind kind, int bonus) => health.ImpactBonus(kind, bonus);

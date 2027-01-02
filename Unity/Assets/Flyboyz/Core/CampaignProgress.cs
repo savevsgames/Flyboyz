@@ -7,7 +7,7 @@ namespace Flyboyz.Core
 
     public sealed class CampaignProgress
     {
-        public const int MaxRank = 2;
+        public const int MaxRank = StoryTable.RanksPerTalent;
         internal const int MaxEvents = 256;
         private const float PerRank = 0.1f;
         private const int Ceremony = 3, Sealed = 4, Rescue = 5;
@@ -23,15 +23,19 @@ namespace Flyboyz.Core
         public float HealthScale => 1f + PerRank * Rank(Talent.Toughness);
 
         // The save never supplies a wallet. Replaying a checkpoint cannot mint points.
-        public int Points => (OpeningStep >= Ceremony ? 1 : 0)
-                           + (Checkpoint >= RescueCheckpoint.Rescued ? 1 : 0)
-                           + (Checkpoint >= RescueCheckpoint.Regrouped ? 1 : 0)
+        public int Points => StoryTable.Earned(this)
                            - Rank(Talent.Stealth) - Rank(Talent.Strength) - Rank(Talent.Toughness);
+
+        public const float CombatRange = 30;
+        public Func<bool> CombatProbe { private get; set; }
+        public bool EnemiesNearby => CombatProbe?.Invoke() == true;
+        public static bool Threat(bool fight, bool noticed, float distance, bool visible) =>
+            fight || noticed || (visible && distance <= CombatRange);
 
         public bool Spend(Talent talent)
         {
             if (talent < Talent.Stealth || talent > Talent.Toughness ||
-                Points == 0 || Rank(talent) >= MaxRank) return false;
+                EnemiesNearby || Points <= 0 || Rank(talent) >= MaxRank) return false;
             ranks[(int)talent]++;
             return true;
         }

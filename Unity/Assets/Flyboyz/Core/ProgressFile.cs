@@ -8,7 +8,7 @@ namespace Flyboyz.Core
     // One local writer. I/O and unsupported-version failures propagate to the caller.
     public static class ProgressFile
     {
-        private const string Prefix = "Flyboyz ", Header = Prefix + "1";
+        private const string Prefix = "Flyboyz ", Header = Prefix + "2";
         private const int MaxBytes = 32768;
 
         private static string Digest(string body)
@@ -33,7 +33,8 @@ namespace Flyboyz.Core
             if (stream.Length > MaxBytes) throw new InvalidDataException("Oversized progress file.");
             using var reader = new StreamReader(stream, Encoding.UTF8);
             string header = reader.ReadLine();
-            if (header != Header)
+            bool legacy = header == Prefix + "1";
+            if (!legacy && header != Header)
             {
                 if (header != null && header.StartsWith(Prefix, StringComparison.Ordinal))
                     throw new NotSupportedException("Unsupported Flyboyz save version.");
@@ -47,15 +48,20 @@ namespace Flyboyz.Core
             var state = new CampaignProgress();
             if (snapshot.Length != 5 || !state.Advance(snapshot[0] - '0', (RescueCheckpoint)(snapshot[1] - '0')))
                 throw new InvalidDataException("Invalid mission checkpoint.");
+            for (int i = 1; i < lines.Length; i++)
+                if (!state.MarkOnce(lines[i])) throw new InvalidDataException("Invalid or duplicate event.");
+            if (legacy)
+            {
+                if (state.HasSeen("event.opening.surface")) state.MarkOnce(StoryTable.Title);
+                if (state.HasSeen("event.story.archive")) state.MarkOnce("event.story.rail_leak");
+            }
+            // Restore facts first. A lower reward budget refunds unaffordable ranks.
             for (int i = 0; i < 3; i++)
             {
                 int rank = snapshot[i + 2] - '0';
-                if (rank < 0 || rank > CampaignProgress.MaxRank) throw new InvalidDataException("Invalid rank.");
-                for (int j = 0; j < rank; j++)
-                    if (!state.Spend((Talent)i)) throw new InvalidDataException("Overspent points.");
+                if (rank < 0 || rank > (legacy ? 2 : 9)) throw new InvalidDataException("Invalid rank.");
+                for (int j = 0; j < rank; j++) if (!state.Spend((Talent)i)) break;
             }
-            for (int i = 1; i < lines.Length; i++)
-                if (!state.MarkOnce(lines[i])) throw new InvalidDataException("Invalid or duplicate event.");
             return state;
         }
 
@@ -68,6 +74,30 @@ namespace Flyboyz.Core
                 return Read(path + ".bak");
             }
             catch (FileNotFoundException) { return new CampaignProgress(); }
+        }
+
+        public static string NewGame(string path)
+        {
+            string stats = Path.ChangeExtension(path, ".stats");
+            string suffix = ".archive-" + Guid.NewGuid().ToString("N");
+            var files = new[] { path, path + ".bak", stats, stats + ".bak" };
+            int index = 0;
+            try
+            {
+                for (; index < files.Length; index++)
+                    if (File.Exists(files[index])) File.Move(files[index], files[index]+suffix);
+                Save(path, new CampaignProgress());
+                return suffix;
+            }
+            catch
+            {
+                while (index > 0)
+                {
+                    string file = files[--index];
+                    if (File.Exists(file+suffix)) File.Move(file+suffix, file);
+                }
+                throw;
+            }
         }
 
         public static void Save(string path, CampaignProgress state)

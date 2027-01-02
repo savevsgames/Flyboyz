@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(Game)/Core/*.cs" />
+    <None Include="../../docs/Names.json" Link="Names.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(Game)/Editor/Generation/JoinedOpeningRooms.json;$(Game)/Editor/Generation/FloodSurvey.json"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

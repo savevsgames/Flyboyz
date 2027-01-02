@@ -41,6 +41,13 @@ namespace Flyboyz.Runtime
             WeaponRow row = strikes.Equipment;
             if (row.Id == Weapon.Reel)
             {
+                var walker = contact.GetComponentInParent<PracticeWalker>();
+                if (walker != null && pilot != null && (reel == null || reel.Loaded))
+                {
+                    reel = FlyPaperLine.Fire(pilot, contact);
+                    walker.Attach(reel);
+                    return;
+                }
                 if (pilot != null && (reel == null || reel.Loaded) &&
                     contact.TryGetComponent<PracticeEnemy>(out var enemy) && enemy.TrainsWith(pilot) &&
                     !enemy.IsSnared && enemy.isActiveAndEnabled && !enemy.IsKnockedOut)
@@ -189,7 +196,8 @@ namespace Flyboyz.Runtime
             Candidate = click < 0 ? null : targets[click];
             if (strike && WeaponSlot == Weapon.Reel && reel != null && !reel.Loaded)
             {
-                reel.TryHook(Candidate, view);
+                if (reel.Passive) reel.Release();
+                else reel.TryHook(Candidate, view);
                 strikes.CancelQueue();
                 return;
             }

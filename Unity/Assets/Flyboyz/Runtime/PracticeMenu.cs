@@ -23,7 +23,8 @@ namespace Flyboyz.Runtime
         private Bounds room;
         private bool shown = true, visible, won;
         private int mode;
-        private static readonly string[] Names = { "Partners", "Fruit flies", "Moth Assassins", "Squad vs Banditos" };
+        private PracticeWalker walker;
+        private static readonly string[] Names = { "Partners", "Fruit flies", "Moth Assassins", "Squad vs Banditos", "Stiltz" };
 
         public void Bind(Bounds bounds, Vector3 entry, PracticeEnemy[] originals)
         {
@@ -88,6 +89,16 @@ namespace Flyboyz.Runtime
             moths.StopFight();
             support.enabled = follow.enabled = false;
             mode = choice;
+            if (walker) { walker.gameObject.SetActive(false); Destroy(walker.gameObject); }
+            if (mode == 4)
+            {
+                gear.Select(Weapon.Reel);
+                var root = new GameObject("Stiltz practice");
+                root.transform.SetParent(centre,true);
+                walker = root.AddComponent<PracticeWalker>();
+                walker.Begin(pilot,room);
+                walker.Cleared += Win;
+            }
             won = false;
             foreach (var ally in team) ally.gameObject.SetActive(mode == 3);
             foreach (var partner in partners) partner.gameObject.SetActive(mode == 0);
@@ -117,6 +128,7 @@ namespace Flyboyz.Runtime
             else if (k.f3Key.wasPressedThisFrame) StartRound(1);
             else if (k.f4Key.wasPressedThisFrame) StartRound(2);
             else if (k.f5Key.wasPressedThisFrame) StartRound(3);
+            else if (k.f8Key.wasPressedThisFrame) StartRound(4);
             else if (k.rKey.wasPressedThisFrame && won) StartRound(mode);
             if (k.f6Key.wasPressedThisFrame) defense.PracticeHealth(!defense.HealthEnabled, () => StartRound(mode));
             if (k.f7Key.wasPressedThisFrame) defense.DetectionEnabled = !defense.DetectionEnabled;
@@ -133,7 +145,7 @@ namespace Flyboyz.Runtime
             string text = shown ? title + "\nF2   Partners            F3   Fruit flies\nF4   Moth Assassins    F5   Fight with squad" +
                 $"\nF6   Health {(defense.HealthEnabled ? "on" : "off")}           F7   Detection {(defense.DetectionEnabled ? "on" : "off")}" +
                 "\n1   Fists     2   Staff     3   Pebble     4   Fly paper\nReel   Click enemy, then wall or other foe\nPartners   Light / equal / heavy\nLeft click   Strike / hold for heavy    Space   Dodge" +
-                "\nRight click   Lock / call squad     R   Retry\nLock + left Ctrl   Break moth formation" : title;
+                "\nRight click   Lock / call squad     R   Retry\nLock + left Ctrl   Break moths    F8   Stiltz" : title;
             GUI.Label(new Rect(box.x + 10, box.y + 5, box.width - 12, box.height - 5), text);
         }
     }

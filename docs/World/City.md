@@ -75,6 +75,162 @@ Start the reveal low behind a crate slat, with just a few feet visible. Rise alo
 
 Budget active play against the roadmap’s 8–11, 5–7, 8–11 and 11–15 minute bands. These transitions account for seconds. Measure investigation, rescue and combat separately. Do not stretch the distances to fill time.
 
+## Written views for Fable
+
+All are proposed views. One adult body is 1 U. Keep insects small against the same objects even in close shots. No human-sized insects. Separate intact and damaged views use the same landmarks and lens position. No reference art is approved here.
+
+### 01 · Fence, diamond and hut
+
+- Hover at a loose baseball stitch, looking east through the grass toward the hut.
+- The ball is eleven bodies across. The seat is seventy-four bodies above the soil.
+- Low sun shines through torn blade tips and catches floating pollen.
+- A sweeping chalk line leads from red clay to the dark slit under a blue plank.
+- Make the park feel ordinary until the file of tiny flyers disappears inside.
+
+### 01 · Seat, blue tank and scanner
+
+- Look down over the kid’s shoulder, then west toward the glowing pipe brackets.
+- A 44 U seat throat frames a dry opening just four bodies wide.
+- Sun cuts off at the rim. Cobalt water sends wavering light onto the ceiling.
+- A dull metal sleeve breaks the blue plane. Two amber marks lead to a white scanner slit.
+- The safe route should look like the last dry air in a bottle.
+
+### 01 · Hangar
+
+- Arrive through the west pipe facing east along the striped pad.
+- An eight-body landing disc sits under a cargo hook made from a bent staple.
+- Low runway lamps rake across seams. Dust hangs in the upper light.
+- Navy deck, brass truss and amber bands. On return, a blunt mass fills the old gallery.
+- Busy arrivals become an eerie empty runway with one lit fan exit.
+
+### 01 · Atrium
+
+- Hover off the west balcony, looking across and down to the star.
+- A wristwatch six bodies wide hangs inside a 74 U drop.
+- A warm shaft catches the rim while blue reflected light grows in the sump.
+- Staggered dark doors carry six different silhouettes. Leave air between them.
+- On return, show the same minute hand several bodies lower, with frayed cables overhead.
+
+### 01 · Barracks
+
+- Look north from berth height toward four locker stacks, with an escape door behind.
+- A folded matchbox drawer holds two bunks and a makeshift reading light.
+- Amber pin lights reveal paper fibres against slate shadows.
+- Low benches leave a broad central aisle. One stack lies face up after the attack.
+- A neatly rolled blanket still in place should make the sudden departure hurt.
+
+### 01 · Training
+
+- From the southern threshold look across the drill grid toward the three rising bars.
+- A 24 U backboard dominates the far wall like the cut end of a ruler.
+- Cold lane lines graze the floor under warm target marks.
+- Hold the central dive volume empty. Later a steel rig lies across the grid.
+- Give the torn west opening the same bright edge a trainee used to follow.
+
+### 01 · Engineering
+
+- Enter low from the south, looking north past the forked supports.
+- An AA cell nearly eight bodies long hangs in two tight straps.
+- White task light picks out a scuffed battery end and the isolator’s red paint.
+- Layer a heavy copper pipe above a navy bench, with a thin shelf to the left.
+- In the return view the snapped feed divides a risky low dive from the high line.
+
+### 01 · I8 command
+
+- Hover on the south side of the table looking past the model lake toward the east wall.
+- Eight seats ring a twelve-body table cut from a plastic lid.
+- The map lights the pilots from below. Keep the far corners dim.
+- Cyan lake, brass stations and one amber crater ring echo the real valley.
+- Lose one status column and displace two seats in the second view.
+
+### 01 · Serum lab and first door
+
+- Look south at the five open chambers, lined up level with the kid’s eyes.
+- Each vial housing is three bodies across. The fifth is just beyond Dad’s shoulder.
+- Four cold columns reflect a single gold cap in the rising water.
+- A dry west shelf frames the first shot. An amber notch in the east leaf draws the exit shot.
+- For waking, hold five bodies in front of 05. Let the absence beside it carry the moment.
+
+### 01 · Exhaust and reunion
+
+- From behind the kid look up past a torn grate into blades moving overhead.
+- Eight bodies fit across the duct. Uncut grass rises thirty-eight beyond it.
+- The last amber stripe gives way to hard white sun, then visible leaf veins.
+- Two separate square mouths open into the same grassy hollow beside chalk.
+- Frame five silhouettes together and a huge irrigation wheel beyond the fence.
+
+### 02 · Cage and clue bench
+
+- Look from the low worn corner of the cage straight through one mesh opening to the TV.
+- The screen sits seventy-two body lengths down the sightline. A pen clip towers nearby.
+- Screen flicker cuts across a strip of cold daylight under the blind.
+- Repeat the bent-wire angle in floor scratches beside a curled purple freight label.
+- Let a lonely practice spot tell the story. Use only an original shadow on the screen.
+
+### 03 · Household crossing
+
+- Look north from the tabletop toward the blind, just below the lip of the cup.
+- An eighteen-body cup hides a whole patrol. A book cover forms a low tunnel on the left.
+- Slats cast moving yellow stripes across a patch of exposed varnish.
+- Blue cup, ochre paper edges, and the broad advancing shadow of a swat.
+- The bright centre invites a dare. The dark spine promises a way around.
+
+### 04 · Booty Upskirts exterior
+
+- Approach from the south, then move right until the twin door lights separate.
+- A signboard twenty-eight bodies high initially hides the entire entry.
+- Dusk on the crater rim leaves a red glow beneath a broken gold crown.
+- A missing tooth, two straight lamps and an irregular moth silhouette identify the approach.
+- Suggest a once noisy doorway that goes quiet when the squad arrives.
+
+### 04 · Club floor
+
+- Look from a torn speaker grille toward the mat reflected in the cracked mirror.
+- A single bottle cap is a steaming bath beside a turntable as wide as a fly arena.
+- Dim red spill meets pale steam and a hard strip of light over the mat.
+- Repeat dark circles, coiled cables and triangular mirror shards.
+- Keep a still clear patch for the master amid the disorder around Longlegs.
+
+### 04 · Showdown and shutter
+
+- Hover on the rim looking across the spindle toward the crate latch.
+- The spindle is a pillar above concentric grooves that run under the fighters.
+- Warm daylight leaks in a shrinking strip under the freight shutter.
+- Dark vinyl rings surround a polished centre. A bright catch sits against dirty steel.
+- Leave clear negative space for the reversal, then reveal the fields in the gap.
+
+### 05 · Army room, both placements
+
+- Start behind a crate slat and look down the sixteen-body aisle from the packing strap.
+- A single buckle is a balcony. Stacked timber ribs disappear into depth.
+- Bright seams rake across the front ranks, with a dull haze in the distance.
+- Sour yellow wing highlights make a repeated pattern over dark bodies and violet freight marks.
+- One impatient wave moves toward the opening. Keep the outside address out of frame.
+
+### 06 · Food crops
+
+- Look south through the loading gap toward fruit beds and vegetable rows.
+- A berry fills the near corner while the hub of an irrigation wheel cuts the horizon.
+- Sunlight returns after the dark club. Droplets throw small white flashes.
+- Green parallel rows meet red fruit and the purple stamp on a waiting bin.
+- Hold the view long enough to connect this harvest to the fields glimpsed at the park.
+
+### 07 · Proposed ferry landing
+
+- Skim north beside a rope toward a life ring on the dock.
+- A single strand of the rope forms a ridge several bodies high.
+- Broken lake reflections climb the wet boards.
+- The orange loop cuts a clean circle through blue water and vertical reeds.
+- Make the spray feel playful until it fills the opening.
+
+### 08 · Proposed rim culvert
+
+- Look down the return pipe toward the split in the grille.
+- A bolt head offers a landing above a narrow run of water.
+- Slotted sun from the crater edge stops halfway down the tube.
+- Rust bars, pale concrete rings and green seams lead toward the dark end.
+- A quiet sheltered alternative with one worrying vibration underfoot.
+
 ## Map recipe
 
 [City.json](City.json) stores board X/Y, label, landmark and W/H/D for each site. Route rows give endpoints, class, guide and interactive length. Run `python Tests/World/check_city.py --write` then `python Tests/World/check_city.py`. The map has no runtime dependency or registered mission IDs. P3-CITY-01, original ATLAS planning diagram with ChatGPT/Codex, January 2, 2027. Python 3.12 draws [City.svg](City.svg) from local data with vector primitives and system text. No imported assets.

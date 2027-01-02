@@ -613,13 +613,16 @@ internal static class Program
     private static void WriteTrace(string path)
     {
         static float[] V(Vector3 v) => new[] { v.X, v.Y, v.Z }.Select(x => MathF.Round(x, 3)).ToArray();
+        static IEnumerable<float> Creatures(CourseSample sample) => sample.Creatures == null
+            ? Array.Empty<float>()
+            : new float[] { sample.Locked, sample.Candidate }.Concat(sample.Creatures.SelectMany(V));
         File.WriteAllText(path, JsonSerializer.Serialize(FlightCameraCourse.Stations.Select(s => new
         {
             name = s.Name,
             boxes = s.Boxes.Select(b => V(b.Center).Concat(V(b.Size)).Append(b.Yaw)),
             frames = Run(s, 60f).Select(f => V(f.Pose.Position)
                 .Concat(new[] { f.Pose.Yaw, f.Pose.Pitch, f.Pose.FieldOfView, f.Pose.SubjectVisibility }.Select(x => MathF.Round(x, 2)))
-                .Concat(V(f.Input.Pivot)).Concat(f.Input.TrackTarget.HasValue ? V(f.Input.TrackTarget.Value) : Array.Empty<float>()))
+                .Concat(V(f.Input.Pivot)).Concat(Creatures(s.Sample(f.Time))))
         })));
     }
 

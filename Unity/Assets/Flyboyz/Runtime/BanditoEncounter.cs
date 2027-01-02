@@ -20,6 +20,9 @@ namespace Flyboyz.Runtime
         private EnemyWaves waves;
         private Vector3[] anchors;
         private bool spawning;
+        internal bool RecoverStrays { get; set; }
+        private float[] inaccessible;
+        private float landing;
         public int Wave => waves == null ? 0 : waves.Index + 1;
         public int Remaining => waves?.Remaining ?? 0;
         public bool Cleared => !spawning && waves != null && waves.Cleared;
@@ -74,6 +77,7 @@ namespace Flyboyz.Runtime
             room = bounds;
             anchors = (Vector3[])spawnPoints.Clone();
             waves = plan;
+            if (RecoverStrays) inaccessible = new float[anchors.Length];
             group = brain;
             pilot.PoseReset += Restart;
             Restart();
@@ -93,12 +97,15 @@ namespace Flyboyz.Runtime
         private void LateUpdate()
         {
             if (!spawning) return;
+            if (RecoverStrays && waves.Remaining > 0) Recover(Time.deltaTime);
             if (waves.Remaining == 0)
             {
                 // Score KOs immediately. Give the last thrown bodies time to finish
                 // their sweeps before clearing the room or exposing a new wave.
-                foreach (var enemy in enemies)
-                    if (enemy != null && enemy.IsThrown) return;
+                landing += Time.deltaTime;
+                if (!RecoverStrays || landing < 2)
+                    foreach (var enemy in enemies)
+                        if (enemy != null && enemy.isActiveAndEnabled && enemy.IsThrown) return;
                 RemoveEnemies();
                 group.Reset();
                 if (!waves.Advance())
@@ -116,6 +123,48 @@ namespace Flyboyz.Runtime
                 if (Vector3.Distance(at, transform.position) < 1.2f) continue;
                 Spawn(at, waves.Index, enemies.Count);
                 if (enemies.Count == waves.Remaining) break;
+            }
+        }
+
+        // Opening arenas have open sight lines. Bring an unreachable foe back to
+        // a spare surveyed point without resetting its health or awarding a KO.
+        private void Recover(float dt)
+        {
+            const int world = 1 << 6;
+            const QueryTriggerInteraction ignore = QueryTriggerInteraction.Ignore;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                var enemy = enemies[i];
+                if (enemy == null || !enemy.isActiveAndEnabled || enemy.IsKnockedOut)
+                {
+                    waves.KnockOut(waves.Index, i); // idempotent even after a normal KO
+                    continue;
+                }
+                Vector3 here = enemy.transform.position;
+                if (!room.Contains(transform.position) || enemy.IsThrown || enemy.IsSnared ||
+                    (room.Contains(here) && !Physics.CheckSphere(here, .25f, world, ignore) &&
+                    !Physics.Linecast(transform.position, here, world, ignore)))
+                {
+                    inaccessible[i] = 0;
+                    continue;
+                }
+                inaccessible[i] += dt;
+                if (inaccessible[i] < 2) continue;
+                foreach (var at in anchors)
+                {
+                    if (Vector3.Distance(at, transform.position) < 2 ||
+                        Physics.CheckCapsule(at - Vector3.up * .175f, at + Vector3.up * .385f, .54f, world, ignore) ||
+                        Physics.Linecast(transform.position, at, world, ignore)) continue;
+                    bool free = true;
+                    foreach (var other in enemies)
+                        if (other != null && other != enemy && !other.IsKnockedOut &&
+                            Vector3.Distance(other.transform.position, at) < 1.9f) { free = false; break; }
+                    if (!free) continue;
+                    enemy.transform.position = at;
+                    enemy.Velocity = Vector3.zero;
+                    inaccessible[i] = 0;
+                    break;
+                }
             }
         }
 
@@ -151,6 +200,8 @@ namespace Flyboyz.Runtime
                     Destroy(enemy.gameObject);
                 }
             enemies.Clear();
+            landing = 0;
+            if (inaccessible != null) Array.Clear(inaccessible, 0, inaccessible.Length);
         }
 
         private void OnDisable() => StopFight();

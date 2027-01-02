@@ -30,6 +30,11 @@ Check(flood.Level == -122.5f);
 flood.Step(flood.Pocket,flood.Pocket,10,false);
 Check(flood.Level == -121);
 Vector3 a = new Vector3(-65,-62,29), b = new Vector3(-65,-62,33);
+flood.Retry();
+Check(!flood.AllowsVeteran(a,b) && !flood.AllowsVeteran(b,a));
+Check(flood.AllowsVeteran(a,a - Vector3.UnitZ));
+flood.Step(a,a,1,false);
+Check(flood.AllowsVeteran(a,b));
 EscapeHit Fan(double wait, double duration)
 {
     flood.Retry();

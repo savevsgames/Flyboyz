@@ -162,6 +162,10 @@ namespace Flyboyz.Core
                    Axis(a.Z, d.Z, lo.Z, hi.Z, ref enter, ref exit);
         }
 
+        // Squad catch-up can bypass scenery but must wait for the same green signal.
+        public bool AllowsVeteran(Vector3 from, Vector3 to) =>
+            FanClear || !Sweep(from, to, fanMin, fanMax, out _, out _);
+
         // Return a latched failure. Drift is a displacement for the motor's collision sweep.
         public EscapeHit Step(Vector3 from, Vector3 to, double dt, bool hazardsPaused)
         {

@@ -13,6 +13,12 @@ namespace Flyboyz.Presentation.Characters.Editor
         public string[] bones;
         public float[] hover_body_size_w_d_h;
 
+        /// <summary>Soles below PlayerRoot when he stands.</summary>
+        public float floor;
+
+        /// <summary>Looping clips that keep a boot on the floor throughout.</summary>
+        public string[] on_floor;
+
         [Serializable]
         public sealed class MaterialEntry
         {

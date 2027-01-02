@@ -9,14 +9,14 @@ January 1, 2027 · Planning baseline · [PR #1](https://github.com/savevsgames/F
 | Planning and design | Astra | PR #1 merged | [design](GameDesign.md) and [architecture](Architecture.md) |
 | P0 / F0 | Fable | First playable build: Bootstrap has the flight controller, camera, mouse and keyboard, animated kid and a practice course | [Controls and test results](UnitySetup.md#flying-in-bootstrap). Next: Greg flies it |
 | F2 camera | Fable | In Bootstrap, following real flight with mouse look | Tune by hand with mouse and gamepad and capture tube footage |
-| P0 / P1 | Astra | Flight controller merged and tested against Unity collision. Open flaw: crossing the seam in a long wall face can lift or drop him by up to about 1 unit | Fix the wall bob, then confirm with the PlayMode wall-slide test |
-| F1 | Fable | Kid flies with matching hover, cruise, boost, climb, dive, bank and brake clips | Walk, walking take-off and landing are in the [character notes](../Art/Characters/README.md). Connect them once movement reports when he is on the floor |
+| P0 / P1 | Astra | Flight controller merged and tested against Unity collision. The wall seam is fixed (#13) and walking, landing and slopes are in (#14) | Settle the stamina rules for boost |
+| F1 | Fable | Kid flies, stands, walks, takes off, lands and glides near the floor with matching clips. W and S follow the look direction | Greg flies it. Then connect kicks, punches and launches |
 | P3 / P4 | Astra | Ready for independent fixtures | Route validation and repeatable scan event |
-| Gate A | Fable | Pending | [Acceptance record](Acceptance.md) for integrated candidate |
+| Gate A | Fable | Passed at 7c6ccca, promoted in PR #16 | [Acceptance record](Acceptance.md) |
 
-Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for dates. There are no production assets yet, and no playtest has been recorded.
+Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for dates. There are no production assets yet. Feedback from play is in [playtests](Playtests.md).
 
-**P1 follow-up.** The wall correction landed in #13. Walking, landing and slope support are in #14 with [Unity regression checks](Flight.md#walking-and-low-hover).
+**P1 follow-up.** The wall correction landed in #13. Walking, landing and slope support landed in #14 with [Unity regression checks](Flight.md#walking-and-low-hover).
 
 ## Handoff format
 

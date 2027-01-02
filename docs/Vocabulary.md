@@ -25,8 +25,9 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 
 | Request or state | Owner and result | Presentation |
 | --- | --- | --- |
-| Gameplay/Move and Gameplay/Climb | Runtime creates a camera-relative wish. Core computes flight. Positive climb means up. | Use clip FlyForward or clip Climb according to motion. |
+| Gameplay/Move and Gameplay/Climb | Runtime creates a camera-relative wish. Core computes flight. Positive climb means up. Climb has no key: Presentation adds it from the look direction while moving forward or back. | Use clip FlyForward or clip Climb according to motion. |
 | Gameplay/Boost | A held request for increased speed, even when stationary | Clip Boost and module WingBlur describe visible fast motion. |
+| Gameplay/LowHover | A held request to stay in near-ground hover. Runtime settles him to the floor and caps his speed. Climb and Boost take priority. | Clips GroundGuard, GroundForward, GroundBack, GroundLeft and GroundRight, facing the camera heading |
 | Gameplay/Strike | Combat selects and resolves one technique | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
 | Gameplay/Counter or Gameplay/Evade | Combat tests timing | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |

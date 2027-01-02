@@ -18,7 +18,8 @@ namespace Flyboyz.Runtime
         public string Objective => mission.Step switch
         {
             BasketStep.Spot => "Get within seven units of the fruit fly.",
-            BasketStep.Chase => "Stay close. Catch it when it stops under the basket.",
+            BasketStep.Chase => "Stay on its tail or cut it off before the last turn.",
+            BasketStep.Hidden => "It hid! Leave the basket and close in on its last position.",
             BasketStep.Drop => "Get within six units and press E to drop the basket!",
             BasketStep.Caught => "Approach the basket and press E to question the fruit fly.",
             BasketStep.Questions => "Find out where the supplies are going.",
@@ -62,6 +63,7 @@ namespace Flyboyz.Runtime
 
         public void Refresh()
         {
+            fly.gameObject.SetActive(mission.Step != BasketStep.Hidden);
             fly.position = Target;
             basket.position = World(mission.Basket) + Vector3.up * (mission.Captured ? 0 : Lift);
         }
@@ -74,6 +76,7 @@ namespace Flyboyz.Runtime
             mission.Tick(Time.deltaTime, Point(transform.position), clear, interact);
             Vector3 delta = Target - before;
             if (delta.sqrMagnitude > .00001f) fly.rotation = Quaternion.LookRotation(delta);
+            fly.gameObject.SetActive(mission.Step != BasketStep.Hidden);
             fly.position = Target;
             Vector3 goal = World(mission.Basket) + Vector3.up * (mission.Captured ? 0 : Lift);
             basket.position = Vector3.MoveTowards(basket.position, goal, DropSpeed * Time.deltaTime);

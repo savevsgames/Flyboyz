@@ -45,11 +45,52 @@ session.Retry();
 Check(chase.Step == BasketStep.Spot && chase.Target == spot, "retry chase");
 chase.Tick(.1f, spot, true, false);
 
+// A stationary pilot cannot trigger a drop even after alerting the fly.
+for (int i = 0; i < 900; i++) chase.Tick(1f / 60, chase.Basket, true, true);
+Check(chase.Step == BasketStep.Hidden, "basket camper");
+Vector3 hiding = chase.Target;
+chase.Tick(1, hiding, false, true);
+Check(chase.Step == BasketStep.Hidden && chase.Target == hiding, "cannot flush through a wall");
+chase.Tick(.1f, hiding, true, false);
+Check(chase.Step == BasketStep.Chase, "reacquire");
+chase.Tick(BasketMission.LoseSeconds, hiding, false, false);
+Check(chase.Step == BasketStep.Hidden, "lost sight");
+session.Retry();
+Check(chase.Step == BasketStep.Spot && chase.Target == spot, "hidden retry");
+
+// The last corner deliberately falls inside the grace period. A camper cannot
+// exploit that period, while an overtaking pilot can intercept and force the dive.
+BasketMission Straight()
+{
+    var ledger = new CampaignProgress();
+    ledger.Advance(5, RescueCheckpoint.Regrouped);
+    var test = new MissionSession(ledger, rooms, survey);
+    test.ClearAmbush();
+    test.ReachSurface(MissionSession.Return);
+    var fly = test.BeginBasket(new[] { Vector3.Zero, Vector3.UnitX * 12, Vector3.UnitX * 24 });
+    fly.Tick(.01f, Vector3.Zero, true, false);
+    return fly;
+}
+var camper = Straight();
+camper.Tick(1, camper.Basket, true, false);
+camper.Tick(.01f, camper.Basket - Vector3.UnitX * BasketMission.Reach, true, true);
+Check(camper.Step == BasketStep.Hidden, "basket edge cannot force the final dive");
+var cutoff = Straight();
+for (int i = 0; i < 25; i++) cutoff.Tick(.1f, Vector3.UnitX * Math.Min(16, i * 1.6f), true, false);
+Check(cutoff.Step == BasketStep.Drop, "overtake and cut off");
+cutoff.Tick(.1f, Vector3.UnitX * 20, true, true);
+Check(cutoff.Captured, "cutoff catch");
+
+// Follow with a quarter-second reaction delay, including turns on the return loop.
+chase.Tick(.1f, spot, true, false);
 void RunToBasket()
 {
+    var trail = Enumerable.Repeat(chase.Target, 15).ToArray();
     for (int i = 0; i < 1200 && chase.Step == BasketStep.Chase; i++)
     {
-        chase.Tick(1f / 60, chase.Target, true, true);
+        Vector3 behind = trail[i % trail.Length];
+        trail[i % trail.Length] = chase.Target;
+        chase.Tick(1f / 60, behind, true, true);
         foreach (var part in park)
         {
             Vector3 gap = Vector3.Abs(chase.Target - part.at) - part.half;
@@ -107,4 +148,4 @@ try
     Check(loaded.BeginBasket().Step == BasketStep.Complete && loaded.Finished, "persistent completion");
 }
 finally { File.Delete(slot); File.Delete(slot + ".bak"); }
-Console.WriteLine("Basket chase, geometry, miss, capture, questions, skip and save recovery passed.");
+Console.WriteLine("Basket pursuit, cutoff, camping, hiding, geometry, miss, capture, questions, skip and save recovery passed.");

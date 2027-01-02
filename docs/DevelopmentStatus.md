@@ -22,3 +22,7 @@ Use [work packages](WorkPackages.md) for ownership and [roadmap](Roadmap.md) for
 ## Handoff format
 
 At a milestone or ownership change, record the branch and commit, passed and pending checks, open risks, next ready package and [asset IDs](Assets.md). Keep personal files and credentials out of reports.
+
+## January 2 · Opening integration · ASTRA
+
+The astra/p6-opening-scene branch joins the intact, rescue and settled layouts with the park, campaign and controls. See [Opening scene verification](OpeningScene.md). The cloud route and save tests exercise both layout choices. Unity generation, PlayMode and the physical flight remain pending. Keep Training as the default.

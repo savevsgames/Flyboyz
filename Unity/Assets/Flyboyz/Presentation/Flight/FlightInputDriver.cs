@@ -19,6 +19,7 @@ namespace Flyboyz.Presentation.Flight
 
         private InputAction slowTime, openMenu;
         private GameMenu menu;
+        private OpeningDirector opening;
         private readonly LowHoverToggle hover = new LowHoverToggle();
         private readonly ZoneAim aim = new ZoneAim();
         private Targetable aimed;
@@ -44,6 +45,7 @@ namespace Flyboyz.Presentation.Flight
 
         private void OnEnable()
         {
+            opening = flight.GetComponent<OpeningDirector>();
             map = controls.FindActionMap("Gameplay", true);
             move = map.FindAction("Move", true);
             look = map.FindAction("Look", true);
@@ -148,6 +150,16 @@ namespace Flyboyz.Presentation.Flight
                 menu.Open();
             }
 
+            if (opening != null)
+            {
+                opening.Controls(map, menu.IsOpen, Paused);
+                if (opening.BlockInput)
+                {
+                    flight.SetIntent(Vector2.zero, 0f, false);
+                    return;
+                }
+            }
+
             if (Paused)
             {
                 // Zero has to be sent too, or he keeps the last command.
@@ -172,7 +184,7 @@ namespace Flyboyz.Presentation.Flight
             }
 
             // Temporary test key, so it is not in the action map. Remove with real checkpoints.
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+            if (opening == null && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {
                 flight.RequestSpawn(startPosition);
             }
@@ -241,7 +253,7 @@ namespace Flyboyz.Presentation.Flight
         {
             Targeting.Clear();
             StopHover();
-            rig.Snap(startYaw);
+            rig.Snap(opening != null ? opening.SpawnYaw : startYaw);
         }
 
         private void SetPaused(bool paused)

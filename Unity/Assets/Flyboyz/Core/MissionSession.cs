@@ -1,0 +1,81 @@
+using System;
+using System.Numerics;
+using static Flyboyz.Core.OpeningMission;
+
+namespace Flyboyz.Core
+{
+    // One campaign ledger and one passage shared with the level adapter.
+    public sealed class MissionSession
+    {
+        public readonly OpeningMission Mission;
+        public readonly CampaignProgress Progress;
+        public readonly OpeningTriggers Triggers;
+        public readonly FloodEscape Flood;
+        public OpeningDialogue Dialogue { get; private set; } = new OpeningDialogue();
+        public bool MenuOpen { get; set; }
+        public bool Paused => MenuOpen || Dialogue.HazardsPaused;
+        public event Action Changed;
+        public const string Surface = "event.opening.surface";
+        public bool Finished => Progress.HasSeen(Surface);
+        public static readonly Vector3 Start = new Vector3(-205,22,-40);
+        public static readonly Vector3 Return = new Vector3(-166,14,74);
+
+        public MissionSession(CampaignProgress progress, OpeningRooms rooms, FloodSurvey survey)
+        {
+            Progress = progress;
+            var step = (OpeningStep)progress.OpeningStep;
+            Mission = new OpeningMission(new OpeningSnapshot(step, progress.Checkpoint,
+                step > OpeningStep.Training || progress.HasSeen(Briefing),
+                step > OpeningStep.Ceremony || progress.HasSeen(Ceremony)));
+            Triggers = new OpeningTriggers(Mission, rooms);
+            Triggers.Fired += Record;
+            Flood = new FloodEscape(Mission.Passage, survey);
+        }
+
+        private void Record(string id)
+        {
+            if (!Progress.Advance((int)Mission.Step, Mission.Passage.Checkpoint))
+                throw new InvalidOperationException("Opening cannot rewind its save");
+            if (!Progress.MarkOnce(id)) return;
+            Dialogue.Begin(id);
+            Changed?.Invoke();
+        }
+
+        public void Applied(RescueCheckpoint checkpoint, bool restoring)
+        {
+            if (restoring || checkpoint != Mission.Passage.Checkpoint) return;
+            if (checkpoint == RescueCheckpoint.Rescued) Record(Extract);
+            if (checkpoint == RescueCheckpoint.Regrouped) Record(Reunion);
+        }
+
+        public bool Spend(Talent talent)
+        {
+            if (!MenuOpen || !Progress.Spend(talent)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public void ReachSurface(Vector3 at)
+        {
+            if (!Paused && !Finished && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped &&
+                Vector3.DistanceSquared(at, Return) <= 16) Record(Surface);
+        }
+
+        public Vector3 Retry()
+        {
+            Dialogue = new OpeningDialogue();
+            var pocket = Flood.Retry();
+            if (Finished) return Return;
+            return Mission.Objective switch
+            {
+                Arrival => Start,
+                Scan => new Vector3(31,-14,0),
+                Briefing => new Vector3(5,-14,0),
+                Training => new Vector3(20,-76,43),
+                Ceremony => new Vector3(12.5f,-117,-55),
+                Seal => new Vector3(12.5f,-117,-58),
+                _ => pocket
+            };
+        }
+    }
+}

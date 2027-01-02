@@ -63,6 +63,7 @@ namespace Flyboyz.Runtime
 
         private CharacterController body;
         private NVec heading = NVec.UnitZ;
+        internal NVec Heading => heading;
         private NVec wish;
         private bool boost, lowHover;
         private readonly FlightGround ground = new FlightGround();
@@ -232,6 +233,7 @@ namespace Flyboyz.Runtime
             return true;
         }
 
+        public Vector3 CurrentDrift { get; set; }
         private void FixedUpdate()
         {
             if (pendingSpawn.HasValue)
@@ -260,6 +262,12 @@ namespace Flyboyz.Runtime
             }
 
             previous = current;
+            if (CurrentDrift.sqrMagnitude > 0)
+            {
+                body.Move(CurrentDrift);
+                previous = current = transform.position;
+                CurrentDrift = Vector3.zero;
+            }
             if (IsEvading)
             {
                 StepEvade();

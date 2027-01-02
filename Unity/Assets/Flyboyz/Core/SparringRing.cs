@@ -63,6 +63,8 @@ namespace Flyboyz.Core
             return Vector3.Clamp(goal, low, high);
         }
 
+        public Vector3 Clamp(Vector3 point) => Vector3.Clamp(point, low, high);
+
         public Vector3 Next(Vector3 current, Vector3 goal, float distance)
         {
             Vector3 delta = goal - current;

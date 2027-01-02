@@ -43,22 +43,38 @@ namespace Flyboyz.Editor.Generation
         [MenuItem("Flyboyz/P3/Generate hangar and atrium")]
         public static void Generate()
         {
+            GeneratePair(Source, "room.shiter.hangar", "room.shiter.atrium", "Hangar", "Atrium", "SURVEY");
+        }
+
+        [MenuItem("Flyboyz/P3/Generate engineering and serum lab")]
+        public static void GenerateRescue()
+        {
+            GeneratePair("Assets/Flyboyz/Editor/Generation/RescueRooms.json",
+                "room.shiter.engineering", "room.shiter.serum_lab", "Engineering", "SerumLab", "RESCUE");
+        }
+
+        private static void GeneratePair(string path, string first, string second, string firstFolder,
+            string secondFolder, string label)
+        {
             if (EditorApplication.isPlayingOrWillChangePlaymode || LayerMask.NameToLayer("World") != 6)
                 throw new InvalidOperationException("Generate outside Play with World on layer 6.");
-            var source = AssetDatabase.LoadAssetAtPath<TextAsset>(Source);
-            if (!source) throw new FileNotFoundException(Source);
+            var source = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
+            if (!source) throw new FileNotFoundException(path);
             var rooms = JsonUtility.FromJson<Layout>(source.text).rooms;
-            if (rooms.Length != 2 || rooms[0].key != "room.shiter.hangar" || rooms[1].key != "room.shiter.atrium")
-                throw new InvalidDataException("Expected the hangar and atrium, in order.");
+            if (rooms.Length != 2 || rooms[0].key != first || rooms[1].key != second)
+                throw new InvalidDataException($"Expected {first} and {second}, in order.");
             foreach (var room in rooms) Validate(room);
             EnsureFolder("Assets/Flyboyz", "Generated");
             EnsureFolder("Assets/Flyboyz/Generated", "Survey");
             var palette = new Dictionary<string,Material>();
             foreach (var entry in Palette) palette.Add(entry.Key, Surface(entry.Key, entry.Value));
-            GenerateRoom(rooms[0], "Hangar", palette);
-            GenerateRoom(rooms[1], "Atrium", palette);
-            Debug.Log("P3 SURVEY PASS: both room prefabs verified.");
+            GenerateRoom(rooms[0], firstFolder, palette);
+            GenerateRoom(rooms[1], secondFolder, palette);
+            Debug.Log($"P3 {label} PASS: both room prefabs verified.");
         }
+
+        private static string Socket(string key) =>
+            key.StartsWith("anchor.", StringComparison.Ordinal) ? key : "socket." + key;
 
         private static void Validate(Room room)
         {
@@ -75,7 +91,7 @@ namespace Flyboyz.Editor.Generation
             foreach (var m in room.markers)
             {
                 Point(m.centre);
-                if (!names.Add("socket."+m.key) || Point(m.forward).sqrMagnitude != 1f)
+                if (!names.Add(Socket(m.key)) || Point(m.forward).sqrMagnitude != 1f)
                     throw new InvalidDataException(m.key);
             }
         }
@@ -106,7 +122,7 @@ namespace Flyboyz.Editor.Generation
                 }
                 foreach (var m in room.markers)
                 {
-                    var t = Child(group,"socket."+m.key);
+                    var t = Child(group,Socket(m.key));
                     t.localPosition = Point(m.centre) - origin;
                     var forward = Point(m.forward);
                     t.localRotation = Quaternion.LookRotation(forward, forward.y == 0 ? Vector3.up : Vector3.forward);
@@ -128,7 +144,7 @@ namespace Flyboyz.Editor.Generation
                 }
                 foreach (var m in room.markers)
                 {
-                    var t = shell.Find("socket."+m.key);
+                    var t = shell.Find(Socket(m.key));
                     if (!t || t.localPosition != Point(m.centre)-origin || t.forward != Point(m.forward)
                         || t.GetComponents<Component>().Length != 1)
                         throw new InvalidDataException(m.key);

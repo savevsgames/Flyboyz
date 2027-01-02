@@ -6,7 +6,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 | --- | --- |
 | `presets/*.json` | Proportions and equipment. `defaults.json` lists every parameter. |
 | `generator/flygen.py` | Primitives, skeleton, body parts and equipment modules |
-| `generator/poses.py` | Poses as limb directions, 65 clips, travel, launch, throw and foot data, wing and scarf motion |
+| `generator/poses.py` | Poses as limb directions, 72 clips and 3 drafts, travel, launch, throw and foot data, wing and scarf motion |
 | `generator/check.py`, `build.py` | Checks, FBX export, FBX re-import comparison including motion, manifest |
 | `generator/review.py` | Renders `review/` |
 | `../../Unity/Assets/Flyboyz/Presentation/Characters/Kid/Kid.fbx` | Generated model, written where Unity imports it. Do not edit by hand. |
@@ -82,11 +82,25 @@ Sheet: [grab and throw](review/grab_and_throw.jpg).
 | `ThrowBack` | Over his head, then he flips upright | Release 0.32 |
 | `Grabbed` | The held actor, struggling. Loops. Follow with `Knockback` once thrown. | |
 | `EvadeRoll`, `EvadeRollLeft` | Roll right or left | 0.60 s |
-| `EvadeBackflip` | Dodge backwards | 0.60 s |
+| `EvadeBackflip`, `EvadeForward` | Dodge backwards or forwards | 0.60 s |
 
 - **Carry what he holds.** In `throws`, `hands_path` lists `[time, x, y, z]`, the point between his hands from PlayerRoot every 0.02 s until `release`. Keep the held body's near side on that point, not its centre, or it will overlap him. In `GrabHold` use the first entry.
 - **Let go at `release`** and send the body along `away`, relative to his heading. The clips do not turn him, so a side throw leaves him facing the way he was.
 - If the grab misses, cross-fade from `GrabReach` to `Guard` after 0.22 s.
+
+## Blocking, parrying and attacks you can read
+
+Sheet: [block and parry](review/block_and_parry.jpg). Agreed with Astra on issue 18. The kid and the sparring partner both carry these. All are hover poses.
+
+| Clip | Use | Timing |
+| --- | --- | --- |
+| `Parry` | One arm sweeps the blow aside. A press starts it at once | Arm out from 0.12 to 0.25 of 0.50 s |
+| `Block` | Held guard, forearms crossed. Loops. Cross-fade from `Parry` at 0.25 s over 0.10 while the button stays down | |
+| `BlockHit` | Rocked back by a blocked blow. Return to `Block` | Starts at contact, 0.35 s |
+| `Parried` | The attacker, arm knocked wide and chest open | Starts at contact. Open from 0.10 to 0.60 of 0.90 s |
+| `AttackPunch`, `AttackKick` | A slow attack. Listed in `moves` like a strike | Wind-up held from 0.20 to 0.55, contact 0.70, open until 1.00 of 1.20 s |
+
+`StrikeHighPunch`, `StrikeLowPunch` and `StrikeLowKick` are posed in the generator for a later aim trial. `DRAFTS` keeps them out of the exports and the name registry.
 
 ## Perching and launching
 
@@ -155,7 +169,7 @@ Greg approved these as a starting point on January 1, 2027. Sheet: [squad](revie
 - **Readability.** Helmet stripe and scarf read from behind at 5 units with a 60 degree lens, on light and dark ([actual size](review/chase_camera_actual_size.png)). In fast forward flight the wings cover part of the helmet from directly behind.
 - **Wings.** A plain up-and-down flap cut through the helmet. Leaning the stroke back with body pitch fixed it. Worst remaining contact with helmet, head, arms or legs is 14% of a clip's frames. Wings cross the scarf tails in most clips, which needs runtime scarf motion.
 - **Martial arts.** Every strike lands within 13 degrees of its travel direction for the kid, and the check fails above 25 for any preset.
-- **Shared rig.** Dad, the four veterans and the sparring partner pass the same checks on all 65 clips with no per-character fixes ([sheet](review/squad.jpg)).
+- **Shared rig.** Dad, the four veterans and the sparring partner pass the same checks on every clip with no per-character fixes ([sheet](review/squad.jpg)).
 
 ## Unity
 

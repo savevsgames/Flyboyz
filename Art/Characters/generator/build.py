@@ -74,12 +74,12 @@ def inspect(name):
         "loops": [c for c in used(p) if poses.CLIPS[c][0]],
         "materials": [{"name": m.name, "rgba": [*flygen.MATERIALS[m.name][0], flygen.MATERIALS[m.name][2]], "roughness": flygen.MATERIALS[m.name][1]}
                       for m in sorted({m for o in obs.values() for m in o.data.materials}, key=lambda m: m.name)],
-        "moves": moves, "launches": launches, "throws": throws, "assist": poses.ASSIST,
+        "moves": {c: m for c, m in moves.items() if c not in poses.DRAFTS}, "launches": launches, "throws": throws, "assist": poses.ASSIST,
         "walk": {"speed": round(poses.walk_speed("walk", p["body_length"]), 3), "run_up_speed": round(poses.walk_speed("run", p["body_length"]), 3),
                  "step_times": [0, poses.STEP / 2], "take_off_release": .44, "landing_touch": .16},
         "feet_path": feet_path, "grounded": poses.GROUNDED,
         "floor": round(-poses.floor(rig), 4),
-        "on_floor": [c for c, keys in poses.GROUNDED.items() if keys == [(0, 1)] and c in used(p) and poses.CLIPS[c][0]], "wing_contact_share": {c: v for c, v in contacts.items() if v}, "checks": tests,
+        "on_floor": [c for c, keys in poses.GROUNDED.items() if keys == [(0, 1)] and c in used(p) and poses.CLIPS[c][0]], "wing_contact_share": {c: v for c, v in contacts.items() if v and c not in poses.DRAFTS}, "checks": tests,
     }
     return p, rig, obs, info
 
@@ -108,7 +108,7 @@ def drop_still_curves():
 
 def used(p):
     """The clips a character carries. A preset can name the few it needs, so a minor part stays a small file."""
-    return p["clips"] or list(poses.CLIPS)
+    return p["clips"] or [c for c in poses.CLIPS if c not in poses.DRAFTS]
 
 
 def motion(rig, actions, names, start=0):

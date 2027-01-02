@@ -35,6 +35,12 @@
     "Knockback",
     "KnockbackImpact",
     "Grabbed",
+    "Block",
+    "BlockHit",
+    "Parry",
+    "Parried",
+    "AttackPunch",
+    "AttackKick",
     "TakeOff",
     "Land"
   ]

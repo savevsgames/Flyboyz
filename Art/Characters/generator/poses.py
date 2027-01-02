@@ -374,7 +374,7 @@ CLIPS = {
     "Hurt": (False, [(0, "hover"), (.08, "hurt"), (.30, "hurt"), (.70, "hover")]),
     "Block": (True, [(0, "block"), (1, "block")]),
     "BlockHit": (False, [(0, "block"), (.06, "block_hit"), (.14, "block_hit"), (.35, "block")]),
-    "Parry": (False, [(0, "block"), (.05, "parry_in"), (.12, "parry_out"), (.25, "parry_out"), (.50, "guard")]),
+    "Parry": (False, [(0, "guard"), (.05, "parry_in"), (.12, "parry_out"), (.25, "parry_out"), (.50, "guard")]),
     "Parried": (False, [(0, "guard"), (.08, "parried"), (.60, "parried"), (.90, "guard")]),
     "StrikeHighPunch": (False, [(0, "guard"), (.10, "punch_wind"), (.18, "highpunch_hit"), (.30, "highpunch_hit"), (.55, "guard")]),
     "StrikeLowPunch": (False, [(0, "guard"), (.10, "punch_wind"), (.18, "lowpunch_hit"), (.30, "lowpunch_hit"), (.55, "guard")]),
@@ -382,6 +382,9 @@ CLIPS = {
     "AttackPunch": (False, [(0, "guard"), (.20, "attack_punch_wind"), (.55, "attack_punch_wind"), (.70, "punch_hit"), (.95, "punch_hit"), (1.2, "guard")]),
     "AttackKick": (False, [(0, "guard"), (.20, "attack_kick_wind"), (.55, "attack_kick_wind"), (.70, "attack_kick_hit"), (.95, "attack_kick_hit"), (1.2, "guard")]),
 }
+
+# Posed and checked, but not exported until the aimed strikes are agreed.
+DRAFTS = {"StrikeHighPunch", "StrikeLowPunch", "StrikeLowKick"}
 
 # Travel for gameplay to apply. The clips stay in place: whoever owns PlayerRoot moves it.
 # toward: direction of the target from him, as (right, up, forward). tip: bone that lands the blow.

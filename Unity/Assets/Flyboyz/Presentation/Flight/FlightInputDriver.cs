@@ -74,6 +74,7 @@ namespace Flyboyz.Presentation.Flight
             pose = flight.GetComponent<FlightAnimator>();
             Targeting = flight.GetComponent<TargetLock>();
             if (Targeting == null) Targeting = flight.gameObject.AddComponent<TargetLock>();
+            if (!flight.TryGetComponent<FlightSounds>(out _)) flight.gameObject.AddComponent<FlightSounds>();
             RegisterCourseTargets();
             pause = map.FindAction("Pause", true);
             lockTarget = map.FindAction("LockTarget", true);

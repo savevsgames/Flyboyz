@@ -56,6 +56,7 @@ namespace Flyboyz.Runtime
         private readonly List<PracticeEnemy> occupants = new List<PracticeEnemy>();
         private PracticeEnemy observer;
         private int warned, alert;
+        public bool Noticed => detectionEnabled && alert > 0;
 
         private bool Engaged(PracticeEnemy enemy) => !detectionEnabled || enemy.Awareness.Alert;
 

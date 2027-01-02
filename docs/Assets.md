@@ -90,3 +90,13 @@ Original temporary fly paper reel and line by ASTRA with ChatGPT/Codex. Unity 60
 Original temporary curtain rail study by ASTRA with ChatGPT/Codex. Unity 6000.7.1f1 menu generator CurtainRailScene copies the internal Bootstrap setup, adds the project's Kid prefab at adult scale for Dad and places a point light. Output is Assets/Flyboyz/Scenes/CurtainRail.unity and associated metadata. CurtainRailSpy.BuildStudy uses built-in Unity cubes, spheres, capsules, a cylinder, project pipeline default material and property blocks to stand in for the rail, three curtain folds, wallpaper, table, paper and the two people. Dimensions and sightlines are fixed by RailSpy and BuildStudy. No seed or imported media. Original DRAFT subtitles in the project GUI, no recording or score. Prototype only, pending Unity review and Atlas's home. Disclose AI assistance.
 
 **Practice needle and nunchucks · ASTRA · 2027-01-02.** Original Flyboyz stand-ins assembled with Unity primitives in PilotWeaponry.Display using ChatGPT/Codex and the project's own weapon descriptions. No new external art, animation files or dependencies.
+
+### P2-SFX-01 · ASTRA · 2027-01-02 · Original prototype pending listening review
+
+Flight and combat cues for Flyboyz. ASTRA authored the procedural C# generator with ChatGPT/Codex for this project. The generator revision is the source in this commit. Unity 6000.7.1f1 creates 24 kHz mono clips in memory only. Source paths relative to Unity/Assets/Flyboyz are Core/FlightSoundBank.cs and Runtime/FlightSounds.cs.
+
+- Wings uses a half-second periodic 196 Hz fundamental with harmonics and flutter. Pitch follows speed relative to cruise.
+- Light and Heavy are descending impacts. Block and Parry use damped noise and ringing partials. Warning and Alert use swept pulses. SlowIn, SlowOut and Throw combine filtered noise with sweeps or swells. Reel uses a pulsed ratchet. The noise generator starts at 1701 plus the cue index.
+- No recordings, imported samples, external assets, music or new dependencies. Original project material for source, game and trailer. Disclose AI assistance and Unity as part of project credits. Verify levels and the sound of the loop in Unity and on Windows before release.
+
+Run `dotnet run --project Tests/FlightSounds -c Release` for deterministic render, signal level, seam and speed checks. In Play Mode run `WingPitchContactAndMuteShareOneMix`, then use F2 practice to check the warnings, impacts and throws, F7 to test alerts, 4 for the reel, and left Ctrl on a lock for both Fly Time transitions. F11 toggles persistent mute independent of the linear `Flyboyz.Volume` preference.

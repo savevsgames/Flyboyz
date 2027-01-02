@@ -23,6 +23,8 @@ namespace Flyboyz.Runtime
         private Bounds room;
         private bool shown = true, visible, won;
         private int mode;
+        public bool CurtainRound => mode == 2;
+        public Vector3 CurtainStart => start + Vector3.forward * 16;
         private PracticeWalker walker;
         private static readonly string[] Names = { "Partners", "Fruit flies", "Moth Assassins", "Squad vs Banditos", "Stiltz" };
 
@@ -92,6 +94,7 @@ namespace Flyboyz.Runtime
             moths.StopFight();
             support.enabled = follow.enabled = false;
             mode = choice;
+            centre.position = CurtainRound ? start + Vector3.forward * 12 : room.center;
             if (walker) { walker.gameObject.SetActive(false); Destroy(walker.gameObject); }
             if (mode == 4)
             {
@@ -105,7 +108,7 @@ namespace Flyboyz.Runtime
             won = false;
             foreach (var ally in team) ally.gameObject.SetActive(mode == 3);
             foreach (var partner in partners) partner.gameObject.SetActive(mode == 0);
-            pilot.RequestSpawn(start);
+            pilot.RequestSpawn(CurtainRound ? CurtainStart : start);
             if (mode == 1) combat.BeginSwarm(room);
             if (mode == 2) moths.Begin(room, centre);
             if (mode == 3)

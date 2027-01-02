@@ -64,7 +64,7 @@ namespace Flyboyz.Runtime
             {
                 pressure.Reset();
                 FinishAttack(false);
-                brokenUntil = Now + .90;
+                brokenUntil = Now + StrikeStyle.BrokenSeconds;
             }
             if (outcome == AttackOutcome.Hit) return false;
             StrikeDefended?.Invoke(kind, outcome);

@@ -6,6 +6,7 @@ namespace Flyboyz.Core
     public sealed class FlyTime
     {
         public const float FocusRate = .25f, PlayerRate = 1f, DrainPerSecond = .25f;
+        public bool RequiresLock { get; set; } = true;
         public bool Active { get; private set; }
         public float EnemyRate => Active ? FocusRate : 1;
         public event Action<bool> Changed;
@@ -19,7 +20,7 @@ namespace Flyboyz.Core
         {
             if (!held) mustRelease = false;
             if (held && !available) mustRelease = true;
-            bool next = held && locked && available && !mustRelease;
+            bool next = held && (!RequiresLock || locked) && available && !mustRelease;
             if (next == Active) return;
             elapsed = EnemyTime(now);
             origin = now;

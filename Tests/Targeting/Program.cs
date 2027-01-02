@@ -61,6 +61,18 @@ internal static class Program
             Check(attack.TakeContact(start + .55) == null && attack.TakeContact(start + .57) == "one" &&
                 attack.TakeContact(start + 1) == null, "one heavy contact");
         }
+        foreach (var clip in new[] { "HeavyPunch", "HeavyKick" })
+        {
+            bool punch = clip == "HeavyPunch";
+            double windup = punch ? .04 : .12;
+            double at = punch ? .20 : .28;
+            Check(StrikeApproach.TryPlan(Vector3.UnitZ * 6, .75f, clip, 0, at, .02f, out var travel) &&
+                travel.Offset(windup) == Vector3.Zero && travel.Offset(windup + .01).Z > 0 &&
+                Math.Abs(travel.Offset(at).Z - 4.7f) < .001f, "exported heavy travel");
+        }
+        var aimedPartner = new PracticeHealth();
+        Check(aimedPartner.Apply(StrikeKind.Punch, 0, StrikeStyle.AimBonus) &&
+            aimedPartner.Remaining == 2, "aim bonus once");
         var samples = new[] { At(0, 0, 10, 6), At(2, 0, 7, 3), At(0, 3, 9, 5) };
         var right = Vector2.UnitX;
         var up = Vector2.UnitY;

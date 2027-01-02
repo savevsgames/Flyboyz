@@ -29,7 +29,7 @@ namespace Flyboyz.Runtime
             if (TryGetComponent<PracticeEnemy>(out var enemy) && enemy.isActiveAndEnabled && enemy.Defends(kind, zone, weight))
                 return;
             Vector3 delta = Aim.position - origin;
-            Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward, zone == StrikeZone.None ? 0 : 1);
+            Impact?.Invoke(kind, delta.sqrMagnitude > 1e-8f ? delta.normalized : -transform.forward, zone == StrikeZone.None ? 0 : StrikeStyle.AimBonus);
             Hit?.Invoke(kind);
         }
     }

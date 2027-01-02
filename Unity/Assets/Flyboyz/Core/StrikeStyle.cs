@@ -22,6 +22,8 @@ namespace Flyboyz.Core
 
     public static class StrikeStyle
     {
+        public const int AimBonus = 1;
+        public const double BrokenSeconds = .90;
         public const string Id = "fly_kwan_do";
         private static StrikeRow Punch(string clip, double at = .18) => new StrikeRow(clip, StrikeKind.Punch, at);
         private static StrikeRow Kick(string clip, double at = .20) => new StrikeRow(clip, StrikeKind.Kick, at);

@@ -54,7 +54,7 @@ namespace Flyboyz.Runtime
         public double EnemyTime => Clock.EnemyTime(Time.timeAsDouble);
         internal bool TrySpendStamina(float cost)
         {
-            if (!stamina.TrySpend(cost, boostTuning)) return false;
+            if (!stamina.TrySpend(cost, boostTuning, HeavyStrike.RefillDelay)) return false;
             if (!stamina.Available && Clock.Active) Clock.Set(Time.timeAsDouble, true, true, false);
             return true;
         }

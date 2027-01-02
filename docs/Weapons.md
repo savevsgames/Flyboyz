@@ -4,9 +4,9 @@ OpeningDirector binds PilotWeaponry on the pilot to the same CampaignProgress an
 
 | Key | Gear | Light attack | Heavy cost |
 | --- | --- | --- | --- |
-| 1 | Unarmed | Existing Fly-Kwan-Do moves and assisted approaches | 20% |
+| 1 | Unarmed | Existing Fly-Kwan-Do moves and assisted approaches | ⅓ |
 | 2 | Toothpick splinter staff | Hits within 3.8 U of the pilot, including behind | 25% |
-| 3 | Dental floss with a pebble | Reaches 16 U, hits within 3 U of contact and throws 4 U | 30% |
+| 3 | Dental floss with a pebble | Reaches 16 U, hits within 1.25 U of contact with .55 s recovery and throws 4 U | 30% |
 | 4 | Fly paper reel | Snares a foe and lets the other end hook to a wall or a second foe | 18% |
 
 For a lesson, call `pilot.GetComponent<PilotWeaponry>().Teach(Weapon.Staff)` at Jackpot's safehouse beat, then use Weapon.Pebble before the swarm and Weapon.Reel before the resource site. These are later story beats. The opening grants none automatically. Replaying a lesson is harmless. Lessons persist as three event IDs in the current save format. Selection begins unarmed per load.

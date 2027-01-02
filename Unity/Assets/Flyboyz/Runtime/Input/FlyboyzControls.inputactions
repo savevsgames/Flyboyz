@@ -86,6 +86,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "LowHover",
+                    "type": "Button",
+                    "id": "6e2c0ad0-40cc-447e-9eda-312135495144",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -156,39 +165,6 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "SpaceCtrl",
-                    "id": "175e01e2-489e-4b16-a96b-85ce57b2f7f0",
-                    "path": "1DAxis",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Climb",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "negative",
-                    "id": "56cc5d58-4bb7-4587-ac51-1814038a413e",
-                    "path": "<Keyboard>/leftCtrl",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "KeyboardMouse",
-                    "action": "Climb",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "positive",
-                    "id": "bd8dfa9c-1dcb-408d-9692-ead6d5dc712c",
-                    "path": "<Keyboard>/space",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "KeyboardMouse",
-                    "action": "Climb",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
                     "name": "",
                     "id": "7fdab8ba-5de3-4fbc-9e68-211fa4fa3049",
                     "path": "<Keyboard>/leftShift",
@@ -251,6 +227,17 @@
                     "processors": "",
                     "groups": "KeyboardMouse",
                     "action": "Pause",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5bce14db-5d3c-46f9-b436-b294152405a9",
+                    "path": "<Keyboard>/leftAlt",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "LowHover",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

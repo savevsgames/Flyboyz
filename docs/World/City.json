@@ -19,8 +19,8 @@
       116
     ],
     "home": [
-      439,
-      337,
+      435,
+      472,
       "Kitchen",
       "Striped blind",
       80,
@@ -82,8 +82,8 @@
       196
     ],
     "capture": [
-      446,
-      456,
+      632,
+      472,
       "Fruit stall",
       "Inverted punnet",
       54,
@@ -102,8 +102,8 @@
     "ridge": [
       636,
       201,
-      "Ridge camp",
-      "Hanging flask",
+      "Lift yard",
+      "Stiltz",
       92,
       70,
       112
@@ -143,6 +143,15 @@
       112,
       54,
       104
+    ],
+    "attic": [
+      439,
+      337,
+      "Family home",
+      "White picket fence",
+      92,
+      46,
+      112
     ]
   },
   "routes": [
@@ -162,10 +171,24 @@
     ],
     [
       "lab",
+      "attic",
+      "main",
+      "White pickets",
+      148
+    ],
+    [
+      "attic",
+      "safehouse",
+      "main",
+      "Gutter to bleachers",
+      166
+    ],
+    [
+      "safehouse",
       "home",
       "main",
       "Dryer vents",
-      148
+      155
     ],
     [
       "home",
@@ -224,7 +247,7 @@
       162
     ],
     [
-      "lab",
+      "safehouse",
       "capture",
       "option",
       "Market shortcut",
@@ -296,7 +319,8 @@
     "bakery": "R3",
     "quarry": "R4",
     "ward": "10",
-    "rim": "11"
+    "rim": "11",
+    "attic": "02H"
   },
   "inside": {
     "army": "club"
@@ -330,14 +354,28 @@
     ],
     "mill:crops": [
       [
-        611,
-        506
+        537,
+        404
+      ],
+      [
+        535,
+        551
       ]
     ],
     "safehouse:ferry": [
       [
         94,
         401
+      ]
+    ],
+    "safehouse:capture": [
+      [
+        357,
+        551
+      ],
+      [
+        563,
+        551
       ]
     ]
   }

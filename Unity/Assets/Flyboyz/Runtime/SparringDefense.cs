@@ -17,6 +17,14 @@ namespace Flyboyz.Runtime
         private PilotHealth health;
         private Action checkpointRetry;
         private Vector3 spawn;
+        public bool HealthEnabled => healthEnabled;
+        internal void PracticeHealth(bool enabledForRound, Action retry)
+        {
+            health.Reset();
+            checkpointRetry = retry;
+            healthEnabled = enabledForRound;
+        }
+
         public bool Defeated => healthEnabled && health != null && health.Defeated;
 
         public void BindHealth(CampaignProgress progress, Action retry)

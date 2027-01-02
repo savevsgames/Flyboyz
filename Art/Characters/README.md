@@ -15,7 +15,7 @@ Original Blender generator for the kid and, from the same code, the rest of the 
 ```
 python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow
 .venv/bin/python generator/build.py kid            # export, then exit 1 if any check fails
-.venv/bin/python generator/build.py --check        # all three presets, no files written
+.venv/bin/python generator/build.py --check        # every preset, no files written
 .venv/bin/python generator/review.py
 ```
 
@@ -132,13 +132,30 @@ When he fights near the floor he glides with boots just touching and wings still
 
 Stun length, push strength, what is heavy enough to hold still and when he counts as near the ground are gameplay's choices. None is set here.
 
+## The squad and the sparring partner
+
+Greg approved these as a starting point on January 1, 2027. Sheet: [squad](review/squad.jpg). Units are body lengths, standing, without wings or scarf.
+
+| Preset | Who | Soles below root | Height | Recognise them by |
+| --- | --- | --- | --- | --- |
+| `commander` | Dad, `actor.dad` | 0.762 | 1.57 | Bare head, swept-back fur, rank on the shoulders |
+| `veteran_heavy` | Heavy | 0.729 | 1.56 | Bandana, bare arms, widest |
+| `veteran_officer` | Officer | 0.768 | 1.58 | Beret, moustache, dog tags |
+| `veteran_scout` | The Scout, female, the youngest after the kid, stealth master | 0.604 | 1.37 | Flying cap, goggles, jaw-length fur, lashes, dark green kit |
+| `veteran_engineer` | Engineer | 0.652 | 1.43 | Raised welding mask, yellow goggles, power pack |
+| `sparring_partner` | Training opponent, no story role | 0.715 | 1.52 | Mustard headguard, chest pad and gloves |
+
+- The veterans are rough. Their shield, grapple and battery gadget are not made, and which one is `actor.veteran_01` to `_04` is open.
+- Only the kid and the sparring partner are exported for Unity so far. A preset's `clips` list limits an export to the clips it needs.
+- **Sparring partner.** Run **Flyboyz > Import Sparring Partner** after an export, then place `SparringPartner.prefab` with its root 0.715 above a floor, or in the air. It is a `Targetable` aimed at the chest. `HitReactions` turns it to face the player and shows a flinch for a punch, and a launch and daze for a kick. `HitReactions.Choose` decides which. Gameplay can call `React` for states such as a knockout. Only the picture slides back, and it has no collider and does not attack.
+
 ## Findings
 
 - **Concept match.** Built against Greg's private squad concept: striped star helmet, curved antennae, headset, all-red eyes, dark scowling face, scarf, plate vest, pouches, shoulder flags, camo trousers, knee pads, laced boots and four wings. He has two arms and no visible abdomen there, so `mid_arms` and `abdomen` are off. Both remain as preset options.
 - **Readability.** Helmet stripe and scarf read from behind at 5 units with a 60 degree lens, on light and dark ([actual size](review/chase_camera_actual_size.png)). In fast forward flight the wings cover part of the helmet from directly behind.
 - **Wings.** A plain up-and-down flap cut through the helmet. Leaning the stroke back with body pitch fixed it. Worst remaining contact with helmet, head, arms or legs is 14% of a clip's frames. Wings cross the scarf tails in most clips, which needs runtime scarf motion.
 - **Martial arts.** Every strike lands within 13 degrees of its travel direction for the kid, and the check fails above 25 for any preset.
-- **Shared rig.** The commander and a heavy veteran pass the same checks on all 65 clips with no per-character fixes ([sheet](review/shared_rig.jpg)). Those two are proportion tests, not designs.
+- **Shared rig.** Dad, the four veterans and the sparring partner pass the same checks on all 65 clips with no per-character fixes ([sheet](review/squad.jpg)).
 
 ## Unity
 

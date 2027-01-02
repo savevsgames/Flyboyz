@@ -63,7 +63,7 @@ Greg answered the open questions on January 2. Where an older line on this page 
 2. **Order.** 01, then a new **safehouse**, then 02, and from there to the club. The safehouse has no place on the map yet.
 3. **Army room.** Inside Booty Upskirts. Option B at 05 is dropped.
 4. **Shipments.** Fable reads Greg's answer as nothing delivered yet when the base falls.
-5. **Screen content.** An invented film star, working name Bruce Deez, as original silhouettes. Keep the name off signs and pictures, because it may change.
+5. **Screen content.** An invented film star, working name Bruce Deez, as our own character, described in the game design. He can appear on the films and posters. Keep the name off them, because it may change.
 6. **Club sign.** The old name BOONY OUTSKIRTS is crossed out, with BOOTY UPSKIRTS spray painted over it. The place is abandoned and infested.
 7. **Enemy scenes.** Short cutscenes seen through a spy ladybug's eyes.
 

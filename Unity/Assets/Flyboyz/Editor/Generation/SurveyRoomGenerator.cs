@@ -179,14 +179,30 @@ namespace Flyboyz.Editor.Generation
         [MenuItem("Flyboyz/P3/Generate barracks, I8 and training")]
         public static void GenerateBranches()
         {
+            GenerateSet("Assets/Flyboyz/Editor/Generation/BranchRooms.json",
+                new[] { "room.shiter.barracks", "room.shiter.i8_command", "room.shiter.training" },
+                new[] { "Barracks", "I8Command", "Training" });
+            Debug.Log("P3 BRANCHES PASS: barracks, command and training verified.");
+        }
+
+        [MenuItem("Flyboyz/P3/Generate settled escape")]
+        public static void GenerateEscape()
+        {
+            GenerateSet("Assets/Flyboyz/Editor/Generation/EscapeRooms.json",
+                new[] { "room.shiter.serum_lab", "room.shiter.engineering", "room.shiter.atrium",
+                    "room.shiter.i8_command", "room.shiter.training", "room.shiter.barracks", "room.shiter.hangar" },
+                new[] { "EscapeLab", "EscapeEngineering", "EscapeAtrium", "EscapeI8",
+                    "EscapeTraining", "EscapeBarracks", "EscapeHangar" });
+            Debug.Log("P3 ESCAPE PASS: seven settled room prefabs verified.");
+        }
+
+        private static void GenerateSet(string path, string[] ids, string[] folders)
+        {
             if (EditorApplication.isPlayingOrWillChangePlaymode || LayerMask.NameToLayer("World") != 6)
                 throw new InvalidOperationException("Generate outside Play with World on layer 6.");
-            const string path = "Assets/Flyboyz/Editor/Generation/BranchRooms.json";
             var source = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
             if (!source) throw new FileNotFoundException(path);
             var rooms = JsonUtility.FromJson<Layout>(source.text).rooms;
-            string[] ids = { "room.shiter.barracks", "room.shiter.i8_command", "room.shiter.training" };
-            string[] folders = { "Barracks", "I8Command", "Training" };
             if (rooms.Length != ids.Length) throw new InvalidDataException(path);
             for (int i = 0; i < rooms.Length; ++i)
             {
@@ -199,7 +215,6 @@ namespace Flyboyz.Editor.Generation
             foreach (var entry in Palette) palette.Add(entry.Key, Surface(entry.Key,entry.Value));
             for (int i = 0; i < rooms.Length; ++i)
                 GenerateRoom(rooms[i],folders[i],palette);
-            Debug.Log("P3 BRANCHES PASS: barracks, command and training verified.");
         }
 
         private static Material Surface(string key, string html)

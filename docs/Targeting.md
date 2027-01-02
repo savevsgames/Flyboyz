@@ -59,3 +59,11 @@ StrikeRequested also signals HeavyHold and the subsequent HeavyPunch or HeavyKic
 FlightController.Clock is the FlyTime instance. Read Active, Changed(bool), EnemyRate and FlightController.EnemyTime. Partner playback uses EnemyRate. SparringDefense.SecondsToContact uses player seconds for the white cue. Multiply by EnemyRate before dividing by the windup to draw normalized progress. AttackCue supplies the initial projected deadline only. Re-read ContactTime after a rate change. Player movement, contacts, guard and stamina stay at normal game rate. Enemy time advances at 25% when focused. Focus drains 25% per second in addition to any boost and locks out at exhaustion until released and refilled to restart threshold. Only the menu changes global time scale.
 
 This branch needs Fable's held inputs, reticle, exported clips and animation speed hookup before enabling the trial. No new art or external material.
+
+### Training ring
+
+SparringDefense reads the inner faces of the generated arena.floor and arena.ceiling boxes once at startup. SetArena accepts a world-space Bounds for other axis-aligned rooms. The entry plane limits pursuit even through the open door. The squad waits on its marks until the pilot enters. Leaving stops pursuit. Respawn restores all marks and the opening turn. Disable Pressure Enabled to compare stationary sparring.
+
+In Play, tune Closing Speed (16 U/s), Travel Speed (12 U/s), Orbit Speed (5 U/s around the ring) and Orbit Radius (7 U). One partner approaches at a time. After a resolved warning the next takes the lead. A blocked approach passes its turn after 2.5 s. An active strike pins its recipient through contact. The 0.70 s warning, two-hit guard and single attack window still apply. PracticeEnemy.Velocity reports actual world-space movement per combat second, zero while held. HitReactions already turns the visual toward the player.
+
+The core checks replay idle bouts near the entrance, centre and corner at 30, 60 and 144 Hz. Run IdlePilotFacesThreeAttackersInTurn, CommittedDashCatchesCirclingPartner and PartnerCannotCrossThinWorldWall in Unity, then check the generated Training scene at its entry. Clearance is local with a tangent retry. Partners can yield to a teammate behind a persistent obstruction.

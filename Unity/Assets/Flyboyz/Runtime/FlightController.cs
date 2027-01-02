@@ -16,9 +16,17 @@ namespace Flyboyz.Runtime
         [SerializeField] private Profile profile = Profile.Precise;
         [SerializeField] private bool usePreviewKeyboard = true;
 
+        [SerializeField] private BoostTuning boostTuning = BoostTuning.Default;
+        private readonly FlightStamina stamina = new FlightStamina();
+        private FlightTuning Tuning => profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
+        public float CruiseSpeed => Tuning.Cruise;
+        public float Stamina => stamina.Value;
+        public bool IsBoosting => stamina.IsBoosting;
+        public bool CanBoost => stamina.Available;
+
         private CharacterController body;
         private NVec heading = NVec.UnitZ;
-        private NVec wish;
+        private NVec wish, lastSlide;
         private bool boost, lowHover;
         private readonly FlightGround ground = new FlightGround();
         private Vector3 floorNormal = Vector3.up;
@@ -51,6 +59,7 @@ namespace Flyboyz.Runtime
         private void OnEnable()
         {
             body = GetComponent<CharacterController>();
+            if (!boostTuning.Valid) boostTuning = BoostTuning.Default;
             if (presentationRoot == null || presentationRoot.parent != transform || view == null)
             {
                 Debug.LogError("Flight needs a direct PresentationRoot child and a view transform.", this);
@@ -95,7 +104,7 @@ namespace Flyboyz.Runtime
 
         private void ClearInput()
         {
-            wish = NVec.Zero;
+            wish = lastSlide = NVec.Zero;
             boost = lowHover = false;
         }
 
@@ -115,17 +124,18 @@ namespace Flyboyz.Runtime
                 Velocity = Vector3.zero;
                 ClearInput();
                 ground.Reset(SampleFloor());
+                stamina.Reset();
                 PoseReset?.Invoke();
                 return;
             }
 
             previous = current;
-            var tuning = profile == Profile.Swift ? FlightTuning.Swift : FlightTuning.Precise;
+            bool fast = boost && CanBoost;
             float gap = SampleFloor();
             ground.Observe(gap, ToCore(Velocity), lowHover);
-            var step = ground.Step(ToCore(Velocity), wish, boost, lowHover, tuning, Time.fixedDeltaTime);
+            var step = ground.Step(ToCore(Velocity), wish, fast, lowHover, Tuning, Time.fixedDeltaTime);
             Vector3 travel = ToUnity(step.Displacement);
-            bool walking = IsGrounded && !boost && wish.Y <= 0;
+            bool walking = IsGrounded && !fast && wish.Y <= 0;
             if (walking)
             {
                 // Follow the tangent at the requested planar speed. Never aim through
@@ -133,6 +143,13 @@ namespace Flyboyz.Runtime
                 travel.y = -(travel.x * floorNormal.x + travel.z * floorNormal.z) / floorNormal.y - gap;
             }
             var flags = body.Move(travel);
+            bool side = (flags & CollisionFlags.Sides) != 0;
+            if (!walking && side && travel.y == 0f)
+            {
+                var retry = FlightMotor.SlideRetry(lastSlide, step.Displacement, ToCore(transform.position - previous));
+                // A real second wall still blocks this move. Never write the transform to bypass contact.
+                if (retry != NVec.Zero) flags |= body.Move(ToUnity(retry));
+            }
             if ((flags & CollisionFlags.Above) != 0) ground.CancelLift();
             // A side sweep across a triangle seam can move the capsule vertically
             // even on a level pass. Sweep back safely, never teleport through geometry.
@@ -143,12 +160,17 @@ namespace Flyboyz.Runtime
             }
             current = transform.position;
             var actual = ToCore(current - previous);
+            lastSlide = !walking && side && travel.y == 0f &&
+                actual.LengthSquared() > .45f * step.Displacement.LengthSquared()
+                ? new NVec(actual.X, 0f, actual.Z) : NVec.Zero;
             if (walking)
                 Velocity = ToUnity(FlightGround.WalkVelocity(step, actual));
             else
                 Velocity = ToUnity(flags == CollisionFlags.None ? step.Velocity :
                     FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime));
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
+            stamina.Step(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
+                actual.LengthSquared() > 1e-8f, boostTuning, Time.fixedDeltaTime);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
         }
 

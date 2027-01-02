@@ -28,10 +28,8 @@ namespace Flyboyz.Presentation.Flight
         /// <summary>Gap a skim settles at.</summary>
         public const float SkimHeight = 0.1f;
 
-        // FlightController keeps its profile private, so both numbers use the faster one. That stays within the
-        // landing speed on the slower profile too. The margin keeps rounding from crossing the limit.
+        // Keep boosted flares conservative for either profile.
         private static readonly FlightTuning Fastest = FlightTuning.Swift;
-        private static readonly float LandingInput = 0.99f * FlightGround.RunSpeed / Fastest.Cruise;
 
         // Easing out of a descent, below the 52 units/s² the weaker brake can manage.
         private const float FlareRate = 45f;
@@ -72,7 +70,7 @@ namespace Flyboyz.Presentation.Flight
         /// <param name="onFloor">Standing or walking, or asking for the near-ground stance.</param>
         /// <param name="gap">Gap under the soles, FlightGround.Range or more when there is no floor in reach.</param>
         public static Command Steer(
-            float strafe, float forward, float climb, float pitch, bool boost, bool onFloor, float gap)
+            float strafe, float forward, float climb, float pitch, bool boost, bool onFloor, float gap, float cruiseSpeed = 12f)
         {
             var level = new Command { Forward = forward, Strafe = strafe, Climb = climb };
             float angle = Angle(pitch);
@@ -91,7 +89,8 @@ namespace Flyboyz.Presentation.Flight
                     if (gap < LandHeight)
                     {
                         float planar = (float)Math.Sqrt(along * along + strafe * strafe);
-                        float scale = planar > LandingInput ? LandingInput / planar : 1f;
+                        float limit = .99f * FlightGround.RunSpeed / cruiseSpeed;
+                        float scale = planar > limit ? limit / planar : 1f;
                         along *= scale;
                         strafe *= scale;
                     }
@@ -99,7 +98,7 @@ namespace Flyboyz.Presentation.Flight
                 else
                 {
                     // Turn the descent into level speed as the floor comes up.
-                    float deepest = -Descent(gap) / (boost ? Fastest.Boost : Fastest.Cruise);
+                    float deepest = -Descent(gap) / (boost ? Fastest.Boost : cruiseSpeed);
                     if (rise < deepest)
                     {
                         rise = deepest;

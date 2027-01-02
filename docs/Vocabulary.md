@@ -1,6 +1,6 @@
 # Shared vocabulary
 
-Astra and Fable use this page for meaning, and [the shared name registry](Names.json) for exact spellings. This proposal takes effect on acceptance into dev. It covers cross-team code, art handoffs, tests, tickets and design notes. Characters can still speak naturally.
+Astra, Atlas and Fable use this page for meaning, and [the shared name registry](Names.json) for exact spellings. This proposal takes effect on acceptance into dev. It covers cross-team code, art handoffs, tests, tickets and design notes. Characters can still speak naturally.
 
 ## Start with the noun
 
@@ -28,8 +28,11 @@ Use a qualified name in tickets, traces and cross-system mappings. Keep the nati
 | Gameplay/Move and Gameplay/Climb | Runtime creates a camera-relative wish. Core computes flight. Positive climb means up. Climb has no key: Presentation adds it from the look direction while moving forward or back. | Use clip FlyForward or clip Climb according to motion. |
 | Gameplay/Boost | A held request for increased speed, even when stationary | Clip Boost and module WingBlur describe visible fast motion. |
 | Gameplay/LowHover | A held request to stay in near-ground hover. Runtime settles him to the floor and caps his speed. Climb and Boost take priority. | Clips GroundGuard, GroundForward, GroundBack, GroundLeft and GroundRight, facing the camera heading |
-| Gameplay/Strike | Combat selects and resolves one technique | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
-| Gameplay/Counter or Gameplay/Evade | Combat tests timing | Clip Counter or EvadeRoll |
+| Gameplay/SwitchTarget | Tab changes the lock without attacking | TargetLock.Current is the lock. Candidate previews the next strike. TargetChanged sends the new Targetable or null. Aim and Radius drive the marker. |
+| Gameplay/LaunchKick and Gameplay/GrabThrow | Q requests a launching kick. F grabs or throws in the held direction | Buttons reserved for the combat executor |
+| Gameplay/Equipment1 through Gameplay/Equipment4 | Number keys 1–4 select equipment slots | No equipment assigned yet |
+| Gameplay/Strike | Left click selects and requests a punch or kick. Direction can redirect a chain | Clip StrikePunch, StrikeUp or StrikeSide, or a StrikeGround clip in near-ground hover |
+| Gameplay/Counter or Gameplay/Evade | Right click counters, Space dodges | Clip Counter or EvadeRoll |
 | Gameplay/Look | Input driver converts mouse motion to degrees for FlightCameraRig.AddLook | Camera follows CameraTarget. |
 | Gameplay/Interact or Gameplay/Pause | Interaction request or menu pause | A prompt or menu never changes actor identity. |
 
@@ -39,6 +42,8 @@ The action path includes the map. Clip names are case-sensitive within a rig. Re
 
 - Each controllable actor has a separate PlayerRoot. Handoff redirects input and camera follow to the new actor. It never teleports one root onto the other.
 - CameraTarget is the follow pivot. TrackTarget is an optional subject to keep in frame. Combat chooses its own target independently.
+- While TrackTarget is set, fly "forward" along FlightCameraRig.PlanarForward and AimPitch. AimPitch is the view pitch in free look and the line to the target while tracking, because the view then aims beside and below it.
+- TargetMarker draws the locked target and the candidate, which is what a lock or switch would choose next. It draws only what it is given.
 - AddLook takes degrees this frame. Multiply stick input by degrees per second and elapsed seconds. Scale mouse delta by sensitivity only.
 - **PlayerRoot** owns simulation and collision. Runtime interpolates its child **PresentationRoot**. Under that sit **Visual** for art and **CameraTarget** for the camera. The skeleton's **Root** bone belongs under Visual. Hips can lean without shifting collision.
 - **Body length** means crown to abdomen tip. One world unit equals one reference adult body length. **Hover height**, **spread wingspan** and **capsule height** are separate measurements. Report the axis and unit. Rates use seconds. Use +Y up and +Z forward.
@@ -61,6 +66,6 @@ Reserve `actor.veteran_01` through `actor.veteran_04` for the four professionals
 ## Adding a name
 
 1. Search this page, the registry and open PRs. Reuse the exact name for an existing concept. Private helper names need no registration.
-2. Reserve new shared names in the introducing PR before parallel work depends on them. Include meaning, owner and consumer. Astra maintains gameplay IDs and input after F0. Fable maintains rig and clip exports. Both review changes to meaning across that boundary.
+2. Reserve new shared names in the introducing PR before parallel work depends on them. Include meaning, owner and consumer. Astra maintains gameplay IDs and input after F0. Atlas proposes room and anchor IDs, and Astra reviews them. Fable maintains rig and clip exports. Both review changes to meaning across that boundary.
 3. Run `python Tools/check_names.py` at repo root. For an integrated checkout use `python Tools/check_names.py --require-exports` to require F0 and F1. The check covers registered IDs, action names and types, exported clips and attachment sockets. It does not infer intent from prose or validate live scenes.
 4. For a rename update producers, consumers, fixtures and docs together. Preserve Unity GUIDs. Supply a migration and a load test for persisted IDs, and retire old IDs without reassigning them. Disagreements stay on the PR. Continue independent work using the last agreed contract.

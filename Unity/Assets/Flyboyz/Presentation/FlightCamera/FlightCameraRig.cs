@@ -14,6 +14,11 @@ namespace Flyboyz.Presentation.FlightCamera
     {
         private const float SlimProbe = 0.4f;
 
+        // Turning the mouse this many degrees takes the view back from a target. Slower drift than the second number,
+        // in degrees per second, never adds up to it.
+        private const float TakeBackAngle = 12f;
+        private const float DriftRate = 15f;
+
         [SerializeField, Tooltip("Pivot under PresentationRoot, which Runtime interpolates every frame. Keep it clear of animation.")]
         private Transform cameraTarget;
 
@@ -31,12 +36,36 @@ namespace Flyboyz.Presentation.FlightCamera
         private FlightCameraSolver solver;
         private Camera view;
         private Vector2 look;
+        private Transform trackTarget;
+        private int trackTargetId;
+        private float pull;
 
-        /// <summary>Optional target to keep in frame. Set null to release.</summary>
-        public Transform TrackTarget { get; set; }
+        /// <summary>
+        /// Optional target to keep in frame. Set null to release, or another target to switch. Becomes null by itself
+        /// when the player turns the view on purpose.
+        /// </summary>
+        public Transform TrackTarget
+        {
+            get => trackTarget;
+            set
+            {
+                if (trackTarget != value)
+                {
+                    trackTarget = value;
+                    trackTargetId++;
+                    pull = 0f;
+                }
+            }
+        }
 
         /// <summary>Flat heading, always valid. Runtime can read the same yaw from the camera transform.</summary>
         public Vector3 PlanarForward => ToUnity(Solver.PlanarForward);
+
+        /// <summary>
+        /// Degrees above the horizon for flying "forward". Matches the view in free look and points along the line
+        /// to the target while tracking, so holding forward reaches it.
+        /// </summary>
+        public float AimPitch => Solver.Pose.AimPitch;
 
         /// <summary>1 when the character should be drawn, 0 when the camera is inside it.</summary>
         public float SubjectVisibility => Solver.Pose.SubjectVisibility;
@@ -91,12 +120,22 @@ namespace Flyboyz.Presentation.FlightCamera
                 return;
             }
 
+            if (trackTarget != null)
+            {
+                pull = Mathf.Max(pull + look.magnitude - DriftRate * Time.unscaledDeltaTime, 0f);
+                if (pull > TakeBackAngle)
+                {
+                    TrackTarget = null;
+                }
+            }
+
             var input = new FlightCameraInput
             {
                 Pivot = ToNumerics(cameraTarget.position),
                 LookYaw = look.x,
                 LookPitch = look.y,
-                TrackTarget = TrackTarget != null ? ToNumerics(TrackTarget.position) : (NVector3?)null
+                TrackTarget = trackTarget != null ? ToNumerics(trackTarget.position) : (NVector3?)null,
+                TrackTargetId = trackTargetId
             };
             look = Vector2.zero;
 

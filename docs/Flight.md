@@ -33,7 +33,7 @@ With 0.04 skin the effective top is 0.676 above the root and the bottom remains 
 
 The motor now removes blocked horizontal momentum using requested minus resolved travel. A triangle normal cannot add climb speed. For a level side contact only, a vertical correction uses a second collision-checked sweep if Unity displaced the capsule. Do not assign the transform to correct a slide.
 
-P1-FLIGHT-01 also covers the original Flyboyz PlayMode suite from Fable at 25e6311 and Astra's seam regression checks. Run Flyboyz.Tests.PlayMode.Flight including all 16 wall cases. At Swift boost 15 degrees, require the same final height error below 0.01 as every other angle. The cloud checks simulate contact response only. Unity must verify actual sweep behaviour.
+P1-FLIGHT-01 also covers the original Flyboyz PlayMode suite from Fable at 25e6311 and Astra's seam regression checks. Run Flyboyz.Tests.PlayMode.Flight including all 36 wall cases. At Swift boost 15 degrees, require the same final height error below 0.01 as every other angle. The cloud checks simulate contact response only. Unity must verify actual sweep behaviour.
 
 ## Walking and low hover
 
@@ -46,3 +46,12 @@ P1-FLIGHT-01 includes FlightGround.cs and the movement tests. Original project c
 - Hold left Alt in keyboard preview or call SetLowHover(true) for combat gliding near the floor. Release with SetLowHover(false). This caps target speed at 1.728 and settles to contact. A ledge ends support immediately. Climb and Boost take priority. Preview keys are for testing only.
 
 Run WalkLiftHoverAndLand on both profiles and LedgeSkimAndRespawn in the Flight PlayMode suite, then repeat the original tube, wall, ceiling, braking and reset cases. Check visible boots and camera during a short tap, a running departure, fast skimming and a controlled descent. Run LandsAndWalksOnGrade on both profiles. Land from above, then cover 3.00–3.22 planar units in 3 seconds on 5°, 10°, 20°, 30° and −30° ramps without stalling. Check edge overhangs by hand. Moving platforms, stair climbing, animation playback and scene wiring are outside this motor change.
+
+## Fast flight stamina
+
+P1-FLIGHT-01 covers the original FlightStamina code and tests. No imported assets. The fixed tick grants fast flight while Shift is held and CanBoost is true. Only commanded movement with resolved travel spends stamina. Ordinary flight, walking, idle hovering, a fully blocked push and combat are free. At empty the usual brake returns the actor to cruise. Read FlightController.Stamina (0–1) and IsBoosting for the meter and effects. Tune Duration, Delay, Refill and Restart on FlightController (defaults 6 s, 0.75 s, 3 s and 0.25). Respawn restores a full bar. Check HeldBoostExhaustsAtCruiseAndRefillsOnRespawn in Unity.
+
+
+### Tall capsule and wall seams
+
+An established level side slide that loses over half its expected tangent travel gets one more collision sweep in the same tick. The previous resolved slide supplies the tangent. Only the missing distance is requested with at most 0.001 units of outward clearance. Takeoff, respawn, reversal and loss of side contact discard this history. Check Swift boost at 5°, 10°, 12°, 15°, 18° and 20° through the seam near z 99.5. Retain the 95% speed and 0.01 height limits. SlideRetryStopsAtRealCorner checks the second sweep cannot cross a perpendicular wall.

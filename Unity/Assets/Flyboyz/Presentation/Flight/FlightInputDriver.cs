@@ -16,6 +16,8 @@ namespace Flyboyz.Presentation.Flight
 
         private InputActionMap map;
         private InputAction move, look, climb, boost, lowHover, strike, pause;
+        private InputAction switchTarget;
+        public TargetLock Targeting { get; private set; }
         private Vector3 startPosition;
         private float startYaw;
 
@@ -31,6 +33,10 @@ namespace Flyboyz.Presentation.Flight
             boost = map.FindAction("Boost", true);
             lowHover = map.FindAction("LowHover", true);
             strike = map.FindAction("Strike", true);
+            switchTarget = map.FindAction("SwitchTarget", true);
+            Targeting = flight.GetComponent<TargetLock>();
+            if (Targeting == null) Targeting = flight.gameObject.AddComponent<TargetLock>();
+            RegisterCourseTargets();
             pause = map.FindAction("Pause", true);
             map.Enable();
 
@@ -38,6 +44,21 @@ namespace Flyboyz.Presentation.Flight
             startYaw = flight.transform.eulerAngles.y;
             flight.PoseReset += SnapCamera;
             SetPaused(false);
+        }
+
+        // Temporary Bootstrap adapters for the original three marker spheres.
+        // Production creatures opt in with their own Targetable components.
+        private void RegisterCourseTargets()
+        {
+            if (gameObject.scene.name != "Bootstrap") return;
+            var course = GameObject.Find("/Course");
+            if (course == null) return;
+            for (int i = 1; i <= 3; ++i)
+            {
+                var marker = course.transform.Find("Marker" + i);
+                if (marker != null && marker.GetComponent<Targetable>() == null)
+                    marker.gameObject.AddComponent<Targetable>();
+            }
         }
 
         private void OnDisable()
@@ -64,11 +85,12 @@ namespace Flyboyz.Presentation.Flight
 
         private void Update()
         {
+            bool resume = Paused && strike.WasPressedThisFrame();
             if (pause.WasPressedThisFrame())
             {
                 SetPaused(true);
             }
-            else if (Paused && strike.WasPressedThisFrame())
+            else if (resume)
             {
                 SetPaused(false);
             }
@@ -87,27 +109,33 @@ namespace Flyboyz.Presentation.Flight
                 flight.RequestSpawn(startPosition);
             }
 
+            // The click that recaptures the cursor must never also attack.
+            Targeting.ReadInput(rig.transform, move.ReadValue<Vector2>(),
+                !resume && strike.WasPressedThisFrame(), !resume && switchTarget.WasPressedThisFrame());
+
             // Mouse movement is already per frame, so frame time does not belong here.
             rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
 
-            // He flies where the picture points, so this reads the camera's real pitch.
-            float pitch = Mathf.Asin(Mathf.Clamp(rig.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+            // He flies where the picture points, or at the target while the camera tracks one.
+            float pitch = rig.AimPitch;
             Vector2 planar = move.ReadValue<Vector2>();
             bool stance = lowHover.IsPressed();
             LookFlight.Command command = LookFlight.Steer(
-                planar.x, planar.y, climb.ReadValue<float>(), pitch, boost.IsPressed(),
-                flight.IsGrounded || stance, flight.GroundDistance);
+                planar.x, planar.y, climb.ReadValue<float>(), pitch, boost.IsPressed() && flight.CanBoost,
+                flight.IsGrounded || stance, flight.GroundDistance, flight.CruiseSpeed);
             flight.SetIntent(new Vector2(command.Strafe, command.Forward), command.Climb, boost.IsPressed());
             flight.SetLowHover(stance);
         }
 
         private void SnapCamera()
         {
+            Targeting.Clear();
             rig.Snap(startYaw);
         }
 
         private void SetPaused(bool paused)
         {
+            if (paused && Targeting != null) Targeting.Clear();
             Paused = paused;
             Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = paused;

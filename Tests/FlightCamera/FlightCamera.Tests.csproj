@@ -11,5 +11,6 @@
   <ItemGroup>
     <Compile Include="$(CameraRoot)/Solver/*.cs" LinkBase="Solver" />
     <Compile Include="$(CameraRoot)/Preview/FlightCameraCourse.cs" LinkBase="Preview" />
+    <Compile Include="$(CameraRoot)/../Targeting/TargetMarkerLayout.cs" LinkBase="Targeting" />
   </ItemGroup>
 </Project>

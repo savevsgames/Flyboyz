@@ -68,6 +68,30 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(body.minMoveDistance, Is.Zero);
         }
 
+        [UnityTest, Timeout(30000)]
+        public IEnumerator HeldBoostExhaustsAtCruiseAndRefillsOnRespawn()
+        {
+            Time.captureFramerate = 50;
+            MakePlayer(FlightController.Profile.Precise, Vector3.zero);
+            Fly(Vector2.zero, 0, true);
+            yield return Ticks(10);
+            Assert.That(flight.Stamina, Is.EqualTo(1f));
+            Assert.That(flight.IsBoosting, Is.False);
+            Fly(Vector2.up, 0, true);
+            yield return Ticks(50);
+            Assert.That(flight.IsBoosting, Is.True);
+            yield return Ticks(270);
+            Assert.That(flight.IsBoosting, Is.False);
+            Assert.That(flight.Stamina, Is.Zero);
+            Assert.That(flight.Velocity.z, Is.EqualTo(flight.CruiseSpeed).Within(.01f));
+            yield return Ticks(60);
+            Assert.That(flight.IsBoosting, Is.True);
+            flight.RequestSpawn(Vector3.zero);
+            yield return new WaitForFixedUpdate();
+            Assert.That(flight.Stamina, Is.EqualTo(1f));
+            Assert.That(flight.IsBoosting, Is.False);
+        }
+
         [UnityTest]
         public IEnumerator WalkLiftHoverAndLand([Values] FlightController.Profile profile)
         {
@@ -275,7 +299,7 @@ namespace Flyboyz.Tests.PlayMode
         [UnityTest]
         public IEnumerator WallSlideKeepsSpeedAndStaysOutside(
             [Values] FlightController.Profile profile, [Values(false, true)] bool boost,
-            [Values(15f, 45f, 75f, 90f)] float degreesIntoWall)
+            [Values(5f, 10f, 12f, 15f, 18f, 20f, 45f, 75f, 90f)] float degreesIntoWall)
         {
             Time.captureFramerate = 50;
             const float face = 6f;
@@ -288,7 +312,9 @@ namespace Flyboyz.Tests.PlayMode
             float tangent = Speed(profile, boost) * Mathf.Cos(angle);
             float slowest = float.MaxValue, farthest = 0f, last = 0f;
             int touching = 0;
-            for (int i = 0; i < 220; i++)
+            // At five degrees cruise needs more than 220 ticks even to reach the wall.
+            int duration = !boost && degreesIntoWall == 5f ? 390 : 220;
+            for (int i = 0; i < duration; i++)
             {
                 yield return new WaitForFixedUpdate();
                 float along = (root.position.z - last) / Time.fixedDeltaTime;
@@ -306,9 +332,25 @@ namespace Flyboyz.Tests.PlayMode
             Assert.That(farthest, Is.LessThan(face - BodyRadius + 0.005f), "Body went into the wall");
             Assert.That(slowest, Is.GreaterThan(tangent * 0.95f - 0.01f));
 
-            // Known failure at Swift boost, 15 degrees: crossing the diagonal of the wall's face, where its two
-            // triangles meet, Unity can report a tilted contact normal, which becomes vertical speed.
+            // Crossing the face diagonal must preserve both tangent speed and altitude.
             Assert.That(Mathf.Abs(root.position.y), Is.LessThan(0.01f), "Wall pushed the actor off height");
+        }
+
+        [UnityTest]
+        public IEnumerator SlideRetryStopsAtRealCorner()
+        {
+            Time.captureFramerate = 50;
+            Box(new Vector3(6.1f, 0, 50), new Vector3(.2f, 40, 140));
+            Box(new Vector3(0, 0, 40.1f), new Vector3(40, 40, .2f));
+            MakePlayer(FlightController.Profile.Swift, Vector3.zero);
+            Fly(new Vector2(.26f, .966f), 0, true);
+            yield return Ticks(130);
+            Assert.That(root.position.x, Is.InRange(5.5f, 6f - BodyRadius + .005f));
+            Assert.That(root.position.z, Is.InRange(39.5f, 40f - BodyRadius + .005f));
+            Assert.That(flight.Velocity.magnitude, Is.LessThan(.1f));
+            Fly(Vector2.down, 0, false);
+            yield return Ticks(10);
+            Assert.That(root.position.z, Is.LessThan(39f));
         }
 
         [UnityTest]

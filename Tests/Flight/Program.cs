@@ -26,6 +26,8 @@ internal static class Program
 
     static void Main()
     {
+        CheckStamina();
+        CheckSlideRetry();
         Near(FlightMotor.Heading(Vector3.UnitY, Vector3.UnitX), Vector3.UnitX, "vertical view");
         Near(FlightMotor.Heading(-Vector3.UnitY, default), Forward, "initial fallback");
         Near(FlightMotor.Wish(Vector3.UnitX, Vector3.UnitX), -Forward, "turned right");
@@ -84,6 +86,58 @@ internal static class Program
             Console.WriteLine($"Boost {tuning.Boost}, braking distance {stop.position.Z:F2} body lengths");
         }
         Console.WriteLine($"{checks} checks passed");
+    }
+
+    static void CheckSlideRetry()
+    {
+        foreach (int angle in new[] { 5, 10, 12, 15, 18, 20, 45 })
+        {
+            float radians = angle * MathF.PI / 180;
+            var requested = new Vector3(MathF.Sin(radians), 0, MathF.Cos(radians)) * (26 * Dt);
+            var previous = Forward * requested.Z;
+            foreach (float share in new[] { 0f, .3f })
+            {
+                var actual = previous * share;
+                var retry = FlightMotor.SlideRetry(previous, requested, actual);
+                Check(Math.Abs((actual + retry).Z - requested.Z) < 1e-5f, "remaining tangent only");
+                Check(retry.X <= 0 && retry.X >= -.00101f && retry.Y == 0, "no wall penetration or lift");
+            }
+            Near(FlightMotor.SlideRetry(previous, requested, previous), default, "full sweep");
+            Near(FlightMotor.SlideRetry(default, requested, default), default, "no previous slide");
+            Near(FlightMotor.SlideRetry(previous, -requested, default), default, "reverse");
+            Near(FlightMotor.SlideRetry(previous, Vector3.UnitX, default), default, "head on");
+            Near(FlightMotor.SlideRetry(previous, requested + Vector3.UnitY, default), default, "climb");
+        }
+    }
+
+    static void CheckStamina()
+    {
+        var meter = new FlightStamina();
+        var tune = BoostTuning.Default;
+        Reject(() => meter.Step(true, default, Dt));
+        Reject(() => meter.Step(true, tune, float.NaN));
+        foreach (int hz in new[] { 30, 50, 60, 144 })
+        {
+            float dt = 1f / hz;
+            meter.Reset();
+            for (int i = 0; i < hz * 6 - 1; ++i) meter.Step(true, tune, dt);
+            Check(meter.IsBoosting && meter.Value > 0, "last boost tick");
+            meter.Step(true, tune, dt);
+            Check(!meter.Available && !meter.IsBoosting && meter.Value == 0, "empty");
+            meter.Step(true, tune, .75f);
+            Check(meter.Value == 0 && !meter.Available, "refill delay");
+            meter.Step(true, tune, .74f);
+            Check(!meter.Available, "held lockout");
+            meter.Step(true, tune, .01f);
+            Check(meter.Available && !meter.IsBoosting, "restart threshold");
+            meter.Step(true, tune, dt);
+            Check(meter.IsBoosting, "held resumes");
+            meter.Step(false, tune, 3.75f);
+            Check(!meter.IsBoosting && meter.Value == 1, "full refill");
+            meter.Step(true, tune, 6);
+            meter.Reset();
+            Check(meter.Available && !meter.IsBoosting && meter.Value == 1, "respawn");
+        }
     }
 
     static void CheckSupport(FlightTuning tuning)

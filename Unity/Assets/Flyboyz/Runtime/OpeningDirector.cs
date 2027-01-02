@@ -94,6 +94,7 @@ namespace Flyboyz.Runtime
             run.Changed += Changed;
             defense = pilot.GetComponent<SparringDefense>();
             defense.BindHealth(run.Progress, Retry);
+            defense.DetectionEnabled = true;
             ready = true;
             Retry();
         }

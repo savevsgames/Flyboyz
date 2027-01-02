@@ -7,6 +7,7 @@ namespace Flyboyz.Runtime
     [DisallowMultipleComponent, RequireComponent(typeof(Targetable))]
     public sealed class PracticeEnemy : MonoBehaviour
     {
+        public EnemyAwareness Awareness { get; } = new EnemyAwareness();
         private readonly PracticeHealth state = new PracticeHealth();
         private readonly PartnerPressure pressure = new PartnerPressure();
         private Targetable target;
@@ -101,6 +102,7 @@ namespace Flyboyz.Runtime
         {
             Velocity = Vector3.zero;
             state.Reset();
+            Awareness.Reset();
             brokenUntil = double.NegativeInfinity;
             pressure.Reset();
             FinishAttack(false);
@@ -113,7 +115,11 @@ namespace Flyboyz.Runtime
         {
             if (!isActiveAndEnabled || state.KnockedOut) return;
             if (player != null && player.TryGetComponent<SparringDefense>(out var pilotDefense) &&
-                pilotDefense.isActiveAndEnabled) bonus = pilotDefense.ImpactBonus(kind, bonus);
+                pilotDefense.isActiveAndEnabled)
+            {
+                bonus = pilotDefense.ImpactBonus(kind, bonus);
+                if (pilotDefense.DetectionEnabled) Awareness.Struck();
+            }
             if (!state.Apply(kind, Now, bonus)) return;
             FinishAttack(false);
             if (state.KnockedOut) target.enabled = false;

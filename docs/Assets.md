@@ -68,3 +68,7 @@ REF-03 covers the greybox/moth encounter, military kid revision, sugar bowl squa
 ## P3 training approach
 
 P3-TRAINING-01 · ATLAS with ChatGPT/Codex, January 1, 2027. Original procedural prototype for project use. See [recipe and output manifest](World/TrainingApproach.md). Tests/World/training.py and check_training.py author and check the deterministic TrainingLayout.json beside TrainingBlockout.cs under Unity/Assets/Flyboyz/Editor/Generation. Reuses the project P3-A hut and pipe proportions from #33. No imported artwork. Fixed dimensions and seven colours, no seed. Project Unity 6000.7.1f1 cube mesh, BoxCollider and URP Lit/Unlit shaders. GeneratedBlockout prefab and Training-{brass,coal,gold,ice,stone,timber,wood} materials under Generated, including associated metadata, were generated in Unity 6000.7.1f1 on January 1, 2027. Two runs gave identical files. Disclose AI assistance.
+
+## P8 Mosquito Banditos
+
+P8-BANDITO-01 · ASTRA with ChatGPT/Codex, January 2, 2027. Original procedural placeholders for project prototype use. Unity 6000.7.1f1 runtime recipe v1 in Unity/Assets/Flyboyz/Runtime/BanditoEncounter.cs, Body method. Five scaled built-in spheres with the default material form the head, abdomen, proboscis and paired wings. Fixed transforms, no seed, imported inputs or saved model. Only original generator code is committed. Disclose AI assistance. Unity appearance and release review pending.

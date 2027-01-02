@@ -63,6 +63,7 @@ namespace Flyboyz.Runtime
 
         private CharacterController body;
         private NVec heading = NVec.UnitZ;
+        internal NVec Heading => heading;
         private NVec wish;
         private bool boost, lowHover;
         private readonly FlightGround ground = new FlightGround();

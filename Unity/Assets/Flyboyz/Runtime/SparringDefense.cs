@@ -51,6 +51,32 @@ namespace Flyboyz.Runtime
             helper = null;
         }
 
+        private EnemyGroup<PracticeEnemy> group;
+        private SparringRing savedRing;
+        private Bounds savedArena;
+
+        internal void EnterGroup(EnemyGroup<PracticeEnemy> next, Bounds room)
+        {
+            if (group != null) throw new InvalidOperationException("Pilot already has an encounter");
+            Suspend();
+            savedRing = ring;
+            savedArena = arena;
+            group = next;
+            ring = group.Ring;
+            arena = room;
+            lead = null;
+        }
+
+        internal void ExitGroup(EnemyGroup<PracticeEnemy> current)
+        {
+            if (group != current) return;
+            Suspend();
+            group = null;
+            ring = savedRing;
+            arena = savedArena;
+            lead = null;
+        }
+
         private void MoveRing(Targetable incoming, float dt)
         {
             roster.Clear();
@@ -61,13 +87,15 @@ namespace Flyboyz.Runtime
                     !target.TryGetComponent<PracticeEnemy>(out var member) || !member.isActiveAndEnabled ||
                     !member.TrainsWith(flight)) continue;
                 member.Velocity = Vector3.zero;
-                if (arena.Contains(member.transform.position)) roster.Add(member);
+                if ((group == null || group.Contains(member)) && arena.Contains(member.transform.position)) roster.Add(member);
             }
             if (!pressureEnabled || !arena.Contains(transform.position) || roster.Count == 0) return;
             int count = roster.Count;
             var current = roster[ring.Turn % count];
             ring.Step(dt, count, window.Pending, CanAttack(current.GetComponent<Targetable>()), orbitSpeed);
-            lead = roster[ring.Turn];
+            group?.Step(roster, flight.EnemyTime);
+            int slot = group?.Lead ?? ring.Turn;
+            if (slot >= 0) lead = roster[slot];
             V player = Point(transform.position);
             for (int i = 0; i < count; i++)
             {
@@ -81,7 +109,9 @@ namespace Flyboyz.Runtime
                 if (dt <= 0 || target == incoming || target == attacker || member.IsStaggered || member.BreakingOut)
                     continue;
                 V at = Point(start);
-                V goal = ring.Goal(i, count, player, at, target.Radius + 1.05f, orbitRadius);
+                V goal = group == null
+                    ? ring.Goal(i, count, player, at, target.Radius + 1.05f, orbitRadius)
+                    : group.Goal(roster, i, flight.EnemyTime, player, flight.Heading, at, target.Radius + 1.05f, orbitRadius);
                 float limit = (member == lead ? closingSpeed : travelSpeed) * dt;
                 V next = ring.Next(at, goal, limit);
                 if (!CanMove(member, at, next, player))
@@ -174,6 +204,7 @@ namespace Flyboyz.Runtime
             if (target == null || !target.isActiveAndEnabled || target.gameObject.scene != gameObject.scene ||
                 !target.TryGetComponent<PracticeEnemy>(out var enemy) || !enemy.isActiveAndEnabled ||
                 !enemy.TrainsWith(flight) || enemy.IsStaggered || enemy.IsKnockedOut) return false;
+            if (group != null && (!group.Contains(enemy) || !arena.Contains(transform.position))) return false;
             Vector3 aim = target.Aim.position;
             return Vector3.Distance(transform.position, aim) <= 1.25f + target.Radius &&
                 !Physics.Linecast(transform.position, aim, 1 << 6, QueryTriggerInteraction.Ignore);
@@ -187,7 +218,7 @@ namespace Flyboyz.Runtime
             {
                 // Do not turn a dash into a guaranteed block on the last approach tick.
                 if (!CanAttack(target)) continue;
-                if (ring != null && pressureEnabled && target.GetComponent<PracticeEnemy>() != lead) continue;
+                if (ring != null && (pressureEnabled || group != null) && target.GetComponent<PracticeEnemy>() != lead) continue;
                 if (target == incoming && !target.GetComponent<PracticeEnemy>().BreakingOut) continue;
                 float distance = (target.Aim.position - transform.position).sqrMagnitude;
                 if (distance >= nearest) continue;

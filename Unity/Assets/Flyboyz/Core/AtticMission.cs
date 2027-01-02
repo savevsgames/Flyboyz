@@ -17,12 +17,15 @@ namespace Flyboyz.Core
             new OpeningLine(Home, Mom, "DRAFT | Did you see where he went?", true),
             new OpeningLine(Home, RescueMission.Kid, "DRAFT | I tried. Everything went blue.", true),
             new OpeningLine(Home, Mom, "DRAFT | I'll go find out. You rest your wings, honey. Just for a minute.", true),
-            new OpeningLine(Leave, RescueMission.Kid, "DRAFT | A moth assassin. Mantis knows where I sleep.", true),
+            new OpeningLine(Leave, RescueMission.Kid, "DRAFT | Moths took out the light. A spider went for my bed. Mantis knows where I sleep.", true),
             new OpeningLine(Leave, RescueMission.Kid, "DRAFT | If I stay, they'll come back. I've got to get to the safehouse.", true)
         });
 
         public OpeningDialogue Dialogue { get; } = new OpeningDialogue();
         public AtticStep Step { get; private set; } = AtticStep.Home;
+        public const int Moths = 2, Spider = Moths, Count = Moths + 1;
+        private readonly EnemyWaves attackers = new EnemyWaves(Count);
+        public int Remaining => attackers.Remaining;
         public int Misses { get; private set; }
         public float Dive { get; private set; }
         private float rest = RestSeconds;
@@ -32,6 +35,7 @@ namespace Flyboyz.Core
         public void Retry()
         {
             if (Step != AtticStep.Duel && Step != AtticStep.Warning) return;
+            attackers.Reset();
             Dive = 0;
             rest = RetrySeconds;
             Step = AtticStep.Rest;
@@ -60,9 +64,9 @@ namespace Flyboyz.Core
             }
         }
 
-        public void AssassinDown()
+        public void AssassinDown(int slot)
         {
-            if (Step != AtticStep.Duel) return;
+            if (Step != AtticStep.Duel || !attackers.KnockOut(0, slot) || !attackers.Cleared) return;
             Step = AtticStep.Departure;
             Dialogue.Begin(Leave, Lines);
         }

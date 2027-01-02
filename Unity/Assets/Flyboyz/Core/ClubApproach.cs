@@ -9,6 +9,27 @@ namespace Flyboyz.Core
     // narrow slit and the handoff are compulsory. The aisle pin is guidance.
     public sealed class ClubApproach
     {
+        public const string Call = "event.story.call";
+        private static readonly OpeningLine[] RadioLines =
+        {
+            new OpeningLine(Call, AtticMission.Mom, "DRAFT | Honey? Dad just woke up. Here, take the radio.", true),
+            new OpeningLine(Call, RescueMission.Dad, "DRAFT | Hey, kid. It's Dad. I hear you got them out. I'm proud of you.", true)
+        };
+        public OpeningDialogue Radio { get; } = new OpeningDialogue();
+        public void BeginCall(CampaignProgress ledger)
+        {
+            if (ledger != null && !ledger.HasSeen(Call)) Radio.Begin(Call, RadioLines);
+        }
+
+        // Return true only on the frame that earns a save.
+        public bool Answer(CampaignProgress ledger, bool skip)
+        {
+            if (!Radio.Current.HasValue || ledger == null) return false;
+            if (skip) Radio.Skip();
+            else Radio.Advance();
+            return !Radio.Current.HasValue && ledger.MarkOnce(Call);
+        }
+
         public const float Approach = 14, Behind = 1.5f, HalfWidth = 3, HalfHeight = 2, Arrival = 4;
         public const int Recruits = 6;
         public Vector3 Recruit(int slot) => Curtain + new Vector3(-1.5f + slot*.48f,0,-slot*2);

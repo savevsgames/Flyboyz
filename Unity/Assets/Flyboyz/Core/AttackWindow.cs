@@ -1,6 +1,6 @@
 namespace Flyboyz.Core
 {
-    public enum AttackOutcome { None, Warning, Interrupted, Countered, Evaded, Hit, Blocked, Parried }
+    public enum AttackOutcome { None, Warning, Interrupted, Countered, Evaded, Hit, Blocked, Parried, GuardBroken }
     public enum EnemyState { Open, Blocking, Parrying, Attacking }
     public enum GuardState { None, Parry, Block }
 

@@ -39,7 +39,7 @@ namespace Flyboyz.Tests.EditMode
         public void ThePartnerCarriesItsFightingClips()
         {
             Assert.That(
-                new[] { "AttackPunch", "AttackKick", "Block", "BlockHit", "Parry", "Parried" },
+                new[] { "AttackPunch", "AttackKick", "Block", "BlockHit", "Parry", "Parried", "GuardBroken" },
                 Is.SubsetOf(SparringPartnerImport.LoadClips().Select(clip => clip.name)));
         }
 

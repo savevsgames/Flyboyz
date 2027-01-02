@@ -17,6 +17,37 @@ namespace Flyboyz.Runtime
 
         private readonly StrikeSequence<Targetable> strikes = new StrikeSequence<Targetable>();
         internal Targetable ActiveRecipient => strikes.ActiveRecipient;
+        private readonly StrikeButton button = new StrikeButton();
+        private bool strikeDown;
+        public StrikeZone AimZone { get; private set; }
+        public StrikeWeight Weight => strikes.Weight;
+
+        // Presentation supplies the held action states before ReadInput, never raw keys.
+        public void SetCombatInput(bool slowTime, bool strikeHeld, StrikeZone selected)
+        {
+            strikeDown = strikeHeld;
+            if (pilot == null) return;
+            pilot.Clock.Set(Time.timeAsDouble, slowTime, Current != null && Current.isActiveAndEnabled, pilot.CanBoost);
+            AimZone = StrikeStyle.Aim(pilot.Clock.Active, selected);
+        }
+
+        private void AdvanceCharge(double now)
+        {
+            var actor = strikes.ActiveRecipient;
+            if (actor == null || !actor.isActiveAndEnabled)
+            {
+                if (strikes.Charging) InterruptStrike();
+                return;
+            }
+            if (!strikes.Advance(now, button)) return;
+            if (pilot != null)
+            {
+                pilot.CancelApproach();
+                if (!strikes.Charging) pilot.Approach(actor, strikes.Clip, now, strikes.FirstContact);
+            }
+            StrikeRequested?.Invoke(actor, strikes.Kind, chain.Count);
+        }
+
         public string StrikeClip => strikes.Clip;
         public Targetable Current { get; private set; }
         public Targetable Candidate { get; private set; }
@@ -33,6 +64,7 @@ namespace Flyboyz.Runtime
 
         public void Clear()
         {
+            SetCombatInput(false, false, StrikeZone.None);
             Candidate = Lockable = null;
             InterruptStrike();
             SetCurrent(null);
@@ -50,6 +82,7 @@ namespace Flyboyz.Runtime
         {
             // A destroyed Unity object compares equal to null. Still signal the release.
             if (ReferenceEquals(Current, target)) return;
+            if (target == null) SetCombatInput(false, false, StrikeZone.None);
             Current = target;
             TargetChanged?.Invoke(target);
         }
@@ -63,6 +96,8 @@ namespace Flyboyz.Runtime
         {
             if (!isActiveAndEnabled) return;
             double now = Time.timeAsDouble;
+            button.Sample(now, strike, strikeDown);
+            AdvanceCharge(now);
             // Resolve before scanning. A hit listener may disable a creature or reset the player.
             // Drain both jab contacts if a slow frame crossed both marks.
             Targetable contact;
@@ -71,7 +106,8 @@ namespace Flyboyz.Runtime
                 if (contact != null && contact.isActiveAndEnabled && contact.gameObject.scene == gameObject.scene &&
                     !contact.transform.IsChildOf(transform) && InReach(contact) &&
                     Visible(transform.position, contact.Aim.position) && Visible(view.position, contact.Aim.position))
-                    contact.Receive(strikes.Kind, transform.position);
+                    contact.Receive(strikes.Kind, transform.position, strikes.Zone, strikes.Weight);
+                AdvanceCharge(now);
                 if (!isActiveAndEnabled) return;
             }
             targets.Clear();
@@ -117,7 +153,7 @@ namespace Flyboyz.Runtime
             Candidate = click < 0 ? null : targets[click];
             if (strike && Candidate != null)
             {
-                strikes.Queue(Candidate);
+                strikes.Queue(Candidate, button.Generation, Candidate == Current ? AimZone : StrikeZone.None);
                 lockNext |= Current != null;
             }
             if (cycle && !strike)
@@ -144,7 +180,7 @@ namespace Flyboyz.Runtime
             StrikeKind kind = chain.Press(now);
             Vector3 delta = recipient.Aim.position - transform.position;
             float elevation = Mathf.Atan2(delta.y, new Vector2(delta.x, delta.z).magnitude) * Mathf.Rad2Deg;
-            strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance);
+            strikes.Start(recipient, kind, InReach(recipient), now, elevation, groundStance, chain.Count);
             if (pilot != null) pilot.Approach(recipient, strikes.Clip, now, strikes.FirstContact);
             StrikeRequested?.Invoke(recipient, kind, chain.Count);
         }

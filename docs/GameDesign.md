@@ -79,7 +79,7 @@ Third-person single-player action. The player controls Dad for the introduction 
 | Gadgets | Try a floss grapple to pull toward an anchor or swing a light enemy into a hazard | Reuse a few interactions across rooms. Test the grapple against ordinary flight. |
 | Human reactions | Buzz near a human, lure pursuers into the swat path, evade at the last moment | Show the wind-up and affected space. Offer a way around it. |
 
-**Proposed first bindings.** Mouse look. W flies where the player looks, S reverses it, A and D strafe level. Hold Shift to boost. Left Alt holds the near-ground stance, and E interacts. Left Ctrl is reserved for slow time. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
+**Proposed first bindings.** Mouse look. W flies where the player looks, S reverses it, A and D strafe level. Hold Shift to boost. C turns the near-ground stance on and off, and E interacts. Hold left Ctrl for slow time. Test changing altitude while boosting. Keep actions rebindable in the input layer. Choose gadget and squad bindings after the flight test.
 
 **Fighting controls.** Greg wants the chaining to feel like the Batman games. Greg set this layout on January 1, after playing the strike build, and it replaces the earlier key lists.
 
@@ -89,10 +89,10 @@ Third-person single-player action. The player controls Dad for the introduction 
 | Right click held, locked | Block that enemy's attacks |
 | Right click tapped, locked | Parry, with good timing |
 | Left click | Light attack. Keep clicking to chain. Hold a direction to send the chain to the enemy that way |
-| Left click held | Heavy attack, which can break a guard (planned) |
+| Left click held | Heavy attack, which can break a guard |
 | Space | Dodge: a short flight burst in the held direction |
-| Left Ctrl held | Slow time to aim at weak points, spending stamina (planned) |
-| M | Game menu, with time at a crawl (planned) |
+| Left Ctrl held | Slow time to aim at weak points, spending stamina |
+| M | Game menu, with time at a crawl |
 | Tab | Switch target |
 | Escape | Release the lock. With no lock, pause (proposed) |
 | Number keys | Change weapon or gadget, which changes some or all of the attacks |

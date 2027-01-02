@@ -43,6 +43,22 @@ internal static class Program
         Check(Math.Abs(veteran.CenterY - .17f) < .0001f, "independent adult sole");
         Reject(() => new FlightCapsule(FlightBuild.Adult, float.NaN));
         CheckStamina();
+        var clock = new FlyTime();
+        int changes = 0;
+        clock.Changed += _ => changes++;
+        clock.Set(2, true, false, true);
+        Check(!clock.Active, "needs a lock");
+        clock.Set(3, true, true, true);
+        Check(clock.EnemyTime(4) == 3.25 && clock.PlayerDeadline(4, 3.3125) == 4.25, "enemy clock and real guard");
+        var energy = new FlightStamina();
+        for (int i = 0; i < 200; i++) energy.Step(false, BoostTuning.Default, Dt, true);
+        Check(energy.Value == 0 && !energy.Available && !energy.IsBoosting, "four second budget");
+        clock.Set(7, true, true, energy.Available);
+        clock.Set(8, true, true, true);
+        Check(!clock.Active && changes == 2 && clock.EnemyTime(8) == 5, "release after exhaustion");
+        clock.Set(9, false, true, true);
+        clock.Set(10, true, true, true);
+        Check(clock.Active && changes == 3, "focus rearmed");
         CheckSwiftCorner();
         CheckWallSweep();
         foreach (var t in new[] { FlightTuning.Precise, FlightTuning.Swift })

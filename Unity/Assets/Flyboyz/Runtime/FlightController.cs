@@ -50,6 +50,13 @@ namespace Flyboyz.Runtime
         private readonly FlightStamina stamina = new FlightStamina();
         private FlightTuning Tuning => LiveResponse.Read();
         public float CruiseSpeed => Tuning.Cruise;
+        public FlyTime Clock { get; } = new FlyTime();
+        public double EnemyTime => Clock.EnemyTime(Time.timeAsDouble);
+        private void Spend(bool movingBoost)
+        {
+            stamina.Step(movingBoost, boostTuning, Time.fixedDeltaTime, Clock.Active);
+            if (Clock.Active && !stamina.Available) Clock.Set(Time.timeAsDouble, true, true, false);
+        }
         public float Stamina => stamina.Value;
         public bool IsBoosting => stamina.IsBoosting;
         public bool CanBoost => stamina.Available;
@@ -178,7 +185,7 @@ namespace Flyboyz.Runtime
                 EndEvade();
             else evadeLeft -= duration;
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
-            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+            Spend(false);
         }
 
         private StrikeApproach approach;
@@ -219,7 +226,7 @@ namespace Flyboyz.Runtime
             current = transform.position;
             Velocity = Vector3.zero;
             ground.Observe(SampleFloor(), NVec.Zero, lowHover);
-            stamina.Step(false, boostTuning, Time.fixedDeltaTime);
+            Spend(false);
             if ((current - goal).sqrMagnitude > .0004f || Time.fixedTimeAsDouble >= approach.Contact)
                 CancelApproach();
             return true;
@@ -247,6 +254,7 @@ namespace Flyboyz.Runtime
                 ClearInput();
                 ground.Reset(SampleFloor());
                 stamina.Reset();
+                Clock.Set(Time.timeAsDouble, false, false, true);
                 PoseReset?.Invoke();
                 return;
             }
@@ -291,8 +299,8 @@ namespace Flyboyz.Runtime
                     FlightMotor.AfterContact(step, actual, Time.fixedDeltaTime,
                         ToCore(WallNormal), ToCore(SecondWallNormal)));
             ground.Observe(SampleFloor(), ToCore(Velocity), lowHover);
-            stamina.Step(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
-                actual.LengthSquared() > 1e-8f, boostTuning, Time.fixedDeltaTime);
+            Spend(fast && !IsGrounded && wish.LengthSquared() > 1e-6f &&
+                actual.LengthSquared() > 1e-8f);
             if (IsGrounded) Velocity = new Vector3(Velocity.x, 0, Velocity.z);
         }
 

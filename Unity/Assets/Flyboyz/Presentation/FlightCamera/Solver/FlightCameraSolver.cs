@@ -101,6 +101,8 @@ namespace Flyboyz.Presentation.FlightCamera
         private float ground;
         private float shortfall;
         private float returnDelay;
+        private float zoom = 1f;
+        private float scale = 1f;
         private FlightCameraPose pose;
 
         public FlightCameraSolver(FlightCameraTuning tuning)
@@ -109,6 +111,37 @@ namespace Flyboyz.Presentation.FlightCamera
         }
 
         public FlightCameraPose Pose => pose;
+
+        /// <summary>
+        /// How far back the player wants the camera: 1 is the normal distance and 0 is first person. Survives a snap.
+        /// </summary>
+        public float Zoom => zoom;
+
+        /// <summary>
+        /// Wheel notches, positive to come closer. The last notch in goes to first person, because between there and
+        /// the nearest distance the camera would be inside him.
+        /// </summary>
+        public void AddZoom(float notches)
+        {
+            if (!float.IsFinite(notches) || notches == 0f)
+            {
+                return;
+            }
+
+            float from = zoom;
+            if (from <= 0f)
+            {
+                zoom = notches < 0f ? tuning.ZoomNearest : 0f;
+                return;
+            }
+
+            zoom = MathF.Min(from * MathF.Pow(tuning.ZoomStep, notches), tuning.ZoomFarthest);
+            if (zoom < tuning.ZoomNearest)
+            {
+                // Stop at the nearest distance first, so first person always takes a notch of its own.
+                zoom = from > tuning.ZoomNearest * 1.001f ? tuning.ZoomNearest : 0f;
+            }
+        }
 
         /// <summary>Flat unit heading for camera-relative movement. Valid at every pitch.</summary>
         public Vector3 PlanarForward => Direction(yaw, 0f);
@@ -145,6 +178,7 @@ namespace Flyboyz.Presentation.FlightCamera
             }
 
             float dt = MathF.Min(deltaTime, MaxStep);
+            scale += (zoom - scale) * Blend(dt, tuning.ZoomTime);
             Follow(input.Pivot, dt);
             FeelGround(obstruction, dt);
 
@@ -205,6 +239,7 @@ namespace Flyboyz.Presentation.FlightCamera
             speedBlend = 0f;
             shortfall = 0f;
             returnDelay = 0f;
+            scale = zoom;
             FeelGround(obstruction, float.PositiveInfinity);
             aimOffset = 0f;
         }
@@ -213,7 +248,7 @@ namespace Flyboyz.Presentation.FlightCamera
         {
             // How far the camera may sink below and rise above the pivot before its probe meets a surface, either
             // at the character or at the camera itself, such as a table he has just flown off.
-            float range = tuning.FastBoomLength + tuning.MaxLag;
+            float range = tuning.FastBoomLength * MathF.Max(scale, 1f) + tuning.MaxLag;
             float floor = range;
             float lowest = range;
             float highest = range;
@@ -222,7 +257,7 @@ namespace Flyboyz.Presentation.FlightCamera
             {
                 Vector3 back = Direction(yaw + 180f, 0f);
                 float reach = obstruction.ClearDistance(
-                    pivot, back, tuning.ProbeRadius, MathF.Max(tuning.FastBoomLength, tuning.BoomLength));
+                    pivot, back, tuning.ProbeRadius, MathF.Max(MathF.Max(tuning.FastBoomLength, tuning.BoomLength) * scale, 0.05f));
                 roomBehind = reach;
                 Vector3 behind = pivot + back * MathF.Max(reach - tuning.ProbeSkin, 0f);
                 floor = Surface(obstruction, pivot, -Vector3.UnitY, range);
@@ -238,13 +273,16 @@ namespace Flyboyz.Presentation.FlightCamera
 
             float slope = tuning.GroundFrameEdge * MathF.Tan(tuning.FieldOfView * 0.5f * DegToRad);
             float angle = MathF.Atan(slope);
-            float room = Clamp((rise + MathF.Min(Trail().Y, 0f)) * MathF.Cos(angle) / tuning.CeilingMinDistance, -1f, 1f);
+            float room = Clamp((rise + MathF.Min(Trail().Y, 0f)) * MathF.Cos(angle) / MathF.Max(tuning.CeilingMinDistance * Near, 0.05f), -1f, 1f);
             float limit = MathF.Max(-(angle + MathF.Asin(room)) / DegToRad, -tuning.MaxPitch);
             lowestPitch = MathF.Max(limit, lowestPitch - 60f * dt);
 
             float near = 1f - SmoothStep(tuning.GroundFullHeight, tuning.GroundEndHeight, floor);
             ground += (near - ground) * Blend(dt, tuning.GroundBlendTime);
         }
+
+        // Offsets shrink with the distance as the camera comes in, and keep their size as it goes out.
+        private float Near => MathF.Min(scale, 1f);
 
         private float Pitch =>
             Clamp(basePitch + assistPitch, MathF.Max(Lerp(lowestPitch, -tuning.MaxPitch, LiftBlend), -tuning.MaxPitch), tuning.MaxPitch);
@@ -329,7 +367,7 @@ namespace Flyboyz.Presentation.FlightCamera
             float flat = MathF.Sqrt(offset.X * offset.X + offset.Z * offset.Z);
             float heading = MathF.Atan2(offset.X, offset.Z) / DegToRad;
             float elevation = MathF.Atan2(offset.Y, flat) / DegToRad;
-            float wantPitch = Clamp(elevation - tuning.TrackPitchBias, tuning.TrackMinPitch, tuning.MaxPitch);
+            float wantPitch = Clamp(elevation - tuning.TrackPitchBias * Near, tuning.TrackMinPitch, tuning.MaxPitch);
 
             nominalPitch = wantPitch;
             if (lift > 0f)
@@ -377,8 +415,8 @@ namespace Flyboyz.Presentation.FlightCamera
             for (int i = -2; i <= 2; i++)
             {
                 float choice = i * 0.5f;
-                Vector3 arm = behind + right * (tuning.TrackShoulder * choice);
-                float reach = arm.Length();
+                Vector3 arm = behind + right * (tuning.TrackShoulder * Near * choice);
+                float reach = MathF.Max(arm.Length(), 1e-3f);
                 float clear = obstruction.ClearDistance(pivot, arm / reach, tuning.ProbeRadius, reach) / reach;
 
                 // Prefer an offset, so he does not cover the target, and prefer staying where it is.
@@ -412,7 +450,7 @@ namespace Flyboyz.Presentation.FlightCamera
         private Vector3 Lift(Vector3 arm, bool tracking, float dt)
         {
             float want = 0f;
-            float length = new Vector2(tuning.BoomLength, tuning.Height).Length();
+            float length = MathF.Max(new Vector2(tuning.BoomLength, tuning.Height).Length() * scale, 0.05f);
             float level = MathF.Atan2(tuning.Height, tuning.BoomLength) / DegToRad - nominalPitch;
             float back = MathF.Max(roomBehind - tuning.ProbeRadius, 0.05f);
 
@@ -445,8 +483,9 @@ namespace Flyboyz.Presentation.FlightCamera
             Vector3 trail = Trail();
             float boom = Lerp(
                 Lerp(tuning.BoomLength, tuning.GroundBoomLength, ground), tuning.FastBoomLength, speedBlend);
+            boom = MathF.Max(boom * scale, 0.05f);
             float fieldOfView = Lerp(tuning.FieldOfView, tuning.FastFieldOfView, speedBlend);
-            float height = tuning.Height;
+            float height = tuning.Height * scale;
             SkimSurfaces(pitch, fieldOfView, trail.Y, dt, ref boom, ref height);
             Vector3 arm = up * height - forward * boom;
             if (targetKnown && obstruction != null)
@@ -463,12 +502,12 @@ namespace Flyboyz.Presentation.FlightCamera
             }
 
             side = Spring(side, sideChoice, ref sideRate, tuning.LiftTime, 4f, dt);
-            arm += right * (tuning.TrackShoulder * side * trackBlend);
+            arm += right * (tuning.TrackShoulder * Near * side * trackBlend);
             fieldOfView = Lerp(fieldOfView, MathF.Max(fieldOfView, tuning.LiftFieldOfView), LiftBlend);
 
             // Sweep from the real pivot so the camera always keeps a clear line to the character.
             float reach = arm.Length();
-            Vector3 direction = arm / reach;
+            Vector3 direction = reach > 1e-4f ? arm / reach : -forward;
             float clear = reach;
             if (obstruction != null)
             {
@@ -508,7 +547,7 @@ namespace Flyboyz.Presentation.FlightCamera
         {
             // Nearly linear at cruise speed, so the camera eases through reversals instead of copying them.
             float stretch = lag.Length() / MathF.Max(tuning.MaxLag, 1e-3f);
-            Vector3 trail = lag / MathF.Sqrt(1f + stretch * stretch);
+            Vector3 trail = lag * (Near / MathF.Sqrt(1f + stretch * stretch));
 
             // Trailing may use up half the space to a floor or ceiling, never push the camera into it.
             trail.Y = Clamp(trail.Y, -0.5f * MathF.Max(rise, 0f), 0.5f * MathF.Max(drop, 0f));

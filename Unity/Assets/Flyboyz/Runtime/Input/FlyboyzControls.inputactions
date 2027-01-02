@@ -25,6 +25,15 @@
                     "initialStateCheck": true
                 },
                 {
+                    "name": "Zoom",
+                    "type": "Value",
+                    "id": "fe83313c-d682-4041-9298-85cfb80b8a25",
+                    "expectedControlType": "Axis",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
                     "name": "Climb",
                     "type": "Value",
                     "id": "7b916245-df52-4b9b-a423-65bf75a8c41b",
@@ -100,6 +109,24 @@
                     "name": "LowHover",
                     "type": "Button",
                     "id": "6e2c0ad0-40cc-447e-9eda-312135495144",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "SlowTime",
+                    "type": "Button",
+                    "id": "d3439693-978f-4313-8882-59c3758ee502",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Menu",
+                    "type": "Button",
+                    "id": "1c76ce43-1d4e-4d84-a219-984973893045",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -247,6 +274,17 @@
                 },
                 {
                     "name": "",
+                    "id": "f0f410ff-7def-4ea4-823c-e38f1e8f2a5a",
+                    "path": "<Mouse>/scroll/y",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "Zoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "7fdab8ba-5de3-4fbc-9e68-211fa4fa3049",
                     "path": "<Keyboard>/leftShift",
                     "interactions": "",
@@ -325,11 +363,33 @@
                 {
                     "name": "",
                     "id": "5bce14db-5d3c-46f9-b436-b294152405a9",
-                    "path": "<Keyboard>/leftAlt",
+                    "path": "<Keyboard>/c",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
                     "action": "LowHover",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1c2b7efc-16cb-444f-b9bf-cf11cdcf24f9",
+                    "path": "<Keyboard>/leftCtrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "SlowTime",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e806d3ef-1635-48c3-9dbf-f797fa37cb93",
+                    "path": "<Keyboard>/m",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "Menu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

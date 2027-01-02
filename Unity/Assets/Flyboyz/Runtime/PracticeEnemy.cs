@@ -17,8 +17,11 @@ namespace Flyboyz.Runtime
         internal bool TrainsWith(FlightController pilot) => player == pilot;
         public Vector3 Velocity { get; internal set; }
         public int Health => state.Remaining;
-        internal bool BreakingOut => pressure.Guarding(Time.timeAsDouble);
-        public bool IsStaggered => !BreakingOut && state.IsStaggered(Time.timeAsDouble);
+        private double Now => player != null ? player.EnemyTime : Time.timeAsDouble;
+        private double brokenUntil = double.NegativeInfinity;
+        public StrikeZone GuardedZones => StrikeStyle.Guarded(State);
+        internal bool BreakingOut => pressure.Guarding(Now);
+        public bool IsStaggered => Now < brokenUntil || (!BreakingOut && state.IsStaggered(Now));
         public bool IsKnockedOut => state.KnockedOut;
 
         public EnemyState State { get; private set; }
@@ -45,19 +48,25 @@ namespace Flyboyz.Runtime
         {
             if (recover) pressure.Reset();
             countered = parried;
-            resolvedAt = recover ? Time.timeAsDouble : double.NegativeInfinity;
+            resolvedAt = recover ? Now : double.NegativeInfinity;
             Change(EnemyState.Open);
         }
 
         private void Update()
         {
             if (State != EnemyState.Attacking && !IsKnockedOut)
-                Change(BreakingOut ? EnemyState.Blocking : AttackWindow.RecoveryState(Time.timeAsDouble - resolvedAt, countered));
+                Change(BreakingOut ? EnemyState.Blocking : AttackWindow.RecoveryState(Now - resolvedAt, countered));
         }
 
-        internal bool Defends(StrikeKind kind)
+        internal bool Defends(StrikeKind kind, StrikeZone zone, StrikeWeight weight)
         {
-            var outcome = AttackWindow.Defend(State);
+            var outcome = StrikeStyle.Resolve(State, zone, weight);
+            if (outcome == AttackOutcome.GuardBroken)
+            {
+                pressure.Reset();
+                FinishAttack(false);
+                brokenUntil = Now + StrikeStyle.BrokenSeconds;
+            }
             if (outcome == AttackOutcome.Hit) return false;
             StrikeDefended?.Invoke(kind, outcome);
             return true;
@@ -92,6 +101,7 @@ namespace Flyboyz.Runtime
         {
             Velocity = Vector3.zero;
             state.Reset();
+            brokenUntil = double.NegativeInfinity;
             pressure.Reset();
             FinishAttack(false);
             transform.SetPositionAndRotation(spawn, facing);
@@ -99,13 +109,13 @@ namespace Flyboyz.Runtime
             ResetPerformed?.Invoke();
         }
 
-        private void OnImpact(StrikeKind kind, Vector3 direction)
+        private void OnImpact(StrikeKind kind, Vector3 direction, int bonus)
         {
-            if (!isActiveAndEnabled || !state.Apply(kind, Time.timeAsDouble)) return;
+            if (!isActiveAndEnabled || !state.Apply(kind, Now, bonus)) return;
             FinishAttack(false);
             if (state.KnockedOut) target.enabled = false;
-            else if (player != null && player.TryGetComponent<SparringDefense>(out var bout) &&
-                bout.isActiveAndEnabled && bout.PressureEnabled && pressure.Record(Time.timeAsDouble))
+            else if (Now >= brokenUntil && player != null && player.TryGetComponent<SparringDefense>(out var bout) &&
+                bout.isActiveAndEnabled && bout.PressureEnabled && pressure.Record(Now))
             {
                 Change(EnemyState.Blocking);
                 bout.CallPartner(target);

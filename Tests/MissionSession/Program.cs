@@ -136,6 +136,8 @@ void Run(OpeningRooms rooms, string slot)
     var approach = fan - 2 * Vector3.UnitZ;
     var exit = fan + 2 * Vector3.UnitZ;
     Check(s.Flood.Step(approach, exit, .2, s.Paused) == EscapeHit.Fan, "closed fan");
+    Check(Vector3.Distance(s.Flood.RetryFan(), fan - 2.5f * Vector3.UnitX - 12 * Vector3.UnitZ) < .01f &&
+          s.Flood.Hit == EscapeHit.None && !s.Flood.FanClear, "fan retry must rearm nearby");
     Check(s.Retry() == s.Flood.Pocket && s.Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped,
           "lost squad on fan retry");
     Check(s.Flood.Step(approach, approach, survey.fan.safeStart, s.Paused) == EscapeHit.None &&

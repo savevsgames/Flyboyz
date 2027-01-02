@@ -19,6 +19,9 @@ namespace Flyboyz.Runtime
         [SerializeField, Min(.1f)] private float attackSeconds = 1.6f;
         [SerializeField, Range(0,.2f)] private float shake = .08f;
         private BreachBeat beat;
+        private OpeningShots shots;
+        private GameObject signal;
+        private Light beacon;
         [SerializeField] private int[] drillWaves = { 1, 2 };
         private MissionSession run;
         private RescueLevel level;
@@ -43,7 +46,7 @@ namespace Flyboyz.Runtime
         private float oldScale;
         public static string TestSavePath { get; set; }
         public OpeningMission Mission => run?.Mission;
-        public bool BlockInput => !ready || spawning || failure != null || menu || run.Paused || beat.Playing || Mission.Pilot == null;
+        public bool BlockInput => !ready || spawning || failure != null || menu || run.Paused || shots.Sealing || beat.Playing || Mission.Pilot == null;
         public float SpawnYaw { get; private set; } = 90;
         private static V Point(Vector3 p) => new V(p.x,p.y,p.z);
         private static Vector3 World(V p) => new Vector3(p.X,p.Y,p.Z);
@@ -90,6 +93,8 @@ namespace Flyboyz.Runtime
             pilot.PoseReset += Placed;
             beat = new BreachBeat(attackSeconds);
             if (attack != null) gameObject.AddComponent<BreachView>().Bind(intact,attack,beat,shake);
+            shots = gameObject.AddComponent<OpeningShots>();
+            shots.Bind(pilot.transform,kid,Mark("briefing"),Mark("pod_05"));
             MakeHazards();
             Load();
         }
@@ -173,6 +178,7 @@ namespace Flyboyz.Runtime
         public void Retry()
         {
             if (!ready) return;
+            shots.Finish();
             fight.StopFight();
             if (support != null) support.enabled = false;
             waitingAt = null;
@@ -295,6 +301,11 @@ namespace Flyboyz.Runtime
             }
             if (paused || spawning) return;
             if (keys != null && keys.rKey.wasPressedThisFrame) { Retry(); return; }
+            if (shots.Sealing)
+            {
+                if (keys != null && keys.backspaceKey.wasPressedThisFrame) shots.Finish();
+                return;
+            }
             if (run.Dialogue.Current.HasValue && keys != null)
             {
                 if (keys.enterKey.wasPressedThisFrame) { run.Dialogue.Advance(); return; }
@@ -338,7 +349,9 @@ namespace Flyboyz.Runtime
         private bool SealPod()
         {
             SpawnYaw = 90;
-            return level.Seal(RescueMission.Dad, RescueMission.KidPod);
+            if (!level.Seal(RescueMission.Dad, RescueMission.KidPod)) return false;
+            shots.Seal();
+            return true;
         }
 
         private void FixedUpdate()
@@ -348,12 +361,28 @@ namespace Flyboyz.Runtime
             var hit = run.Flood.Step(Point(physicsPrevious), Point(p), Time.fixedDeltaTime, run.Paused);
             physicsPrevious = p;
             pilot.CurrentDrift = World(run.Flood.Drift);
+            if (hit == EscapeHit.Fan && !run.NeedsAmbush && Mission.Passage.Checkpoint == RescueCheckpoint.Regrouped)
+            {
+                Vector3 here = World(run.Flood.RetryFan());
+                pilot.CurrentDrift = Vector3.zero;
+                spawning = true;
+                SpawnYaw = 0;
+                for (int i = 0; i < veterans.Length; i++)
+                    veterans[i].position = here + new Vector3(i % 2 == 0 ? -1.6f : 1.6f,0,i < 2 ? -2 : -4);
+                pilot.RequestSpawn(here, FlightBuild.Kid);
+                waypoint = System.Array.FindIndex(path, point => point.z > here.z && Mathf.Abs(point.x-here.x) < 1f);
+                if (waypoint < 0) waypoint = 0;
+                return;
+            }
             if (hit != EscapeHit.None || (Mission.Step == OpeningStep.Arrival && p.y < -27.5f))
                 Retry();
         }
 
         private void LateUpdate()
         {
+            shots.Frozen = menu || paused;
+            shots.Briefing = ready && run.Dialogue.Current is OpeningLine line &&
+                line.Trigger == Briefing && line.Speaker == "actor.general_fliesenhover";
             bool stop = failure != null || paused || menu || (ready && beat.Playing) || (ready && run.Dialogue.HazardsPaused && !spawning);
             if (stop && !suspended) { oldScale = menu ? 1 : Time.timeScale; suspended = true; }
             if (stop) Time.timeScale = 0;
@@ -370,6 +399,7 @@ namespace Flyboyz.Runtime
         private void OnDestroy()
         {
             if (gate != null) Destroy(gate);
+            if (signal != null) Destroy(signal);
             if (guard != null) Destroy(guard);
             if (batteryGate != null) Destroy(batteryGate);
             if (ringGate != null) Destroy(ringGate);
@@ -402,7 +432,14 @@ namespace Flyboyz.Runtime
             batteryGate.SetActive(false);
             var fan = survey.fan;
             Vector3 lo = World(fan.min), hi = World(fan.max);
-            guard = Block("Fan sweep",(hi+lo)*.5f,hi-lo,Color.red);
+            Vector3 hub = (hi+lo)*.5f;
+            guard = Block("Fan blade",hub,new Vector3(.66f,7.8f,.35f),Color.red);
+            var cross = Block("Fan blade",hub,new Vector3(7.8f,.66f,.35f),Color.red);
+            cross.transform.SetParent(guard.transform,true);
+            signal = Block("Fan signal",hub + new Vector3(0,3.42f,-.9f),new Vector3(2,.58f,.35f),Color.red);
+            beacon = signal.AddComponent<Light>();
+            beacon.range = 7;
+            beacon.intensity = 35;
             water = new Transform[survey.basins.Length];
             for (int i = 0; i < water.Length; i++)
             {
@@ -418,7 +455,19 @@ namespace Flyboyz.Runtime
         {
             batteryGate.SetActive(run.NeedsAmbush);
             ringGate.SetActive(Mission.Passage.Checkpoint == RescueCheckpoint.Released);
-            guard.SetActive(Mission.Passage.DoorOpen && !run.Flood.FanClear);
+            bool safe = run.Flood.FanClear;
+            signal.SetActive(Mission.Passage.DoorOpen);
+            guard.SetActive(Mission.Passage.DoorOpen && !safe);
+            guard.transform.rotation = Quaternion.Euler(0,0,(float)run.Flood.Phase*260f);
+            var color = safe ? Color.green : Color.red;
+            if (beacon.color != color)
+            {
+                beacon.color = color;
+                var tint = new MaterialPropertyBlock();
+                tint.SetColor("_BaseColor",color);
+                tint.SetColor("_Color",color);
+                signal.GetComponent<Renderer>().SetPropertyBlock(tint);
+            }
             for (int i = 0; i < water.Length; i++)
             {
                 var basin = survey.basins[i];
@@ -431,6 +480,10 @@ namespace Flyboyz.Runtime
 
         private string Objective()
         {
+            if (shots.Sealing) return "Pod 05 closing     Backspace   Skip";
+            if (Mission.Passage.DoorOpen && !run.Finished &&
+                Vector3.Distance(pilot.transform.position,guard.transform.position) < 19)
+                return run.Flood.FanClear ? "GO   Cross the fan now" : "STOP   Wait for green";
             if (beat.Playing) return "Breach above the lab!     Backspace   Skip";
             if (run.Finished) return chase != null ? chase.Objective : "All five made it back to the diamond.";
             if (run.NeedsAmbush) return fight.Remaining == 0 ? "Take the squad to Engineering." :
@@ -447,7 +500,7 @@ namespace Flyboyz.Runtime
                 Extract => "E   Signal the squad to open the sealed pod",
                 Release => Mission.Passage.Across ? "E   Activate the far switch" : "Slip through the narrow crack in the door.",
                 Reunion => "Regroup with all four veterans at the lift.",
-                _ => "Escape through the exhaust. Wait for the red guard to withdraw. Return to the diamond."
+                _ => "Escape through the exhaust. Cross the fan on green. Return to the diamond."
             };
         }
 
@@ -465,7 +518,7 @@ namespace Flyboyz.Runtime
             if (Event.current.type != EventType.Repaint) return;
             style ??= new GUIStyle(GUI.skin.label) { wordWrap = true, alignment = TextAnchor.MiddleLeft };
             style.normal.textColor = Color.white;
-            style.fontSize = Mathf.Clamp(Screen.height / 49,13,24);
+            style.fontSize = Mathf.Clamp(Screen.height / 45,14,28);
             Matrix4x4 old = GUI.matrix;
             Color color = GUI.color;
             GUI.matrix = Matrix4x4.identity;
@@ -489,10 +542,11 @@ namespace Flyboyz.Runtime
                         $"3    Toughness   {p.Rank(Talent.Toughness)} / 2\n\nM    Resume");
                     return;
                 }
+                shots.DrawGlass();
                 string who = Mission.Pilot == RescueMission.Dad ? "DAD" : "KID";
                 string hint = paused ? "Click to resume" : "M   Skills     R   Retry";
                 Panel(new Rect(16,16,width,style.fontSize*5), $"{who}     {hint}\n{Objective()}");
-                if (Mission.Step == OpeningStep.Sealed)
+                if (Mission.Step == OpeningStep.Sealed && !shots.Sealing)
                 {
                     GUI.color = new Color(.02f,.32f,.8f,.4f);
                     GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
@@ -505,7 +559,7 @@ namespace Flyboyz.Runtime
                     Panel(new Rect(16,Screen.height-style.fontSize*6-16,width,style.fontSize*6),
                         $"{speaker.ToUpperInvariant()}     Enter   Next     Backspace   Skip\n{line.Value.Text}");
                 }
-                if (Mission.Pilot == null || Camera.main == null) return;
+                if (shots.Sealing || shots.Briefing || Mission.Pilot == null || Camera.main == null) return;
                 if (run.Finished ? chase == null || chase.Complete : path == null) return;
                 Vector3 aim = run.Finished ? chase.Target : path[waypoint];
                 Vector3 local = Camera.main.transform.InverseTransformPoint(aim);

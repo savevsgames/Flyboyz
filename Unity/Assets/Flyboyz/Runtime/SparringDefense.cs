@@ -18,6 +18,9 @@ namespace Flyboyz.Runtime
         private Action checkpointRetry;
         private Vector3 spawn;
         public bool HealthEnabled => healthEnabled;
+        // Preserve wounds, upgrades and the scene's retry delegate across menu changes.
+        public void SetHealthEnabled(bool enabledForPlay) => healthEnabled = enabledForPlay;
+
         internal void PracticeHealth(bool enabledForRound, Action retry)
         {
             health.Reset();
@@ -32,7 +35,7 @@ namespace Flyboyz.Runtime
             health ??= new PilotHealth(hitCapacity, recoveryDelay, recoveryRate);
             health.Progress = progress;
             checkpointRetry = retry;
-            healthEnabled = true;
+            healthEnabled = PilotPreferences.HealthOr(true);
         }
 
         internal int ImpactBonus(StrikeKind kind, int bonus) => health.ImpactBonus(kind, bonus);

@@ -9,7 +9,7 @@ namespace Flyboyz.Presentation.Menu
     /// The input driver opens it. This is the only code that changes Time.timeScale.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class GameMenu : MonoBehaviour
+    public sealed partial class GameMenu : MonoBehaviour
     {
         /// <summary>Game speed while the menu is open.</summary>
         public const float Crawl = 0.05f;
@@ -29,6 +29,7 @@ namespace Flyboyz.Presentation.Menu
             ("C", "Hover near the ground, on or off"),
             ("Mouse wheel", "Zoom"),
             ("R", "Try again from the last checkpoint"),
+            ("Tab in menu", "Settings / gear and keys"),
             ("M", "Close this menu")
         };
 
@@ -47,6 +48,7 @@ namespace Flyboyz.Presentation.Menu
                 return;
             }
 
+            ReadSettings();
             IsOpen = true;
             weapons = GetComponent<PilotWeaponry>();
             Time.timeScale = Crawl;
@@ -59,6 +61,11 @@ namespace Flyboyz.Presentation.Menu
                 return;
             }
 
+            if (dirty)
+            {
+                PlayerPrefs.Save();
+                dirty = false;
+            }
             IsOpen = false;
             Time.timeScale = 1f;
         }
@@ -92,6 +99,11 @@ namespace Flyboyz.Presentation.Menu
                 new Color(0.05f, 0.04f, 0.03f, 0.85f), 0f, 0f);
 
             float y = panel.y + 30f;
+            if (settings)
+            {
+                DrawSettings(y);
+                return;
+            }
             Line(ref y, title, "Fighting style");
             Line(ref y, text, "Fly-Kwan-Do");
             y += 24f;
@@ -116,7 +128,7 @@ namespace Flyboyz.Presentation.Menu
         private static void Line(ref float y, GUIStyle style, string words)
         {
             GUI.Label(new Rect(95f, y, 700f, 50f), words, style);
-            y += style.fontSize * 1.45f;
+            y += style.fontSize * 1.35f;
         }
     }
 }

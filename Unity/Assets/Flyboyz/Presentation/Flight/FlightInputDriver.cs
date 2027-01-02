@@ -282,7 +282,7 @@ namespace Flyboyz.Presentation.Flight
                 lockOn: lockTarget.WasPressedThisFrame());
 
             // Mouse movement is already per frame, so frame time does not belong here.
-            rig.AddLook(look.ReadValue<Vector2>() * mouseSensitivity);
+            rig.AddLook(menu.Look(look.ReadValue<Vector2>() * mouseSensitivity));
 
             // A notch is 1 or 120 depending on the Input System's scroll setting.
             float scroll = zoom.ReadValue<float>();

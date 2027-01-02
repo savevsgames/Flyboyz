@@ -40,6 +40,7 @@ The project setup was also checked in a fresh clone of `901d692`.
 | Left click | Strike the locked creature, or the one at the reticle. Click again to chain. Hold for a heavy attack, which breaks a guard. With a lock, hold a direction to redirect |
 | Tab | Switch without attacking. Hold a direction to choose a side |
 | M | Game menu: style, the gear he has learned to use and the keys, with time at a crawl. M or Escape closes it |
+| Tab in the M menu | Switch between gear and settings. Up and Down pick a setting. Left and Right change camera speed (0.25× to 3×), invert vertical look, adjust effects volume (0–100%) or toggle pilot health. Closing the menu saves these device settings independently of the campaign. Mouse aiming in Fly Time still follows the physical direction of the flick. |
 | Escape | Release the lock. Without a lock, pause and free the cursor. Left click then resumes without striking |
 | R | Return to the start. Temporary test key, read only in `FlightInputDriver` |
 
